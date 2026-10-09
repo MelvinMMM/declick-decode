@@ -1,0 +1,113 @@
+# 🔧 Guide de Configuration - Intranet .decodex
+
+## Prérequis
+
+- Un navigateur web moderne (Chrome, Firefox, Edge)
+- Un compte Google avec le domaine `@ecole-decode.fr`
+- Un projet Firebase (gratuit)
+
+## Étape 1 : Créer un projet Firebase
+
+1. Accédez à [Firebase Console](https://console.firebase.google.com/)
+2. Cliquez sur **"Ajouter un projet"**
+3. Donnez un nom à votre projet (ex: `intranet-decodex`)
+4. Désactivez Google Analytics si vous n'en avez pas besoin
+5. Cliquez sur **"Créer le projet"**
+
+## Étape 2 : Activer l'authentification Google
+
+1. Dans votre projet Firebase, allez dans **"Authentication"** (menu de gauche)
+2. Cliquez sur **"Commencer"**
+3. Dans l'onglet **"Sign-in method"**, cliquez sur **"Google"**
+4. Activez le provider Google
+5. Ajoutez votre email comme email d'assistance
+6. Cliquez sur **"Enregistrer"**
+
+## Étape 3 : Configurer les domaines autorisés
+
+1. Toujours dans **Authentication** > **Settings** > **Authorized domains**
+2. Ajoutez `localhost` si ce n'est pas déjà fait
+3. Si vous déployez en ligne, ajoutez votre domaine
+
+## Étape 4 : Enregistrer votre application web
+
+1. Sur la page d'accueil de votre projet Firebase, cliquez sur l'icône **"</>"** (Web)
+2. Donnez un nom à l'application (ex: `intranet-web`)
+3. **Ne cochez pas** Firebase Hosting pour l'instant
+4. Cliquez sur **"Enregistrer l'app"**
+5. Vous verrez un bloc de configuration comme ceci :
+
+```javascript
+const firebaseConfig = {
+  apiKey: "AIza...",
+  authDomain: "votre-projet.firebaseapp.com",
+  projectId: "votre-projet",
+  storageBucket: "votre-projet.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abc123"
+};
+```
+
+## Étape 5 : Configurer votre application
+
+1. Ouvrez le fichier `js/firebase-config.js`
+2. Remplacez les valeurs par celles copiées à l'étape précédente :
+
+```javascript
+const firebaseConfig = {
+  apiKey: "VOTRE_API_KEY",           // ← Remplacez
+  authDomain: "VOTRE_PROJET.firebaseapp.com",  // ← Remplacez
+  projectId: "VOTRE_PROJECT_ID",     // ← Remplacez
+  storageBucket: "VOTRE_PROJET.appspot.com",    // ← Remplacez
+  messagingSenderId: "VOTRE_SENDER_ID",         // ← Remplacez
+  appId: "VOTRE_APP_ID"             // ← Remplacez
+};
+```
+
+## Étape 6 : Lancer le serveur local
+
+L'application utilise des modules ES6, il faut donc un serveur HTTP local.
+
+### Option A : Avec Python (déjà installé sur la plupart des systèmes)
+```bash
+cd Projet
+python -m http.server 8080
+```
+
+### Option B : Avec Node.js
+```bash
+npx serve .
+```
+
+### Option C : Avec l'extension VS Code "Live Server"
+- Installez l'extension "Live Server"
+- Clic droit sur `login.html` > "Open with Live Server"
+
+## Étape 7 : Tester
+
+1. Ouvrez `http://localhost:8080/login.html` dans votre navigateur
+2. Cliquez sur **"Se connecter via Google"**
+3. Connectez-vous avec un compte `@ecole-decode.fr`
+4. Vous serez redirigé vers le dashboard
+
+## ⚠️ Notes importantes
+
+- **Domaine restreint** : Seuls les comptes `@ecole-decode.fr` peuvent se connecter
+- **Première connexion** : Si vous n'avez pas encore de compte Firebase Auth avec cet email, il sera créé automatiquement via Google Sign-In
+- **Connexion email/mot de passe** : Pour utiliser cette méthode, activez aussi le provider "Email/Password" dans Firebase Authentication
+
+## 🗂️ Structure du projet
+
+```
+Projet/
+├── login.html          # Page de connexion
+├── dashboard.html      # Tableau de bord (après connexion)
+├── css/
+│   ├── style.css       # Styles communs + login
+│   └── dashboard.css   # Styles du dashboard
+├── js/
+│   ├── firebase-config.js  # Configuration Firebase (à éditer)
+│   └── auth.js             # Module d'authentification
+├── SETUP.md            # Ce fichier
+└── README.md           # Description du projet
+```

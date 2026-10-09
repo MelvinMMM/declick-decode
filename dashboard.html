@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - .decodex</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">.decodex</div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-section-title">PRINCIPALE</span>
+                    <a href="#" class="nav-item active">
+                        <span class="nav-icon">📊</span>
+                        Dashboard
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">🖱️</span>
+                        Clics restants
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">CALENDRIER</span>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📅</span>
+                        Mon calendrier
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📋</span>
+                        Calendrier synoptique
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">PÉDAGOGIE</span>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📝</span>
+                        Relevé de notes
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📐</span>
+                        Maquette pédagogique
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">🏫</span>
+                        Mes classes
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📦</span>
+                        Mes modules
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">⏰</span>
+                        Absences et retards
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-watermark">.d</div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            <!-- Navbar -->
+            <header class="navbar">
+                <div class="navbar-left">
+                    <span class="breadcrumb">🏠 &gt;</span>
+                </div>
+                    <div class="navbar-right">
+                    <span class="icon">⚙️</span>
+                    <span class="icon">🔔</span>
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">Flavie Sallé--maixent</div>
+                        <div class="user-role" id="user-role">Étudiant</div>
+                    </div>
+                    <button id="logout-btn" class="btn-logout" title="Se déconnecter">🚪</button>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <div class="content-grid">
+                    <!-- Left Column -->
+                    <div class="main-column">
+                        <!-- Top Stats Row -->
+                        <div class="stats-row">
+                            <div class="stat-card">
+                                <div class="stat-label">Retards ℹ️</div>
+                                <div class="stat-value text-green">0/5</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Absences injustifiées ℹ️</div>
+                                <div class="stat-value text-green">0/10</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Malus ℹ️</div>
+                                <div class="stat-value text-dark">-0,0</div>
+                            </div>
+                            <div class="stat-card clicks-card">
+                                <div class="stat-label">Clics restants</div>
+                                <div class="clicks-main">
+                                    <span class="stat-value text-primary" id="clicks-count">999999</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Prochains rendus -->
+                        <section class="content-section">
+                            <div class="section-header">
+                                <h2>⏱️ Prochains rendus <span class="badge">1</span></h2>
+                            </div>
+                            <div class="rendu-card">
+                                <div class="rendu-info">
+                                    <div class="rendu-tags">
+                                        <span class="tag tag-purple">TP</span>
+                                        <span class="tag tag-orange">PARTIEL</span>
+                                    </div>
+                                    <div class="rendu-title">Vibe Coding to the max</div>
+                                    <div class="rendu-subtitle">Coder à l'ère de l'IA : Ingénierie Prompt & IA pour les développeurs</div>
+                                </div>
+                                <div class="rendu-datetime">
+                                    <div class="rendu-date">02 déc.</div>
+                                    <div class="rendu-time">23:42</div>
+                                </div>
+                                <div class="rendu-chevron">&gt;</div>
+                            </div>
+                        </section>
+
+                        <!-- Notes publiées -->
+                        <section class="content-section">
+                            <div class="section-header">
+                                <h2>📊 Notes publiées ces 30 derniers jours</h2>
+                            </div>
+                            <div class="empty-state">
+                                <span class="tag tag-green">En attente</span>
+                                <span>Aucune note publiée ce mois-ci.</span>
+                            </div>
+                        </section>
+
+                        <!-- Absences -->
+                        <section class="content-section absences-section">
+                            <div class="section-header flex-between">
+                                <h2>Vos 5 dernières absences</h2>
+                                <button class="btn-link">🔍 Voir plus</button>
+                            </div>
+                            <div class="empty-state bg-light-orange">
+                                Aucune absence récente.
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Right Column: Calendar Widget -->
+                    <!-- Right Column: Classement Général -->
+                    <div class="calendar-column ranking-column">
+                        <section class="ranking-widget">
+                            <div class="ranking-header">
+                                <div class="ranking-header-title">
+                                    <svg class="trophy-icon" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                                        <path d="M4 22h16"/>
+                                        <path d="M10 14.66V17c0 .55-.45 1-1 1H8c-.55 0-1 .45-1 1v1h10v-1c0-.55-.45-1-1-1h-1c-.55 0-1-.45-1-1v-2.34"/>
+                                        <path d="M6 4h12v6a6 6 0 0 1-12 0V4z" fill="#FFFBEB"/>
+                                    </svg>
+                                    <h2>Classement Général</h2>
+                                </div>
+                            </div>
+
+                            <div class="ranking-divider"></div>
+
+                            <div class="ranking-list">
+                                <!-- Rank 1 -->
+                                <div class="ranking-item">
+                                    <div class="ranking-badge">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#E5A800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="15" r="5" fill="#FFFDF0"/>
+                                            <path d="M8.5 2L12 9l3.5-7"/>
+                                            <path d="M7 2h10"/>
+                                        </svg>
+                                    </div>
+                                    <div class="ranking-info">
+                                        <div class="ranking-name">imane mohammed seghir</div>
+                                        <div class="ranking-stats">1 COOPTATION • 200 € (dont 200 € alloués)</div>
+                                    </div>
+                                </div>
+
+                                <!-- Rank 2 -->
+                                <div class="ranking-item">
+                                    <div class="ranking-badge">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#E5A800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="15" r="5" fill="#FFFDF0"/>
+                                            <path d="M8.5 2L12 9l3.5-7"/>
+                                            <path d="M7 2h10"/>
+                                        </svg>
+                                    </div>
+                                    <div class="ranking-info">
+                                        <div class="ranking-name">yassir sabbar</div>
+                                        <div class="ranking-stats">1 COOPTATION • 200 € (dont 0 € alloués)</div>
+                                    </div>
+                                </div>
+
+                                <!-- Rank 3 -->
+                                <div class="ranking-item">
+                                    <div class="ranking-badge">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#E5A800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="15" r="5" fill="#FFFDF0"/>
+                                            <path d="M8.5 2L12 9l3.5-7"/>
+                                            <path d="M7 2h10"/>
+                                        </svg>
+                                    </div>
+                                    <div class="ranking-info">
+                                        <div class="ranking-name">thomas cornu</div>
+                                        <div class="ranking-stats">1 COOPTATION • 200 € (dont 200 € alloués)</div>
+                                    </div>
+                                </div>
+
+                                <!-- Rank 4 -->
+                                <div class="ranking-item">
+                                    <div class="ranking-badge">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#E5A800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="15" r="5" fill="#FFFDF0"/>
+                                            <path d="M8.5 2L12 9l3.5-7"/>
+                                            <path d="M7 2h10"/>
+                                        </svg>
+                                    </div>
+                                    <div class="ranking-info">
+                                        <div class="ranking-name">avidan benguigui</div>
+                                        <div class="ranking-stats">1 COOPTATION • 200 € (dont 200 € alloués)</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ranking-footer">
+                                <div class="ranking-footer-left">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                    </svg>
+                                    <span>Votre position globale :</span>
+                                </div>
+                                <div class="ranking-footer-right">Non classé</div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            let count = 999999;
+            const display = document.getElementById('clicks-count');
+
+            function updateDisplay() {
+                if (display) {
+                    display.textContent = count;
+                }
+            }
+
+            let isPointerPressed = false;
+            let isKeyPressed = false;
+            let lastActionTime = 0;
+
+            function decrement() {
+                const now = Date.now();
+                if (now - lastActionTime < 150) return; // Anti-rebond & multi-touch debounce
+                lastActionTime = now;
+
+                if (count > 0) {
+                    count--;
+                    updateDisplay();
+                }
+            }
+
+            // Gestion trackpad & souris : décrémente de -1 dès l'appui, puis se verrouille
+            // Maintenir appuyé ne décrémente JAMAIS plus d'une fois !
+            window.addEventListener('pointerdown', function(e) {
+                if (isPointerPressed) return;
+                isPointerPressed = true;
+                decrement();
+            }, true);
+
+            window.addEventListener('pointerup', function(e) {
+                isPointerPressed = false;
+            }, true);
+
+            window.addEventListener('pointercancel', function(e) {
+                isPointerPressed = false;
+            }, true);
+
+            window.addEventListener('mouseup', function(e) {
+                isPointerPressed = false;
+            }, true);
+
+            // Bloquer le 'click' standard pour éviter tout décompte supplémentaire après un pointerdown
+            window.addEventListener('click', function(e) {
+                // Déjà pris en charge par pointerdown avec verrouillage strict
+            }, true);
+
+            // Gestion de la barre d'espace avec verrouillage strict du maintien
+            window.addEventListener('keydown', function(e) {
+                if (e.code === 'Space' || e.key === ' ' || e.keyCode === 32) {
+                    const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+                    if (tag !== 'input' && tag !== 'textarea') {
+                        e.preventDefault();
+                    }
+                    if (e.repeat || isKeyPressed) return; // Maintien STRICTEMENT inactif
+                    isKeyPressed = true;
+                    decrement();
+                }
+            }, true);
+
+            window.addEventListener('keyup', function(e) {
+                if (e.code === 'Space' || e.key === ' ' || e.keyCode === 32) {
+                    isKeyPressed = false;
+                }
+            }, true);
+
+            updateDisplay();
+        })();
+    </script>
+    <script type="module" src="js/auth.js"></script>
+</body>
+</html>
+
