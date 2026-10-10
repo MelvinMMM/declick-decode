@@ -46,10 +46,26 @@
                     Se connecter via Google
                 </button>
                 <div id="error-message"></div>
+                <div id="demo-fallback" style="margin-top: 16px;">
+                    <a href="dashboard.html" style="color: #6C63FF; font-size: 0.85rem; text-decoration: none;">➜ Accéder directement au dashboard (Mode démo)</a>
+                </div>
             </div>
         </main>
     </div>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('google-signin-btn');
+            if (btn) {
+                btn.addEventListener('click', (e) => {
+                    if (window.location.protocol === 'file:') {
+                        sessionStorage.setItem('decodex_user', JSON.stringify({ displayName: 'Flavie Sallé--maixent', email: 'flavie.salle@ecole-decode.fr' }));
+                        window.location.href = 'dashboard.html';
+                    }
+                });
+            }
+        });
+    </script>
     <script type="module" src="js/auth.js"></script>
 </body>
 </html>

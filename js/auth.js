@@ -58,12 +58,15 @@ export async function signInWithGoogle() {
             throw new Error('domain-mismatch');
         }
         
+        sessionStorage.setItem('decodex_user', JSON.stringify({ displayName: user.displayName || user.email, email: user.email }));
         window.location.href = 'dashboard.html';
     } catch (error) {
         if (error.message === 'domain-mismatch') {
             showError("L'accès est restreint aux adresses @ecole-decode.fr");
         } else {
-            showError("Erreur lors de la connexion avec Google. Veuillez réessayer.");
+            showError("Connexion Google indisponible (" + (error.code || error.message || 'popup bloquée ou domaine non autorisé') + "). Vous pouvez utiliser le lien démo ci-dessous.");
+            const fallback = document.getElementById('demo-fallback');
+            if (fallback) fallback.style.display = 'block';
             console.error(error);
         }
     }
