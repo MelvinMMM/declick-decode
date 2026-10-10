@@ -22,7 +22,7 @@ $csrfToken = generateCsrfToken();
     <div class="auth-layout">
         <div class="auth-sidebar">
             <div class="sidebar-logo">
-                <div class="logo-badge"><span class="logo-de">de</span><span class="logo-codex">codex</span></div>
+                <img src="/assets/img/Decodelogo.svg" alt=".decodex" style="height: 26px; max-width: 130px; display: block; filter: brightness(0) invert(1);">
             </div>
             <div class="sidebar-welcome">
                 <h2>Bienvenue aux portes<br>de la .dimension .Decode</h2>

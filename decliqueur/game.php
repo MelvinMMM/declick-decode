@@ -22,7 +22,7 @@ $username = htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8');
 
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <div class="brand-logo"><span class="logo-de">de</span><span class="logo-codex">codex</span></div>
+            <div class="brand-logo"><img src="/assets/img/Decodelogo.svg" alt=".decodex" style="height: 26px; max-width: 130px; display: block;"></div>
         </div>
         <nav class="sidebar-nav">
             <div class="nav-section-label">PRINCIPALE</div>
@@ -65,8 +65,8 @@ $username = htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8');
                 Absences et retards
             </a>
         </nav>
-        <div class="sidebar-bottom">
-            <div class="sidebar-watermark">&#9711;</div>
+        <div class="sidebar-bottom" style="border-top: none; padding: 0;">
+            <div class="sidebar-watermark" style="position: absolute; bottom: -15px; left: -20px; width: 220px; pointer-events: none; opacity: 0.8;"><img src="/assets/img/logo.svg" alt="" style="width: 100%; height: auto; display: block;"></div>
         </div>
     </aside>
 

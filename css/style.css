@@ -42,17 +42,16 @@ body {
 }
 
 .logo {
-  font-size: 1.5rem;
   margin-bottom: 3rem;
+  display: flex;
+  align-items: center;
 }
 
-.logo .de {
-  font-weight: 700;
-  color: #000;
-}
-
-.logo .codex {
-  font-weight: 400;
+.logo-img {
+  height: 28px;
+  width: auto;
+  max-width: 140px;
+  display: block;
 }
 
 .sidebar h2 {
@@ -72,14 +71,18 @@ body {
 /* Watermark */
 .watermark {
   position: fixed;
-  bottom: -40px;
+  bottom: -20px;
   left: -20px;
-  font-size: 200px;
-  color: rgba(108, 99, 255, 0.08);
-  font-weight: 700;
-  line-height: 1;
+  width: 270px;
   pointer-events: none;
   z-index: 5;
+  user-select: none;
+}
+
+.watermark-img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 /* Main Content Wrapper */
