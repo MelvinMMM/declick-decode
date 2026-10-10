@@ -1,0 +1,93 @@
+<?php
+require_once __DIR__ . '/config/session.php';
+initSession();
+if (!empty($_SESSION['user_id'])) {
+    header('Location: /game.php');
+    exit;
+}
+$csrfToken = generateCsrfToken();
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decodex · Authentification</title>
+    <link rel="stylesheet" href="/assets/css/auth.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+    <div class="auth-layout">
+        <div class="auth-sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-badge"><span class="logo-de">de</span><span class="logo-codex">codex</span></div>
+            </div>
+            <div class="sidebar-welcome">
+                <h2>Bienvenue aux portes<br>de la .dimension .Decode</h2>
+                <p>Si vous êtes ici, c’est que vous faites partie de la communauté des .Decodeurs.</p>
+                <p>Pour accéder à votre espace personnel, veuillez vous connecter avec vos identifiants.</p>
+            </div>
+        </div>
+        <div class="auth-main">
+            <div class="auth-topbar">
+                <nav class="breadcrumb">
+                    <span class="bc-home">&#8962;</span>
+                    <span class="bc-sep">&rsaquo;</span>
+                    <span>Auth</span>
+                    <span class="bc-sep">&rsaquo;</span>
+                    <span class="bc-current" id="bc-mode">Login</span>
+                </nav>
+                <div class="topbar-right">
+                    <span class="icon-btn">&#9881;</span>
+                    <span class="icon-btn">&#128276;</span>
+                    <span class="user-chip">Invité</span>
+                </div>
+            </div>
+            <div class="auth-content">
+                <div class="auth-card">
+                    <h1>Bienvenue</h1>
+                    <p class="auth-subtitle" id="auth-subtitle">Connectez-vous avec votre compte Google .Decode</p>
+                    <div id="auth-error" class="auth-error hidden"></div>
+
+                    <div id="step-email">
+                        <button class="btn-google" type="button" disabled>
+                            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                            Se connecter via Google
+                        </button>
+                        <div class="divider"><span>Ou continuez avec</span></div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="email-input" placeholder="m@exemple.com" autocomplete="email">
+                        </div>
+                        <button class="btn-primary" id="btn-next" type="button">Continuer</button>
+                    </div>
+
+                    <div id="step-password" class="hidden">
+                        <div class="email-display" id="email-display"></div>
+                        <div class="form-group">
+                            <label id="password-label">Mot de passe</label>
+                            <input type="password" id="password-input" placeholder="" autocomplete="current-password">
+                        </div>
+                        <div class="form-group hidden" id="username-group">
+                            <label>Prénom Nom</label>
+                            <input type="text" id="username-input" placeholder="Jean Dupont" autocomplete="name">
+                        </div>
+                        <div class="form-group hidden" id="confirm-group">
+                            <label>Confirmer le mot de passe</label>
+                            <input type="password" id="confirm-input" placeholder="" autocomplete="new-password">
+                        </div>
+                        <button class="btn-primary" id="btn-submit" type="button">Se connecter</button>
+                        <button class="btn-back" id="btn-back" type="button">&larr; Retour</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const CSRF_TOKEN = <?= json_encode($csrfToken) ?>;
+    </script>
+    <script src="/assets/js/auth.js"></script>
+</body>
+</html>

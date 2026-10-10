@@ -6,6 +6,7 @@
     <title>Dashboard - .decodex</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
     <div class="dashboard-layout">
@@ -76,7 +77,8 @@
                     <div class="navbar-right">
                     <span class="icon">⚙️</span>
                     <span class="icon">🔔</span>
-                    <div class="user-info">
+                    <button id="btn-leaderboard-nav" class="btn-logout" title="Classement" onclick="window.LeaderboardModule && window.LeaderboardModule.show()">🏆</button>
+                    <div class="user-info" id="user-info">
                         <div class="user-name" id="user-name">Flavie Sallé--maixent</div>
                         <div class="user-role" id="user-role">Étudiant</div>
                     </div>
@@ -101,7 +103,7 @@
                             </div>
                             <div class="stat-card">
                                 <div class="stat-label">Malus ℹ️</div>
-                                <div class="stat-value text-dark">-0,0</div>
+                                <div class="stat-value text-dark" id="malus-display">-0,0</div>
                             </div>
                             <div class="stat-card clicks-card">
                                 <div class="stat-label">Clics restants</div>
@@ -255,79 +257,65 @@
         </div>
     </div>
 
-    <script>
-        (function() {
-            let count = 999999;
-            const display = document.getElementById('clicks-count');
+    <!-- HUD Compteur Système -->
+    <div id="counter-display" class="counter-hud hidden">
+        <div class="counter-inner">
+            <span class="counter-label">SYSTÈME</span>
+            <span class="counter-value" id="counter-value">999 999</span>
+        </div>
+    </div>
 
-            function updateDisplay() {
-                if (display) {
-                    display.textContent = count;
-                }
-            }
+    <!-- Modal Validation Administrative -->
+    <div id="keyboard-modal" class="modal-overlay hidden">
+        <div class="modal-box" id="keyboard-modal-box">
+            <div class="modal-header">
+                <span class="modal-icon">🔒</span>
+                <h2>Validation administrative</h2>
+            </div>
+            <p class="modal-instruction">Veuillez taper exactement :</p>
+            <div class="modal-target" id="modal-target-text"></div>
+            <div class="modal-input-wrap">
+                <input type="text" id="keyboard-input" class="modal-input" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="modal-timer-bar"><div class="modal-timer-fill" id="modal-timer-fill"></div></div>
+            <div class="modal-error hidden" id="modal-error">Erreur – malus appliqué !</div>
+        </div>
+    </div>
 
-            let isPointerPressed = false;
-            let isKeyPressed = false;
-            let lastActionTime = 0;
+    <!-- Modal Classement Général -->
+    <div id="leaderboard-modal" class="modal-overlay hidden">
+        <div class="modal-box leaderboard-box">
+            <div class="modal-header">
+                <span class="modal-icon">🏆</span>
+                <h2>Classement Général</h2>
+            </div>
+            <div id="leaderboard-content"></div>
+            <button class="modal-btn" id="btn-close-leaderboard">Fermer</button>
+        </div>
+    </div>
 
-            function decrement() {
-                const now = Date.now();
-                if (now - lastActionTime < 150) return; // Anti-rebond & multi-touch debounce
-                lastActionTime = now;
+    <!-- Overlay Fausse Absence -->
+    <div id="absence-overlay" class="absence-overlay hidden">
+        <div class="absence-card">
+            <div class="absence-icon">⚠️</div>
+            <h2>Absence signalée</h2>
+            <p id="absence-message">Votre absence du <strong>06/10/2026</strong> en <strong>Prompt Engineering</strong> a été enregistrée.</p>
+            <p class="absence-sub">Veuillez justifier votre absence dans les 48h.</p>
+            <button class="modal-btn" id="btn-dismiss-absence">J'ai compris</button>
+        </div>
+    </div>
 
-                if (count > 0) {
-                    count--;
-                    updateDisplay();
-                }
-            }
+    <!-- Écran de Fin -->
+    <div id="ending-screen" class="ending-overlay hidden">
+        <div class="ending-content" id="ending-content"></div>
+    </div>
 
-            // Gestion trackpad & souris : décrémente de -1 dès l'appui, puis se verrouille
-            // Maintenir appuyé ne décrémente JAMAIS plus d'une fois !
-            window.addEventListener('pointerdown', function(e) {
-                if (isPointerPressed) return;
-                isPointerPressed = true;
-                decrement();
-            }, true);
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
 
-            window.addEventListener('pointerup', function(e) {
-                isPointerPressed = false;
-            }, true);
-
-            window.addEventListener('pointercancel', function(e) {
-                isPointerPressed = false;
-            }, true);
-
-            window.addEventListener('mouseup', function(e) {
-                isPointerPressed = false;
-            }, true);
-
-            // Bloquer le 'click' standard pour éviter tout décompte supplémentaire après un pointerdown
-            window.addEventListener('click', function(e) {
-                // Déjà pris en charge par pointerdown avec verrouillage strict
-            }, true);
-
-            // Gestion de la barre d'espace avec verrouillage strict du maintien
-            window.addEventListener('keydown', function(e) {
-                if (e.code === 'Space' || e.key === ' ' || e.keyCode === 32) {
-                    const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
-                    if (tag !== 'input' && tag !== 'textarea') {
-                        e.preventDefault();
-                    }
-                    if (e.repeat || isKeyPressed) return; // Maintien STRICTEMENT inactif
-                    isKeyPressed = true;
-                    decrement();
-                }
-            }, true);
-
-            window.addEventListener('keyup', function(e) {
-                if (e.code === 'Space' || e.key === ' ' || e.keyCode === 32) {
-                    isKeyPressed = false;
-                }
-            }, true);
-
-            updateDisplay();
-        })();
-    </script>
+    <script src="js/leaderboard.js" defer></script>
+    <script src="js/glitch.js" defer></script>
+    <script src="js/game.js" defer></script>
     <script type="module" src="js/auth.js"></script>
 </body>
 </html>
