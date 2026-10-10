@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcade 3D & Mini-Jeux - .decodex</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/minigames.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="img/Decodelogo.svg" alt=".decodex" class="sidebar-logo-img">
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-section-title">PRINCIPALE</span>
+                    <a href="dashboard.html" class="nav-item">
+                        <span class="nav-icon">📊</span>
+                        Dashboard
+                    </a>
+                    <a href="achievements.html" class="nav-item">
+                        <span class="nav-icon">🏆</span>
+                        Succès & Trophées
+                    </a>
+                    <a href="minigames.html" class="nav-item active">
+                        <span class="nav-icon">🕹️</span>
+                        Arcade 3D
+                    </a>
+                    <a href="dashboard.html" class="nav-item">
+                        <span class="nav-icon">🖱️</span>
+                        Clics restants
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">CALENDRIER</span>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📅</span>
+                        Mon calendrier
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📋</span>
+                        Calendrier synoptique
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">PÉDAGOGIE</span>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📝</span>
+                        Relevé de notes
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📐</span>
+                        Maquette pédagogique
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">🏫</span>
+                        Mes classes
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📦</span>
+                        Mes modules
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">⏰</span>
+                        Absences et retards
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-watermark">
+                <img src="img/logo.svg" alt="" class="watermark-img">
+            </div>
+        </aside>
+
+        <div class="workspace">
+            <header class="navbar">
+                <div class="navbar-left">
+                    <span class="breadcrumb"><a href="dashboard.html" style="color:inherit;text-decoration:none;">🏠</a> &gt; Intranet &gt; <strong>Arcade 3D</strong></span>
+                </div>
+                <div class="navbar-right">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-icon">🔔</span>
+                    <div class="user-profile">
+                        <span class="user-avatar" id="user-avatar">👤</span>
+                        <div class="user-info">
+                            <span class="user-name" id="user-name">Étudiant .Decode</span>
+                            <span class="user-role">Étudiant</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="minigames-content">
+                <div class="minigames-header">
+                    <div class="minigames-title-block">
+                        <h1>Arcade 3D & Mini-Jeux Decodex</h1>
+                        <p>Défiez le système en 3D avec Three.js : marquez des points pour déduire des milliers de clics du compteur !</p>
+                    </div>
+                    <a href="dashboard.html" class="header-action-btn">
+                        <span>🎮</span> Retourner au jeu
+                    </a>
+                </div>
+
+                <div class="games-selection-grid">
+                    <div class="game-select-card active" onclick="selectGame('bugs')">
+                        <span class="game-badge badge-3d">3D Three.js</span>
+                        <span class="game-card-icon">👾</span>
+                        <h3>Chasse aux Bugs 3D</h3>
+                        <p>Des anomalies polyédriques flottent en apesanteur 3D. Cliquez dessus à toute vitesse avant qu'elles ne surchargent le portail !</p>
+                        <button class="btn-launch-game">Lancer la chasse</button>
+                    </div>
+
+                    <div class="game-select-card" onclick="selectGame('terminal')">
+                        <span class="game-badge badge-term">Hacking</span>
+                        <span class="game-card-icon">💻</span>
+                        <h3>Terminal de Décodage</h3>
+                        <p>Naviguez dans un cyber-tunnel 3D et tapez les commandes d'urgence pour contrer les malus administratifs.</p>
+                        <button class="btn-launch-game">Ouvrir le terminal</button>
+                    </div>
+
+                    <div class="game-select-card" onclick="selectGame('rhythm')">
+                        <span class="game-badge badge-qte">Réflexes</span>
+                        <span class="game-card-icon">🎵</span>
+                        <h3>Rythme & Réflexes</h3>
+                        <p>Alignez vos doigts sur les touches <strong>D, F, J, K</strong> au passage des néons 3D pour maintenir le combo maximal !</p>
+                        <button class="btn-launch-game">Lancer l'épreuve</button>
+                    </div>
+                </div>
+
+                <div class="game-stage-container">
+                    <div class="game-stage-header">
+                        <div class="stage-title">
+                            <span id="current-game-icon">👾</span>
+                            <span id="current-game-title">Chasse aux Bugs 3D</span>
+                        </div>
+                        <div class="stage-score-hud">
+                            <div class="hud-item"><span>Combo:</span> <strong id="hud-combo">x0</strong></div>
+                            <div class="hud-item"><span>Temps:</span> <strong id="hud-timer">30s</strong></div>
+                            <div class="hud-item"><span>Score:</span> <strong id="hud-score">0</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="stage-canvas-area" id="stage-canvas-area">
+                        <canvas id="three-viewport"></canvas>
+
+                        <div id="stage-feedback" style="position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:800;pointer-events:none;transition:opacity 0.2s;opacity:0;z-index:25;text-shadow:0 0 10px rgba(0,0,0,0.8);"></div>
+
+                        <div class="terminal-interface hidden" id="terminal-interface">
+                            <div class="terminal-log" id="terminal-log"></div>
+                            <div class="terminal-prompt-line">
+                                <span class="terminal-prefix">admin@decodex:~$</span>
+                                <input type="text" class="terminal-input" id="terminal-input" placeholder="Tapez la commande et appuyez sur Entrée..." autocomplete="off" spellcheck="false">
+                            </div>
+                        </div>
+
+                        <div class="rhythm-lanes hidden" id="rhythm-lanes">
+                            <div class="rhythm-lane"><div class="hit-zone">D</div></div>
+                            <div class="rhythm-lane"><div class="hit-zone">F</div></div>
+                            <div class="rhythm-lane"><div class="hit-zone">J</div></div>
+                            <div class="rhythm-lane"><div class="hit-zone">K</div></div>
+                        </div>
+
+                        <div class="game-overlay-ui" id="game-overlay">
+                            <div class="overlay-modal-card" id="overlay-modal-card">
+                                <h2 id="modal-start-title">Prêt à jouer ?</h2>
+                                <p id="modal-start-desc">Cliquez sur les anomalies 3D pour marquer des points. Chaque anomalie détruite retire 500 clics de ton compteur principal !</p>
+                                <button class="btn-launch-game" onclick="startSelectedGame()">Démarrer la partie</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/three-minigames.js"></script>
+    <script>
+        let selectedGameMode = 'bugs';
+
+        const GAME_INFO = {
+            bugs: {
+                title: 'Chasse aux Bugs 3D',
+                icon: '👾',
+                desc: 'Cliquez sur les anomalies 3D flottantes pour marquer des points. Chaque anomalie détruite retire 500 clics de ton compteur principal !'
+            },
+            terminal: {
+                title: 'Terminal de Décodage',
+                icon: '💻',
+                desc: 'Tapez exactement les commandes affichées et validez avec Entrée. Chaque commande retire 1 000 clics de ton compteur !'
+            },
+            rhythm: {
+                title: 'Rythme & Réflexes',
+                icon: '🎵',
+                desc: 'Appuyez sur D, F, J ou K pile au moment où les blocs 3D entrent dans les zones de validation en bas de piste !'
+            }
+        };
+
+        function selectGame(mode) {
+            selectedGameMode = mode;
+            document.querySelectorAll('.game-select-card').forEach(card => card.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const info = GAME_INFO[mode];
+            document.getElementById('current-game-title').textContent = info.title;
+            document.getElementById('current-game-icon').textContent = info.icon;
+            document.getElementById('modal-start-title').textContent = info.title;
+            document.getElementById('modal-start-desc').textContent = info.desc;
+
+            const overlay = document.getElementById('game-overlay');
+            if (overlay) overlay.classList.remove('hidden');
+        }
+
+        function startSelectedGame() {
+            MiniGamesEngine.startGame(selectedGameMode);
+        }
+
+        function loadUserData() {
+            try {
+                const raw = sessionStorage.getItem('decodex_user');
+                if (raw) {
+                    const u = JSON.parse(raw);
+                    const name = u.displayName || (u.email ? u.email.split('@')[0] : 'Étudiant .Decode');
+                    const nameEl = document.getElementById('user-name');
+                    const avatarEl = document.getElementById('user-avatar');
+                    if (nameEl) nameEl.textContent = name;
+                    if (avatarEl) avatarEl.textContent = name.charAt(0).toUpperCase();
+                }
+            } catch (e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', loadUserData);
+    </script>
+</body>
+</html>
