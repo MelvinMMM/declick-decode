@@ -1,35 +1,40 @@
 'use strict';
 
-const GlitchController = (() => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
-    let glitchInterval = null;
-    let canvas = null;
-    let ctx = null;
-    let animFrame = null;
+class BaseGlitchEffect {
+    apply() {
+        throw new Error('apply() must be implemented');
+    }
+}
 
-    function randomChar() {
-        return chars[Math.floor(Math.random() * chars.length)];
+class TextScrambleEffect extends BaseGlitchEffect {
+    constructor() {
+        super();
+        this.chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
     }
 
-    function scrambleText(element, originalText) {
+    randomChar() {
+        return this.chars[Math.floor(Math.random() * this.chars.length)];
+    }
+
+    scramble(element, originalText) {
         let iterations = 0;
         const interval = setInterval(() => {
             element.textContent = originalText
                 .split('')
                 .map((char, index) => {
                     if (index < iterations || char === ' ') return char;
-                    return randomChar();
+                    return this.randomChar();
                 })
                 .join('');
             if (iterations >= originalText.length) {
                 clearInterval(interval);
                 element.textContent = originalText;
             }
-            iterations += 1 / 2;
+            iterations += 0.5;
         }, 30);
     }
 
-    function triggerRandomScramble() {
+    apply() {
         const targets = document.querySelectorAll(
             '.nav-section-title, .stat-label, .rendu-title, .ranking-name, .section-header h2, .sidebar-logo, [data-glitch]'
         );
@@ -37,10 +42,27 @@ const GlitchController = (() => {
         const target = targets[Math.floor(Math.random() * targets.length)];
         const original = target.dataset.originalText || target.textContent;
         target.dataset.originalText = original;
-        scrambleText(target, original);
+        this.scramble(target, original);
     }
+}
 
-    function hideRandomElement() {
+class ElementDisplaceEffect extends BaseGlitchEffect {
+    apply() {
+        const elements = document.querySelectorAll('.stat-card, .content-section, .ranking-widget, .nav-item');
+        elements.forEach(el => {
+            if (Math.random() < 0.45) {
+                const rx = (Math.random() - 0.5) * 26;
+                const ry = (Math.random() - 0.5) * 26;
+                const rot = (Math.random() - 0.5) * 8;
+                el.style.transform = `translate(${rx}px, ${ry}px) rotate(${rot}deg)`;
+                el.style.transition = 'transform 0.3s ease';
+            }
+        });
+    }
+}
+
+class ElementVanishingEffect extends BaseGlitchEffect {
+    apply() {
         const candidates = document.querySelectorAll(
             '.rendu-card, .ranking-item, .stat-card:not(.clicks-card), .nav-item:not(.active)'
         );
@@ -57,97 +79,124 @@ const GlitchController = (() => {
             }, 500);
         }
     }
+}
 
-    function displaceElements() {
-        const elements = document.querySelectorAll('.stat-card, .content-section, .ranking-widget, .nav-item');
-        elements.forEach(el => {
-            if (Math.random() < 0.45) {
-                const rx = (Math.random() - 0.5) * 26;
-                const ry = (Math.random() - 0.5) * 26;
-                const rot = (Math.random() - 0.5) * 8;
-                el.style.transform = `translate(${rx}px, ${ry}px) rotate(${rot}deg)`;
-                el.style.transition = 'transform 0.3s ease';
-            }
-        });
+class CanvasNoiseEffect extends BaseGlitchEffect {
+    constructor() {
+        super();
+        this.canvas = null;
+        this.ctx = null;
+        this.animFrame = null;
     }
 
-    function initCanvasDestruction() {
-        if (canvas) return;
-        canvas = document.createElement('canvas');
-        canvas.id = 'glitch-canvas';
-        canvas.style.position = 'fixed';
-        canvas.style.top = '0';
-        canvas.style.left = '0';
-        canvas.style.width = '100vw';
-        canvas.style.height = '100vh';
-        canvas.style.pointerEvents = 'none';
-        canvas.style.zIndex = '99990';
-        document.body.appendChild(canvas);
-        ctx = canvas.getContext('2d');
+    init() {
+        if (this.canvas) return;
+        this.canvas = document.createElement('canvas');
+        this.canvas.id = 'glitch-canvas';
+        this.canvas.style.position = 'fixed';
+        this.canvas.style.top = '0';
+        this.canvas.style.left = '0';
+        this.canvas.style.width = '100vw';
+        this.canvas.style.height = '100vh';
+        this.canvas.style.pointerEvents = 'none';
+        this.canvas.style.zIndex = '99990';
+        document.body.appendChild(this.canvas);
+        this.ctx = this.canvas.getContext('2d');
 
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
+        const resize = () => {
+            this.canvas.width = window.innerWidth;
+            this.canvas.height = window.innerHeight;
+        };
         window.addEventListener('resize', resize);
         resize();
 
-        function renderNoise() {
-            if (!ctx) return;
-            const w = canvas.width;
-            const h = canvas.height;
-            ctx.clearRect(0, 0, w, h);
+        const renderNoise = () => {
+            if (!this.ctx) return;
+            const w = this.canvas.width;
+            const h = this.canvas.height;
+            this.ctx.clearRect(0, 0, w, h);
 
             if (document.body.classList.contains('phase-3') || document.body.classList.contains('phase-4')) {
                 const lines = document.body.classList.contains('phase-4') ? 35 : 8;
                 for (let i = 0; i < lines; i++) {
                     const y = Math.random() * h;
                     const lh = Math.random() * 8 + 2;
-                    ctx.fillStyle = `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.random() * 0.25})`;
-                    ctx.fillRect(0, y, w, lh);
+                    this.ctx.fillStyle = `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.random() * 0.25})`;
+                    this.ctx.fillRect(0, y, w, lh);
                 }
 
                 if (document.body.classList.contains('phase-4')) {
-                    const imgData = ctx.createImageData(w, 20);
+                    const imgData = this.ctx.createImageData(w, 20);
                     const buffer = new Uint32Array(imgData.data.buffer);
                     for (let j = 0; j < buffer.length; j++) {
-                        if (Math.random() < 0.08) {
-                            buffer[j] = 0xffffffff;
-                        }
+                        if (Math.random() < 0.08) buffer[j] = 0xffffffff;
                     }
-                    ctx.putImageData(imgData, 0, Math.floor(Math.random() * h));
+                    this.ctx.putImageData(imgData, 0, Math.floor(Math.random() * h));
                 }
             }
-            animFrame = requestAnimationFrame(renderNoise);
-        }
+            this.animFrame = requestAnimationFrame(renderNoise);
+        };
         renderNoise();
     }
 
-    function tick() {
-        const body = document.body;
-        if (body.classList.contains('phase-1')) {
-            if (Math.random() < 0.35) triggerRandomScramble();
-        } else if (body.classList.contains('phase-2')) {
-            if (Math.random() < 0.6) triggerRandomScramble();
-            if (Math.random() < 0.2) hideRandomElement();
-        } else if (body.classList.contains('phase-3')) {
-            if (Math.random() < 0.8) triggerRandomScramble();
-            if (Math.random() < 0.35) hideRandomElement();
-            if (Math.random() < 0.45) displaceElements();
-            initCanvasDestruction();
-        } else if (body.classList.contains('phase-4')) {
-            triggerRandomScramble();
-            if (Math.random() < 0.5) hideRandomElement();
-            displaceElements();
-            initCanvasDestruction();
+    apply() {
+        this.init();
+    }
+}
+
+class GlitchDirector {
+    constructor() {
+        this.effects = {
+            scramble: new TextScrambleEffect(),
+            displace: new ElementDisplaceEffect(),
+            vanishing: new ElementVanishingEffect(),
+            noise: new CanvasNoiseEffect(),
+        };
+        this.phase = 0;
+        this.loopTimer = null;
+    }
+
+    setPhase(phase) {
+        this.phase = phase;
+        if (phase >= 3) {
+            this.effects.noise.apply();
         }
     }
 
-    function init() {
-        glitchInterval = setInterval(tick, 1800);
+    tick() {
+        if (this.phase === 1) {
+            if (Math.random() < 0.35) this.effects.scramble.apply();
+        } else if (this.phase === 2) {
+            if (Math.random() < 0.6) this.effects.scramble.apply();
+            if (Math.random() < 0.2) this.effects.vanishing.apply();
+        } else if (this.phase === 3) {
+            if (Math.random() < 0.8) this.effects.scramble.apply();
+            if (Math.random() < 0.35) this.effects.vanishing.apply();
+            if (Math.random() < 0.45) this.effects.displace.apply();
+        } else if (this.phase >= 4) {
+            this.effects.scramble.apply();
+            if (Math.random() < 0.5) this.effects.vanishing.apply();
+            this.effects.displace.apply();
+        }
     }
 
-    return { init };
-})();
+    start() {
+        if (window.GameState && window.GameState.eventBus) {
+            window.GameState.eventBus.on('game:phase_change', ({ next }) => {
+                this.setPhase(next);
+            });
+        }
+        this.loopTimer = setInterval(() => this.tick(), 1800);
+    }
+}
+
+const glitchDirectorInstance = new GlitchDirector();
+
+const GlitchController = {
+    init: () => glitchDirectorInstance.start(),
+    director: glitchDirectorInstance
+};
+
+window.GlitchController = GlitchController;
 
 document.addEventListener('DOMContentLoaded', () => GlitchController.init());

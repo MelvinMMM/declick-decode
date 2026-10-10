@@ -1,61 +1,393 @@
 'use strict';
 
-const GameState = (() => {
-    const SAVE_INTERVAL = 5000;
-    const MAX_COUNTER   = 999999;
-    const AUTO_SPEED    = 1000;
+class EventBus {
+    constructor() {
+        this.listeners = new Map();
+    }
 
-    const urlParams  = new URLSearchParams(window.location.search);
-    const CLICK_STEP = parseInt(urlParams.get('step') || (urlParams.has('test') ? '10000' : '1'), 10);
+    on(event, callback) {
+        if (!this.listeners.has(event)) {
+            this.listeners.set(event, new Set());
+        }
+        this.listeners.get(event).add(callback);
+        return () => this.off(event, callback);
+    }
 
-    const KEYBOARD_PROMPTS = [
-        { text: 'justifie',                     phase: [0, 1] },
-        { text: 'present',                       phase: [0, 1] },
-        { text: 'assiduite',                     phase: [0, 1] },
-        { text: 'valide',                        phase: [0, 1] },
-        { text: 'absence validee',               phase: [2] },
-        { text: 'je confirme',                   phase: [2] },
-        { text: 'controle inopine',              phase: [2] },
-        { text: 'je m engage a respecter le reglement interieur', phase: [3] },
-        { text: 'annulation de malus',           phase: [3] },
+    off(event, callback) {
+        if (this.listeners.has(event)) {
+            this.listeners.get(event).delete(callback);
+        }
+    }
+
+    emit(event, payload) {
+        if (this.listeners.has(event)) {
+            this.listeners.get(event).forEach(cb => {
+                try { cb(payload); } catch (e) { console.error(e); }
+            });
+        }
+    }
+}
+
+const GameEvents = Object.freeze({
+    GAME_START:       'game:start',
+    CLICK:            'game:click',
+    COUNTER_UPDATE:   'game:counter_update',
+    PHASE_CHANGE:     'game:phase_change',
+    MALUS_APPLIED:    'game:malus_applied',
+    ACHIEVEMENT:      'game:achievement_unlocked',
+    CHALLENGE_PROMPT: 'game:challenge_prompt',
+    CHALLENGE_RESULT: 'game:challenge_result',
+    GAME_OVER:        'game:game_over'
+});
+
+class NotificationFactory {
+    static showToast(message, duration = 2800) {
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            document.body.appendChild(container);
+        }
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), duration + 300);
+    }
+
+    static showAchievement(achievement) {
+        const popup = document.createElement('div');
+        popup.className = 'achievement-popup';
+        popup.innerHTML = `
+            <span class="achieve-icon">${achievement.icon}</span>
+            <div class="achieve-text">
+                <span class="achieve-label">Succès débloqué</span>
+                <span class="achieve-title">${achievement.title}</span>
+            </div>
+        `;
+        document.body.appendChild(popup);
+        setTimeout(() => popup.remove(), 4000);
+    }
+}
+
+class StorageManager {
+    static STORAGE_KEY = 'decodex_game_progress';
+
+    static load() {
+        try {
+            const raw = localStorage.getItem(this.STORAGE_KEY);
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+    }
+
+    static save(payload) {
+        try {
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
+            fetch('/api/save_progress.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).catch(() => {});
+        } catch (e) {}
+    }
+}
+
+class ChallengeFactory {
+    static PROMPTS = [
+        { text: 'justifie',                     phases: [0, 1] },
+        { text: 'present',                       phases: [0, 1] },
+        { text: 'assiduite',                     phases: [0, 1] },
+        { text: 'valide',                        phases: [0, 1] },
+        { text: 'absence validee',               phases: [2] },
+        { text: 'je confirme',                   phases: [2] },
+        { text: 'controle inopine',              phases: [2] },
+        { text: 'je m engage a respecter le reglement interieur', phases: [3] },
+        { text: 'annulation de malus',           phases: [3] },
     ];
 
-    const ACHIEVEMENTS = {
-        first_click:     { icon: '🖱️',  title: 'Premier clic',          unlocked: false },
-        speed_demon:     { icon: '⚡',   title: '10 clics en 5 secondes', unlocked: false },
-        halfway:         { icon: '🔥',   title: 'Mi-chemin',              unlocked: false },
-        konami:          { icon: '🎮',   title: 'Code Konami',            unlocked: false },
-        patient:         { icon: '🧘',   title: 'Zen',                   unlocked: false },
-        auto_clicker:    { icon: '🤖',   title: 'Robot',                  unlocked: false },
-        malus_collector: { icon: '💀',   title: 'Collectionneur de malus', unlocked: false },
-        ten_k:           { icon: '🏆',   title: '10 000 clics',           unlocked: false },
+    static createChallenge(currentPhase) {
+        const eligible = this.PROMPTS.filter(p => p.phases.includes(currentPhase));
+        const list = eligible.length > 0 ? eligible : this.PROMPTS;
+        return list[Math.floor(Math.random() * list.length)];
+    }
+}
+
+class BaseMalusStrategy {
+    execute(context) {
+        throw new Error('execute() must be implemented');
+    }
+}
+
+class RewindCounterMalus extends BaseMalusStrategy {
+    execute(ctx) {
+        const step = ctx.step > 1 ? ctx.step : 1;
+        ctx.state.counter = Math.min(ctx.maxCounter, ctx.state.counter + step);
+        NotificationFactory.showToast('💥 Malus : retour en arrière sur le compteur !');
+    }
+}
+
+class DisableSpacebarMalus extends BaseMalusStrategy {
+    execute(ctx) {
+        ctx.state.spacebarDisabled = true;
+        NotificationFactory.showToast('⌨️ Malus : barre d\'espace désactivée (10s)');
+        setTimeout(() => { ctx.state.spacebarDisabled = false; }, 10000);
+    }
+}
+
+class InvertClicksMalus extends BaseMalusStrategy {
+    execute(ctx) {
+        ctx.state.clicksInverted = true;
+        document.body.classList.add('inverted-clicks');
+        NotificationFactory.showToast('🔄 Malus : clics inversés pendant 8s');
+        setTimeout(() => {
+            ctx.state.clicksInverted = false;
+            document.body.classList.remove('inverted-clicks');
+        }, 8000);
+    }
+}
+
+class HideCounterMalus extends BaseMalusStrategy {
+    execute(ctx) {
+        ctx.state.counterVisible = false;
+        NotificationFactory.showToast('👁️ Malus : compteur masqué (6s)');
+        setTimeout(() => {
+            ctx.state.counterVisible = true;
+            ctx.eventBus.emit(GameEvents.COUNTER_UPDATE, ctx.state);
+        }, 6000);
+    }
+}
+
+class AbsenceOverlayMalus extends BaseMalusStrategy {
+    execute() {
+        const overlay = document.getElementById('absence-overlay');
+        if (!overlay) return;
+        overlay.classList.remove('hidden');
+        const btn = document.getElementById('btn-dismiss-absence');
+        if (btn) btn.onclick = () => overlay.classList.add('hidden');
+    }
+}
+
+class SlowdownClicksMalus extends BaseMalusStrategy {
+    execute(ctx) {
+        ctx.state.slowdownActive = true;
+        NotificationFactory.showToast('🐢 Malus : clics ralentis (12s)');
+        setTimeout(() => { ctx.state.slowdownActive = false; }, 12000);
+    }
+}
+
+class MalusStrategyRegistry {
+    constructor() {
+        this.strategies = [
+            new RewindCounterMalus(),
+            new DisableSpacebarMalus(),
+            new InvertClicksMalus(),
+            new HideCounterMalus(),
+            new AbsenceOverlayMalus(),
+            new SlowdownClicksMalus(),
+        ];
+    }
+
+    applyRandom(context) {
+        const strategy = this.strategies[Math.floor(Math.random() * this.strategies.length)];
+        strategy.execute(context);
+    }
+
+    applyByIndex(index, context) {
+        const strategy = this.strategies[index] || this.strategies[0];
+        strategy.execute(context);
+    }
+}
+
+class BaseEndingStrategy {
+    getConfig() {
+        throw new Error('getConfig() must be implemented');
+    }
+}
+
+class ClassicEndingStrategy extends BaseEndingStrategy {
+    getConfig() {
+        return {
+            title: 'SYSTÈME DÉTRUIT',
+            emoji: '💥',
+            msg: 'Tu as réussi. L\'intranet .decodex est entièrement anéanti. La direction pédagogique va être ravie.'
+        };
+    }
+}
+
+class BadEndingStrategy extends BaseEndingStrategy {
+    getConfig() {
+        return {
+            title: 'BAD ENDING',
+            emoji: '☠️',
+            msg: 'Trop de malus cumulés. Le système de surveillance t\'a identifié. Ton dossier d\'assiduité est transféré en conseil de discipline.'
+        };
+    }
+}
+
+class PatientEndingStrategy extends BaseEndingStrategy {
+    getConfig() {
+        return {
+            title: 'PRENDRE SON TEMPS',
+            emoji: '🧘',
+            msg: 'Tu as contemplé le temps suspendu. La sagesse du code t\'a transcendé.'
+        };
+    }
+}
+
+class LegendEndingStrategy extends BaseEndingStrategy {
+    getConfig() {
+        return {
+            title: 'LÉGENDE DECODEX',
+            emoji: '🏆',
+            msg: 'Tous les exploits validés. Tu rentres dans les annales des .Decodeurs.'
+        };
+    }
+}
+
+class EndingStrategyFactory {
+    static getStrategy(type) {
+        switch (type) {
+            case 'bad':         return new BadEndingStrategy();
+            case 'patient':     return new PatientEndingStrategy();
+            case 'achievement': return new LegendEndingStrategy();
+            default:            return new ClassicEndingStrategy();
+        }
+    }
+}
+
+class GamePhaseStateMachine {
+    constructor(maxCounter) {
+        this.maxCounter = maxCounter;
+        this.currentPhase = 0;
+    }
+
+    calculatePhase(counter) {
+        const pct = (counter / this.maxCounter) * 100;
+        if (pct > 80) return 0;
+        if (pct > 50) return 1;
+        if (pct > 20) return 2;
+        return 3;
+    }
+
+    update(counter, onTransition) {
+        const next = this.calculatePhase(counter);
+        if (next !== this.currentPhase) {
+            const old = this.currentPhase;
+            this.currentPhase = next;
+            this.applyDomClasses(next);
+            if (onTransition) onTransition(next, old);
+        }
+        return this.currentPhase;
+    }
+
+    applyDomClasses(phase) {
+        document.body.classList.remove('phase-0', 'phase-1', 'phase-2', 'phase-3', 'phase-4');
+        document.body.classList.add('phase-' + phase);
+    }
+}
+
+class AchievementManager {
+    static DEFINITIONS = {
+        first_click:     { icon: '🖱️',  title: 'Premier clic' },
+        speed_demon:     { icon: '⚡',   title: '10 clics en 5 secondes' },
+        halfway:         { icon: '🔥',   title: 'Mi-chemin' },
+        konami:          { icon: '🎮',   title: 'Code Konami' },
+        patient:         { icon: '🧘',   title: 'Zen' },
+        auto_clicker:    { icon: '🤖',   title: 'Robot' },
+        malus_collector: { icon: '💀',   title: 'Collectionneur de malus' },
+        ten_k:           { icon: '🏆',   title: '10 000 clics' },
     };
 
-    const state = {
-        counter:             MAX_COUNTER,
-        totalClicks:         0,
-        totalMalus:          0,
-        phase:               0,
-        gameStartedAt:       null,
-        firstClickDone:      false,
-        spacebarDisabled:    false,
-        clicksInverted:      false,
-        counterVisible:      true,
-        slowdownActive:      false,
-        lastClickTime:       0,
-        recentClickTimes:    [],
-        autoClickerOn:       false,
-        autoClickInterval:   null,
-        saveTimer:           null,
-        keyboardModalOpen:   false,
-        keyboardPromptTimer: null,
-        keyboardNextIn:      null,
-        secretBtnShown:      false,
-        patientTimer:        null,
-        achievements:        { ...ACHIEVEMENTS },
-    };
+    constructor(eventBus) {
+        this.eventBus = eventBus;
+        this.unlocked = new Set();
+    }
 
-    function getUserName() {
+    init(savedAchievements = {}) {
+        Object.entries(savedAchievements).forEach(([key, val]) => {
+            if (val) this.unlocked.add(key);
+        });
+    }
+
+    isUnlocked(key) {
+        return this.unlocked.has(key);
+    }
+
+    unlock(key) {
+        if (this.unlocked.has(key)) return;
+        const def = AchievementManager.DEFINITIONS[key];
+        if (!def) return;
+
+        this.unlocked.add(key);
+        NotificationFactory.showAchievement(def);
+        this.eventBus.emit(GameEvents.ACHIEVEMENT, { key, definition: def });
+    }
+
+    serialize() {
+        const out = {};
+        Object.keys(AchievementManager.DEFINITIONS).forEach(k => {
+            out[k] = this.unlocked.has(k);
+        });
+        return out;
+    }
+}
+
+class GameEngine {
+    constructor() {
+        this.MAX_COUNTER = 999999;
+        this.SAVE_INTERVAL = 5000;
+        this.AUTO_SPEED = 1000;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        this.CLICK_STEP = parseInt(urlParams.get('step') || (urlParams.has('test') ? '10000' : '1'), 10);
+
+        this.eventBus = new EventBus();
+        this.phaseManager = new GamePhaseStateMachine(this.MAX_COUNTER);
+        this.malusRegistry = new MalusStrategyRegistry();
+        this.achievementManager = new AchievementManager(this.eventBus);
+
+        this.state = {
+            counter:             this.MAX_COUNTER,
+            totalClicks:         0,
+            totalMalus:          0,
+            phase:               0,
+            gameStartedAt:       null,
+            firstClickDone:      false,
+            spacebarDisabled:    false,
+            clicksInverted:      false,
+            counterVisible:      true,
+            slowdownActive:      false,
+            lastClickTime:       0,
+            recentClickTimes:    [],
+            autoClickerOn:       false,
+            autoClickInterval:   null,
+            saveTimer:           null,
+            keyboardModalOpen:   false,
+            keyboardPromptTimer: null,
+            keyboardNextIn:      null,
+            secretBtnShown:      false,
+            patientTimer:        null,
+        };
+
+        this.setupEventListeners();
+    }
+
+    setupEventListeners() {
+        this.eventBus.on(GameEvents.COUNTER_UPDATE, () => this.updateUiDisplays());
+        this.eventBus.on(GameEvents.PHASE_CHANGE, ({ next }) => {
+            if (next === 1) NotificationFactory.showToast('⚠️ Des anomalies apparaissent sur le portail…');
+            if (next === 2) NotificationFactory.showToast('🔴 Corruption détectée dans l\'interface .decodex !');
+            if (next === 3) NotificationFactory.showToast('💀 L\'interface est en train de s\'effondrer…');
+        });
+        this.eventBus.on(GameEvents.MALUS_APPLIED, () => {
+            this.updateMalusDisplay();
+            if (this.state.totalMalus >= 5) this.achievementManager.unlock('malus_collector');
+            if (this.state.totalMalus >= 20) this.triggerEnding('bad');
+        });
+    }
+
+    getUserName() {
         try {
             const raw = sessionStorage.getItem('decodex_user');
             if (raw) {
@@ -67,291 +399,88 @@ const GameState = (() => {
         return nameEl && nameEl.textContent.trim() ? nameEl.textContent.trim() : 'Étudiant .Decode';
     }
 
-    function formatNumber(n) {
+    formatNumber(n) {
         return Math.max(0, Math.floor(n)).toLocaleString('fr-FR');
     }
 
-    function getPhase(counter) {
-        const pct = (counter / MAX_COUNTER) * 100;
-        if (pct > 80) return 0;
-        if (pct > 50) return 1;
-        if (pct > 20) return 2;
-        return 3;
-    }
-
-    function showToast(msg, duration = 2800) {
-        let container = document.getElementById('toast-container');
-        if (!container) {
-            container = document.createElement('div');
-            container.id = 'toast-container';
-            document.body.appendChild(container);
-        }
-        const toast = document.createElement('div');
-        toast.className = 'toast';
-        toast.textContent = msg;
-        container.appendChild(toast);
-        setTimeout(() => toast.remove(), duration + 300);
-    }
-
-    function showAchievement(key) {
-        if (state.achievements[key] && state.achievements[key].unlocked) return;
-        if (state.achievements[key]) state.achievements[key].unlocked = true;
-        const ach = ACHIEVEMENTS[key];
-        if (!ach) return;
-        const el = document.createElement('div');
-        el.className = 'achievement-popup';
-        el.innerHTML = `
-            <span class="achieve-icon">${ach.icon}</span>
-            <div class="achieve-text">
-                <span class="achieve-label">Succès débloqué</span>
-                <span class="achieve-title">${ach.title}</span>
-            </div>
-        `;
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 4000);
-    }
-
-    function updateCounterDisplay() {
-        const hudEl = document.getElementById('counter-value');
+    updateUiDisplays() {
         const cardEl = document.getElementById('clicks-count');
-
-        if (!state.counterVisible) {
-            if (hudEl) hudEl.classList.add('invisible');
-            if (cardEl) cardEl.textContent = '???';
-        } else {
-            const formatted = formatNumber(state.counter);
-            if (hudEl) {
-                hudEl.classList.remove('invisible');
-                hudEl.textContent = formatted;
-            }
-            if (cardEl) {
-                cardEl.textContent = formatted;
-            }
-        }
-
-        const pct = (state.counter / MAX_COUNTER) * 100;
-        if (hudEl) {
-            if (pct <= 10 && state.counter > 0) {
-                hudEl.style.color = '#ef4444';
-            } else if (pct <= 20) {
-                hudEl.style.color = '#f59e0b';
-            } else {
-                hudEl.style.color = '#ffffff';
-            }
+        if (cardEl) {
+            cardEl.textContent = !this.state.counterVisible ? '???' : this.formatNumber(this.state.counter);
         }
     }
 
-    function applyPhaseClass(phase) {
-        document.body.classList.remove('phase-0', 'phase-1', 'phase-2', 'phase-3', 'phase-4');
-        document.body.classList.add('phase-' + phase);
-        state.phase = phase;
-    }
-
-    function updatePhase() {
-        const newPhase = getPhase(state.counter);
-        if (newPhase !== state.phase) {
-            applyPhaseClass(newPhase);
-            if (newPhase === 1) showToast('⚠️ Des anomalies apparaissent sur le portail…');
-            if (newPhase === 2) showToast('🔴 Corruption détectée dans l\'interface .decodex !');
-            if (newPhase === 3) showToast('💀 L\'interface est en train de s\'effondrer…');
-        }
-    }
-
-    function updateMalusDisplay() {
+    updateMalusDisplay() {
         const el = document.getElementById('malus-display');
         if (el) {
-            const displayVal = -(state.totalMalus * 0.5).toFixed(1).replace('.', ',');
-            el.textContent = displayVal;
-            el.className = 'stat-value text-danger';
+            const val = -(this.state.totalMalus * 0.5).toFixed(1).replace('.', ',');
+            el.textContent = val;
             el.style.color = '#ef4444';
         }
     }
 
-    function showAbsenceOverlay() {
-        const overlay = document.getElementById('absence-overlay');
-        if (!overlay) return;
-        overlay.classList.remove('hidden');
-        const btn = document.getElementById('btn-dismiss-absence');
-        if (btn) {
-            btn.onclick = () => overlay.classList.add('hidden');
-        }
-    }
-
-    function applyMalus(type) {
-        state.totalMalus++;
+    applyMalus(type) {
+        this.state.totalMalus++;
         document.body.classList.add('malus-flash');
         setTimeout(() => document.body.classList.remove('malus-flash'), 500);
 
-        if (state.totalMalus >= 20) {
-            checkBadEnding();
-            return;
-        }
-
-        const roll = type !== undefined ? type : Math.floor(Math.random() * 6);
-        switch (roll) {
-            case 0:
-                state.counter = Math.min(MAX_COUNTER, state.counter + (CLICK_STEP > 1 ? CLICK_STEP : 1));
-                updateCounterDisplay();
-                showToast('💥 Malus : retour en arrière sur le compteur !');
-                break;
-            case 1:
-                state.spacebarDisabled = true;
-                showToast('⌨️ Malus : barre d\'espace désactivée (10s)');
-                setTimeout(() => { state.spacebarDisabled = false; }, 10000);
-                break;
-            case 2:
-                state.clicksInverted = true;
-                document.body.classList.add('inverted-clicks');
-                showToast('🔄 Malus : clics inversés pendant 8s');
-                setTimeout(() => {
-                    state.clicksInverted = false;
-                    document.body.classList.remove('inverted-clicks');
-                }, 8000);
-                break;
-            case 3:
-                state.counterVisible = false;
-                updateCounterDisplay();
-                showToast('👁️ Malus : compteur masqué (6s)');
-                setTimeout(() => { state.counterVisible = true; updateCounterDisplay(); }, 6000);
-                break;
-            case 4:
-                showAbsenceOverlay();
-                break;
-            case 5:
-                state.slowdownActive = true;
-                showToast('🐢 Malus : clics ralentis (12s)');
-                setTimeout(() => { state.slowdownActive = false; }, 12000);
-                break;
-        }
-
-        if (state.achievements['malus_collector'] && state.totalMalus >= 5 && !state.achievements['malus_collector'].unlocked) {
-            showAchievement('malus_collector');
-        }
-
-        updateMalusDisplay();
-    }
-
-    function scheduleKeyboardPrompt() {
-        if (state.keyboardModalOpen) return;
-        const delay = 22000 + Math.random() * 28000;
-        state.keyboardNextIn = setTimeout(showKeyboardPrompt, delay);
-    }
-
-    function getKeyboardPrompt() {
-        const phase = getPhase(state.counter);
-        const applicable = KEYBOARD_PROMPTS.filter(p => p.phase.includes(phase));
-        if (applicable.length === 0) return KEYBOARD_PROMPTS[0];
-        return applicable[Math.floor(Math.random() * applicable.length)];
-    }
-
-    function showKeyboardPrompt() {
-        if (state.counter <= 0) return;
-        state.keyboardModalOpen = true;
-        const prompt = getKeyboardPrompt();
-        const modal = document.getElementById('keyboard-modal');
-        const targetEl = document.getElementById('modal-target-text');
-        const inputEl = document.getElementById('keyboard-input');
-        const timerFill = document.getElementById('modal-timer-fill');
-        const errorEl = document.getElementById('modal-error');
-
-        if (!modal || !targetEl || !inputEl || !timerFill) return;
-
-        targetEl.textContent = prompt.text;
-        inputEl.value = '';
-        if (errorEl) errorEl.classList.add('hidden');
-        timerFill.style.width = '100%';
-        modal.classList.remove('hidden');
-        inputEl.focus();
-
-        const duration = 20000;
-        const start = Date.now();
-        let timerInterval = setInterval(() => {
-            const elapsed = Date.now() - start;
-            const pct = Math.max(0, 100 - (elapsed / duration) * 100);
-            timerFill.style.width = pct + '%';
-            if (elapsed >= duration) {
-                clearInterval(timerInterval);
-                onKeyboardFail(prompt);
-            }
-        }, 100);
-
-        state.keyboardPromptTimer = timerInterval;
-
-        inputEl.onkeydown = (e) => {
-            if (e.key === 'Enter') {
-                const typed = inputEl.value.trim().toLowerCase();
-                const target = prompt.text.toLowerCase();
-                if (typed === target) {
-                    clearInterval(timerInterval);
-                    onKeyboardSuccess();
-                } else {
-                    inputEl.classList.add('error');
-                    setTimeout(() => inputEl.classList.remove('error'), 400);
-                }
-            }
+        const ctx = {
+            state: this.state,
+            maxCounter: this.MAX_COUNTER,
+            step: this.CLICK_STEP,
+            eventBus: this.eventBus
         };
+
+        if (type !== undefined) {
+            this.malusRegistry.applyByIndex(type, ctx);
+        } else {
+            this.malusRegistry.applyRandom(ctx);
+        }
+
+        this.eventBus.emit(GameEvents.MALUS_APPLIED, { totalMalus: this.state.totalMalus });
+        this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
     }
 
-    function onKeyboardSuccess() {
-        const modal = document.getElementById('keyboard-modal');
-        if (modal) modal.classList.add('hidden');
-        state.keyboardModalOpen = false;
-        showToast('✅ Validation acceptée. Le système reprend.');
-        scheduleKeyboardPrompt();
-    }
-
-    function onKeyboardFail(prompt) {
-        const modal = document.getElementById('keyboard-modal');
-        const errorEl = document.getElementById('modal-error');
-        if (errorEl) errorEl.classList.remove('hidden');
-        setTimeout(() => {
-            if (modal) modal.classList.add('hidden');
-            state.keyboardModalOpen = false;
-            applyMalus(0);
-            scheduleKeyboardPrompt();
-        }, 1500);
-    }
-
-    function doClick(e) {
-        if (state.keyboardModalOpen) return;
-        if (state.counter <= 0) return;
+    doClick(e) {
+        if (this.state.keyboardModalOpen || this.state.counter <= 0) return;
 
         const now = Date.now();
-        if (now - state.lastClickTime < 130) return;
-        if (state.slowdownActive && now - state.lastClickTime < 750) return;
+        if (now - this.state.lastClickTime < 130) return;
+        if (this.state.slowdownActive && now - this.state.lastClickTime < 750) return;
 
-        if (!state.firstClickDone) {
-            onFirstClick();
+        if (!this.state.firstClickDone) {
+            this.onFirstClick();
         }
 
-        state.lastClickTime = now;
-        state.recentClickTimes.push(now);
-        state.recentClickTimes = state.recentClickTimes.filter(t => now - t < 5000);
+        this.state.lastClickTime = now;
+        this.state.recentClickTimes.push(now);
+        this.state.recentClickTimes = this.state.recentClickTimes.filter(t => now - t < 5000);
 
-        const step = (e && e.shiftKey) ? 10000 : CLICK_STEP;
-        if (state.clicksInverted) {
-            state.counter = Math.min(MAX_COUNTER, state.counter + step);
+        const step = (e && e.shiftKey) ? 10000 : this.CLICK_STEP;
+        if (this.state.clicksInverted) {
+            this.state.counter = Math.min(this.MAX_COUNTER, this.state.counter + step);
         } else {
-            state.counter = Math.max(0, state.counter - step);
+            this.state.counter = Math.max(0, this.state.counter - step);
         }
 
-        state.totalClicks += step;
-        updateCounterDisplay();
-        updatePhase();
-        checkAchievements();
-        checkPatientEnding();
+        this.state.totalClicks += step;
+        this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
 
-        if (state.counter <= 0) {
-            triggerEnding('classic');
+        this.state.phase = this.phaseManager.update(this.state.counter, (next, old) => {
+            this.eventBus.emit(GameEvents.PHASE_CHANGE, { next, old });
+        });
+
+        this.checkDynamicAchievements();
+        this.checkPatientEnding();
+
+        if (this.state.counter <= 0) {
+            this.triggerEnding('classic');
         }
     }
 
-    function onFirstClick() {
-        state.firstClickDone = true;
-        state.gameStartedAt = Date.now();
-
-        const hud = document.getElementById('counter-display');
-        if (hud) hud.classList.remove('hidden');
+    onFirstClick() {
+        this.state.firstClickDone = true;
+        this.state.gameStartedAt = Date.now();
 
         const logoutBtn = document.getElementById('logout-btn');
         const userInfo = document.querySelector('.user-info');
@@ -366,87 +495,136 @@ const GameState = (() => {
             userInfo.style.opacity = '0.4';
         }
 
-        showToast('💥 Oh… tu as cassé un truc.');
-        scheduleKeyboardPrompt();
-        showAchievement('first_click');
-        startSaveLoop();
+        NotificationFactory.showToast('💥 Oh… tu as cassé un truc.');
+        this.achievementManager.unlock('first_click');
+        this.scheduleChallengePrompt();
+        this.startSaveLoop();
     }
 
-    function checkAchievements() {
-        if (state.recentClickTimes.length >= 10 && !state.achievements['speed_demon'].unlocked) {
-            const tenClicksInWindow = state.recentClickTimes.length >= 10 &&
-                (state.recentClickTimes[state.recentClickTimes.length - 1] -
-                 state.recentClickTimes[state.recentClickTimes.length - 10] < 5000);
-            if (tenClicksInWindow) showAchievement('speed_demon');
+    checkDynamicAchievements() {
+        if (this.state.recentClickTimes.length >= 10 && !this.achievementManager.isUnlocked('speed_demon')) {
+            const ten = this.state.recentClickTimes;
+            if (ten[ten.length - 1] - ten[ten.length - 10] < 5000) {
+                this.achievementManager.unlock('speed_demon');
+            }
         }
 
-        const pct = (state.counter / MAX_COUNTER) * 100;
-        if (pct <= 50 && !state.achievements['halfway'].unlocked) {
-            showAchievement('halfway');
+        if ((this.state.counter / this.MAX_COUNTER) * 100 <= 50) {
+            this.achievementManager.unlock('halfway');
         }
 
-        if (state.totalClicks >= 10000 && !state.achievements['ten_k'].unlocked) {
-            showAchievement('ten_k');
+        if (this.state.totalClicks >= 10000) {
+            this.achievementManager.unlock('ten_k');
         }
 
-        if (state.autoClickerOn && !state.achievements['auto_clicker'].unlocked) {
-            showAchievement('auto_clicker');
-        }
-
-        const allDone = Object.keys(state.achievements).filter(k => k !== 'patient').every(k => state.achievements[k].unlocked);
-        if (allDone && !state.achievements['patient'].unlocked) {
-            showAchievement('ten_k');
+        if (this.state.autoClickerOn) {
+            this.achievementManager.unlock('auto_clicker');
         }
     }
 
-    function checkPatientEnding() {
-        if (state.counter > 10 || state.counter <= 0) {
-            if (state.patientTimer) { clearTimeout(state.patientTimer); state.patientTimer = null; }
-            removeSecretBtn();
+    checkPatientEnding() {
+        if (this.state.counter > 10 || this.state.counter <= 0) {
+            if (this.state.patientTimer) {
+                clearTimeout(this.state.patientTimer);
+                this.state.patientTimer = null;
+            }
+            const btn = document.getElementById('secret-btn');
+            if (btn) btn.remove();
+            this.state.secretBtnShown = false;
             return;
         }
-        if (!state.secretBtnShown) {
-            state.patientTimer = setTimeout(() => {
-                showSecretBtn();
-                showAchievement('patient');
+
+        if (!this.state.secretBtnShown) {
+            this.state.patientTimer = setTimeout(() => {
+                this.state.secretBtnShown = true;
+                const btn = document.createElement('button');
+                btn.id = 'secret-btn';
+                btn.className = 'secret-btn';
+                btn.textContent = '🌟 Attendre encore…';
+                btn.onclick = () => this.triggerEnding('patient');
+                document.body.appendChild(btn);
+                this.achievementManager.unlock('patient');
             }, 30000);
         }
     }
 
-    function showSecretBtn() {
-        if (state.secretBtnShown) return;
-        state.secretBtnShown = true;
-        const btn = document.createElement('button');
-        btn.id = 'secret-btn';
-        btn.className = 'secret-btn';
-        btn.textContent = '🌟 Attendre encore…';
-        btn.onclick = () => triggerEnding('patient');
-        document.body.appendChild(btn);
+    scheduleChallengePrompt() {
+        if (this.state.keyboardModalOpen) return;
+        const delay = 22000 + Math.random() * 28000;
+        this.state.keyboardNextIn = setTimeout(() => this.showChallengePrompt(), delay);
     }
 
-    function removeSecretBtn() {
-        const btn = document.getElementById('secret-btn');
-        if (btn) btn.remove();
-        state.secretBtnShown = false;
+    showChallengePrompt() {
+        if (this.state.counter <= 0) return;
+        this.state.keyboardModalOpen = true;
+
+        const challenge = ChallengeFactory.createChallenge(this.state.phase);
+        const modal = document.getElementById('keyboard-modal');
+        const targetEl = document.getElementById('modal-target-text');
+        const inputEl = document.getElementById('keyboard-input');
+        const timerFill = document.getElementById('modal-timer-fill');
+        const errorEl = document.getElementById('modal-error');
+
+        if (!modal || !targetEl || !inputEl || !timerFill) return;
+
+        targetEl.textContent = challenge.text;
+        inputEl.value = '';
+        if (errorEl) errorEl.classList.add('hidden');
+        timerFill.style.width = '100%';
+        modal.classList.remove('hidden');
+        inputEl.focus();
+
+        const duration = 20000;
+        const start = Date.now();
+        const timerInterval = setInterval(() => {
+            const elapsed = Date.now() - start;
+            const pct = Math.max(0, 100 - (elapsed / duration) * 100);
+            timerFill.style.width = pct + '%';
+            if (elapsed >= duration) {
+                clearInterval(timerInterval);
+                this.onChallengeFail(modal, errorEl);
+            }
+        }, 100);
+
+        inputEl.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+                if (inputEl.value.trim().toLowerCase() === challenge.text.toLowerCase()) {
+                    clearInterval(timerInterval);
+                    modal.classList.add('hidden');
+                    this.state.keyboardModalOpen = false;
+                    NotificationFactory.showToast('✅ Validation acceptée. Le système reprend.');
+                    this.scheduleChallengePrompt();
+                } else {
+                    inputEl.classList.add('error');
+                    setTimeout(() => inputEl.classList.remove('error'), 400);
+                }
+            }
+        };
     }
 
-    function checkBadEnding() {
-        if (state.totalMalus >= 20) triggerEnding('bad');
+    onChallengeFail(modal, errorEl) {
+        if (errorEl) errorEl.classList.remove('hidden');
+        setTimeout(() => {
+            if (modal) modal.classList.add('hidden');
+            this.state.keyboardModalOpen = false;
+            this.applyMalus(0);
+            this.scheduleChallengePrompt();
+        }, 1500);
     }
 
-    function triggerEnding(type) {
-        if (state.keyboardNextIn) clearTimeout(state.keyboardNextIn);
-        if (state.autoClickInterval) clearInterval(state.autoClickInterval);
-        if (state.saveTimer) clearInterval(state.saveTimer);
+    triggerEnding(type) {
+        if (this.state.keyboardNextIn) clearTimeout(this.state.keyboardNextIn);
+        if (this.state.autoClickInterval) clearInterval(this.state.autoClickInterval);
+        if (this.state.saveTimer) clearInterval(this.state.saveTimer);
 
-        const elapsed = state.gameStartedAt ? Math.floor((Date.now() - state.gameStartedAt) / 1000) : 0;
-        const composite = Math.round((elapsed * 0.4) + (state.totalClicks * 0.3) + (state.totalMalus * 100));
+        const elapsed = this.state.gameStartedAt ? Math.floor((Date.now() - this.state.gameStartedAt) / 1000) : 0;
+        const composite = Math.round((elapsed * 0.4) + (this.state.totalClicks * 0.3) + (this.state.totalMalus * 100));
 
         const scoreEntry = {
-            username:        getUserName(),
+            username:        this.getUserName(),
             time_seconds:    elapsed,
-            total_clicks:    state.totalClicks,
-            total_malus:     state.totalMalus,
+            total_clicks:    this.state.totalClicks,
+            total_malus:     this.state.totalMalus,
             composite_score: composite,
             ending_type:     type,
             achieved_at:     new Date().toISOString().split('T')[0]
@@ -464,46 +642,24 @@ const GameState = (() => {
             }).catch(() => {});
         } catch (e) {}
 
+        const strategy = EndingStrategyFactory.getStrategy(type);
+        const config = strategy.getConfig();
+
         const screen = document.getElementById('ending-screen');
         const content = document.getElementById('ending-content');
         if (!screen || !content) return;
 
-        const endings = {
-            classic: {
-                title: 'SYSTÈME DÉTRUIT',
-                emoji: '💥',
-                msg: 'Tu as réussi. L\'intranet .decodex est entièrement anéanti. La direction pédagogique va être ravie.',
-            },
-            bad: {
-                title: 'BAD ENDING',
-                emoji: '☠️',
-                msg: 'Trop de malus cumulés. Le système de surveillance t\'a identifié. Ton dossier d\'assiduité est transféré en conseil de discipline.',
-            },
-            patient: {
-                title: 'PRENDRE SON TEMPS',
-                emoji: '🧘',
-                msg: 'Tu as contemplé le temps suspendu. La sagesse du code t\'a transcendé.',
-            },
-            achievement: {
-                title: 'LÉGENDE DECODEX',
-                emoji: '🏆',
-                msg: 'Tous les exploits validés. Tu rentres dans les annales des .Decodeurs.',
-            },
-        };
-
-        const e = endings[type] || endings.classic;
         const mins = Math.floor(elapsed / 60);
         const secs = elapsed % 60;
-        const timeStr = `${mins}m ${secs}s`;
 
         content.innerHTML = `
-            <div style="font-size:72px;margin-bottom:14px;">${e.emoji}</div>
-            <h1>${e.title}</h1>
-            <p>${e.msg}</p>
+            <div style="font-size:72px;margin-bottom:14px;">${config.emoji}</div>
+            <h1>${config.title}</h1>
+            <p>${config.msg}</p>
             <div class="ending-stats">
-                <div class="ending-stat"><div class="stat-n">${formatNumber(state.totalClicks)}</div><div class="stat-l">Clics</div></div>
-                <div class="ending-stat"><div class="stat-n">${timeStr}</div><div class="stat-l">Temps</div></div>
-                <div class="ending-stat"><div class="stat-n">${state.totalMalus}</div><div class="stat-l">Malus</div></div>
+                <div class="ending-stat"><div class="stat-n">${this.formatNumber(this.state.totalClicks)}</div><div class="stat-l">Clics</div></div>
+                <div class="ending-stat"><div class="stat-n">${mins}m ${secs}s</div><div class="stat-l">Temps</div></div>
+                <div class="ending-stat"><div class="stat-n">${this.state.totalMalus}</div><div class="stat-l">Malus</div></div>
                 <div class="ending-stat"><div class="stat-n">${composite.toLocaleString('fr-FR')}</div><div class="stat-l">Score</div></div>
             </div>
             <button class="modal-btn" onclick="location.reload()">Recommencer la partie</button>
@@ -511,130 +667,91 @@ const GameState = (() => {
         screen.classList.remove('hidden');
     }
 
-    function saveProgress() {
-        const payload = {
-            counter:      state.counter,
-            totalClicks:  state.totalClicks,
-            totalMalus:   state.totalMalus,
-            achievements: Object.fromEntries(
-                Object.entries(state.achievements).map(([k, v]) => [k, v.unlocked])
-            )
-        };
-        try {
-            localStorage.setItem('decodex_game_progress', JSON.stringify(payload));
-            fetch('/api/save_progress.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            }).catch(() => {});
-        } catch (e) {}
+    startSaveLoop() {
+        if (this.state.saveTimer) return;
+        this.state.saveTimer = setInterval(() => {
+            StorageManager.save({
+                counter:      this.state.counter,
+                totalClicks:  this.state.totalClicks,
+                totalMalus:   this.state.totalMalus,
+                achievements: this.achievementManager.serialize()
+            });
+        }, this.SAVE_INTERVAL);
     }
 
-    function loadProgress() {
-        try {
-            const raw = localStorage.getItem('decodex_game_progress');
-            if (raw) {
-                const data = JSON.parse(raw);
-                if (data && typeof data.counter === 'number') {
-                    state.counter     = data.counter;
-                    state.totalClicks = data.totalClicks || 0;
-                    state.totalMalus  = data.totalMalus || 0;
-                    if (data.achievements) {
-                        Object.keys(data.achievements).forEach(k => {
-                            if (state.achievements[k]) state.achievements[k].unlocked = !!data.achievements[k];
-                        });
-                    }
-                }
-            }
-        } catch (e) {}
-
-        updateCounterDisplay();
-        updateMalusDisplay();
-
-        if (state.counter < MAX_COUNTER) {
-            state.firstClickDone = true;
-            const hud = document.getElementById('counter-display');
-            if (hud) hud.classList.remove('hidden');
-            const phase = getPhase(state.counter);
-            applyPhaseClass(phase);
-            scheduleKeyboardPrompt();
-            startSaveLoop();
+    loadProgress() {
+        const data = StorageManager.load();
+        if (data && typeof data.counter === 'number') {
+            this.state.counter     = data.counter;
+            this.state.totalClicks = data.totalClicks || 0;
+            this.state.totalMalus  = data.totalMalus || 0;
+            this.achievementManager.init(data.achievements || {});
         }
 
-        if (state.counter <= 0) {
-            triggerEnding('classic');
+        this.updateUiDisplays();
+        this.updateMalusDisplay();
+
+        if (this.state.counter < this.MAX_COUNTER) {
+            this.state.firstClickDone = true;
+            this.state.phase = this.phaseManager.calculatePhase(this.state.counter);
+            this.phaseManager.applyDomClasses(this.state.phase);
+            this.scheduleChallengePrompt();
+            this.startSaveLoop();
+        }
+
+        if (this.state.counter <= 0) {
+            this.triggerEnding('classic');
         }
     }
 
-    function startSaveLoop() {
-        if (state.saveTimer) return;
-        state.saveTimer = setInterval(saveProgress, SAVE_INTERVAL);
-    }
-
-    function initKonami() {
+    initKonami() {
         const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
         let seq = [];
         document.addEventListener('keydown', (e) => {
             seq.push(e.key);
             if (seq.length > KONAMI.length) seq.shift();
             if (seq.join(',') === KONAMI.join(',')) {
-                triggerKonami();
+                this.achievementManager.unlock('konami');
+                NotificationFactory.showToast('🎮 Code Konami ! Auto-clicker turbo pendant 10 secondes !');
+                document.body.classList.add('autoclick-active');
+                let ticks = 0;
+                const interval = setInterval(() => {
+                    if (ticks >= 10) {
+                        clearInterval(interval);
+                        document.body.classList.remove('autoclick-active');
+                        return;
+                    }
+                    this.doClick();
+                    ticks++;
+                }, 1000);
             }
         });
     }
 
-    function triggerKonami() {
-        showAchievement('konami');
-        showToast('🎮 Code Konami ! Auto-clicker turbo pendant 10 secondes !');
-        const hud = document.getElementById('counter-display');
-        if (hud) hud.classList.add('konami-active');
-        document.body.classList.add('autoclick-active');
-
-        let ticks = 0;
-        const konamiInterval = setInterval(() => {
-            if (ticks >= 10) {
-                clearInterval(konamiInterval);
-                if (hud) hud.classList.remove('konami-active');
-                document.body.classList.remove('autoclick-active');
-                return;
-            }
-            doClick();
-            ticks++;
-        }, 1000);
-    }
-
-    function initAutoClicker() {
+    initAutoClicker() {
         document.addEventListener('keydown', (e) => {
             if (e.key === 'F2') {
-                if (state.autoClickerOn) {
-                    clearInterval(state.autoClickInterval);
-                    state.autoClickerOn = false;
+                if (this.state.autoClickerOn) {
+                    clearInterval(this.state.autoClickInterval);
+                    this.state.autoClickerOn = false;
                     document.body.classList.remove('autoclick-active');
-                    showToast('🤖 Auto-clicker désactivé');
+                    NotificationFactory.showToast('🤖 Auto-clicker désactivé');
                 } else {
-                    state.autoClickerOn = true;
+                    this.state.autoClickerOn = true;
                     document.body.classList.add('autoclick-active');
-                    showToast('🤖 Auto-clicker activé (F2 pour désactiver)');
-                    showAchievement('auto_clicker');
-                    state.autoClickInterval = setInterval(() => {
-                        if (!state.keyboardModalOpen) doClick();
-                    }, AUTO_SPEED);
+                    NotificationFactory.showToast('🤖 Auto-clicker activé (F2 pour désactiver)');
+                    this.achievementManager.unlock('auto_clicker');
+                    this.state.autoClickInterval = setInterval(() => {
+                        if (!this.state.keyboardModalOpen) this.doClick();
+                    }, this.AUTO_SPEED);
                 }
             }
         });
     }
 
-    function initInputHandlers() {
+    initInputHandlers() {
         let isPointerPressed = false;
         let isKeyPressed = false;
-
-        const hud = document.getElementById('counter-display');
-        if (hud) {
-            hud.addEventListener('click', (e) => {
-                e.stopPropagation();
-                doClick(e);
-            });
-        }
 
         window.addEventListener('pointerdown', (e) => {
             if (e.target.closest('#keyboard-modal') ||
@@ -648,7 +765,7 @@ const GameState = (() => {
             }
             if (isPointerPressed) return;
             isPointerPressed = true;
-            doClick(e);
+            this.doClick(e);
         }, true);
 
         window.addEventListener('pointerup', () => { isPointerPressed = false; }, true);
@@ -661,10 +778,10 @@ const GameState = (() => {
                 if (tag !== 'input' && tag !== 'textarea') {
                     e.preventDefault();
                 }
-                if (state.spacebarDisabled) return;
+                if (this.state.spacebarDisabled) return;
                 if (e.repeat || isKeyPressed) return;
                 isKeyPressed = true;
-                doClick(e);
+                this.doClick(e);
             }
         }, true);
 
@@ -675,14 +792,24 @@ const GameState = (() => {
         }, true);
     }
 
-    function init() {
-        loadProgress();
-        initInputHandlers();
-        initKonami();
-        initAutoClicker();
+    init() {
+        this.loadProgress();
+        this.initInputHandlers();
+        this.initKonami();
+        this.initAutoClicker();
     }
+}
 
-    return { init, doClick, getUserName, state };
-})();
+const engineInstance = new GameEngine();
+
+const GameState = {
+    init:        () => engineInstance.init(),
+    doClick:     (e) => engineInstance.doClick(e),
+    getUserName: () => engineInstance.getUserName(),
+    state:       engineInstance.state,
+    eventBus:    engineInstance.eventBus
+};
+
+window.GameState = GameState;
 
 document.addEventListener('DOMContentLoaded', () => GameState.init());
