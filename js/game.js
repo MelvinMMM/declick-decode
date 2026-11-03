@@ -208,9 +208,19 @@ class BaseEndingStrategy {
 class ClassicEndingStrategy extends BaseEndingStrategy {
     getConfig() {
         return {
-            title: 'SYSTÈME DÉTRUIT',
+            title: '🏆 VICTOIRE ! SYSTÈME ANÉANTI 💥',
             emoji: '💥',
-            msg: 'Tu as réussi. L\'intranet .decodex est entièrement anéanti. La direction pédagogique va être ravie.'
+            msg: 'Félicitations, vous avez réussi ! L\'intranet .decodex est entièrement anéanti jusqu\'au dernier clic. La direction pédagogique est sous le choc, vous avez triomphé !'
+        };
+    }
+}
+
+class SecondEndingStrategy extends BaseEndingStrategy {
+    getConfig() {
+        return {
+            title: '🏆 VICTOIRE ! 2ÈME FIN DÉBLOQUÉE 🌀',
+            emoji: '🌀',
+            msg: 'Bravo, vous avez fini le jeu ! 🎉 Vous avez découvert la brèche dimensionnelle secrète dans les 10 derniers clics et débloqué la Deuxième Fin du portail .decodex.<br><br>Ce portail dimensionnel mènera très prochainement vers une toute nouvelle expérience de jeu secrète ! Votre exploit est gravé dans l\'histoire de .Decode.'
         };
     }
 }
@@ -248,6 +258,8 @@ class LegendEndingStrategy extends BaseEndingStrategy {
 class EndingStrategyFactory {
     static getStrategy(type) {
         switch (type) {
+            case 'second_ending':
+            case 'portal':      return new SecondEndingStrategy();
             case 'bad':         return new BadEndingStrategy();
             case 'patient':     return new PatientEndingStrategy();
             case 'achievement': return new LegendEndingStrategy();
@@ -297,6 +309,7 @@ class AchievementManager {
         auto_clicker:    { icon: '🤖',   title: 'Robot' },
         malus_collector: { icon: '💀',   title: 'Collectionneur de malus' },
         ten_k:           { icon: '🏆',   title: '10 000 clics' },
+        second_ending:   { icon: '🌀',   title: 'Brèche Dimensionnelle (2ème Fin)' },
     };
 
     constructor(eventBus) {
@@ -477,6 +490,7 @@ class GameEngine {
 
         this.checkDynamicAchievements();
         this.checkPatientEnding();
+        this.checkSecondEndingTrigger();
 
         if (this.state.counter <= 0) {
             this.triggerEnding('classic');
@@ -553,6 +567,42 @@ class GameEngine {
         }
     }
 
+    checkSecondEndingTrigger() {
+        // Apparaît uniquement dans les 10 derniers clics (entre 1 et 10 clics restants)
+        if (this.state.counter <= 10 && this.state.counter > 0) {
+            this.showPortalButton();
+        } else {
+            this.removePortalButton();
+        }
+    }
+
+    showPortalButton() {
+        if (document.getElementById('portal-btn')) return;
+
+        const btn = document.createElement('button');
+        btn.id = 'portal-btn';
+        btn.className = 'portal-dimension-btn';
+        btn.setAttribute('type', 'button');
+        btn.innerHTML = `
+            <div class="portal-spinner">🌀</div>
+            <div class="portal-btn-content">
+                <span class="portal-btn-title">PORTAIL SECRET ACTIVÉ !</span>
+                <span class="portal-btn-sub">Cliquez pour débloquer la 2ème Fin secrète 🌌</span>
+            </div>
+        `;
+        btn.onclick = (e) => {
+            e.stopPropagation();
+            this.achievementManager.unlock('second_ending');
+            this.triggerEnding('second_ending');
+        };
+        document.body.appendChild(btn);
+    }
+
+    removePortalButton() {
+        const btn = document.getElementById('portal-btn');
+        if (btn) btn.remove();
+    }
+
     scheduleChallengePrompt() {
         if (this.state.keyboardModalOpen) return;
         const delay = 22000 + Math.random() * 28000;
@@ -621,6 +671,15 @@ class GameEngine {
         if (this.state.keyboardNextIn) clearTimeout(this.state.keyboardNextIn);
         if (this.state.autoClickInterval) clearInterval(this.state.autoClickInterval);
         if (this.state.saveTimer) clearInterval(this.state.saveTimer);
+        if (this.state.patientTimer) clearTimeout(this.state.patientTimer);
+
+        this.removePortalButton();
+        const secretBtn = document.getElementById('secret-btn');
+        if (secretBtn) secretBtn.remove();
+
+        // Forcer le style d'interface détruite (phase-4)
+        document.body.classList.remove('phase-0', 'phase-1', 'phase-2', 'phase-3');
+        document.body.classList.add('phase-4');
 
         const elapsed = this.state.gameStartedAt ? Math.floor((Date.now() - this.state.gameStartedAt) / 1000) : 0;
         const composite = Math.round((elapsed * 0.4) + (this.state.totalClicks * 0.3) + (this.state.totalMalus * 100));
@@ -658,18 +717,72 @@ class GameEngine {
         const secs = elapsed % 60;
 
         content.innerHTML = `
-            <div style="font-size:72px;margin-bottom:14px;">${config.emoji}</div>
-            <h1>${config.title}</h1>
-            <p>${config.msg}</p>
+            <div class="ending-badge-top">🏆 PARTIE TERMINÉE &bull; VICTOIRE</div>
+            <div class="ending-emoji" style="font-size:72px;margin-bottom:14px;">${config.emoji}</div>
+            <h1 class="ending-title">${config.title}</h1>
+            <p class="ending-desc">${config.msg}</p>
             <div class="ending-stats">
                 <div class="ending-stat"><div class="stat-n">${this.formatNumber(this.state.totalClicks)}</div><div class="stat-l">Clics</div></div>
                 <div class="ending-stat"><div class="stat-n">${mins}m ${secs}s</div><div class="stat-l">Temps</div></div>
                 <div class="ending-stat"><div class="stat-n">${this.state.totalMalus}</div><div class="stat-l">Malus</div></div>
                 <div class="ending-stat"><div class="stat-n">${composite.toLocaleString('fr-FR')}</div><div class="stat-l">Score</div></div>
             </div>
-            <button class="modal-btn" onclick="location.reload()">Recommencer la partie</button>
+            <div class="ending-actions-row">
+                <button class="modal-btn btn-view-ruins" onclick="GameState.viewRuins()" title="Fermer l'overlay pour admirer le site complètement détruit">
+                    👁️ Contempler l'interface détruite
+                </button>
+                <button class="modal-btn btn-restart-game" onclick="GameState.restartGame()" title="Réinitialiser le compteur à 999 999 et recommencer une nouvelle partie">
+                    🔄 Recommencer la partie
+                </button>
+            </div>
         `;
         screen.classList.remove('hidden');
+    }
+
+    viewRuins() {
+        const screen = document.getElementById('ending-screen');
+        if (screen) screen.classList.add('hidden');
+        NotificationFactory.showToast('👁️ Mode contemplation actif : admirez les ruines de l\'interface !', 3500);
+
+        let floating = document.getElementById('floating-ending-controls');
+        if (!floating) {
+            floating = document.createElement('div');
+            floating.id = 'floating-ending-controls';
+            floating.className = 'floating-ending-controls';
+            floating.innerHTML = `
+                <button class="floating-btn floating-btn-reopen" onclick="GameState.reopenEnding()" title="Revoir l'écran de victoire">
+                    🏆 Revoir l'écran de victoire
+                </button>
+                <button class="floating-btn floating-btn-restart" onclick="GameState.restartGame()" title="Réinitialiser et recommencer la partie">
+                    🔄 Recommencer la partie
+                </button>
+            `;
+            document.body.appendChild(floating);
+        }
+        floating.style.display = 'flex';
+    }
+
+    reopenEnding() {
+        const screen = document.getElementById('ending-screen');
+        if (screen) screen.classList.remove('hidden');
+    }
+
+    restartGame() {
+        try {
+            const saved = StorageManager.load() || {};
+            const resetData = {
+                counter:      this.MAX_COUNTER,
+                totalClicks:  0,
+                totalMalus:   0,
+                achievements: saved.achievements || {}
+            };
+            StorageManager.save(resetData);
+            localStorage.removeItem('decodex_remaining_clicks');
+            sessionStorage.removeItem('decodex_ending_shown');
+        } catch (e) {
+            console.error('Erreur lors du restart:', e);
+        }
+        window.location.reload();
     }
 
     startSaveLoop() {
@@ -703,6 +816,9 @@ class GameEngine {
             this.scheduleChallengePrompt();
             this.startSaveLoop();
         }
+
+        this.checkSecondEndingTrigger();
+        this.checkPatientEnding();
 
         if (this.state.counter <= 0) {
             this.triggerEnding('classic');
@@ -763,6 +879,9 @@ class GameEngine {
                 e.target.closest('#leaderboard-modal') ||
                 e.target.closest('#absence-overlay') ||
                 e.target.closest('#ending-screen') ||
+                e.target.closest('#portal-btn') ||
+                e.target.closest('#secret-btn') ||
+                e.target.closest('#floating-ending-controls') ||
                 e.target.closest('.ranking-widget') ||
                 e.target.closest('#btn-leaderboard-nav') ||
                 e.target.closest('#logout-btn')) {
@@ -863,6 +982,10 @@ const GameState = {
     getClickStep: () => engineInstance.getClickStep(),
     setClickStep: (s) => engineInstance.setClickStep(s),
     syncUserInfo: () => engineInstance.syncUserInfo(),
+    viewRuins:    () => engineInstance.viewRuins(),
+    reopenEnding: () => engineInstance.reopenEnding(),
+    restartGame:  () => engineInstance.restartGame(),
+    triggerEnding:(t) => engineInstance.triggerEnding(t),
     state:        engineInstance.state,
     eventBus:     engineInstance.eventBus,
     engine:       engineInstance

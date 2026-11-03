@@ -272,7 +272,7 @@
                         <div class="admin-card-header">
                             <div>
                                 <h2>📖 Guide Exhaustif & Façons d'Obtenir les Succès</h2>
-                                <p>Documentation complète des 8 succès et des 4 fins secrètes du portail .decodex.</p>
+                                <p>Documentation complète des 9 succès et des 5 fins secrètes du portail .decodex.</p>
                             </div>
                             <div style="display:flex;gap:8px;">
                                 <button class="admin-btn btn-success" id="btn-unlock-all-achievements">
@@ -292,7 +292,7 @@
                     <!-- Endings Documentation Card -->
                     <div class="admin-card">
                         <div class="admin-card-header">
-                            <h2>🎬 Guide des 4 Fins du Jeu</h2>
+                            <h2>🎬 Guide des 5 Fins du Jeu</h2>
                         </div>
                         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px;">
                             <div style="background:#fafafc;border:1px solid var(--border-color);border-radius:8px;padding:16px;">
@@ -300,7 +300,16 @@
                                 <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Fin Classique (Système Détruit)</h4>
                                 <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
                                     <strong>Condition :</strong> Atteindre exactement 0 clic sur le compteur principal.<br>
-                                    <strong>Effet :</strong> Effondrement complet de l'intranet .decodex avec écran final et calcul du score.
+                                    <strong>Effet :</strong> Effondrement complet de l'intranet .decodex avec écran final de victoire et calcul du score.
+                                </p>
+                            </div>
+
+                            <div style="background:#fafafc;border:1px solid var(--border-color);border-radius:8px;padding:16px;">
+                                <div style="font-size:24px;margin-bottom:6px;">🌀</div>
+                                <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Deuxième Fin (Faille Secrète aux 10 Clics)</h4>
+                                <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
+                                    <strong>Condition :</strong> Avoir entre 1 et 10 clics restants. Le portail lumineux <em>"PORTAIL SECRET ACTIVÉ !"</em> surgit au centre.<br>
+                                    <strong>Effet :</strong> Débloque la 2ème fin secrète et annonce l'accès prochain à un nouveau jeu / univers.
                                 </p>
                             </div>
 
@@ -326,7 +335,7 @@
                                 <div style="font-size:24px;margin-bottom:6px;">👑</div>
                                 <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Légende Decodex</h4>
                                 <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
-                                    <strong>Condition :</strong> Débloquer les 8 succès avant d'achever la partie.<br>
+                                    <strong>Condition :</strong> Débloquer tous les succès avant d'achever la partie.<br>
                                     <strong>Effet :</strong> Titre honorifique maximal dans les annales de l'école.
                                 </p>
                             </div>
@@ -434,6 +443,14 @@
                 category: 'Fin Secrète',
                 summary: 'Attendre dans le calme aux portes du dénouement.',
                 howTo: 'Amener le compteur entre 1 et 10 clics restants (utiliser le bouton admin "Seuil Fin (10)"). Ensuite, ne toucher STRICTEMENT à rien pendant 30 secondes complètes. Un bouton doré "🌟 Attendre encore…" apparaît en bas à gauche : cliquer dessus pour débloquer le succès et la fin Patient !'
+            },
+            {
+                id: 'second_ending',
+                icon: '🌀',
+                title: 'Brèche Dimensionnelle (2ème Fin)',
+                category: 'Fin Secrète',
+                summary: 'Découvrir la faille secrète apparue dans les 10 derniers clics.',
+                howTo: 'Amener le compteur entre 1 et 10 clics restants (utiliser le bouton admin "Seuil Fin (10)"). Le bouton dimensionnel "PORTAIL SECRET ACTIVÉ !" apparaît au centre de l\'écran. Cliquer dessus pour débloquer le succès et la Deuxième Fin victorieuse !'
             }
         ];
 
