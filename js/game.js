@@ -340,7 +340,10 @@ class GameEngine {
         this.AUTO_SPEED = 1000;
 
         const urlParams = new URLSearchParams(window.location.search);
-        this.CLICK_STEP = parseInt(urlParams.get('step') || (urlParams.has('test') ? '10000' : '1'), 10);
+        const storedStep = parseInt(localStorage.getItem('decodex_click_step'), 10);
+        this.CLICK_STEP = (!isNaN(storedStep) && storedStep > 0)
+            ? storedStep
+            : parseInt(urlParams.get('step') || (urlParams.has('test') ? '10000' : '1'), 10);
 
         this.eventBus = new EventBus();
         this.phaseManager = new GamePhaseStateMachine(this.MAX_COUNTER);
@@ -456,7 +459,9 @@ class GameEngine {
         this.state.recentClickTimes.push(now);
         this.state.recentClickTimes = this.state.recentClickTimes.filter(t => now - t < 5000);
 
-        const step = (e && e.shiftKey) ? 10000 : this.CLICK_STEP;
+        const storedStep = parseInt(localStorage.getItem('decodex_click_step'), 10);
+        const baseStep = (!isNaN(storedStep) && storedStep > 0) ? storedStep : this.CLICK_STEP;
+        const step = (e && e.shiftKey) ? 10000 : baseStep;
         if (this.state.clicksInverted) {
             this.state.counter = Math.min(this.MAX_COUNTER, this.state.counter + step);
         } else {
@@ -792,8 +797,57 @@ class GameEngine {
         }, true);
     }
 
+    getClickStep() {
+        const storedStep = parseInt(localStorage.getItem('decodex_click_step'), 10);
+        return (!isNaN(storedStep) && storedStep > 0) ? storedStep : this.CLICK_STEP;
+    }
+
+    setClickStep(newStep) {
+        const step = parseInt(newStep, 10);
+        if (!isNaN(step) && step > 0) {
+            this.CLICK_STEP = step;
+            localStorage.setItem('decodex_click_step', step.toString());
+            NotificationFactory.showToast(`⚡ Valeur du clic : ${step.toLocaleString('fr-FR')} par clic`);
+            return true;
+        }
+        return false;
+    }
+
+    syncUserInfo() {
+        try {
+            const raw = sessionStorage.getItem('decodex_user');
+            if (raw) {
+                const u = JSON.parse(raw);
+                const nameEl = document.getElementById('user-name');
+                const roleEl = document.getElementById('user-role');
+                const avatarEl = document.getElementById('user-avatar');
+                const adminLink = document.getElementById('nav-admin-link');
+                const adminBtn = document.getElementById('admin-header-btn');
+
+                const displayName = u.displayName || u.name || (u.email ? u.email.split('@')[0] : 'Étudiant');
+                if (nameEl) nameEl.textContent = displayName;
+                if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
+
+                if (u.role === 'admin') {
+                    if (roleEl) {
+                        roleEl.textContent = 'Administrateur 🛡️';
+                        roleEl.classList.add('badge-admin');
+                    }
+                    if (adminLink) adminLink.style.display = 'flex';
+                    if (adminBtn) adminBtn.style.display = 'inline-flex';
+                } else {
+                    if (roleEl) {
+                        roleEl.textContent = 'Étudiant';
+                        roleEl.classList.remove('badge-admin');
+                    }
+                }
+            }
+        } catch (e) {}
+    }
+
     init() {
         this.loadProgress();
+        this.syncUserInfo();
         this.initInputHandlers();
         this.initKonami();
         this.initAutoClicker();
@@ -803,11 +857,15 @@ class GameEngine {
 const engineInstance = new GameEngine();
 
 const GameState = {
-    init:        () => engineInstance.init(),
-    doClick:     (e) => engineInstance.doClick(e),
-    getUserName: () => engineInstance.getUserName(),
-    state:       engineInstance.state,
-    eventBus:    engineInstance.eventBus
+    init:         () => engineInstance.init(),
+    doClick:      (e) => engineInstance.doClick(e),
+    getUserName:  () => engineInstance.getUserName(),
+    getClickStep: () => engineInstance.getClickStep(),
+    setClickStep: (s) => engineInstance.setClickStep(s),
+    syncUserInfo: () => engineInstance.syncUserInfo(),
+    state:        engineInstance.state,
+    eventBus:     engineInstance.eventBus,
+    engine:       engineInstance
 };
 
 window.GameState = GameState;

@@ -27,6 +27,10 @@
                         <span class="nav-icon">🏆</span>
                         Succès & Trophées
                     </a>
+                    <a href="admin.html" class="nav-item" id="nav-admin-link">
+                        <span class="nav-icon">⚙️</span>
+                        Administration
+                    </a>
                     <a href="#" class="nav-item">
                         <span class="nav-icon">🖱️</span>
                         Clics restants
@@ -82,10 +86,11 @@
                 <div class="navbar-left">
                     <span class="breadcrumb">🏠 &gt;</span>
                 </div>
-                    <div class="navbar-right">
+                <div class="navbar-right">
                     <span class="icon">⚙️</span>
                     <span class="icon">🔔</span>
                     <button id="btn-leaderboard-nav" class="btn-logout" title="Classement" onclick="window.LeaderboardModule && window.LeaderboardModule.show()">🏆</button>
+                    <a href="admin.html" class="btn-logout" id="admin-header-btn" title="Panneau d'administration" style="text-decoration:none;font-size:14px;font-weight:600;display:inline-flex;align-items:center;padding:6px 12px;border-radius:6px;background:rgba(108,99,255,0.1);color:#6C63FF;">⚙️ Admin</a>
                     <div class="user-info" id="user-info">
                         <div class="user-name" id="user-name">Flavie Sallé--maixent</div>
                         <div class="user-role" id="user-role">Étudiant</div>
@@ -166,7 +171,6 @@
                         </section>
                     </div>
 
-                    <!-- Right Column: Calendar Widget -->
                     <!-- Right Column: Classement Général -->
                     <div class="calendar-column ranking-column">
                         <section class="ranking-widget">
@@ -313,10 +317,10 @@
     <!-- Toast Notifications -->
     <div id="toast-container"></div>
 
+    <script src="js/users.js"></script>
     <script src="js/leaderboard.js" defer></script>
     <script src="js/glitch.js" defer></script>
     <script src="js/game.js" defer></script>
     <script type="module" src="js/auth.js"></script>
 </body>
 </html>
-

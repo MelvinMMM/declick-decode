@@ -26,6 +26,10 @@
                         <span class="nav-icon">🏆</span>
                         Succès & Trophées
                     </a>
+                    <a href="admin.html" class="nav-item" id="nav-admin-link">
+                        <span class="nav-icon">⚙️</span>
+                        Administration
+                    </a>
                     <a href="dashboard.html" class="nav-item">
                         <span class="nav-icon">🖱️</span>
                         Clics restants
@@ -82,11 +86,12 @@
                 <div class="navbar-right">
                     <span class="nav-icon">⚙️</span>
                     <span class="nav-icon">🔔</span>
+                    <a href="admin.html" class="btn-logout" id="admin-header-btn" title="Panneau d'administration" style="text-decoration:none;font-size:14px;font-weight:600;display:inline-flex;align-items:center;padding:6px 12px;border-radius:6px;background:rgba(108,99,255,0.1);color:#6C63FF;">⚙️ Admin</a>
                     <div class="user-profile">
                         <span class="user-avatar" id="user-avatar">👤</span>
                         <div class="user-info">
                             <span class="user-name" id="user-name">Étudiant .Decode</span>
-                            <span class="user-role">Étudiant</span>
+                            <span class="user-role" id="user-role">Étudiant</span>
                         </div>
                     </div>
                 </div>
@@ -98,9 +103,14 @@
                         <h1>Succès & Trophées</h1>
                         <p>Défis, secrets découverts et exploits d'assiduité sur le portail .decodex.</p>
                     </div>
-                    <a href="dashboard.html" class="header-action-btn">
-                        <span>🎮</span> Retourner au jeu
-                    </a>
+                    <div style="display:flex;gap:10px;">
+                        <a href="admin.html" class="header-action-btn" style="background:#1e1e2f;box-shadow:none;">
+                            <span>📖</span> Guide Admin des Secrets
+                        </a>
+                        <a href="dashboard.html" class="header-action-btn">
+                            <span>🎮</span> Retourner au jeu
+                        </a>
+                    </div>
                 </div>
 
                 <div class="progress-banner">
@@ -143,6 +153,7 @@
         </div>
     </div>
 
+    <script src="js/users.js"></script>
     <script>
         const ACHIEVEMENTS_DATA = [
             {
@@ -218,11 +229,23 @@
                 const raw = sessionStorage.getItem('decodex_user');
                 if (raw) {
                     const u = JSON.parse(raw);
-                    const name = u.displayName || (u.email ? u.email.split('@')[0] : 'Étudiant .Decode');
+                    const name = u.displayName || u.name || (u.email ? u.email.split('@')[0] : 'Étudiant .Decode');
                     const nameEl = document.getElementById('user-name');
+                    const roleEl = document.getElementById('user-role');
                     const avatarEl = document.getElementById('user-avatar');
+                    const adminLink = document.getElementById('nav-admin-link');
+                    const adminBtn = document.getElementById('admin-header-btn');
+
                     if (nameEl) nameEl.textContent = name;
                     if (avatarEl) avatarEl.textContent = name.charAt(0).toUpperCase();
+
+                    if (u.role === 'admin') {
+                        if (roleEl) roleEl.textContent = 'Administrateur 🛡️';
+                        if (adminLink) adminLink.style.display = 'flex';
+                        if (adminBtn) adminBtn.style.display = 'inline-flex';
+                    } else {
+                        if (roleEl) roleEl.textContent = 'Étudiant';
+                    }
                 }
             } catch (e) {}
         }

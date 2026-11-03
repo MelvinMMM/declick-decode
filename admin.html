@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - .decodex</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="img/Decodelogo.svg" alt=".decodex" class="sidebar-logo-img">
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-section-title">PRINCIPALE</span>
+                    <a href="dashboard.html" class="nav-item">
+                        <span class="nav-icon">📊</span>
+                        Dashboard
+                    </a>
+                    <a href="achievements.html" class="nav-item">
+                        <span class="nav-icon">🏆</span>
+                        Succès & Trophées
+                    </a>
+                    <a href="admin.html" class="nav-item active">
+                        <span class="nav-icon">⚙️</span>
+                        Administration
+                    </a>
+                    <a href="dashboard.html" class="nav-item">
+                        <span class="nav-icon">🖱️</span>
+                        Clics restants
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">CALENDRIER</span>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📅</span>
+                        Mon calendrier
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📋</span>
+                        Calendrier synoptique
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">PÉDAGOGIE</span>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📝</span>
+                        Relevé de notes
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📐</span>
+                        Maquette pédagogique
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">🏫</span>
+                        Mes classes
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📦</span>
+                        Mes modules
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">⏰</span>
+                        Absences et retards
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-watermark">
+                <img src="img/logo.svg" alt="" class="watermark-img">
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            <header class="navbar">
+                <div class="navbar-left">
+                    <span class="breadcrumb"><a href="dashboard.html" style="color:inherit;text-decoration:none;">🏠</a> &gt; Intranet &gt; <strong>Administration</strong></span>
+                </div>
+                <div class="navbar-right">
+                    <span class="icon">⚙️</span>
+                    <span class="icon">🔔</span>
+                    <div class="user-profile">
+                        <span class="user-avatar" id="user-avatar" style="background:#ede9fe;color:#6C63FF;font-weight:700;">M</span>
+                        <div class="user-info">
+                            <span class="user-name" id="user-name">Melvin</span>
+                            <span class="user-role badge-admin" id="user-role">Administrateur 🛡️</span>
+                        </div>
+                    </div>
+                    <button id="logout-btn" class="btn-logout" title="Se déconnecter">🚪</button>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                <div class="admin-header">
+                    <div class="admin-title-block">
+                        <h1>⚙️ Panneau d'Administration <span class="admin-badge-pill">SUPER ADMIN</span></h1>
+                        <p>Contrôle en direct du moteur de jeu, gestion des comptes utilisateurs et guide secret des succès.</p>
+                    </div>
+                    <div style="display:flex;gap:10px;">
+                        <a href="dashboard.html" class="admin-btn">
+                            <span>🎮</span> Ouvrir le jeu
+                        </a>
+                        <a href="achievements.html" class="admin-btn btn-outline">
+                            <span>🏆</span> Vue Joueur Succès
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <div class="admin-nav-tabs">
+                    <button class="admin-tab-btn active" data-tab="tab-click">
+                        <span>⚡</span> Valeur du Clic & Moteur
+                    </button>
+                    <button class="admin-tab-btn" data-tab="tab-users">
+                        <span>👥</span> Gestion des Utilisateurs
+                    </button>
+                    <button class="admin-tab-btn" data-tab="tab-achievements">
+                        <span>📖</span> Guide Secret des Succès
+                    </button>
+                </div>
+
+                <!-- TAB 1: VALEUR DU CLIC & MOTEUR -->
+                <div class="tab-pane active" id="tab-click">
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>⚡ Configuration de la valeur du clic</h2>
+                                <p>Définissez combien de clics sont déduits du compteur à chaque frappe (souris ou barre d'espace).</p>
+                            </div>
+                        </div>
+
+                        <div class="click-hero-box">
+                            <div>
+                                <div class="hero-metric-label">Valeur active par clic</div>
+                                <div class="hero-metric-val" id="active-step-display">1 clic</div>
+                                <div class="hero-metric-sub">Prise en compte instantanée sur tout le portail</div>
+                            </div>
+                            <div>
+                                <button class="admin-btn btn-outline" id="btn-reset-default-step">
+                                    <span>🔄</span> Rétablir la valeur normale (1)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--text-dark);">
+                            PRÉSÉLECTIONS RAPIDES EN 1 CLIC :
+                        </div>
+                        <div class="preset-buttons-grid">
+                            <button class="preset-btn" data-value="1">
+                                <strong>1 clic</strong>
+                                <span class="sub">Standard</span>
+                            </button>
+                            <button class="preset-btn" data-value="10">
+                                <strong>10 clics</strong>
+                                <span class="sub">x10</span>
+                            </button>
+                            <button class="preset-btn" data-value="100">
+                                <strong>100 clics</strong>
+                                <span class="sub">x100</span>
+                            </button>
+                            <button class="preset-btn" data-value="1000">
+                                <strong>1 000 clics</strong>
+                                <span class="sub">Avancé</span>
+                            </button>
+                            <button class="preset-btn" data-value="10000">
+                                <strong>10 000 clics</strong>
+                                <span class="sub">Mode Test</span>
+                            </button>
+                            <button class="preset-btn" data-value="50000">
+                                <strong>50 000 clics</strong>
+                                <span class="sub">Ultra Rapide</span>
+                            </button>
+                        </div>
+
+                        <div style="margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--text-dark);">
+                            OU DÉFINIR UNE VALEUR PERSONNALISÉE :
+                        </div>
+                        <div class="custom-step-form">
+                            <input type="number" id="custom-step-input" class="admin-input" placeholder="Ex: 25000" min="1" max="999999">
+                            <button class="admin-btn" id="btn-save-custom-step">
+                                <span>💾</span> Appliquer la valeur
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sandbox Game Controls -->
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>🛠️ Contrôles du Compteur & Malus (Debug)</h2>
+                                <p>Modifiez manuellement l'état de la partie en cours pour tester les différentes phases et fins.</p>
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                            <div style="background:#fafafc; border:1px solid var(--border-color); border-radius:8px; padding:18px;">
+                                <div style="font-weight:700; font-size:14px; margin-bottom:8px;">Compteur restant</div>
+                                <div style="display:flex; gap:8px;">
+                                    <input type="number" id="manual-counter-input" class="admin-input" placeholder="999999" min="0" max="999999">
+                                    <button class="admin-btn" id="btn-set-counter">Fixer</button>
+                                </div>
+                                <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
+                                    <button class="action-btn-sm" onclick="setQuickCounter(500000)">Mi-chemin (500k)</button>
+                                    <button class="action-btn-sm" onclick="setQuickCounter(10)">Seuil Fin (10)</button>
+                                    <button class="action-btn-sm" onclick="setQuickCounter(1)">Dernier clic (1)</button>
+                                    <button class="action-btn-sm" onclick="setQuickCounter(999999)">Full (999 999)</button>
+                                </div>
+                            </div>
+
+                            <div style="background:#fafafc; border:1px solid var(--border-color); border-radius:8px; padding:18px;">
+                                <div style="font-weight:700; font-size:14px; margin-bottom:8px;">Gestion des Malus</div>
+                                <div style="display:flex; gap:8px; margin-bottom:10px;">
+                                    <button class="admin-btn btn-outline" id="btn-reset-malus">
+                                        <span>🧹</span> Remettre les malus à 0
+                                    </button>
+                                    <button class="admin-btn btn-danger" id="btn-trigger-malus">
+                                        <span>💀</span> Simuler un malus
+                                    </button>
+                                </div>
+                                <div style="font-size:12px; color:var(--text-gray);">
+                                    Rappel : À 5 malus, le succès <em>Collectionneur de malus</em> est débloqué. À 20 malus, le <em>Bad Ending</em> se déclenche.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: GESTION DES UTILISATEURS -->
+                <div class="tab-pane" id="tab-users">
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>👥 Utilisateurs du portail .decodex</h2>
+                                <p>Gérez les comptes, permutez les rôles ou connectez-vous sous le profil de n'importe quel étudiant.</p>
+                            </div>
+                            <button class="admin-btn" id="btn-open-add-user">
+                                <span>➕</span> Ajouter un utilisateur
+                            </button>
+                        </div>
+
+                        <div class="users-table-wrap">
+                            <table class="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Utilisateur</th>
+                                        <th>Email</th>
+                                        <th>Rôle</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: GUIDE SECRET DES ACHIEVEMENTS -->
+                <div class="tab-pane" id="tab-achievements">
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <div>
+                                <h2>📖 Guide Exhaustif & Façons d'Obtenir les Succès</h2>
+                                <p>Documentation complète des 8 succès et des 4 fins secrètes du portail .decodex.</p>
+                            </div>
+                            <div style="display:flex;gap:8px;">
+                                <button class="admin-btn btn-success" id="btn-unlock-all-achievements">
+                                    <span>👑</span> Tout Débloquer
+                                </button>
+                                <button class="admin-btn btn-outline" id="btn-lock-all-achievements">
+                                    <span>🔒</span> Tout Réinitialiser
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="achievements-doc-list">
+                            <!-- Populated dynamically with full steps and debug buttons -->
+                        </div>
+                    </div>
+
+                    <!-- Endings Documentation Card -->
+                    <div class="admin-card">
+                        <div class="admin-card-header">
+                            <h2>🎬 Guide des 4 Fins du Jeu</h2>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px;">
+                            <div style="background:#fafafc;border:1px solid var(--border-color);border-radius:8px;padding:16px;">
+                                <div style="font-size:24px;margin-bottom:6px;">💥</div>
+                                <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Fin Classique (Système Détruit)</h4>
+                                <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
+                                    <strong>Condition :</strong> Atteindre exactement 0 clic sur le compteur principal.<br>
+                                    <strong>Effet :</strong> Effondrement complet de l'intranet .decodex avec écran final et calcul du score.
+                                </p>
+                            </div>
+
+                            <div style="background:#fafafc;border:1px solid var(--border-color);border-radius:8px;padding:16px;">
+                                <div style="font-size:24px;margin-bottom:6px;">☠️</div>
+                                <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Bad Ending (Conseil de Discipline)</h4>
+                                <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
+                                    <strong>Condition :</strong> Cumuler 20 malus administratifs au total.<br>
+                                    <strong>Effet :</strong> L'administration scolaire identifie l'étudiant et verrouille le dossier d'assiduité.
+                                </p>
+                            </div>
+
+                            <div style="background:#fafafc;border:1px solid var(--border-color);border-radius:8px;padding:16px;">
+                                <div style="font-size:24px;margin-bottom:6px;">🧘</div>
+                                <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Fin Zen (Prendre son temps)</h4>
+                                <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
+                                    <strong>Condition :</strong> Amener le compteur entre 1 et 10 clics, puis arrêter tout clic pendant 30 secondes.<br>
+                                    <strong>Effet :</strong> Le bouton "🌟 Attendre encore…" apparaît en bas à gauche pour valider la sagesse du code.
+                                </p>
+                            </div>
+
+                            <div style="background:#fafafc;border:1px solid var(--border-color);border-radius:8px;padding:16px;">
+                                <div style="font-size:24px;margin-bottom:6px;">👑</div>
+                                <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Légende Decodex</h4>
+                                <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
+                                    <strong>Condition :</strong> Débloquer les 8 succès avant d'achever la partie.<br>
+                                    <strong>Effet :</strong> Titre honorifique maximal dans les annales de l'école.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Ajouter Utilisateur -->
+    <div class="admin-modal-overlay hidden" id="modal-add-user">
+        <div class="admin-modal-box">
+            <h3>Ajouter un nouvel utilisateur</h3>
+            <form id="form-add-user">
+                <div class="modal-form-group">
+                    <label>Nom complet</label>
+                    <input type="text" id="new-user-name" placeholder="Ex: Alexandre Dumas" required>
+                </div>
+                <div class="modal-form-group">
+                    <label>Adresse e-mail (@ecole-decode.fr)</label>
+                    <input type="email" id="new-user-email" placeholder="alexandre.dumas@ecole-decode.fr" required>
+                </div>
+                <div class="modal-form-group">
+                    <label>Rôle</label>
+                    <select id="new-user-role">
+                        <option value="student">Étudiant 🎓</option>
+                        <option value="admin">Administrateur 🛡️</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="admin-btn btn-outline" id="btn-cancel-add-user">Annuler</button>
+                    <button type="submit" class="admin-btn">Créer l'utilisateur</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <script src="js/users.js"></script>
+    <script>
+        const ACHIEVEMENTS_DOCS = [
+            {
+                id: 'first_click',
+                icon: '🖱️',
+                title: 'Premier clic',
+                category: 'Découverte',
+                summary: 'Porter le tout premier clic sur le portail .decodex.',
+                howTo: 'Cliquer n\'importe où sur l\'écran (ou appuyer sur la barre d\'espace) dès l\'arrivée sur dashboard.html. Dès ce clic, le système démarre et fait disparaître le bouton de déconnexion.'
+            },
+            {
+                id: 'speed_demon',
+                icon: '⚡',
+                title: 'Speed Demon',
+                category: 'Vitesse & Réflexes',
+                summary: 'Effectuer au moins 10 clics en moins de 5 secondes.',
+                howTo: 'Mitrailler la souris ou la touche Espace rapidement pour atteindre une fréquence de clics supérieure à 2 clics/seconde dans une fenêtre de 5 secondes.'
+            },
+            {
+                id: 'halfway',
+                icon: '🔥',
+                title: 'Mi-chemin',
+                category: 'Progression',
+                summary: 'Descendre sous la barre des 500 000 clics restants.',
+                howTo: 'Décrémenter le compteur jusqu\'à atteindre ou dépasser 500 000 clics (soit 50% du compteur initial de 999 999). Astuce : utiliser une valeur de clic de 10 000 ou 50 000 dans ce panneau admin pour y accéder immédiatement !'
+            },
+            {
+                id: 'konami',
+                icon: '🎮',
+                title: 'Code Konami',
+                category: 'Easter Egg Secret',
+                summary: 'Exécuter la légendaire séquence Konami sur le clavier.',
+                howTo: 'Sur dashboard.html, taper successivement au clavier : Haut, Haut, Bas, Bas, Gauche, Droite, Gauche, Droite, B, A (touches fléchées puis lettres B et A en minuscule). Déclenche un Turbo Auto-clicker pendant 10 secondes !'
+            },
+            {
+                id: 'auto_clicker',
+                icon: '🤖',
+                title: 'Robot & Automatisation',
+                category: 'Automatisation',
+                summary: 'Activer le mode auto-clicker automatique.',
+                howTo: 'Appuyer sur la touche F2 du clavier n\'importe quand sur le dashboard. Un bot clique automatiquement 1 fois par seconde. Rappuyer sur F2 pour le désactiver.'
+            },
+            {
+                id: 'malus_collector',
+                icon: '💀',
+                title: 'Collectionneur de malus',
+                category: 'Discipline',
+                summary: 'Subir au moins 5 malus administratifs.',
+                howTo: 'Lorsque la modale "Validation administrative" surgit à l\'écran toutes les 20 à 50 secondes, ne rien taper et laisser le compte à rebours de 20s expirer, ou taper un texte erroné. Répéter 5 fois (ou utiliser le bouton "Simuler un malus" de ce panneau).'
+            },
+            {
+                id: 'ten_k',
+                icon: '🏆',
+                title: '10 000 clics',
+                category: 'Endurance',
+                summary: 'Réaliser un total cumulé de 10 000 clics.',
+                howTo: 'Accumuler 10 000 clics réels ou maintenir la touche Shift (Maj) en cliquant pour appliquer 10 000 clics d\'un seul coup !'
+            },
+            {
+                id: 'patient',
+                icon: '🧘',
+                title: 'Zen (Prendre son temps)',
+                category: 'Fin Secrète',
+                summary: 'Attendre dans le calme aux portes du dénouement.',
+                howTo: 'Amener le compteur entre 1 et 10 clics restants (utiliser le bouton admin "Seuil Fin (10)"). Ensuite, ne toucher STRICTEMENT à rien pendant 30 secondes complètes. Un bouton doré "🌟 Attendre encore…" apparaît en bas à gauche : cliquer dessus pour débloquer le succès et la fin Patient !'
+            }
+        ];
+
+        function showToast(msg, duration = 3000) {
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), duration + 300);
+        }
+
+        function getStoredProgress() {
+            try {
+                const raw = localStorage.getItem('decodex_game_progress');
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { counter: 999999, totalClicks: 0, totalMalus: 0, achievements: {} };
+        }
+
+        function saveStoredProgress(progress) {
+            try {
+                localStorage.setItem('decodex_game_progress', JSON.stringify(progress));
+            } catch (e) {}
+        }
+
+        function loadActiveClickStep() {
+            const raw = localStorage.getItem('decodex_click_step');
+            const step = (raw && parseInt(raw, 10) > 0) ? parseInt(raw, 10) : 1;
+            const display = document.getElementById('active-step-display');
+            if (display) display.textContent = `${step.toLocaleString('fr-FR')} clic${step > 1 ? 's' : ''}`;
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                const val = parseInt(btn.dataset.value, 10);
+                if (val === step) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function setClickStep(val) {
+            const num = parseInt(val, 10);
+            if (isNaN(num) || num <= 0) {
+                alert('Veuillez entrer un nombre positif.');
+                return;
+            }
+            localStorage.setItem('decodex_click_step', num.toString());
+            loadActiveClickStep();
+            showToast(`⚡ Valeur du clic mise à jour : ${num.toLocaleString('fr-FR')} par clic`);
+        }
+
+        function setQuickCounter(val) {
+            const progress = getStoredProgress();
+            progress.counter = val;
+            saveStoredProgress(progress);
+            showToast(`🎯 Compteur fixé à ${val.toLocaleString('fr-FR')} clics restants`);
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('users-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const users = UserManager.getUsers();
+            const current = UserManager.getCurrentUser();
+
+            users.forEach(user => {
+                const isCurrent = current && current.email.toLowerCase() === user.email.toLowerCase();
+                const tr = document.createElement('tr');
+
+                tr.innerHTML = `
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar-sm">${user.name.charAt(0).toUpperCase()}</div>
+                            <div>
+                                <div class="user-name-bold">${user.name} ${isCurrent ? '<span style="color:#6C63FF;font-size:11px;">(Actif)</span>' : ''}</div>
+                                <div class="user-title-sub">${user.title || ''}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><code>${user.email}</code></td>
+                    <td>
+                        <span class="role-pill ${user.role === 'admin' ? 'role-admin' : 'role-student'}">
+                            ${user.role === 'admin' ? 'ADMIN 🛡️' : 'ÉTUDIANT 🎓'}
+                        </span>
+                    </td>
+                    <td><span style="color:#10b981;font-weight:600;">● ${user.status}</span></td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="action-btn-sm" onclick="switchUser('${user.email}')" title="Se connecter sous ce profil">
+                                <span>👤</span> Connecter
+                            </button>
+                            <button class="action-btn-sm" onclick="toggleUserRole('${user.id}')" title="Changer de rôle">
+                                <span>🛡️</span> Rôle
+                            </button>
+                            <button class="action-btn-sm" onclick="resetUserProg('${user.email}')" title="Réinitialiser progression">
+                                <span>🔄</span> Reset
+                            </button>
+                            ${!isCurrent ? `
+                            <button class="action-btn-sm delete-btn" onclick="removeUser('${user.id}')" title="Supprimer">
+                                <span>🗑️</span>
+                            </button>` : ''}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function switchUser(email) {
+            UserManager.loginAs(email);
+            showToast(`👤 Connecté en tant que ${email}`);
+            renderUsersTable();
+            syncCurrentUserDisplay();
+        }
+
+        function toggleUserRole(id) {
+            const updated = UserManager.toggleRole(id);
+            if (updated) {
+                showToast(`🛡️ Rôle de ${updated.name} mis à jour : ${updated.role}`);
+                renderUsersTable();
+                syncCurrentUserDisplay();
+            }
+        }
+
+        function resetUserProg(email) {
+            if (confirm(`Réinitialiser la progression et le compteur pour ${email} ?`)) {
+                UserManager.resetUserProgress(email);
+                showToast(`🔄 Progression réinitialisée pour ${email}`);
+            }
+        }
+
+        function removeUser(id) {
+            if (confirm('Voulez-vous vraiment supprimer cet utilisateur ?')) {
+                UserManager.deleteUser(id);
+                showToast('🗑️ Utilisateur supprimé');
+                renderUsersTable();
+            }
+        }
+
+        function renderAchievementsDocs() {
+            const container = document.getElementById('achievements-doc-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const progress = getStoredProgress();
+            const achievementsStatus = progress.achievements || {};
+
+            ACHIEVEMENTS_DOCS.forEach(ach => {
+                const isUnlocked = !!achievementsStatus[ach.id];
+                const card = document.createElement('div');
+                card.className = 'doc-card';
+
+                card.innerHTML = `
+                    <div class="doc-card-top">
+                        <div class="doc-title-row">
+                            <div class="doc-icon-badge">${ach.icon}</div>
+                            <div>
+                                <h3>${ach.title}</h3>
+                                <span class="doc-tech-id">ID: ${ach.id}</span> • <span style="font-size:12px;color:var(--text-gray);">${ach.category}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="role-pill ${isUnlocked ? 'role-student' : ''}" style="font-size:11px;">
+                                ${isUnlocked ? '✓ DÉBLOQUÉ' : '🔒 VERROUILLÉ'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="doc-body">
+                        <p><strong>Description :</strong> ${ach.summary}</p>
+                        <div class="doc-step-box">
+                            <strong>🎯 Méthode d'obtention exacte :</strong><br>
+                            ${ach.howTo}
+                        </div>
+                    </div>
+                    <div class="doc-actions">
+                        <button class="action-btn-sm" onclick="toggleAchievement('${ach.id}', ${!isUnlocked})">
+                            ${isUnlocked ? '🔒 Verrouiller ce succès' : '⭐ Débloquer immédiatement'}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleAchievement(id, state) {
+            const progress = getStoredProgress();
+            if (!progress.achievements) progress.achievements = {};
+            progress.achievements[id] = state;
+            saveStoredProgress(progress);
+            showToast(`${state ? '⭐ Succès débloqué' : '🔒 Succès verrouillé'} : ${id}`);
+            renderAchievementsDocs();
+        }
+
+        function syncCurrentUserDisplay() {
+            const u = UserManager.getCurrentUser();
+            const nameEl = document.getElementById('user-name');
+            const avatarEl = document.getElementById('user-avatar');
+            const roleEl = document.getElementById('user-role');
+            if (nameEl) nameEl.textContent = u.displayName || u.name;
+            if (avatarEl) avatarEl.textContent = (u.displayName || u.name).charAt(0).toUpperCase();
+            if (roleEl) {
+                roleEl.textContent = u.role === 'admin' ? 'Administrateur 🛡️' : 'Étudiant 🎓';
+                if (u.role === 'admin') roleEl.classList.add('badge-admin');
+                else roleEl.classList.remove('badge-admin');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            syncCurrentUserDisplay();
+            loadActiveClickStep();
+            renderUsersTable();
+            renderAchievementsDocs();
+
+            // Tabs navigation
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+                    btn.classList.add('active');
+                    const target = document.getElementById(btn.dataset.tab);
+                    if (target) target.classList.add('active');
+                });
+            });
+
+            // Preset buttons
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setClickStep(btn.dataset.value);
+                });
+            });
+
+            // Reset default step
+            document.getElementById('btn-reset-default-step')?.addEventListener('click', () => {
+                setClickStep(1);
+            });
+
+            // Custom step save
+            document.getElementById('btn-save-custom-step')?.addEventListener('click', () => {
+                const input = document.getElementById('custom-step-input');
+                if (input && input.value) {
+                    setClickStep(input.value);
+                    input.value = '';
+                }
+            });
+
+            // Manual counter
+            document.getElementById('btn-set-counter')?.addEventListener('click', () => {
+                const input = document.getElementById('manual-counter-input');
+                if (input && input.value !== '') {
+                    setQuickCounter(parseInt(input.value, 10));
+                }
+            });
+
+            // Reset Malus
+            document.getElementById('btn-reset-malus')?.addEventListener('click', () => {
+                const progress = getStoredProgress();
+                progress.totalMalus = 0;
+                saveStoredProgress(progress);
+                showToast('🧹 Malus remis à 0');
+            });
+
+            // Trigger random malus
+            document.getElementById('btn-trigger-malus')?.addEventListener('click', () => {
+                const progress = getStoredProgress();
+                progress.totalMalus = (progress.totalMalus || 0) + 1;
+                saveStoredProgress(progress);
+                showToast(`💀 Malus ajouté (Total: ${progress.totalMalus})`);
+            });
+
+            // Unlock all achievements
+            document.getElementById('btn-unlock-all-achievements')?.addEventListener('click', () => {
+                const progress = getStoredProgress();
+                progress.achievements = {};
+                ACHIEVEMENTS_DOCS.forEach(a => progress.achievements[a.id] = true);
+                saveStoredProgress(progress);
+                renderAchievementsDocs();
+                showToast('👑 Tous les succès ont été débloqués !');
+            });
+
+            // Lock all achievements
+            document.getElementById('btn-lock-all-achievements')?.addEventListener('click', () => {
+                const progress = getStoredProgress();
+                progress.achievements = {};
+                saveStoredProgress(progress);
+                renderAchievementsDocs();
+                showToast('🔒 Tous les succès ont été réinitialisés.');
+            });
+
+            // Add user modal
+            const modal = document.getElementById('modal-add-user');
+            document.getElementById('btn-open-add-user')?.addEventListener('click', () => {
+                modal?.classList.remove('hidden');
+            });
+
+            document.getElementById('btn-cancel-add-user')?.addEventListener('click', () => {
+                modal?.classList.add('hidden');
+            });
+
+            document.getElementById('form-add-user')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('new-user-name').value;
+                const email = document.getElementById('new-user-email').value;
+                const role = document.getElementById('new-user-role').value;
+
+                try {
+                    UserManager.addUser({ name, email, role });
+                    showToast(`✅ Utilisateur ${name} créé avec succès !`);
+                    modal?.classList.add('hidden');
+                    document.getElementById('form-add-user').reset();
+                    renderUsersTable();
+                } catch (err) {
+                    alert(err.message);
+                }
+            });
+
+            // Logout button
+            document.getElementById('logout-btn')?.addEventListener('click', () => {
+                window.location.href = 'login.html';
+            });
+        });
+    </script>
+</body>
+</html>
