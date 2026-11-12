@@ -48,7 +48,7 @@ class TextScrambleEffect extends BaseGlitchEffect {
 
 class ElementDisplaceEffect extends BaseGlitchEffect {
     apply() {
-        const elements = document.querySelectorAll('.stat-card, .content-section, .ranking-widget, .nav-item');
+        const elements = document.querySelectorAll('.stat-card, .content-section, .calendar-widget, .ranking-widget, .nav-item');
         elements.forEach(el => {
             if (Math.random() < 0.45) {
                 const rx = (Math.random() - 0.5) * 26;
@@ -64,7 +64,7 @@ class ElementDisplaceEffect extends BaseGlitchEffect {
 class ElementVanishingEffect extends BaseGlitchEffect {
     apply() {
         const candidates = document.querySelectorAll(
-            '.rendu-card, .ranking-item, .stat-card:not(.clicks-card), .nav-item:not(.active)'
+            '.rendu-card, .schedule-block, .ranking-item, .stat-card:not(.clicks-card):not(.parrainage-card), .nav-item:not(.active)'
         );
         const visible = Array.from(candidates).filter(
             el => el.style.visibility !== 'hidden' && el.style.display !== 'none'

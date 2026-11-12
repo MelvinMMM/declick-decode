@@ -64,14 +64,15 @@ window.LeaderboardModule = (() => {
         listEl.innerHTML = top.map((row, i) => {
             const rank = i + 1;
             const timeStr = formatTime(row.time_seconds || 0);
+            const clicsCount = (row.composite_score || row.total_clicks || 0).toLocaleString('fr-FR');
             return `
                 <div class="ranking-item">
                     <div class="ranking-badge">
-                        <span style="font-weight:800;font-size:13px;color:#f59e0b;">#${rank}</span>
+                        <span class="rank-number">#${rank}</span>
                     </div>
                     <div class="ranking-info">
                         <div class="ranking-name">${escapeHtml(row.username)}</div>
-                        <div class="ranking-stats">SCORE : ${row.composite_score.toLocaleString('fr-FR')} • ${timeStr} • ${row.total_malus} MALUS</div>
+                        <div class="ranking-stats">CLICS : ${clicsCount} • ${timeStr} • ${row.total_malus || 0} MALUS</div>
                     </div>
                 </div>
             `;
@@ -79,10 +80,10 @@ window.LeaderboardModule = (() => {
 
         const footerRight = document.querySelector('.ranking-footer-right');
         if (footerRight) {
-            const currentUser = window.GameState ? window.GameState.getUserName() : 'Flavie';
-            const userIndex = scores.findIndex(s => s.username.toLowerCase() === currentUser.toLowerCase());
+            const currentUser = window.GameState ? window.GameState.getUserName() : 'Najat Ahriche';
+            const userIndex = scores.findIndex(s => s.username && s.username.toLowerCase() === currentUser.toLowerCase());
             if (userIndex !== -1) {
-                footerRight.textContent = `#${userIndex + 1} (${scores[userIndex].composite_score} pts)`;
+                footerRight.textContent = `#${userIndex + 1}`;
                 footerRight.style.color = '#6C63FF';
                 footerRight.style.fontWeight = '700';
             } else {
@@ -116,13 +117,6 @@ window.LeaderboardModule = (() => {
             return;
         }
 
-        const endingLabels = {
-            classic:     '💥 Classique',
-            bad:         '☠️ Bad Ending',
-            patient:     '🧘 Zen',
-            achievement: '🏆 Légende',
-        };
-
         const rows = scores.map((row, i) => {
             const rank = i + 1;
             let rankClass = 'lb-rank';
@@ -131,16 +125,13 @@ window.LeaderboardModule = (() => {
             else if (rank === 3) rankClass += ' bronze';
 
             const timeStr = formatTime(row.time_seconds || 0);
-            const ending = endingLabels[row.ending_type] || row.ending_type || 'Classique';
 
             return `<tr>
                 <td class="${rankClass}">#${rank}</td>
                 <td><strong>${escapeHtml(row.username)}</strong></td>
                 <td>${(row.composite_score || 0).toLocaleString('fr-FR')}</td>
                 <td>${timeStr}</td>
-                <td>${(row.total_clicks || 0).toLocaleString('fr-FR')}</td>
                 <td>${row.total_malus || 0}</td>
-                <td>${ending}</td>
             </tr>`;
         }).join('');
 
@@ -150,11 +141,9 @@ window.LeaderboardModule = (() => {
                     <tr>
                         <th>#</th>
                         <th>Joueur</th>
-                        <th>Score</th>
-                        <th>Temps</th>
                         <th>Clics</th>
+                        <th>Temps</th>
                         <th>Malus</th>
-                        <th>Fin</th>
                     </tr>
                 </thead>
                 <tbody>${rows}</tbody>

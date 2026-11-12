@@ -776,6 +776,7 @@
 
             // Logout button
             document.getElementById('logout-btn')?.addEventListener('click', () => {
+                sessionStorage.removeItem('decodex_user');
                 window.location.href = 'login.html';
             });
         });

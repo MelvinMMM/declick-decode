@@ -44,7 +44,7 @@ export async function signInWithGoogle() {
     hideError();
     if (!isFirebaseConfigured) {
         // Mode démonstration / développement
-        sessionStorage.setItem('decodex_user', JSON.stringify({ displayName: 'Flavie Sallé--maixent', email: 'flavie.salle@ecole-decode.fr' }));
+        sessionStorage.setItem('decodex_user', JSON.stringify({ displayName: 'Flavie Sallé--maixent', name: 'Flavie Sallé--maixent', email: 'flavie.salle@ecole-decode.fr', role: 'student' }));
         window.location.href = 'dashboard.html';
         return;
     }
@@ -58,13 +58,20 @@ export async function signInWithGoogle() {
             throw new Error('domain-mismatch');
         }
         
-        sessionStorage.setItem('decodex_user', JSON.stringify({ displayName: user.displayName || user.email, email: user.email }));
+        const role = user.email.toLowerCase().includes('admin') ? 'admin' : 'student';
+        sessionStorage.setItem('decodex_user', JSON.stringify({ 
+            displayName: user.displayName || user.email, 
+            name: user.displayName || user.email,
+            email: user.email,
+            role: role,
+            title: role === 'admin' ? 'Administrateur' : 'Étudiant'
+        }));
         window.location.href = 'dashboard.html';
     } catch (error) {
         if (error.message === 'domain-mismatch') {
             showError("L'accès est restreint aux adresses @ecole-decode.fr");
         } else {
-            showError("Connexion Google indisponible (" + (error.code || error.message || 'popup bloquée ou domaine non autorisé') + "). Vous pouvez utiliser le lien démo ci-dessous.");
+            showError("Connexion Google indisponible (" + (error.code || error.message || 'popup bloquée ou domaine non autorisé') + "). Vous pouvez choisir un compte ci-dessous.");
             const fallback = document.getElementById('demo-fallback');
             if (fallback) fallback.style.display = 'block';
             console.error(error);
@@ -82,13 +89,17 @@ export async function signInWithEmail(email, password) {
     if (!isFirebaseConfigured) {
         // Mode démonstration / développement
         const name = email.split('@')[0].replace('.', ' ');
-        sessionStorage.setItem('decodex_user', JSON.stringify({ displayName: name, email: email }));
+        const role = email.toLowerCase().includes('admin') ? 'admin' : 'student';
+        sessionStorage.setItem('decodex_user', JSON.stringify({ displayName: name, name: name, email: email, role: role }));
         window.location.href = 'dashboard.html';
         return;
     }
     
     try {
         await signInWithEmailAndPassword(auth, email, password);
+        const name = email.split('@')[0].replace('.', ' ');
+        const role = email.toLowerCase().includes('admin') ? 'admin' : 'student';
+        sessionStorage.setItem('decodex_user', JSON.stringify({ displayName: name, name: name, email: email, role: role }));
         window.location.href = 'dashboard.html';
     } catch (error) {
         switch (error.code) {
@@ -111,33 +122,76 @@ export async function signInWithEmail(email, password) {
 
 export async function signOut() {
     try {
-        await firebaseSignOut(auth);
-        window.location.href = 'login.html';
+        sessionStorage.removeItem('decodex_user');
+        if (isFirebaseConfigured && auth) {
+            await firebaseSignOut(auth);
+        }
     } catch (error) {
         console.error("Erreur lors de la déconnexion", error);
+    } finally {
+        sessionStorage.removeItem('decodex_user');
+        window.location.href = 'login.html';
     }
 }
 
 const isFirebaseConfigured = firebaseConfig && firebaseConfig.apiKey && firebaseConfig.apiKey !== "VOTRE_API_KEY";
 
+export function getLocalUser() {
+    try {
+        const raw = sessionStorage.getItem('decodex_user');
+        if (raw) {
+            const u = JSON.parse(raw);
+            if (u && (u.email || u.displayName || u.name)) {
+                return u;
+            }
+        }
+    } catch (e) {}
+    return null;
+}
+
 export function checkAuth() {
     return new Promise((resolve, reject) => {
+        const isLoginPage = window.location.pathname.endsWith('login.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
+        const isDashboardPage = window.location.pathname.endsWith('dashboard.html');
+
+        // 1. Vérifier si un compte est déjà actif en session locale (UserManager / profils de test)
+        const localUser = getLocalUser();
+        if (localUser) {
+            resolve(localUser);
+            return;
+        }
+
+        // 2. Si Firebase n'est pas configuré et aucun profil local, résoudre null
         if (!isFirebaseConfigured) {
-            // Mode démo/développement : ne pas forcer la redirection vers login
             resolve(null);
             return;
         }
 
+        // 3. Vérifier la session Firebase Auth
         onAuthStateChanged(auth, (user) => {
-            const isLoginPage = window.location.pathname.endsWith('login.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
-            const isDashboardPage = window.location.pathname.endsWith('dashboard.html');
-            
             if (user) {
+                const role = (user.email && user.email.toLowerCase().includes('admin')) ? 'admin' : 'student';
+                const sessionUser = {
+                    displayName: user.displayName || user.email,
+                    name: user.displayName || user.email,
+                    email: user.email,
+                    role: role,
+                    title: role === 'admin' ? 'Administrateur' : 'Étudiant'
+                };
+                sessionStorage.setItem('decodex_user', JSON.stringify(sessionUser));
+
                 if (isLoginPage) {
                     window.location.href = 'dashboard.html';
                 }
-                resolve(user);
+                resolve(sessionUser);
             } else {
+                // Re-vérifier sessionStorage au cas où une action locale a eu lieu pendant l'initialisation
+                const retryLocal = getLocalUser();
+                if (retryLocal) {
+                    resolve(retryLocal);
+                    return;
+                }
+
                 if (isDashboardPage) {
                     window.location.href = 'login.html';
                 }
@@ -148,7 +202,7 @@ export function checkAuth() {
 }
 
 export function getCurrentUser() {
-    return auth.currentUser;
+    return auth.currentUser || getLocalUser();
 }
 
 // Page Initialization
@@ -157,8 +211,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const isDashboardPage = window.location.pathname.endsWith('dashboard.html');
 
     if (isLoginPage) {
-        checkAuth();
-        
         const googleBtn = document.getElementById('google-signin-btn');
         if (googleBtn) {
             googleBtn.addEventListener('click', signInWithGoogle);
@@ -180,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (user) {
                 const userNameEl = document.getElementById('user-name');
                 if (userNameEl) {
-                    userNameEl.textContent = user.displayName || user.email;
+                    userNameEl.textContent = user.displayName || user.name || user.email;
                 }
             }
         });

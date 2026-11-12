@@ -15,6 +15,15 @@ class UserManager {
             createdAt: '2026-10-01'
         },
         {
+            id: 'usr_najat',
+            name: 'Najat Ahriche',
+            email: 'najat.ahriche@ecole-decode.fr',
+            role: 'student',
+            title: 'Étudiante 3A - DW',
+            status: 'actif',
+            createdAt: '2026-10-02'
+        },
+        {
             id: 'usr_flavie',
             name: 'Flavie Sallé--maixent',
             email: 'flavie.salle@ecole-decode.fr',

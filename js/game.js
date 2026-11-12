@@ -421,8 +421,28 @@ class GameEngine {
 
     updateUiDisplays() {
         const cardEl = document.getElementById('clicks-count');
+        const parrainageVal = document.getElementById('parrainage-value');
+        const parrainageBreakdown = document.getElementById('parrainage-breakdown');
+        const parrainageFooter = document.getElementById('parrainage-footer');
+        const parrainageTitle = document.getElementById('parrainage-title');
+
         if (cardEl) {
-            cardEl.textContent = !this.state.counterVisible ? '???' : this.formatNumber(this.state.counter);
+            const countStr = !this.state.counterVisible ? '???' : this.formatNumber(this.state.counter);
+            cardEl.textContent = countStr;
+
+            if (this.state.firstClickDone || this.state.counter < this.MAX_COUNTER) {
+                cardEl.classList.remove('hidden');
+                if (parrainageVal) parrainageVal.style.display = 'none';
+                if (parrainageBreakdown) parrainageBreakdown.style.display = 'none';
+                if (parrainageFooter) parrainageFooter.textContent = 'clics restants';
+                if (parrainageTitle) parrainageTitle.innerHTML = 'Décliqueur <span class="coopt-sub">(système)</span>';
+            } else {
+                cardEl.classList.add('hidden');
+                if (parrainageVal) parrainageVal.style.display = '';
+                if (parrainageBreakdown) parrainageBreakdown.style.display = '';
+                if (parrainageFooter) parrainageFooter.textContent = 'dont 600,00 € déjà alloué';
+                if (parrainageTitle) parrainageTitle.innerHTML = 'Parrainage <span class="coopt-sub">(5 coopt.)</span>';
+            }
         }
     }
 
@@ -518,6 +538,7 @@ class GameEngine {
         this.achievementManager.unlock('first_click');
         this.scheduleChallengePrompt();
         this.startSaveLoop();
+        this.updateUiDisplays();
     }
 
     checkDynamicAchievements() {
@@ -935,6 +956,8 @@ class GameEngine {
     syncUserInfo() {
         try {
             const raw = sessionStorage.getItem('decodex_user');
+            const leaderboardBtn = document.getElementById('btn-leaderboard-nav');
+
             if (raw) {
                 const u = JSON.parse(raw);
                 const nameEl = document.getElementById('user-name');
@@ -943,7 +966,7 @@ class GameEngine {
                 const adminLink = document.getElementById('nav-admin-link');
                 const adminBtn = document.getElementById('admin-header-btn');
 
-                const displayName = u.displayName || u.name || (u.email ? u.email.split('@')[0] : 'Étudiant');
+                const displayName = u.displayName || u.name || (u.email ? u.email.split('@')[0] : 'Najat Ahriche');
                 if (nameEl) nameEl.textContent = displayName;
                 if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
 
@@ -954,12 +977,22 @@ class GameEngine {
                     }
                     if (adminLink) adminLink.style.display = 'flex';
                     if (adminBtn) adminBtn.style.display = 'inline-flex';
+                    if (leaderboardBtn) leaderboardBtn.style.display = 'inline-flex';
                 } else {
                     if (roleEl) {
                         roleEl.textContent = 'Étudiant';
                         roleEl.classList.remove('badge-admin');
                     }
+                    if (adminLink) adminLink.style.display = 'none';
+                    if (adminBtn) adminBtn.style.display = 'none';
+                    if (leaderboardBtn) leaderboardBtn.style.display = 'none';
                 }
+            } else {
+                const nameEl = document.getElementById('user-name');
+                const roleEl = document.getElementById('user-role');
+                if (nameEl) nameEl.textContent = 'Najat Ahriche';
+                if (roleEl) roleEl.textContent = 'Étudiant';
+                if (leaderboardBtn) leaderboardBtn.style.display = 'none';
             }
         } catch (e) {}
     }
