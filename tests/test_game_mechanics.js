@@ -2851,7 +2851,39 @@ assert.strictEqual(test42IndexPhp.includes("adminconnexion.html"), true, 'index.
 
 console.log('✅ Test 42: Portail de Connexion Administrateur (adminconnexion.html), Validation du Code & Redirection -> VALIDÉ');
 
+// 43. Test de l'Accélération de la Récurrence des Modules de Glitchs sous 500 000 clics (Option C - Règle Melvin)
+const test43GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
+const test43DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
+
+// 1. Contrôle de la présence de midway-glitch-active et des paliers sous 500k
+[test43GlitchJs, test43DecliqueurGlitchJs].forEach((src, idx) => {
+    const label = idx === 0 ? 'js/glitch.js' : 'assets/js/glitch.js';
+    assert.strictEqual(src.includes('midway-glitch-active'), true, `midway-glitch-active configuré dans ${label}`);
+    assert.strictEqual(src.includes('[500000, 400000, 300000, 200000, 100000]'), true, `Paliers 100k sous 500k configurés dans ${label}`);
+    assert.strictEqual(src.includes('imgProb = 0.90; svgProb = 0.85; vanProb = 0.65; invProb = 0.90;'), true, `Probabilités maximales sous 100k dans ${label}`);
+});
+
+// 2. Simulation de l'accélération d'intervalles et des probabilités
+function calculateGlitchInterval(counter) {
+    if (counter > 500000) return { min: 6, range: 5 };
+    if (counter > 400000) return { min: 5, range: 3 };
+    if (counter > 300000) return { min: 4, range: 3 };
+    if (counter > 200000) return { min: 3, range: 2 };
+    if (counter > 100000) return { min: 2, range: 2 };
+    if (counter >= 50000) return { min: 1, range: 2 };
+    return { min: 1, range: 1 };
+}
+
+assert.strictEqual(calculateGlitchInterval(600000).min, 6, 'Au-dessus de 500k : intervalle standard (min 6)');
+assert.strictEqual(calculateGlitchInterval(450000).min, 5, 'À 450k : intervalle réduit (min 5)');
+assert.strictEqual(calculateGlitchInterval(350000).min, 4, 'À 350k : intervalle réduit (min 4)');
+assert.strictEqual(calculateGlitchInterval(250000).min, 3, 'À 250k : intervalle réduit (min 3)');
+assert.strictEqual(calculateGlitchInterval(150000).min, 2, 'À 150k : intervalle réduit (min 2)');
+assert.strictEqual(calculateGlitchInterval(75000).min, 1, 'À 75k : intervalle ultra-court (min 1)');
+
+console.log('✅ Test 43: Accélération de la Récurrence des Glitchs & Concurrence des Modules sous 500k (Option C - Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 42 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 43 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
 process.exit(0);

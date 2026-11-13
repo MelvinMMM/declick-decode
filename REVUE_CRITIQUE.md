@@ -289,6 +289,7 @@ quadrantChart
 | 🟡 **Majeur (Mitigé)** | Injection potentielle dans le DOM via `tr.innerHTML` dans les classements. | [js/leaderboard.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/js/leaderboard.js) | **Mitigé.** Filtrage systématique `htmlspecialchars()` côté backend sur les pseudos et usage de `textContent`. |
 | 🟢 **Mineur (Accepté)** | Duplication de la barre latérale (`sidebar`) sur 5 fichiers HTML/PHP distincts au lieu d'un composant inclus. | Fichiers racines | **Accepté.** Choix assumé d'autonomie des vues sans surcharger l'architecture avec un moteur de templates. |
 | 🟢 **Mineur (Accepté)** | Absence de temporisateur explicite `AbortController` (5s) sur certaines requêtes HTTP `fetch()`. | [js/api.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/js/api.js) | **Accepté.** Le timeout par défaut du navigateur s'applique ; géré proprement par le fallback `localStorage`. |
+| 🟢 **Optimisation (Validée)** | Risque de linéarité / monotonie de la corruption visuelle après le mi-parcours (500k clics). | [js/glitch.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/js/glitch.js) | **Optimisé (Option C).** Accélération progressive de la récurrence des modules de glitch à chaque palier de 100k sous 500 000 (intervalles raccourcis jusqu'à 1 clic, probabilités portées jusqu'à 90%+, scanlines CRT en continu). |
 
 ---
 

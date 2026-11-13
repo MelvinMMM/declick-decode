@@ -385,7 +385,9 @@ class CanvasNoiseEffect extends BaseGlitchEffect {
     shouldRun() {
         if (typeof document === 'undefined') return false;
         if (document.body.classList.contains('ending-active')) return false;
-        return document.body.classList.contains('phase-3') || document.body.classList.contains('phase-4');
+        return document.body.classList.contains('phase-3') || 
+               document.body.classList.contains('phase-4') || 
+               document.body.classList.contains('midway-glitch-active');
     }
 
     startLoop() {
@@ -408,7 +410,8 @@ class CanvasNoiseEffect extends BaseGlitchEffect {
                 this.ctx.clearRect(0, 0, w, h);
 
                 const isPhase4 = document.body.classList.contains('phase-4');
-                const lines = isPhase4 ? 14 : 5;
+                const isPhase3 = document.body.classList.contains('phase-3');
+                const lines = isPhase4 ? 14 : (isPhase3 ? 7 : 4);
                 for (let i = 0; i < lines; i++) {
                     const y = Math.random() * h;
                     const lh = Math.random() * 5 + 2;
@@ -1832,18 +1835,17 @@ class GlitchDirector {
         const isEndgameActive = currentCounter < 50000 && currentCounter > 0;
         if (isEndgameActive) {
             let endgameTierClass = 'endgame-tier-50k';
-            let interval = 8;
-            let intensity = 2.0;
-            let maxScramble = 55;
-            let maxShift = 22;
+            let interval = 2;
+            let intensity = 3.0;
+            let maxScramble = 140;
+            let maxShift = 34;
             let phaseLevel = 3;
             let mustTriggerEveryClick = false;
 
             if (currentCounter < 5) {
-                
                 endgameTierClass = 'endgame-tier-5';
                 interval = 1;
-                intensity = 4.2;
+                intensity = 4.5;
                 maxScramble = 999;
                 maxShift = 50;
                 phaseLevel = 4;
@@ -1851,53 +1853,54 @@ class GlitchDirector {
             } else if (currentCounter < 10) {
                 endgameTierClass = 'endgame-tier-10';
                 interval = 1; 
-                intensity = 3.6;
+                intensity = 4.2;
                 maxScramble = 600;
-                maxShift = 42;
+                maxShift = 48;
                 phaseLevel = 4;
                 mustTriggerEveryClick = true;
             } else if (currentCounter < 50) {
                 endgameTierClass = 'endgame-tier-50';
                 interval = 1; 
-                intensity = 3.2;
-                maxScramble = 350;
-                maxShift = 38;
+                intensity = 4.0;
+                maxScramble = 450;
+                maxShift = 45;
                 phaseLevel = 4;
                 mustTriggerEveryClick = true;
             } else if (currentCounter < 100) {
                 endgameTierClass = 'endgame-tier-100';
                 interval = 1;
-                intensity = 2.9;
-                maxScramble = 250;
-                maxShift = 34;
+                intensity = 3.8;
+                maxScramble = 350;
+                maxShift = 42;
                 phaseLevel = 4;
+                mustTriggerEveryClick = true;
             } else if (currentCounter < 500) {
                 endgameTierClass = 'endgame-tier-500';
-                interval = 2;
-                intensity = 2.7;
-                maxScramble = 180;
-                maxShift = 32;
+                interval = 1;
+                intensity = 3.6;
+                maxScramble = 280;
+                maxShift = 40;
                 phaseLevel = 4;
             } else if (currentCounter < 1000) {
                 endgameTierClass = 'endgame-tier-1k';
-                interval = 2;
-                intensity = 2.5;
-                maxScramble = 120;
-                maxShift = 30;
+                interval = 1;
+                intensity = 3.4;
+                maxScramble = 220;
+                maxShift = 38;
                 phaseLevel = 4;
             } else if (currentCounter < 10000) {
                 endgameTierClass = 'endgame-tier-10k';
-                interval = 5;
-                intensity = 2.3;
-                maxScramble = 85;
-                maxShift = 26;
+                interval = 1;
+                intensity = 3.2;
+                maxScramble = 180;
+                maxShift = 36;
                 phaseLevel = 3;
             } else {
                 endgameTierClass = 'endgame-tier-50k';
-                interval = 8;
-                intensity = 2.0;
-                maxScramble = 55;
-                maxShift = 22;
+                interval = 2;
+                intensity = 3.0;
+                maxScramble = 140;
+                maxShift = 34;
                 phaseLevel = 3;
             }
 
@@ -1938,7 +1941,9 @@ class GlitchDirector {
 
                 if (isFirstThresholdCrossing) {
                     document.body.classList.add('catastrophic-shake-screen');
-                    setTimeout(() => document.body.classList.remove('catastrophic-shake-screen'), 450);
+                    setTimeout(() => {
+                        if (document.body) document.body.classList.remove('catastrophic-shake-screen');
+                    }, 450);
                     if (window.GlitchAudio) {
                         if (currentCounter < 50 && typeof window.GlitchAudio.playCatastrophicAlarm === 'function') {
                             window.GlitchAudio.playCatastrophicAlarm();
@@ -1952,11 +1957,14 @@ class GlitchDirector {
                 this.effects.displace.apply(intensity, phaseLevel, maxShift);
                 this.effects.svgTear.apply(intensity);
                 this.effects.imageGlitch.apply(intensity);
-                if (Math.random() < (currentCounter < 100 ? 0.6 : 0.35)) {
+                if (Math.random() < (currentCounter < 100 ? 0.8 : 0.65)) {
                     this.effects.vanishing.apply(phaseLevel);
                 }
-                if (this.effects.colorInvert && (Math.random() < 0.45 || mustTriggerEveryClick)) {
+                if (this.effects.colorInvert && (Math.random() < 0.75 || mustTriggerEveryClick)) {
                     this.effects.colorInvert.apply(intensity, phaseLevel);
+                }
+                if (this.effects.noise) {
+                    this.effects.noise.apply();
                 }
                 this.scheduleSaveGlitchState();
             }
@@ -1981,62 +1989,113 @@ class GlitchDirector {
         let phaseLevel = 1;
 
         if (progress <= 3000) {
-            
             tier = 1;
             intervalMin = 20; intervalRange = 15; intensity = 1.15; maxScramble = 8; maxShift = 5; phaseLevel = 1;
         } else if (progress <= 10000) {
-            
             tier = 2;
             intervalMin = 16; intervalRange = 12; intensity = 1.3; maxScramble = 14; maxShift = 7; phaseLevel = 1;
         } else if (progress <= 30000) {
-            
             tier = 3;
             intervalMin = 14; intervalRange = 10; intensity = 1.45; maxScramble = 20; maxShift = 9; phaseLevel = 2;
         } else if (progress <= 75000) {
-            
             tier = 4;
             intervalMin = 12; intervalRange = 8; intensity = 1.6; maxScramble = 28; maxShift = 12; phaseLevel = 2;
         } else if (progress <= 150000) {
-            
             tier = 5;
             intervalMin = 10; intervalRange = 7; intensity = 1.75; maxScramble = 36; maxShift = 15; phaseLevel = 2;
         } else if (progress <= 300000) {
-            
             tier = 6;
             intervalMin = 8; intervalRange = 6; intensity = 1.9; maxScramble = 48; maxShift = 18; phaseLevel = 3;
-        } else if (progress <= 600000) {
-            
+        } else if (currentCounter > 500000) {
             tier = 7;
-            intervalMin = 6; intervalRange = 5; intensity = 2.05; maxScramble = 60; maxShift = 20; phaseLevel = 3;
-        } else {
-            
+            intervalMin = 6; intervalRange = 5; intensity = 2.05; maxScramble = 60; maxShift = 20; phaseLevel = 2;
+        } else if (currentCounter > 400000) {
             tier = 8;
-            intervalMin = 5; intervalRange = 4; intensity = 2.2; maxScramble = 75; maxShift = 24; phaseLevel = 3;
+            intervalMin = 5; intervalRange = 3; intensity = 2.15; maxScramble = 70; maxShift = 22; phaseLevel = 2;
+        } else if (currentCounter > 300000) {
+            tier = 9;
+            intervalMin = 4; intervalRange = 3; intensity = 2.30; maxScramble = 85; maxShift = 25; phaseLevel = 2;
+        } else if (currentCounter > 200000) {
+            tier = 10;
+            intervalMin = 3; intervalRange = 2; intensity = 2.50; maxScramble = 100; maxShift = 28; phaseLevel = 3;
+        } else if (currentCounter > 100000) {
+            tier = 11;
+            intervalMin = 2; intervalRange = 2; intensity = 2.70; maxScramble = 115; maxShift = 30; phaseLevel = 3;
+        } else {
+            tier = 12;
+            intervalMin = 1; intervalRange = 2; intensity = 2.90; maxScramble = 130; maxShift = 32; phaseLevel = 3;
+        }
+
+        const remainingMilestones = [500000, 400000, 300000, 200000, 100000];
+        let isMilestoneCrossing = false;
+        if (currentCounter <= 500000) {
+            document.body.classList.add('midway-glitch-active');
+            for (const th of remainingMilestones) {
+                if (currentCounter <= th && this.lastCrossedThreshold > th) {
+                    this.lastCrossedThreshold = th;
+                    isMilestoneCrossing = true;
+                    break;
+                }
+            }
         }
 
         const isExactlyResumptionClick = (totalClicks === 1001);
-        if (!isExactlyResumptionClick && this.clicksSinceLastGlitch < this.nextGlitchThreshold) {
+        const shouldTrigger = isExactlyResumptionClick || isMilestoneCrossing || (this.clicksSinceLastGlitch >= this.nextGlitchThreshold);
+        if (!shouldTrigger) {
             return;
         }
 
         this.clicksSinceLastGlitch = 0;
         this.nextGlitchThreshold = intervalMin + Math.floor(Math.random() * intervalRange);
 
+        if (isMilestoneCrossing) {
+            document.body.classList.add('catastrophic-shake-screen');
+            setTimeout(() => {
+                if (document.body) document.body.classList.remove('catastrophic-shake-screen');
+            }, 450);
+            if (window.GlitchAudio && typeof window.GlitchAudio.playStaticBurst === 'function') {
+                window.GlitchAudio.playStaticBurst(0.35, 0.2);
+            }
+        }
+
         this.effects.scramble.apply(phaseLevel, intensity, maxScramble);
         if (tier >= 1) {
             this.effects.displace.apply(intensity, phaseLevel, maxShift);
         }
-        if (tier >= 2 && Math.random() < (0.25 + tier * 0.06)) {
+
+        let imgProb = (0.25 + tier * 0.06);
+        let svgProb = (0.2 + tier * 0.07);
+        let vanProb = (0.15 + tier * 0.05);
+        let invProb = (0.30 + tier * 0.06);
+
+        if (currentCounter <= 500000) {
+            if (currentCounter <= 100000) {
+                imgProb = 0.90; svgProb = 0.85; vanProb = 0.65; invProb = 0.90;
+            } else if (currentCounter <= 200000) {
+                imgProb = 0.80; svgProb = 0.75; vanProb = 0.55; invProb = 0.80;
+            } else if (currentCounter <= 300000) {
+                imgProb = 0.70; svgProb = 0.65; vanProb = 0.45; invProb = 0.70;
+            } else if (currentCounter <= 400000) {
+                imgProb = 0.60; svgProb = 0.55; vanProb = 0.35; invProb = 0.60;
+            } else {
+                imgProb = 0.50; svgProb = 0.45; vanProb = 0.25; invProb = 0.50;
+            }
+        }
+
+        if (isMilestoneCrossing || Math.random() < imgProb) {
             this.effects.imageGlitch.apply(intensity);
         }
-        if (tier >= 3 && Math.random() < (0.2 + tier * 0.07)) {
+        if (isMilestoneCrossing || Math.random() < svgProb) {
             this.effects.svgTear.apply(intensity);
         }
-        if (tier >= 4 && Math.random() < (0.15 + tier * 0.05)) {
+        if (Math.random() < vanProb) {
             this.effects.vanishing.apply(phaseLevel);
         }
-        if (this.effects.colorInvert && (tier >= 1 && (Math.random() < (0.30 + tier * 0.06) || isExactlyResumptionClick))) {
+        if (this.effects.colorInvert && (isMilestoneCrossing || Math.random() < invProb || isExactlyResumptionClick)) {
             this.effects.colorInvert.apply(intensity, phaseLevel);
+        }
+        if (currentCounter <= 500000 && this.effects.noise) {
+            this.effects.noise.apply();
         }
 
         this.scheduleSaveGlitchState();
@@ -2504,32 +2563,38 @@ class GlitchDirector {
         let minVanished = 0;
 
         if (counter > 998998) {
-            
             targetPhase = 0;
             minCorrupted = 1;
             minDisplaced = 1;
         } else if (counter > 600000) {
-            
             targetPhase = 1;
             minCorrupted = 2;
             minDisplaced = 1;
-        } else if (counter > 200000) {
-            
+        } else if (counter > 400000) {
             targetPhase = 2;
             minCorrupted = 4;
             minDisplaced = 2;
-        } else if (counter > 1000) {
-            
-            targetPhase = 3;
-            minCorrupted = 8;
+            minVanished = 1;
+        } else if (counter > 200000) {
+            targetPhase = 2;
+            minCorrupted = 6;
             minDisplaced = 3;
             minVanished = 1;
-        } else {
-            
-            targetPhase = 4;
-            minCorrupted = 12;
+        } else if (counter > 100000) {
+            targetPhase = 3;
+            minCorrupted = 8;
             minDisplaced = 4;
             minVanished = 2;
+        } else if (counter > 1000) {
+            targetPhase = 3;
+            minCorrupted = 10;
+            minDisplaced = 4;
+            minVanished = 2;
+        } else {
+            targetPhase = 4;
+            minCorrupted = 14;
+            minDisplaced = 5;
+            minVanished = 3;
         }
 
         const cardParrainage = document.getElementById('card-parrainage');
@@ -2638,7 +2703,7 @@ class GlitchDirector {
             }
         }
 
-        if (targetPhase >= 3 && this.effects && this.effects.noise) {
+        if ((targetPhase >= 3 || counter <= 500000) && this.effects && this.effects.noise) {
             this.effects.noise.apply();
         }
 
@@ -2688,7 +2753,7 @@ class GlitchDirector {
             const endgameClasses = [
                 'endgame-chaos', 'phase-1', 'phase-2', 'phase-3', 'phase-4', 'ambient-dark-red-rift',
                 'endgame-tier-50k', 'endgame-tier-10k', 'endgame-tier-1k', 'endgame-tier-500',
-                'endgame-tier-100', 'endgame-tier-50', 'endgame-tier-10', 'endgame-tier-5', 'catastrophic-active'
+                'endgame-tier-100', 'endgame-tier-50', 'endgame-tier-10', 'endgame-tier-5', 'catastrophic-active', 'midway-glitch-active'
             ];
             if (document.body) {
                 document.body.classList.remove(...endgameClasses);
