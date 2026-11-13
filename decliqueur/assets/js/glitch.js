@@ -1466,6 +1466,114 @@ class GlitchAudioSynthesizer {
             osc.stop(now + 0.22);
         } catch (e) {}
     }
+
+    // 14. Rire Machiavélique de Satan & Tremblement Sismique des Enfers (Palier 666 666 - Règle Melvin)
+    playSatanLaughSound() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
+
+            // Baisse temporaire du volume musical pour faire résonner la voix infernale
+            if (typeof this.duckBgm === 'function') {
+                this.duckBgm(0.02, 5500);
+            }
+
+            // A. Séisme tellurique infernal (Sub-bass volcanique profond)
+            const quakeSub = this.ctx.createOscillator();
+            const quakeGain = this.ctx.createGain();
+            quakeSub.type = 'sawtooth';
+            quakeSub.frequency.setValueAtTime(55, now);
+            quakeSub.frequency.exponentialRampToValueAtTime(24, now + 2.8);
+            quakeGain.gain.setValueAtTime(0.38 * scale, now);
+            quakeGain.gain.exponentialRampToValueAtTime(0.001, now + 3.2);
+
+            const quakeFilter = this.ctx.createBiquadFilter();
+            quakeFilter.type = 'lowpass';
+            quakeFilter.frequency.setValueAtTime(140, now);
+            quakeFilter.frequency.exponentialRampToValueAtTime(55, now + 2.8);
+
+            quakeSub.connect(quakeFilter);
+            quakeFilter.connect(quakeGain);
+            quakeGain.connect(this.ctx.destination);
+            quakeSub.start(now);
+            quakeSub.stop(now + 3.3);
+
+            // B. Rire machiavélique guttural de Satan : "MOUAHAHAHAHA ! HA ! HA !"
+            const laughBursts = [
+                { time: 0.12, dur: 0.42, startF: 175, endF: 110, vol: 0.28 },
+                { time: 0.60, dur: 0.35, startF: 215, endF: 125, vol: 0.32 },
+                { time: 0.98, dur: 0.32, startF: 195, endF: 115, vol: 0.30 },
+                { time: 1.32, dur: 0.30, startF: 175, endF: 105, vol: 0.28 },
+                { time: 1.64, dur: 0.28, startF: 155, endF: 95,  vol: 0.26 },
+                { time: 1.94, dur: 0.45, startF: 140, endF: 75,  vol: 0.25 },
+                { time: 2.42, dur: 0.85, startF: 95,  endF: 38,  vol: 0.22 }
+            ];
+
+            laughBursts.forEach(burst => {
+                const bTime = now + burst.time;
+                const voiceOsc = this.ctx.createOscillator();
+                voiceOsc.type = 'sawtooth';
+                voiceOsc.frequency.setValueAtTime(burst.startF, bTime);
+                voiceOsc.frequency.exponentialRampToValueAtTime(burst.endF, bTime + burst.dur);
+
+                const subVoiceOsc = this.ctx.createOscillator();
+                subVoiceOsc.type = 'triangle';
+                subVoiceOsc.frequency.setValueAtTime(burst.startF * 0.5, bTime);
+                subVoiceOsc.frequency.exponentialRampToValueAtTime(burst.endF * 0.5, bTime + burst.dur);
+
+                const vocalFilter = this.ctx.createBiquadFilter();
+                vocalFilter.type = 'bandpass';
+                vocalFilter.frequency.setValueAtTime(burst.startF * 2.2, bTime);
+                vocalFilter.frequency.exponentialRampToValueAtTime(burst.endF * 1.8, bTime + burst.dur);
+                vocalFilter.Q.setValueAtTime(4.5, bTime);
+
+                const burstGain = this.ctx.createGain();
+                burstGain.gain.setValueAtTime(0.001, bTime);
+                burstGain.gain.linearRampToValueAtTime(burst.vol * scale, bTime + 0.04);
+                burstGain.gain.exponentialRampToValueAtTime(0.001, bTime + burst.dur);
+
+                voiceOsc.connect(vocalFilter);
+                subVoiceOsc.connect(vocalFilter);
+                vocalFilter.connect(burstGain);
+                burstGain.connect(this.ctx.destination);
+
+                voiceOsc.start(bTime);
+                voiceOsc.stop(bTime + burst.dur + 0.05);
+                subVoiceOsc.start(bTime);
+                subVoiceOsc.stop(bTime + burst.dur + 0.05);
+            });
+
+            // C. Crépitement de braises et flammes infernales
+            const bufferSize = Math.floor(this.ctx.sampleRate * 1.8);
+            const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = noiseBuffer;
+
+            const noiseFilter = this.ctx.createBiquadFilter();
+            noiseFilter.type = 'bandpass';
+            noiseFilter.frequency.setValueAtTime(850, now);
+            noiseFilter.frequency.linearRampToValueAtTime(400, now + 1.8);
+            noiseFilter.Q.setValueAtTime(2.2, now);
+
+            const noiseGain = this.ctx.createGain();
+            noiseGain.gain.setValueAtTime(0.07 * scale, now + 0.1);
+            noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.9);
+
+            noise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(this.ctx.destination);
+            noise.start(now + 0.1);
+            noise.stop(now + 2.0);
+
+        } catch (e) {
+            console.warn('Erreur audio Satan:', e);
+        }
+    }
 }
 
 const glitchAudioInstance = new GlitchAudioSynthesizer();

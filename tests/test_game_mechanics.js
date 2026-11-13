@@ -2354,7 +2354,134 @@ assert.strictEqual(parsedScores[0].ending_type, 'classic', 'Fin classique');
 
 console.log('✅ Test 36: Achievement "Destruction du Système" & Enregistrement Automatique des Stats au Classement Général (Règle Melvin) -> VALIDÉ');
 
+// ==========================================================================
+// TEST 37 : ÉVÉNEMENT VISUEL DU PALIER 666 666 (SATAN & ENTRAILLES DES ENFERS - RÈGLE MELVIN)
+// ==========================================================================
+// 1. Vérifications statiques des fichiers (HTML, CSS, JS, Synthétiseur audio)
+const test37GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
+const test37DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'game.js'), 'utf8');
+const test37GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
+const test37DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+const test37GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
+const test37DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'game.css'), 'utf8');
+const test37DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+const test37GamePhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'game.php'), 'utf8');
+const test37AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+const test37SettingsHtml = fs.readFileSync(path.join(__dirname, '..', 'settings.html'), 'utf8');
+const test37AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achievements.html'), 'utf8');
+
+// Contrôles sur les scripts de jeu (game.js & décliqueur)
+[test37GameJs, test37DecliqueurGameJs].forEach((code, idx) => {
+    const label = idx === 0 ? 'js/game.js' : 'decliqueur/assets/js/game.js';
+    assert.strictEqual(code.includes('checkSatanEventTrigger'), true, `checkSatanEventTrigger présent dans ${label}`);
+    assert.strictEqual(code.includes('triggerSatanEvent'), true, `triggerSatanEvent présent dans ${label}`);
+    assert.strictEqual(code.includes('isSatanEventAlreadyTriggered'), true, `isSatanEventAlreadyTriggered présent dans ${label}`);
+    assert.strictEqual(code.includes('satanEventTriggered'), true, `satanEventTriggered présent dans ${label}`);
+    assert.strictEqual(code.includes('playSatanLaughSound'), true, `Appel playSatanLaughSound présent dans ${label}`);
+    assert.strictEqual(code.includes('satan_666'), true, `Succès satan_666 présent dans ${label}`);
+});
+
+// Contrôles sur le synthétiseur Web Audio (glitch.js & décliqueur)
+[test37GlitchJs, test37DecliqueurGlitchJs].forEach((code, idx) => {
+    const label = idx === 0 ? 'js/glitch.js' : 'decliqueur/assets/js/glitch.js';
+    assert.strictEqual(code.includes('playSatanLaughSound()'), true, `Méthode sonore playSatanLaughSound présente dans ${label}`);
+    assert.strictEqual(code.includes('laughBursts'), true, `Séquence de rires gutturaux présente dans ${label}`);
+});
+
+// Contrôles sur les styles CSS (game.css & décliqueur)
+[test37GameCss, test37DecliqueurGameCss].forEach((code, idx) => {
+    const label = idx === 0 ? 'css/game.css' : 'decliqueur/assets/css/game.css';
+    assert.strictEqual(code.includes('.satan-overlay'), true, `.satan-overlay présent dans ${label}`);
+    assert.strictEqual(code.includes('.satan-stage'), true, `.satan-stage présent dans ${label}`);
+    assert.strictEqual(code.includes('.infernal-chasm-wrap'), true, `.infernal-chasm-wrap présent dans ${label}`);
+    assert.strictEqual(code.includes('.satan-departing'), true, `.satan-departing présent dans ${label}`);
+    assert.strictEqual(code.includes('body.satan-event-active'), true, `body.satan-event-active présent dans ${label}`);
+    assert.strictEqual(code.includes('body.hell-quake-shake'), true, `body.hell-quake-shake présent dans ${label}`);
+});
+
+// Contrôles sur le balisage HTML / PHP
+[test37DashboardHtml, test37GamePhp].forEach((code, idx) => {
+    const label = idx === 0 ? 'dashboard.html' : 'decliqueur/game.php';
+    assert.strictEqual(code.includes('id="satan-event-overlay"'), true, `satan-event-overlay présent dans ${label}`);
+    assert.strictEqual(code.includes('class="satan-svg"'), true, `satan-svg présent dans ${label}`);
+    assert.strictEqual(code.includes('MOUAHAHAHAHAHA'), true, `Rire machiavélique présent dans ${label}`);
+    assert.strictEqual(code.includes('666 666 CLICS RESTANTS'), true, `Compteur 666 666 présent dans ${label}`);
+});
+
+// Contrôle sur le panneau admin & achievements
+assert.strictEqual(test37AdminHtml.includes('btn-preset-666k'), true, 'Bouton preset Satan 666k présent dans admin.html');
+assert.strictEqual(test37AdminHtml.includes('satan_666'), true, 'Succès satan_666 documenté dans admin.html');
+assert.strictEqual(test37SettingsHtml.includes('satan_666'), true, 'Succès satan_666 présent dans settings.html');
+assert.strictEqual(test37AchievementsHtml.includes('satan_666'), true, 'Succès satan_666 présent dans achievements.html');
+
+// 2. Test unitaire dynamique : Déclenchement au palier 666 666, non-répétition et réarmement
+class MockSatanGameEngine {
+    constructor() {
+        this.counter = 999999;
+        this.satanEventTriggered = false;
+        this.eventCount = 0;
+    }
+
+    isSatanEventAlreadyTriggered() {
+        if (this.counter > 666666) {
+            this.satanEventTriggered = false;
+            return false;
+        }
+        return !!this.satanEventTriggered;
+    }
+
+    checkSatanEventTrigger() {
+        if (this.isSatanEventAlreadyTriggered()) return;
+        if (this.counter <= 666666 && this.counter > 0) {
+            this.triggerSatanEvent();
+        }
+    }
+
+    triggerSatanEvent() {
+        if (this.satanEventTriggered) return;
+        this.satanEventTriggered = true;
+        this.eventCount++;
+    }
+}
+
+const satanEngine = new MockSatanGameEngine();
+
+// A. Au-dessus de 666 666 : aucun déclenchement
+satanEngine.counter = 700000;
+satanEngine.checkSatanEventTrigger();
+assert.strictEqual(satanEngine.satanEventTriggered, false, 'Non déclenché à 700 000 clics');
+assert.strictEqual(satanEngine.eventCount, 0, 'Compteur d\'événements à 0');
+
+satanEngine.counter = 666667;
+satanEngine.checkSatanEventTrigger();
+assert.strictEqual(satanEngine.satanEventTriggered, false, 'Non déclenché à 666 667 clics');
+
+// B. Franchissement exact du palier 666 666 : déclenchement immédiat
+satanEngine.counter = 666666;
+satanEngine.checkSatanEventTrigger();
+assert.strictEqual(satanEngine.satanEventTriggered, true, 'Déclenché au palier 666 666');
+assert.strictEqual(satanEngine.eventCount, 1, 'Événement Satan exécuté exactement 1 fois');
+
+// C. Clics subséquents sous le palier (ex: 666 665, 500 000) : pas de double déclenchement
+satanEngine.counter = 666665;
+satanEngine.checkSatanEventTrigger();
+assert.strictEqual(satanEngine.eventCount, 1, 'Pas de ré-exécution sous 666 666 (1 fois par partie)');
+
+satanEngine.counter = 600000;
+satanEngine.checkSatanEventTrigger();
+assert.strictEqual(satanEngine.eventCount, 1, 'Toujours 1 seul déclenchement');
+
+// D. Nouvelle partie / Réinitialisation au-dessus de 666 666 (ex: 999 999) : réarmement
+satanEngine.counter = 999999;
+assert.strictEqual(satanEngine.isSatanEventAlreadyTriggered(), false, 'Réarmé lorsque le compteur repasse au-dessus de 666 666');
+
+satanEngine.counter = 666666;
+satanEngine.checkSatanEventTrigger();
+assert.strictEqual(satanEngine.eventCount, 2, 'Déclenché à nouveau dans la nouvelle partie');
+
+console.log('✅ Test 37: Événement Visuel du Palier 666 666 (Satan & Entrailles des Enfers - Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 36 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 37 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
 process.exit(0);

@@ -543,7 +543,8 @@ class AchievementManager {
         auto_clicker:     { icon: '🤖',   title: 'Robot' },
         malus_collector:  { icon: '💀',   title: 'Collectionneur de malus' },
         ten_k:            { icon: '🏆',   title: '10 000 clics' },
-        system_destroyed: { icon: '💥',   title: 'Destruction du Système', desc: 'Annihiler entièrement l\'intranet .decodex (Fin Classique)' }
+        system_destroyed: { icon: '💥',   title: 'Destruction du Système', desc: 'Annihiler entièrement l\'intranet .decodex (Fin Classique)' },
+        satan_666:        { icon: '⛧',   title: 'Le Nombre de la Bête', desc: 'Assister à l\'ouverture des enfers et au rire de Satan au palier 666 666' }
     };
 
     constructor(eventBus) {
@@ -632,6 +633,7 @@ class GameEngine {
             skillCooldowns:            { clicks: 0, rift: 0, clean: 0 },
             SKILL_COOLDOWNS_MAX:       { clicks: 400, rift: 500, clean: 300 },
             halfwayPhenomenonTriggered: false,
+            satanEventTriggered:        false,
             catastrophicModalOpen:     false,
             catastrophicConfirmed:     false,
         };
@@ -889,6 +891,7 @@ class GameEngine {
         this.checkChallengePromptTrigger();
         this.checkFailleTrigger();
         this.checkDerogationTrigger();
+        this.checkSatanEventTrigger();
         this.checkMidwayPhenomenonTrigger();
 
         if (this.state.counter <= 0) {
@@ -1418,6 +1421,107 @@ class GameEngine {
     }
 
     // =========================================================================
+    // 2.5. ÉVÉNEMENT VISUEL PALIER 666 666 : SATAN & LES ENTRAILLES DES ENFERS (RÈGLE MELVIN)
+    // =========================================================================
+    isSatanEventAlreadyTriggered() {
+        if (this.state.counter > 666666) {
+            this.state.satanEventTriggered = false;
+            return false;
+        }
+        return !!this.state.satanEventTriggered;
+    }
+
+    checkSatanEventTrigger() {
+        if (this.isSatanEventAlreadyTriggered()) {
+            return;
+        }
+        if (this.state.counter <= 666666 && this.state.counter > 0) {
+            this.triggerSatanEvent();
+        }
+    }
+
+    triggerSatanEvent() {
+        if (this.state.satanEventTriggered) return;
+        this.state.satanEventTriggered = true;
+
+        // 1. Phénomène Audio : Rire machiavélique de Satan et grondement tellurique
+        if (window.GlitchAudio && typeof window.GlitchAudio.playSatanLaughSound === 'function') {
+            window.GlitchAudio.playSatanLaughSound();
+        }
+
+        // 2. Phénomène Visuel : Tremblement des entrailles infernales et aura de flammes
+        document.body.classList.add('satan-event-active', 'hell-quake-shake');
+        setTimeout(() => {
+            document.body.classList.remove('hell-quake-shake');
+        }, 1200);
+
+        // 3. Déverrouillage officiel du succès secret
+        if (this.achievementManager) {
+            this.achievementManager.unlock('satan_666');
+        }
+
+        // 4. Affichage de l'overlay cinématique (Satan + entrailles des enfers)
+        const overlay = document.getElementById('satan-event-overlay');
+        const chasmWrap = overlay ? overlay.querySelector('.infernal-chasm-wrap') : null;
+        const satanStage = overlay ? overlay.querySelector('.satan-stage') : null;
+        const dismissBtn = document.getElementById('btn-satan-dismiss');
+
+        if (overlay) {
+            if (chasmWrap) chasmWrap.classList.remove('chasm-closing');
+            if (satanStage) satanStage.classList.remove('satan-departing');
+            overlay.classList.remove('hidden');
+
+            let dismissed = false;
+            const departSatan = () => {
+                if (dismissed) return;
+                dismissed = true;
+
+                // Satan s'embrase et se volatilise dans l'abîme (puis part)
+                if (satanStage) satanStage.classList.add('satan-departing');
+                if (chasmWrap) chasmWrap.classList.add('chasm-closing');
+
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    document.body.classList.remove('satan-event-active');
+                    NotificationFactory.showToast('🔥 Palier 666 666 : Satan s\'est volatilisé dans un vortex de soufre... Les enfers se referment !', 4000);
+                }, 1100);
+            };
+
+            if (dismissBtn) {
+                dismissBtn.onclick = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    departSatan();
+                };
+            }
+
+            overlay.onclick = (e) => {
+                if (e.target === overlay || (e.target.classList && e.target.classList.contains('satan-backdrop'))) {
+                    departSatan();
+                }
+            };
+
+            // RÈGLE MELVIN : Satan apparaît, rit, fait ouvrir les enfers, puis part automatiquement
+            setTimeout(departSatan, 5200);
+        } else {
+            NotificationFactory.showToast('🔥 ⛧ Palier 666 666 : Les entrailles des enfers s\'ouvrent... Satan rit machiavéliquement ! ⛧', 4000);
+        }
+
+        // Sauvegarde immédiate
+        StorageManager.save({
+            counter:                    this.state.counter,
+            totalClicks:                this.state.totalClicks,
+            totalMalus:                 this.state.totalMalus,
+            derogationPoints:          this.state.derogationPoints,
+            clicksTowardsPoint:        this.state.clicksTowardsPoint,
+            gameStartedAt:              this.state.gameStartedAt,
+            halfwayPhenomenonTriggered: !!this.state.halfwayPhenomenonTriggered,
+            satanEventTriggered:        true,
+            achievements:               this.achievementManager.serialize()
+        });
+    }
+
+    // =========================================================================
     // 3. PHÉNOMÈNES AUDIOVISUELS À MI-PARCOURS (~500 000 CLICS - RÈGLE MELVIN)
     // =========================================================================
     isMidwayAlreadyTriggered() {
@@ -1821,7 +1925,7 @@ class GameEngine {
             }
 
             // Réinitialiser les classes du body
-            document.body.classList.remove('ending-active', 'game-started', 'endgame-chaos', 'faille-temporaire-active', 'autoclick-active', 'catastrophic-active', 'catastrophic-shake-screen', 'phase-1', 'phase-2', 'phase-3', 'phase-4');
+            document.body.classList.remove('ending-active', 'game-started', 'endgame-chaos', 'faille-temporaire-active', 'autoclick-active', 'catastrophic-active', 'catastrophic-shake-screen', 'satan-event-active', 'hell-quake-shake', 'phase-1', 'phase-2', 'phase-3', 'phase-4');
             document.body.classList.add('phase-0');
 
             // Cacher et retirer les modales de fin et alertes
@@ -1829,8 +1933,11 @@ class GameEngine {
             if (endingScreen) endingScreen.classList.add('hidden');
             const catastrophicModal = document.getElementById('catastrophic-error-modal');
             if (catastrophicModal) catastrophicModal.classList.add('hidden');
+            const satanOverlay = document.getElementById('satan-event-overlay');
+            if (satanOverlay) satanOverlay.classList.add('hidden');
             this.state.catastrophicConfirmed = false;
             this.state.catastrophicModalOpen = false;
+            this.state.satanEventTriggered = false;
             const floating = document.getElementById('floating-ending-controls');
             if (floating) floating.remove();
 
@@ -1869,6 +1976,7 @@ class GameEngine {
                 gameStartedAt:              null,
                 phase:                      0,
                 halfwayPhenomenonTriggered: false,
+                satanEventTriggered:        false,
                 achievements:               saved.achievements || {},
                 updatedAt:                  Date.now(),
                 _adminDebugSet:             true
@@ -1878,6 +1986,7 @@ class GameEngine {
             this.state.derogationPoints = 0;
             this.state.clicksTowardsPoint = 0;
             this.state.halfwayPhenomenonTriggered = false;
+            this.state.satanEventTriggered = false;
             this._midwayShownInDom = false;
 
             // Sauvegarde synchrone
@@ -1928,6 +2037,7 @@ class GameEngine {
                 clicksTowardsPoint:        this.state.clicksTowardsPoint || 0,
                 gameStartedAt:              this.state.gameStartedAt,
                 halfwayPhenomenonTriggered: !!this.state.halfwayPhenomenonTriggered,
+                satanEventTriggered:        !!this.state.satanEventTriggered,
                 achievements:               this.achievementManager.serialize()
             });
         }, this.SAVE_INTERVAL);
@@ -1963,6 +2073,12 @@ class GameEngine {
                 this.state.halfwayPhenomenonTriggered = false;
             } else {
                 this.state.halfwayPhenomenonTriggered = (data.halfwayPhenomenonTriggered === true);
+            }
+
+            if (this.state.counter > 666666) {
+                this.state.satanEventTriggered = false;
+            } else {
+                this.state.satanEventTriggered = (data.satanEventTriggered === true);
             }
         } else {
             this.state.totalMalus    = 0;
@@ -2065,6 +2181,9 @@ class GameEngine {
                     setTimeout(() => this.triggerFailleTemporaire(15), 600);
                 } else if (debugTrigger === 'derogation') {
                     setTimeout(() => this.showDerogationModal(), 600);
+                } else if (debugTrigger === 'satan') {
+                    this.state.satanEventTriggered = false;
+                    setTimeout(() => this.triggerSatanEvent(), 600);
                 } else if (debugTrigger === 'midway') {
                     this.state.halfwayPhenomenonTriggered = false;
                     setTimeout(() => this.triggerMidwayPhenomenon(), 600);
@@ -2369,6 +2488,7 @@ const GameState = {
     reopenEnding: () => engineInstance.reopenEnding(),
     restartGame:  () => engineInstance.restartGame(),
     triggerEnding:(t) => engineInstance.triggerEnding(t),
+    triggerSatanEvent: () => engineInstance.triggerSatanEvent(),
     showDerogationModal: (spontaneous) => engineInstance.showDerogationModal(spontaneous),
     state:        engineInstance.state,
     eventBus:     engineInstance.eventBus,
