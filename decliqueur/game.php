@@ -46,6 +46,10 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
                 Calendrier synoptique
             </a>
             <div class="nav-section-label">PÉDAGOGIE</div>
+            <a href="#" class="nav-item nav-item-documents" id="nav-btn-documents" title="Consulter mes documents & dérogations clandestines">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Mes documents
+            </a>
             <a href="#" class="nav-item" data-glitch>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                 Relevé de notes
@@ -314,17 +318,21 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
     </div>
 </div>
 
-<!-- Modale Dérogation Clandestine (Document Confidentiel) -->
+<!-- Modale Dérogation Clandestine (Document Confidentiel // Mini-Boutique de Compétences - Règle Melvin) -->
 <div id="derogation-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="derogation-title">
     <div class="modal-box derogation-box">
+        <button type="button" class="derogation-close-btn" id="btn-derogation-close" aria-label="Fermer le dossier">×</button>
         <div class="derogation-stamp">CONFIDENTIEL // CLANDESTIN</div>
         <div class="modal-header derogation-header">
             <span class="modal-icon">📜</span>
-            <h2 id="derogation-title">DÉROGATION CLANDESTINE INTERCEPTÉE</h2>
+            <div>
+                <h2 id="derogation-title">MES DOCUMENTS : DÉROGATIONS CLANDESTINES</h2>
+                <span class="derogation-subtitle">MINI-BOUTIQUE DE COMPÉTENCES & DISPENSES SYSTÈME</span>
+            </div>
         </div>
         <p class="derogation-lore">
             Un paquet de données non autorisé s'est infiltré dans le protocole de scolarité .decodex. 
-            Une brèche clandestine permet d'arbitrer les anomalies de présence en votre faveur.
+            Ces documents confidentiels vous permettent d'activer des compétences clandestines pour altérer le flux du système.
         </p>
         <div class="derogation-options">
             <button type="button" class="derogation-btn derogation-btn-primary" id="btn-derogation-clicks">
@@ -333,6 +341,7 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
                     <strong>Signer la dérogation de présence</strong>
                     <small>Injecte une dispense clandestine (+2 000 clics immédiats)</small>
                 </span>
+                <span class="derogation-badge-action ready" id="derogation-badge-clicks">⚡ ACTIVER</span>
             </button>
             <button type="button" class="derogation-btn derogation-btn-rift" id="btn-derogation-rift">
                 <span class="btn-emoji">⚡</span>
@@ -340,6 +349,7 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
                     <strong>Ouvrir une faille temporaire (Sombre & Rouge)</strong>
                     <small>Déclenche une brèche rouge de 15s avec multi-clics x5</small>
                 </span>
+                <span class="derogation-badge-action ready" id="derogation-badge-rift">⚡ ACTIVER</span>
             </button>
             <button type="button" class="derogation-btn derogation-btn-cancel" id="btn-derogation-clean">
                 <span class="btn-emoji">🛡️</span>
@@ -347,7 +357,11 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
                     <strong>Purger les logs d'alerte</strong>
                     <small>Efface les traces du système (-1 malus s'il y en a)</small>
                 </span>
+                <span class="derogation-badge-action ready" id="derogation-badge-clean">⚡ ACTIVER</span>
             </button>
+        </div>
+        <div class="derogation-footer">
+            <button type="button" class="derogation-btn-dismiss" id="btn-derogation-dismiss">Fermer le dossier</button>
         </div>
     </div>
 </div>

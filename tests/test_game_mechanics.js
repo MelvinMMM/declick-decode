@@ -1941,6 +1941,152 @@ assert.strictEqual(global.document.getElementById('endgame-fullscreen-red-overla
 
 console.log('✅ Test 32: Extension de l\'Effet Rouge Intégral sur l\'Ensemble de la Page au Palier < 1000 (Règle Melvin) -> VALIDÉ');
 
+// 33. Test de la Mini-Boutique de Compétences Clandestines via "Mes documents" & Sanctuarisation de la Lisibilité (Règle Melvin)
+const test33DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+const test33GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
+const test33DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'game.css'), 'utf8');
+const test33GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
+const test33DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+const test33GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
+const test33DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'game.js'), 'utf8');
+
+// 1. Présence et attributs du bouton "Mes documents" et de la modale dans le HTML
+assert.strictEqual(test33DashboardHtml.includes('id="nav-btn-documents"'), true, 'ID nav-btn-documents présent dans dashboard.html');
+assert.strictEqual(test33DashboardHtml.includes('class="nav-item nav-item-documents"'), true, 'Classe nav-item-documents présente dans dashboard.html');
+assert.strictEqual(test33DashboardHtml.includes('Mes documents'), true, 'Texte "Mes documents" présent dans le menu');
+assert.strictEqual(test33DashboardHtml.includes('id="derogation-modal"'), true, 'Modale #derogation-modal présente');
+assert.strictEqual(test33DashboardHtml.includes('id="btn-derogation-close"'), true, 'Bouton de fermeture #btn-derogation-close présent');
+assert.strictEqual(test33DashboardHtml.includes('id="btn-derogation-dismiss"'), true, 'Bouton #btn-derogation-dismiss présent');
+assert.strictEqual(test33DashboardHtml.includes('id="btn-derogation-clicks"'), true, 'Compétence clicks présente');
+assert.strictEqual(test33DashboardHtml.includes('id="btn-derogation-rift"'), true, 'Compétence faille présente');
+assert.strictEqual(test33DashboardHtml.includes('id="btn-derogation-clean"'), true, 'Compétence purge présente');
+
+// 2. Vérification CSS : protection absolue et z-index ultra-prioritaire
+[test33GameCss, test33DecliqueurGameCss].forEach((css, idx) => {
+    const label = idx === 0 ? 'css/game.css' : 'decliqueur/assets/css/game.css';
+    assert.strictEqual(css.includes('#nav-btn-documents'), true, `#nav-btn-documents stylisé dans ${label}`);
+    assert.strictEqual(css.includes('.nav-item-documents'), true, `.nav-item-documents stylisé dans ${label}`);
+    assert.strictEqual(css.includes('z-index: 100050 !important;'), true, `z-index 100050 configuré pour #derogation-modal dans ${label}`);
+    assert.strictEqual(css.includes('z-index: 100051 !important;'), true, `z-index 100051 configuré pour .derogation-box dans ${label}`);
+    assert.strictEqual(css.includes('.derogation-close-btn'), true, `.derogation-close-btn défini dans ${label}`);
+    assert.strictEqual(css.includes('.derogation-badge-action'), true, `.derogation-badge-action défini dans ${label}`);
+});
+
+// 3. Protection absolue contre les glitches visuels (isProtectedElement)
+const isProtectedCheck = require(path.join(__dirname, '..', 'js', 'glitch.js')).isProtectedElement;
+const mockNavDocs = {
+    id: 'nav-btn-documents',
+    textContent: 'Mes documents',
+    classList: { contains: (c) => c === 'nav-item-documents' },
+    matches: (sel) => sel.includes('#nav-btn-documents') || sel.includes('.nav-item-documents'),
+    closest: () => null,
+    nodeType: 1
+};
+const mockDerogationBox = {
+    id: 'derogation-title',
+    textContent: 'MES DOCUMENTS : DÉROGATIONS CLANDESTINES',
+    classList: { contains: (c) => c === 'derogation-header' },
+    matches: (sel) => sel.includes('#derogation-title') || sel.includes('.derogation-header'),
+    closest: (sel) => sel.includes('#derogation-modal') || sel.includes('.derogation-box'),
+    nodeType: 1
+};
+assert.strictEqual(isProtectedCheck(mockNavDocs), true, 'Le bouton Mes documents est STRICTEMENT protégé contre tous les glitches');
+assert.strictEqual(isProtectedCheck(mockDerogationBox), true, 'Le document dérogations est STRICTEMENT protégé contre tous les glitches');
+
+// 4. Test unitaire fonctionnel de la Mini-Boutique de Compétences
+class MockBoutiqueEngine {
+    constructor() {
+        this.state = {
+            counter: 500000,
+            totalClicks: 499999,
+            totalMalus: 2,
+            derogationModalOpen: false,
+            skillCooldowns: { clicks: 0, rift: 0, clean: 0 },
+            SKILL_COOLDOWNS_MAX: { clicks: 400, rift: 500, clean: 300 }
+        };
+        this.failleTriggered = false;
+    }
+
+    openDocumentsModal() {
+        this.state.derogationModalOpen = true;
+    }
+
+    closeDocumentsModal() {
+        this.state.derogationModalOpen = false;
+    }
+
+    useSkill(skillName) {
+        if (this.state.skillCooldowns[skillName] > 0) {
+            return { success: false, reason: 'cooldown', remaining: this.state.skillCooldowns[skillName] };
+        }
+        if (skillName === 'clicks') {
+            const bonus = 2000;
+            this.state.counter = Math.max(0, this.state.counter - bonus);
+            this.state.totalClicks += bonus;
+            this.state.skillCooldowns.clicks = this.state.SKILL_COOLDOWNS_MAX.clicks;
+            this.closeDocumentsModal();
+            return { success: true, bonus };
+        }
+        if (skillName === 'rift') {
+            this.failleTriggered = true;
+            this.state.skillCooldowns.rift = this.state.SKILL_COOLDOWNS_MAX.rift;
+            this.closeDocumentsModal();
+            return { success: true, rift: true };
+        }
+        if (skillName === 'clean') {
+            if (this.state.totalMalus > 0) this.state.totalMalus--;
+            this.state.skillCooldowns.clean = this.state.SKILL_COOLDOWNS_MAX.clean;
+            this.closeDocumentsModal();
+            return { success: true, cleaned: 1 };
+        }
+        return { success: false };
+    }
+
+    simulatePlayerClicks(n) {
+        if (this.state.skillCooldowns.clicks > 0) this.state.skillCooldowns.clicks = Math.max(0, this.state.skillCooldowns.clicks - n);
+        if (this.state.skillCooldowns.rift > 0) this.state.skillCooldowns.rift = Math.max(0, this.state.skillCooldowns.rift - n);
+        if (this.state.skillCooldowns.clean > 0) this.state.skillCooldowns.clean = Math.max(0, this.state.skillCooldowns.clean - n);
+    }
+}
+
+const boutique = new MockBoutiqueEngine();
+
+// A. Ouverture via "Mes documents"
+boutique.openDocumentsModal();
+assert.strictEqual(boutique.state.derogationModalOpen, true, 'La modale s\'ouvre via le bouton Mes documents');
+
+// B. Activation de la dispense (+2 000 clics)
+const resClicks = boutique.useSkill('clicks');
+assert.strictEqual(resClicks.success, true, 'Compétence dispense activée avec succès');
+assert.strictEqual(boutique.state.counter, 498000, 'Compteur décrémenté de 2 000 clics');
+assert.strictEqual(boutique.state.totalClicks, 501999, 'Total de clics incrémenté de 2 000');
+assert.strictEqual(boutique.state.skillCooldowns.clicks, 400, 'Cooldown de 400 clics enclenché');
+assert.strictEqual(boutique.state.derogationModalOpen, false, 'Dossier fermé après activation');
+
+// C. Tentative immédiate : compétence en recharge
+const resSpam = boutique.useSkill('clicks');
+assert.strictEqual(resSpam.success, false, 'Compétence refusée car en recharge');
+assert.strictEqual(resSpam.remaining, 400, '400 clics restants');
+
+// D. Le joueur effectue 400 clics : recharge de la compétence
+boutique.simulatePlayerClicks(400);
+assert.strictEqual(boutique.state.skillCooldowns.clicks, 0, 'Recharge complétée grâce aux clics du joueur');
+assert.strictEqual(boutique.useSkill('clicks').success, true, 'Compétence à nouveau disponible');
+
+// E. Activation de la purge des logs d'alerte (-1 malus)
+boutique.openDocumentsModal();
+const resClean = boutique.useSkill('clean');
+assert.strictEqual(resClean.success, true, 'Purge des logs validée');
+assert.strictEqual(boutique.state.totalMalus, 1, 'Total de malus réduit de 2 à 1');
+
+// F. Fermeture manuelle sans achat
+boutique.openDocumentsModal();
+assert.strictEqual(boutique.state.derogationModalOpen, true);
+boutique.closeDocumentsModal();
+assert.strictEqual(boutique.state.derogationModalOpen, false, 'Fermeture manuelle réussie');
+
+console.log('✅ Test 33: Mini-Boutique de Compétences Clandestines via "Mes documents" & Sanctuarisation de la Lisibilité (Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 32 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 33 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');

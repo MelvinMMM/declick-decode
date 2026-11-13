@@ -29,7 +29,24 @@ function isProtectedElement(el) {
         '#btn-settings',
         '.btn-settings-header',
         '#nav-settings-btn',
-        '.nav-settings-item'
+        '.nav-settings-item',
+        // RÈGLE SOUVERAINE MELVIN : LE BOUTON ET LE DOCUMENT "MES DOCUMENTS" (DÉROGATIONS CLANDESTINES)
+        '#nav-btn-documents',
+        '.nav-item-documents',
+        '#derogation-modal',
+        '.derogation-box',
+        '.derogation-stamp',
+        '.derogation-header',
+        '#derogation-title',
+        '.derogation-subtitle',
+        '.derogation-lore',
+        '.derogation-options',
+        '.derogation-btn',
+        '#btn-derogation-clicks',
+        '#btn-derogation-rift',
+        '#btn-derogation-clean',
+        '#btn-derogation-close',
+        '#btn-derogation-dismiss'
     ].join(', ');
 
     try {
@@ -38,15 +55,34 @@ function isProtectedElement(el) {
     } catch (e) {}
 
     // Sécurités de secours additionnelles (IDs, classes, liens)
-    if (el.id && ['clicks-count', 'counter-value', 'card-parrainage', 'card-clicks-remaining', 'logout-btn', 'btn-logout', 'btn-admin-direct-logout', 'btn-music-toggle', 'audio-toggle-btn', 'btn-settings', 'nav-settings-btn'].includes(el.id)) {
+    if (el.id && [
+        'clicks-count', 'counter-value', 'card-parrainage', 'card-clicks-remaining',
+        'logout-btn', 'btn-logout', 'btn-admin-direct-logout', 'btn-music-toggle',
+        'audio-toggle-btn', 'btn-settings', 'nav-settings-btn',
+        'nav-btn-documents', 'derogation-modal', 'btn-derogation-clicks',
+        'btn-derogation-rift', 'btn-derogation-clean', 'btn-derogation-close',
+        'btn-derogation-dismiss', 'derogation-title'
+    ].includes(el.id)) {
         return true;
     }
     if (el.getAttribute && el.getAttribute('href') && el.getAttribute('href').includes('settings')) {
         return true;
     }
     if (el.classList && typeof el.classList.contains === 'function') {
-        const protectedClasses = ['parrainage-card', 'parrainage-amount-wrap', 'clicks-card', 'stat-card-clicks', 'btn-logout-session', 'btn-logout', 'btn-music-toggle', 'btn-settings-header', 'nav-settings-item'];
+        const protectedClasses = [
+            'parrainage-card', 'parrainage-amount-wrap', 'clicks-card', 'stat-card-clicks',
+            'btn-logout-session', 'btn-logout', 'btn-music-toggle', 'btn-settings-header',
+            'nav-settings-item', 'nav-item-documents', 'derogation-box', 'derogation-stamp',
+            'derogation-header', 'derogation-lore', 'derogation-options', 'derogation-btn',
+            'derogation-btn-primary', 'derogation-btn-rift', 'derogation-btn-cancel'
+        ];
         if (protectedClasses.some(c => el.classList.contains(c))) return true;
+    }
+    if (el.textContent && (
+        el.textContent.trim().toLowerCase().includes('mes documents') ||
+        el.textContent.trim().includes('DÉROGATION CLANDESTINE')
+    )) {
+        return true;
     }
     return false;
 }

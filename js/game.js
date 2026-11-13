@@ -626,6 +626,8 @@ class GameEngine {
             derogationModalOpen:       false,
             clicksSinceLastDerogation: 0,
             nextDerogationThreshold:   4500 + Math.floor(Math.random() * 3000),
+            skillCooldowns:            { clicks: 0, rift: 0, clean: 0 },
+            SKILL_COOLDOWNS_MAX:       { clicks: 400, rift: 500, clean: 300 },
             halfwayPhenomenonTriggered: false,
             catastrophicModalOpen:     false,
             catastrophicConfirmed:     false,
@@ -833,6 +835,14 @@ class GameEngine {
         }
 
         this.state.totalClicks += step;
+
+        // Décrémentation des recharges de compétences de la boutique clandestine
+        if (this.state.skillCooldowns) {
+            if (this.state.skillCooldowns.clicks > 0) this.state.skillCooldowns.clicks = Math.max(0, this.state.skillCooldowns.clicks - step);
+            if (this.state.skillCooldowns.rift > 0) this.state.skillCooldowns.rift = Math.max(0, this.state.skillCooldowns.rift - step);
+            if (this.state.skillCooldowns.clean > 0) this.state.skillCooldowns.clean = Math.max(0, this.state.skillCooldowns.clean - step);
+        }
+
         this.eventBus.emit(GameEvents.CLICK, { counter: this.state.counter, step });
         this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
 
@@ -1141,7 +1151,7 @@ class GameEngine {
     }
 
     // =========================================================================
-    // 2. DÉROGATIONS CLANDESTINES (MODALE DOCUMENT HACKER - RÈGLE MELVIN)
+    // 2. DÉROGATIONS CLANDESTINES // MES DOCUMENTS (MINI-BOUTIQUE DE COMPÉTENCES - RÈGLE MELVIN)
     // =========================================================================
     checkDerogationTrigger() {
         if (this.state.derogationModalOpen || this.state.failleActive || this.state.keyboardModalOpen) return;
@@ -1152,11 +1162,11 @@ class GameEngine {
         if (this.state.clicksSinceLastDerogation >= threshold) {
             this.state.clicksSinceLastDerogation = 0;
             this.state.nextDerogationThreshold = 5000 + Math.floor(Math.random() * 4000);
-            this.showDerogationModal();
+            this.showDerogationModal(true);
         }
     }
 
-    showDerogationModal() {
+    showDerogationModal(isSpontaneous = false) {
         this.state.derogationModalOpen = true;
         const modal = document.getElementById('derogation-modal');
         if (!modal) return;
@@ -1165,20 +1175,91 @@ class GameEngine {
             window.GlitchAudio.playClandestineSound();
         }
 
+        // Si brèche clandestine spontanée du système : recharge offerte d'urgence
+        if (isSpontaneous && this.state.skillCooldowns) {
+            this.state.skillCooldowns.clicks = 0;
+        }
+
         modal.classList.remove('hidden');
 
         const btnClicks = document.getElementById('btn-derogation-clicks');
         const btnRift = document.getElementById('btn-derogation-rift');
         const btnClean = document.getElementById('btn-derogation-clean');
+        const btnClose = document.getElementById('btn-derogation-close');
+        const btnDismiss = document.getElementById('btn-derogation-dismiss');
 
+        const updateBadges = () => {
+            const cdClicks = (this.state.skillCooldowns && this.state.skillCooldowns.clicks) || 0;
+            const cdRift = (this.state.skillCooldowns && this.state.skillCooldowns.rift) || 0;
+            const cdClean = (this.state.skillCooldowns && this.state.skillCooldowns.clean) || 0;
+
+            const badgeClicks = document.getElementById('derogation-badge-clicks');
+            if (badgeClicks) {
+                if (cdClicks === 0) {
+                    badgeClicks.className = 'derogation-badge-action ready';
+                    badgeClicks.textContent = '⚡ ACTIVER';
+                } else {
+                    badgeClicks.className = 'derogation-badge-action cooldown';
+                    badgeClicks.textContent = `⏳ ${cdClicks} clics`;
+                }
+            }
+
+            const badgeRift = document.getElementById('derogation-badge-rift');
+            if (badgeRift) {
+                if (cdRift === 0) {
+                    badgeRift.className = 'derogation-badge-action ready';
+                    badgeRift.textContent = '⚡ ACTIVER';
+                } else {
+                    badgeRift.className = 'derogation-badge-action cooldown';
+                    badgeRift.textContent = `⏳ ${cdRift} clics`;
+                }
+            }
+
+            const badgeClean = document.getElementById('derogation-badge-clean');
+            if (badgeClean) {
+                if (cdClean === 0) {
+                    badgeClean.className = 'derogation-badge-action ready';
+                    badgeClean.textContent = '⚡ ACTIVER';
+                } else {
+                    badgeClean.className = 'derogation-badge-action cooldown';
+                    badgeClean.textContent = `⏳ ${cdClean} clics`;
+                }
+            }
+        };
+
+        updateBadges();
+
+        let escListener = null;
         const cleanup = () => {
             modal.classList.add('hidden');
             this.state.derogationModalOpen = false;
+            if (escListener) {
+                document.removeEventListener('keydown', escListener);
+                escListener = null;
+            }
         };
+
+        if (btnClose) btnClose.onclick = () => cleanup();
+        if (btnDismiss) btnDismiss.onclick = () => cleanup();
+
+        modal.onclick = (e) => {
+            if (e.target === modal) cleanup();
+        };
+
+        escListener = (e) => {
+            if (e.key === 'Escape' || e.key === 'Esc') cleanup();
+        };
+        document.addEventListener('keydown', escListener);
 
         if (btnClicks) {
             btnClicks.onclick = () => {
+                const cd = (this.state.skillCooldowns && this.state.skillCooldowns.clicks) || 0;
+                if (cd > 0) {
+                    NotificationFactory.showToast(`⏳ Compétence en recharge : effectuez encore ${cd} clics !`);
+                    return;
+                }
                 cleanup();
+                if (this.state.skillCooldowns) this.state.skillCooldowns.clicks = (this.state.SKILL_COOLDOWNS_MAX && this.state.SKILL_COOLDOWNS_MAX.clicks) || 400;
                 const bonus = 2000;
                 this.state.counter = Math.max(0, this.state.counter - bonus);
                 this.state.totalClicks += bonus;
@@ -1196,14 +1277,26 @@ class GameEngine {
 
         if (btnRift) {
             btnRift.onclick = () => {
+                const cd = (this.state.skillCooldowns && this.state.skillCooldowns.rift) || 0;
+                if (cd > 0) {
+                    NotificationFactory.showToast(`⏳ Brèche en recharge : effectuez encore ${cd} clics !`);
+                    return;
+                }
                 cleanup();
+                if (this.state.skillCooldowns) this.state.skillCooldowns.rift = (this.state.SKILL_COOLDOWNS_MAX && this.state.SKILL_COOLDOWNS_MAX.rift) || 500;
                 this.triggerFailleTemporaire(15);
             };
         }
 
         if (btnClean) {
             btnClean.onclick = () => {
+                const cd = (this.state.skillCooldowns && this.state.skillCooldowns.clean) || 0;
+                if (cd > 0) {
+                    NotificationFactory.showToast(`⏳ Purge en recharge : effectuez encore ${cd} clics !`);
+                    return;
+                }
                 cleanup();
+                if (this.state.skillCooldowns) this.state.skillCooldowns.clean = (this.state.SKILL_COOLDOWNS_MAX && this.state.SKILL_COOLDOWNS_MAX.clean) || 300;
                 if (this.state.totalMalus > 0) {
                     this.state.totalMalus--;
                     this.updateMalusDisplay();
@@ -2011,6 +2104,15 @@ class GameEngine {
         this.initKonami();
         this.initAutoClicker();
 
+        // RÈGLE SOUVERAINE MELVIN : BOUTON "MES DOCUMENTS" (DÉROGATIONS CLANDESTINES // MINI-BOUTIQUE)
+        const navDocs = document.getElementById('nav-btn-documents');
+        if (navDocs) {
+            navDocs.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.showDerogationModal(false);
+            });
+        }
+
         // Synchronisation inter-onglets temps réel (Panneau Admin <-> Dashboard)
         window.addEventListener('storage', (e) => {
             if (e.key === 'decodex_game_progress' || e.key === 'decodex_remaining_clicks' || (e.key && e.key.startsWith('decodex_game_progress:'))) {
@@ -2049,6 +2151,7 @@ const GameState = {
     reopenEnding: () => engineInstance.reopenEnding(),
     restartGame:  () => engineInstance.restartGame(),
     triggerEnding:(t) => engineInstance.triggerEnding(t),
+    showDerogationModal: (spontaneous) => engineInstance.showDerogationModal(spontaneous),
     state:        engineInstance.state,
     eventBus:     engineInstance.eventBus,
     engine:       engineInstance
