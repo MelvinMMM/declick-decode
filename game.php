@@ -317,7 +317,7 @@
                         </div>
 
                         <!-- Prochains rendus (Conforme Image Maquette) -->
-                        <section class="content-section">
+                        <section class="content-section rendus-section">
                             <div class="section-header flex-between" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
                                 <h2 style="margin:0; font-size:18px; font-weight:700; display:flex; align-items:center; gap:8px;">
                                     <span style="color:#6366f1;">🕒</span> Prochains rendus
@@ -454,7 +454,7 @@
                         </section>
 
                         <!-- Notes publiées -->
-                        <section class="content-section">
+                        <section class="content-section notes-section">
                             <div class="section-header">
                                 <h2>📊 Notes publiées ces 30 derniers jours</h2>
                             </div>
