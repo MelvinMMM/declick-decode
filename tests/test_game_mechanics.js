@@ -2087,6 +2087,76 @@ assert.strictEqual(boutique.state.derogationModalOpen, false, 'Fermeture manuell
 
 console.log('✅ Test 33: Mini-Boutique de Compétences Clandestines via "Mes documents" & Sanctuarisation de la Lisibilité (Règle Melvin) -> VALIDÉ');
 
+// 34. Test de l'Inversion des Couleurs comme Bug Récurrent & Couverture Rouge Intégrale Exhaustive (Règle Melvin)
+const test34GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
+const test34DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'game.css'), 'utf8');
+const test34GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
+const test34DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+
+// 1. Définition et règles CSS de l'inversion des couleurs et de la couverture intégrale
+[test34GameCss, test34DecliqueurGameCss].forEach((css, idx) => {
+    const label = idx === 0 ? 'css/game.css' : 'decliqueur/assets/css/game.css';
+    
+    // Classes d'inversion des couleurs
+    assert.strictEqual(css.includes('.permanently-inverted'), true, `.permanently-inverted défini dans ${label}`);
+    assert.strictEqual(css.includes('.color-invert-glitch'), true, `.color-invert-glitch défini dans ${label}`);
+    assert.strictEqual(css.includes('.color-invert-flash'), true, `.color-invert-flash défini dans ${label}`);
+    assert.strictEqual(css.includes('colorInvertFlicker'), true, `@keyframes colorInvertFlicker défini dans ${label}`);
+
+    // Sanctuarisation absolue des éléments protégés
+    assert.strictEqual(css.includes('.permanently-inverted #card-parrainage'), true, `card-parrainage protégé dans ${label}`);
+    assert.strictEqual(css.includes('.permanently-inverted #clicks-count'), true, `clicks-count protégé dans ${label}`);
+    assert.strictEqual(css.includes('.permanently-inverted #logout-btn'), true, `logout-btn protégé dans ${label}`);
+    assert.strictEqual(css.includes('.permanently-inverted #btn-music-toggle'), true, `btn-music-toggle protégé dans ${label}`);
+    assert.strictEqual(css.includes('.permanently-inverted #nav-btn-documents'), true, `nav-btn-documents protégé dans ${label}`);
+
+    // Couverture rouge intégrale exhaustive sur html et intégration des cartes (zéro blanc découpé)
+    assert.strictEqual(css.includes('html.endgame-chaos'), true, `html.endgame-chaos stylisé dans ${label}`);
+    assert.strictEqual(css.includes('body.endgame-chaos .content-section'), true, `content-section corrompu en endgame dans ${label}`);
+    assert.strictEqual(css.includes('body.endgame-chaos .empty-state'), true, `empty-state corrompu en endgame dans ${label}`);
+});
+
+// 2. Vérification JavaScript de la classe d'effet et du synthétiseur sonore
+[test34GlitchJs, test34DecliqueurGlitchJs].forEach((jsCode, idx) => {
+    const label = idx === 0 ? 'js/glitch.js' : 'decliqueur/assets/js/glitch.js';
+    assert.strictEqual(jsCode.includes('class ColorInvertGlitchEffect extends BaseGlitchEffect'), true, `Classe ColorInvertGlitchEffect présente dans ${label}`);
+    assert.strictEqual(jsCode.includes('playColorInvertGlitchSound()'), true, `Méthode sonore playColorInvertGlitchSound présente dans ${label}`);
+    assert.strictEqual(jsCode.includes('colorInvert: new ColorInvertGlitchEffect()'), true, `Effet colorInvert enregistré dans ${label}`);
+    assert.strictEqual(jsCode.includes('invertedElements'), true, `invertedElements persisté dans ${label}`);
+});
+
+// 3. Test unitaire dynamique : application de l'effet d'inversion des couleurs sur DOM simulé
+const mockTargetCard = new MockElement('div', 'mock-target-card', ['stat-card']);
+mockBody.appendChild(mockTargetCard);
+
+const mockProtectedClicks = new MockElement('div', 'clicks-count', ['stat-value']);
+mockBody.appendChild(mockProtectedClicks);
+
+// Instanciation de l'effet
+const colorInvertEffect = director.effects.colorInvert;
+assert.ok(colorInvertEffect !== undefined && typeof colorInvertEffect.apply === 'function', 'Méthode apply() opérationnelle');
+
+// Application forcée permanente sur une cible non protégée
+colorInvertEffect.apply(1.5, 3, true);
+assert.strictEqual(mockTargetCard.classList.contains('permanently-inverted'), true, 'La carte cible reçoit .permanently-inverted');
+
+// Vérification stricte que l'élément protégé est totalement épargné
+assert.strictEqual(mockProtectedClicks.classList.contains('permanently-inverted'), false, 'L\'élément protégé clicks-count ne reçoit JAMAIS .permanently-inverted');
+
+// 4. Test unitaire dynamique : persistance et restauration via saveGlitchState / restoreGlitchState
+director.saveGlitchState();
+const savedRaw34 = mockLocalStorage.getItem(director.getStorageKey()) || mockLocalStorage.getItem('decodex_glitch_state');
+assert.ok(savedRaw34 !== null && savedRaw34 !== undefined, 'État des glitchs sauvegardé dans le stockage');
+const parsedState34 = JSON.parse(savedRaw34);
+assert.ok(Array.isArray(parsedState34.invertedElements), 'invertedElements est bien un tableau dans le state JSON');
+assert.ok(parsedState34.invertedElements.length > 0, 'Les éléments inversés ont été persistés');
+
+// Nettoyage complet
+director.clearGlitchState(true);
+assert.strictEqual(mockTargetCard.classList.contains('permanently-inverted'), false, 'Le DOM est propre après clearGlitchState');
+
+console.log('✅ Test 34: Inversion des Couleurs comme Bug Récurrent & Couverture Rouge Intégrale Exhaustive (Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 33 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 34 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');

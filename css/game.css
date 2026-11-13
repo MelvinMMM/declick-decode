@@ -1057,20 +1057,33 @@ body.ending-active #glitch-canvas {
    RÈGLE SOUVERAINE MELVIN : ENDGAME CHAOS (-1000 CLICS) & EFFET ROUGE INTÉGRAL
    ========================================================================== */
 
+/* Couverture rouge intégrale à 100% sur l'ensemble de la page (< 1000 clics - Règle Melvin) */
+html.endgame-chaos,
+html[class*="endgame-tier-"],
+body.endgame-chaos,
+body[class*="endgame-tier-"] {
+    background-color: #1a0507 !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+}
+
 /* Overlay rouge intégral et continu sur 100% de la surface visible et de la page */
 .endgame-fullscreen-red-overlay {
     display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100vw;
-    height: 100vh;
-    min-width: 100%;
-    min-height: 100%;
-    pointer-events: none;
-    z-index: 99978;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    min-width: 100% !important;
+    min-height: 100% !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+    z-index: 99978 !important;
 }
 
 body.endgame-chaos .endgame-fullscreen-red-overlay,
@@ -1080,13 +1093,15 @@ body.endgame-tier-100 .endgame-fullscreen-red-overlay,
 body.endgame-tier-50 .endgame-fullscreen-red-overlay,
 body.endgame-tier-10 .endgame-fullscreen-red-overlay,
 body.endgame-tier-5 .endgame-fullscreen-red-overlay,
-body[class*="endgame-tier-"] .endgame-fullscreen-red-overlay {
+body[class*="endgame-tier-"] .endgame-fullscreen-red-overlay,
+html.endgame-chaos .endgame-fullscreen-red-overlay,
+html[class*="endgame-tier-"] .endgame-fullscreen-red-overlay {
     display: block !important;
     background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.28) 0%, rgba(220, 38, 38, 0.55) 55%, rgba(127, 29, 29, 0.9) 100%),
                 repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px),
-                rgba(220, 38, 38, 0.16);
-    box-shadow: inset 0 0 130px rgba(239, 68, 68, 0.9), inset 0 0 280px rgba(127, 29, 29, 0.95);
-    animation: borderRedPulse 0.45s ease-in-out infinite alternate;
+                rgba(220, 38, 38, 0.16) !important;
+    box-shadow: inset 0 0 130px rgba(239, 68, 68, 0.9), inset 0 0 280px rgba(127, 29, 29, 0.95) !important;
+    animation: borderRedPulse 0.45s ease-in-out infinite alternate !important;
 }
 
 body.ending-active .endgame-fullscreen-red-overlay {
@@ -1103,6 +1118,27 @@ body.endgame-chaos {
 body.endgame-chaos .dashboard-layout,
 body[class*="endgame-tier-"] .dashboard-layout {
     background: linear-gradient(180deg, rgba(239, 68, 68, 0.14) 0%, rgba(127, 29, 29, 0.22) 100%), #0f0305;
+}
+
+/* Intégration apocalyptique des cartes en endgame chaos (zéro zone blanche découpée en bas de page - Règle Melvin) */
+body.endgame-chaos .content-section,
+body[class*="endgame-tier-"] .content-section,
+body.endgame-chaos .calendar-widget,
+body[class*="endgame-tier-"] .calendar-widget,
+body.endgame-chaos .ranking-widget,
+body[class*="endgame-tier-"] .ranking-widget,
+body.endgame-chaos .empty-state,
+body[class*="endgame-tier-"] .empty-state,
+body.endgame-chaos .stats-row > .stat-card:not(#card-parrainage):not(.parrainage-card) {
+    background: rgba(28, 6, 8, 0.88) !important;
+    border-color: rgba(239, 68, 68, 0.45) !important;
+    color: #fca5a5 !important;
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.25) !important;
+}
+body.endgame-chaos .empty-state.bg-light-orange,
+body[class*="endgame-tier-"] .empty-state.bg-light-orange {
+    background-color: rgba(45, 10, 15, 0.92) !important;
+    color: #fecaca !important;
 }
 
 body.endgame-chaos::before {
@@ -1162,6 +1198,57 @@ body.endgame-chaos .stats-row > .stat-card:not(#card-parrainage):not(.parrainage
     50% { transform: translate(3px, -2px) skewX(1.5deg); }
     75% { transform: translate(-2px, -1px) skewX(-0.5deg); }
     100% { transform: translate(2px, 1px) skewX(1deg); }
+}
+
+/* ==========================================================================
+   RÈGLE MELVIN : INVERSION DES COULEURS COMME BUG RÉCURRENT
+   ========================================================================== */
+
+/* 1. Éléments corrompus par inversion de couleurs permanente */
+.permanently-inverted {
+    filter: invert(1) hue-rotate(180deg) contrast(1.25) !important;
+    transition: filter 0.3s ease !important;
+}
+
+/* 2. Micro-spasme temporaire d'inversion chromatique */
+.color-invert-glitch {
+    animation: colorInvertFlicker 0.45s ease-in-out !important;
+}
+
+@keyframes colorInvertFlicker {
+    0% { filter: invert(0); }
+    20% { filter: invert(0.95) hue-rotate(180deg) contrast(1.4); }
+    40% { filter: invert(0.3) hue-rotate(60deg); }
+    65% { filter: invert(1) hue-rotate(200deg) contrast(1.5); }
+    85% { filter: invert(0.4) hue-rotate(100deg); }
+    100% { filter: invert(1) hue-rotate(180deg) contrast(1.25); }
+}
+
+/* 3. Flash global d'inversion chromatique */
+.color-invert-flash {
+    filter: invert(0.9) hue-rotate(180deg) !important;
+    transition: filter 0.08s ease !important;
+}
+
+/* 4. SANCTUARISATION STRICTE DES 4 ÉLÉMENTS PROTÉGÉS + MES DOCUMENTS CONTRE L'INVERSION DES COULEURS */
+.permanently-inverted #card-parrainage,
+.permanently-inverted #clicks-count,
+.permanently-inverted #counter-value,
+.permanently-inverted #logout-btn,
+.permanently-inverted #btn-music-toggle,
+.permanently-inverted a[href*="settings"],
+.permanently-inverted #btn-settings,
+.permanently-inverted #nav-btn-documents,
+.permanently-inverted .derogation-modal,
+.permanently-inverted .derogation-box,
+#card-parrainage.permanently-inverted,
+#clicks-count.permanently-inverted,
+#logout-btn.permanently-inverted,
+#btn-music-toggle.permanently-inverted,
+a[href*="settings"].permanently-inverted,
+#nav-btn-documents.permanently-inverted {
+    filter: none !important;
+    -webkit-filter: none !important;
 }
 
 /* --- RÈGLE SOUVERAINE MELVIN : LES 4 ÉLÉMENTS PROTÉGÉS (STRICTEMENT AUCUN GLITCH) ---
@@ -1790,20 +1877,33 @@ body.faille-temporaire-active::after {
    RÈGLE SOUVERAINE MELVIN : ENDGAME CHAOS (-1000 CLICS) & EFFET ROUGE INTÉGRAL
    ========================================================================== */
 
+/* Couverture rouge intégrale à 100% sur l'ensemble de la page (< 1000 clics - Règle Melvin) */
+html.endgame-chaos,
+html[class*="endgame-tier-"],
+body.endgame-chaos,
+body[class*="endgame-tier-"] {
+    background-color: #1a0507 !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+}
+
 /* Overlay rouge intégral et continu sur 100% de la surface visible et de la page */
 .endgame-fullscreen-red-overlay {
     display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100vw;
-    height: 100vh;
-    min-width: 100%;
-    min-height: 100%;
-    pointer-events: none;
-    z-index: 99978;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    min-width: 100% !important;
+    min-height: 100% !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+    z-index: 99978 !important;
 }
 
 body.endgame-chaos .endgame-fullscreen-red-overlay,
@@ -1813,13 +1913,15 @@ body.endgame-tier-100 .endgame-fullscreen-red-overlay,
 body.endgame-tier-50 .endgame-fullscreen-red-overlay,
 body.endgame-tier-10 .endgame-fullscreen-red-overlay,
 body.endgame-tier-5 .endgame-fullscreen-red-overlay,
-body[class*="endgame-tier-"] .endgame-fullscreen-red-overlay {
+body[class*="endgame-tier-"] .endgame-fullscreen-red-overlay,
+html.endgame-chaos .endgame-fullscreen-red-overlay,
+html[class*="endgame-tier-"] .endgame-fullscreen-red-overlay {
     display: block !important;
     background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.28) 0%, rgba(220, 38, 38, 0.55) 55%, rgba(127, 29, 29, 0.9) 100%),
                 repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px),
-                rgba(220, 38, 38, 0.16);
-    box-shadow: inset 0 0 130px rgba(239, 68, 68, 0.9), inset 0 0 280px rgba(127, 29, 29, 0.95);
-    animation: borderRedPulse 0.45s ease-in-out infinite alternate;
+                rgba(220, 38, 38, 0.16) !important;
+    box-shadow: inset 0 0 130px rgba(239, 68, 68, 0.9), inset 0 0 280px rgba(127, 29, 29, 0.95) !important;
+    animation: borderRedPulse 0.45s ease-in-out infinite alternate !important;
 }
 
 body.ending-active .endgame-fullscreen-red-overlay {
@@ -1836,6 +1938,27 @@ body.endgame-chaos {
 body.endgame-chaos .dashboard-layout,
 body[class*="endgame-tier-"] .dashboard-layout {
     background: linear-gradient(180deg, rgba(239, 68, 68, 0.14) 0%, rgba(127, 29, 29, 0.22) 100%), #0f0305;
+}
+
+/* Intégration apocalyptique des cartes en endgame chaos (zéro zone blanche découpée en bas de page - Règle Melvin) */
+body.endgame-chaos .content-section,
+body[class*="endgame-tier-"] .content-section,
+body.endgame-chaos .calendar-widget,
+body[class*="endgame-tier-"] .calendar-widget,
+body.endgame-chaos .ranking-widget,
+body[class*="endgame-tier-"] .ranking-widget,
+body.endgame-chaos .empty-state,
+body[class*="endgame-tier-"] .empty-state,
+body.endgame-chaos .stats-row > .stat-card:not(#card-parrainage):not(.parrainage-card) {
+    background: rgba(28, 6, 8, 0.88) !important;
+    border-color: rgba(239, 68, 68, 0.45) !important;
+    color: #fca5a5 !important;
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.25) !important;
+}
+body.endgame-chaos .empty-state.bg-light-orange,
+body[class*="endgame-tier-"] .empty-state.bg-light-orange {
+    background-color: rgba(45, 10, 15, 0.92) !important;
+    color: #fecaca !important;
 }
 
 body.endgame-chaos::before {
@@ -1895,6 +2018,57 @@ body.endgame-chaos .stats-row > .stat-card:not(#card-parrainage):not(.parrainage
     50% { transform: translate(3px, -2px) skewX(1.5deg); }
     75% { transform: translate(-2px, -1px) skewX(-0.5deg); }
     100% { transform: translate(2px, 1px) skewX(1deg); }
+}
+
+/* ==========================================================================
+   RÈGLE MELVIN : INVERSION DES COULEURS COMME BUG RÉCURRENT
+   ========================================================================== */
+
+/* 1. Éléments corrompus par inversion de couleurs permanente */
+.permanently-inverted {
+    filter: invert(1) hue-rotate(180deg) contrast(1.25) !important;
+    transition: filter 0.3s ease !important;
+}
+
+/* 2. Micro-spasme temporaire d'inversion chromatique */
+.color-invert-glitch {
+    animation: colorInvertFlicker 0.45s ease-in-out !important;
+}
+
+@keyframes colorInvertFlicker {
+    0% { filter: invert(0); }
+    20% { filter: invert(0.95) hue-rotate(180deg) contrast(1.4); }
+    40% { filter: invert(0.3) hue-rotate(60deg); }
+    65% { filter: invert(1) hue-rotate(200deg) contrast(1.5); }
+    85% { filter: invert(0.4) hue-rotate(100deg); }
+    100% { filter: invert(1) hue-rotate(180deg) contrast(1.25); }
+}
+
+/* 3. Flash global d'inversion chromatique */
+.color-invert-flash {
+    filter: invert(0.9) hue-rotate(180deg) !important;
+    transition: filter 0.08s ease !important;
+}
+
+/* 4. SANCTUARISATION STRICTE DES 4 ÉLÉMENTS PROTÉGÉS + MES DOCUMENTS CONTRE L'INVERSION DES COULEURS */
+.permanently-inverted #card-parrainage,
+.permanently-inverted #clicks-count,
+.permanently-inverted #counter-value,
+.permanently-inverted #logout-btn,
+.permanently-inverted #btn-music-toggle,
+.permanently-inverted a[href*="settings"],
+.permanently-inverted #btn-settings,
+.permanently-inverted #nav-btn-documents,
+.permanently-inverted .derogation-modal,
+.permanently-inverted .derogation-box,
+#card-parrainage.permanently-inverted,
+#clicks-count.permanently-inverted,
+#logout-btn.permanently-inverted,
+#btn-music-toggle.permanently-inverted,
+a[href*="settings"].permanently-inverted,
+#nav-btn-documents.permanently-inverted {
+    filter: none !important;
+    -webkit-filter: none !important;
 }
 
 /* --- RÈGLE SOUVERAINE MELVIN : LES 4 ÉLÉMENTS PROTÉGÉS (STRICTEMENT AUCUN GLITCH) ---

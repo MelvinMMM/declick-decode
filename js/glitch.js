@@ -533,6 +533,55 @@ class ImageGlitchEffect extends BaseGlitchEffect {
     }
 }
 
+class ColorInvertGlitchEffect extends BaseGlitchEffect {
+    apply(intensity = 1, phaseLevel = 1, forcePermanent = false) {
+        if (typeof document === 'undefined') return;
+        if (document.body && document.body.classList.contains('ending-active')) return;
+
+        const rawCandidates = document.querySelectorAll(
+            '.stat-card, .system-incident-banner, .content-section, .calendar-widget, .ranking-widget, .nav-item:not(.active), .schedule-block, .rendu-card, .calendar-header, .section-header'
+        );
+        const candidates = Array.from(rawCandidates).filter(el => !isProtectedElement(el));
+        if (!candidates.length) return;
+
+        const target = candidates[Math.floor(Math.random() * candidates.length)];
+        if (!target || isProtectedElement(target)) return;
+
+        // Effet sonore d'inversion chromatique
+        if (typeof window !== 'undefined' && window.GlitchAudio && typeof window.GlitchAudio.playColorInvertGlitchSound === 'function') {
+            window.GlitchAudio.playColorInvertGlitchSound();
+        }
+
+        // Global micro-flash de couleur (1 chance sur 5 au palier élevé ou endgame)
+        const isGlobalSpasm = phaseLevel >= 3 && Math.random() < 0.22;
+        if (isGlobalSpasm) {
+            const wrapper = document.querySelector('.main-wrapper') || document.querySelector('.dashboard-layout');
+            if (wrapper && !isProtectedElement(wrapper)) {
+                wrapper.classList.add('color-invert-flash');
+                setTimeout(() => {
+                    wrapper.classList.remove('color-invert-flash');
+                }, 130);
+            }
+        }
+
+        // Micro-spasme temporaire ou corruption permanente
+        const permanentGlitch = forcePermanent || (Math.random() < (0.30 + phaseLevel * 0.08));
+
+        target.classList.add('color-invert-glitch');
+
+        if (permanentGlitch) {
+            target.classList.add('permanently-inverted');
+            if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
+                window.GlitchDirector.saveGlitchState();
+            }
+        }
+
+        setTimeout(() => {
+            target.classList.remove('color-invert-glitch');
+        }, Math.min(800, Math.floor(250 + Math.random() * 300 * intensity)));
+    }
+}
+
 class GlitchAudioSynthesizer {
     constructor() {
         this.ctx = null;
@@ -1397,6 +1446,26 @@ class GlitchAudioSynthesizer {
             this.playStaticBurst(0.6, 0.22 * scale);
         } catch (e) {}
     }
+
+    playColorInvertGlitchSound() {
+        if (this.masterMuted || this.muted) return;
+        try {
+            if (!this.isAudioActive()) return;
+            const now = this.ctx.currentTime;
+            const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.18);
+            gain.gain.setValueAtTime(0.08 * scale, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.22);
+        } catch (e) {}
+    }
 }
 
 const glitchAudioInstance = new GlitchAudioSynthesizer();
@@ -1413,6 +1482,7 @@ class GlitchDirector {
             noise: new CanvasNoiseEffect(),
             svgTear: new SvgTearGlitchEffect(),
             imageGlitch: new ImageGlitchEffect(),
+            colorInvert: new ColorInvertGlitchEffect(),
         };
         this.phase = 0;
         this.loopTimer = null;
@@ -1632,6 +1702,9 @@ class GlitchDirector {
                 if (Math.random() < (currentCounter < 100 ? 0.6 : 0.35)) {
                     this.effects.vanishing.apply(phaseLevel);
                 }
+                if (this.effects.colorInvert && (Math.random() < 0.45 || mustTriggerEveryClick)) {
+                    this.effects.colorInvert.apply(intensity, phaseLevel);
+                }
                 this.saveGlitchState();
             }
             return;
@@ -1712,6 +1785,9 @@ class GlitchDirector {
         }
         if (tier >= 4 && Math.random() < (0.15 + tier * 0.05)) {
             this.effects.vanishing.apply(phaseLevel);
+        }
+        if (this.effects.colorInvert && (tier >= 1 && (Math.random() < (0.30 + tier * 0.06) || isExactlyResumptionClick))) {
+            this.effects.colorInvert.apply(intensity, phaseLevel);
         }
 
         // Sauvegarde immédiate de l'état des glitchs après application de chaque palier
@@ -1900,9 +1976,20 @@ class GlitchDirector {
                 });
             });
 
+            const invertedElements = [];
+            const rawInverted = document.querySelectorAll('.permanently-inverted');
+            rawInverted.forEach(el => {
+                if (isProtectedElement(el)) return;
+                const sel = this.getElementSelector(el);
+                if (!sel) return;
+                invertedElements.push({
+                    selector: sel
+                });
+            });
+
             // GARANTIE ANTI-EFFACEMENT : Ne jamais écraser une sauvegarde riche par du vide lors d'un cycle de chargement
             const userKey = this.getStorageKey();
-            if (corruptedElements.length === 0 && displacedElements.length === 0 && vanishedElements.length === 0 && svgTornElements.length === 0) {
+            if (corruptedElements.length === 0 && displacedElements.length === 0 && vanishedElements.length === 0 && svgTornElements.length === 0 && invertedElements.length === 0) {
                 const existing = localStorage.getItem(userKey) || localStorage.getItem('decodex_glitch_state');
                 if (existing) {
                     try {
@@ -1910,7 +1997,8 @@ class GlitchDirector {
                         if (parsed && (
                             (Array.isArray(parsed.corruptedElements) && parsed.corruptedElements.length > 0) ||
                             (Array.isArray(parsed.displacedElements) && parsed.displacedElements.length > 0) ||
-                            (Array.isArray(parsed.vanishedElements) && parsed.vanishedElements.length > 0)
+                            (Array.isArray(parsed.vanishedElements) && parsed.vanishedElements.length > 0) ||
+                            (Array.isArray(parsed.invertedElements) && parsed.invertedElements.length > 0)
                         )) {
                             return; // Conserver l'état existant dans le stockage
                         }
@@ -1929,7 +2017,8 @@ class GlitchDirector {
                 corruptedElements,
                 displacedElements,
                 vanishedElements,
-                svgTornElements
+                svgTornElements,
+                invertedElements
             };
 
             const serialized = JSON.stringify(state);
@@ -2092,6 +2181,21 @@ class GlitchDirector {
                             }
                         });
                     }
+
+                    // 6. Restauration des inversions de couleurs permanentes (Règle Melvin)
+                    if (Array.isArray(state.invertedElements)) {
+                        state.invertedElements.forEach(item => {
+                            let target = null;
+                            if (item.selector) {
+                                try {
+                                    target = document.querySelector(item.selector);
+                                } catch (e) {}
+                            }
+                            if (target && !isProtectedElement(target)) {
+                                target.classList.add('permanently-inverted');
+                            }
+                        });
+                    }
                 }
             }
 
@@ -2119,6 +2223,15 @@ class GlitchDirector {
             } else if (document.body) {
                 document.body.appendChild(overlay);
             }
+        }
+        // Couverture rouge intégrale à 100% sur l'ensemble de la page (Règle Melvin)
+        if (document.documentElement && document.body) {
+            const tiers = ['endgame-chaos', 'endgame-tier-1k', 'endgame-tier-500', 'endgame-tier-100', 'endgame-tier-50', 'endgame-tier-10', 'endgame-tier-5'];
+            tiers.forEach(cls => {
+                if (document.body.classList.contains(cls)) {
+                    document.documentElement.classList.add(cls);
+                }
+            });
         }
     }
 
@@ -2262,6 +2375,18 @@ class GlitchDirector {
             }
         }
 
+        // Vérifier le compte d'éléments aux couleurs inversées sur le DOM (Règle Melvin)
+        if (targetPhase >= 1 && this.effects && this.effects.colorInvert) {
+            const minInverted = Math.min(targetPhase, 3);
+            const curInverted = document.querySelectorAll('.permanently-inverted').length;
+            if (curInverted < minInverted) {
+                const needed = minInverted - curInverted;
+                for (let i = 0; i < needed; i++) {
+                    this.effects.colorInvert.apply(1.2, targetPhase, true);
+                }
+            }
+        }
+
         if (targetPhase >= 3 && this.effects && this.effects.noise) {
             this.effects.noise.apply();
         }
@@ -2302,16 +2427,25 @@ class GlitchDirector {
             document.querySelectorAll('.svg-torn, .svg-torn-heavy').forEach(el => {
                 el.classList.remove('svg-torn', 'svg-torn-heavy');
             });
+            document.querySelectorAll('.permanently-inverted, .color-invert-glitch, .color-invert-flash').forEach(el => {
+                el.classList.remove('permanently-inverted', 'color-invert-glitch', 'color-invert-flash');
+            });
             document.querySelectorAll('.system-incident-banner').forEach(el => {
                 el.classList.remove('banner-glitching', 'card-permanently-bugged');
             });
             const endgameOverlay = document.getElementById('endgame-fullscreen-red-overlay');
             if (endgameOverlay) endgameOverlay.remove();
-            document.body.classList.remove(
+            const endgameClasses = [
                 'endgame-chaos', 'phase-1', 'phase-2', 'phase-3', 'phase-4', 'ambient-dark-red-rift',
                 'endgame-tier-50k', 'endgame-tier-10k', 'endgame-tier-1k', 'endgame-tier-500',
                 'endgame-tier-100', 'endgame-tier-50', 'endgame-tier-10', 'endgame-tier-5', 'catastrophic-active'
-            );
+            ];
+            if (document.body) {
+                document.body.classList.remove(...endgameClasses);
+            }
+            if (document.documentElement) {
+                document.documentElement.classList.remove(...endgameClasses);
+            }
         }
 
         this.clicksSinceLastGlitch = 0;
@@ -2434,6 +2568,7 @@ if (typeof document !== 'undefined') {
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         isProtectedElement,
+        ColorInvertGlitchEffect,
         GlitchDirector,
         GlitchController,
         glitchDirectorInstance
