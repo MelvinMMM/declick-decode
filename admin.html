@@ -376,8 +376,8 @@
                                 <div style="font-size:24px;margin-bottom:6px;">🧘</div>
                                 <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Fin Zen (Prendre son temps)</h4>
                                 <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
-                                    <strong>Condition :</strong> Amener le compteur entre 1 et 10 clics, puis arrêter tout clic pendant 30 secondes.<br>
-                                    <strong>Effet :</strong> Le bouton "🌟 Attendre encore…" apparaît en bas à gauche pour valider la sagesse du code.
+                                    <strong>Condition :</strong> Amener le compteur entre 1 et 10 clics, puis arrêter tout clic pendant 10 secondes.<br>
+                                    <strong>Effet :</strong> Un émoji géant 🧘 apparaît en fondu d'ouverture avec des étoiles et poussières scintillantes. Cliquer dessus débloque la Fin Zen !
                                 </p>
                             </div>
 
@@ -512,7 +512,7 @@
                 title: 'Zen (Prendre son temps)',
                 category: 'Fin Secrète',
                 summary: 'Attendre dans le calme aux portes du dénouement.',
-                howTo: 'Amener le compteur entre 1 et 10 clics restants (utiliser le bouton admin "Seuil Fin (10)"). Ensuite, ne toucher STRICTEMENT à rien pendant 30 secondes complètes. Un bouton doré "🌟 Attendre encore…" apparaît en bas à gauche : cliquer dessus pour débloquer le succès et la fin Patient !'
+                howTo: 'Amener le compteur entre 1 et 10 clics restants (utiliser le bouton admin "Seuil Fin (10)"). Ensuite, ne toucher STRICTEMENT à rien pendant 10 secondes complètes. Un émoji géant 🧘 apparaît en fondu d\'ouverture avec des étoiles et poussières scintillantes : cliquer dessus pour débloquer la Fin Zen !'
             },
             {
                 id: 'system_destroyed',
@@ -767,7 +767,7 @@
                     phaseEl.innerHTML = `🔴 <strong>Corruption avancée (Phase 2-3)</strong> : Effondrement du layout et disparitions.`;
                 } else if (safeNum > 1) {
                     phaseEl.className = 'counter-phase-banner phase-secret';
-                    phaseEl.innerHTML = `🌀 <strong>Seuil Fin Secrète (${safeNum} clics)</strong> : Fin Zen (30s) accessible !`;
+                    phaseEl.innerHTML = `🌀 <strong>Seuil Fin Secrète (${safeNum} clics)</strong> : Fin Zen (10s) accessible !`;
                 } else {
                     phaseEl.className = 'counter-phase-banner phase-critical';
                     phaseEl.innerHTML = `💀 <strong>Dernier Clic (${safeNum} clic restant)</strong> : Le tout prochain clic déclenche la séquence de fin !`;

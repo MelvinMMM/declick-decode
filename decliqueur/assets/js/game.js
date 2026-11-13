@@ -461,9 +461,9 @@ class BadEndingStrategy extends BaseEndingStrategy {
 class PatientEndingStrategy extends BaseEndingStrategy {
     getConfig() {
         return {
-            title: 'PRENDRE SON TEMPS',
+            title: 'FIN ALTERNATIVE : LA VOIE DU NON-AGIR (MODE ZEN)',
             emoji: '🧘',
-            msg: 'Tu as contemplé le temps suspendu. La sagesse du code t\'a transcendé.'
+            msg: 'Tu as contemplé le temps suspendu à moins de 10 clics de l\'effondrement. Au lieu de détruire le système, tu as choisi le calme, la patience et la transcendance.'
         };
     }
 }
@@ -1027,23 +1027,99 @@ class GameEngine {
                 clearTimeout(this.state.patientTimer);
                 this.state.patientTimer = null;
             }
-            const btn = document.getElementById('secret-btn');
-            if (btn) btn.remove();
+            this.removeZenOverlay();
             this.state.secretBtnShown = false;
             return;
+        }
+
+        // RÈGLE SOUVERAINE MELVIN : Quand il reste moins de 10 clics et qu'on attend 10 secondes (mode zen),
+        // un émoji énorme apparaît à l'écran en fondu d'ouverture avec des étoiles et poussières scintillantes.
+        if (this.state.patientTimer) {
+            clearTimeout(this.state.patientTimer);
+            this.state.patientTimer = null;
         }
 
         if (!this.state.secretBtnShown) {
             this.state.patientTimer = setTimeout(() => {
                 this.state.secretBtnShown = true;
-                const btn = document.createElement('button');
-                btn.id = 'secret-btn';
-                btn.className = 'secret-btn';
-                btn.textContent = '🌟 Attendre encore…';
-                btn.onclick = () => this.triggerEnding('patient');
-                document.body.appendChild(btn);
+                this.showZenOverlay();
+            }, 10000);
+        }
+    }
+
+    removeZenOverlay() {
+        const overlay = document.getElementById('zen-mode-overlay');
+        if (overlay) overlay.remove();
+        const btn = document.getElementById('secret-btn');
+        if (btn) btn.remove();
+        this.state.secretBtnShown = false;
+    }
+
+    showZenOverlay() {
+        if (typeof document === 'undefined') return;
+        if (document.getElementById('zen-mode-overlay')) return;
+
+        const overlay = document.createElement('div');
+        overlay.id = 'zen-mode-overlay';
+        overlay.className = 'zen-mode-overlay';
+
+        // Particules de poussières scintillantes et étoiles
+        let dustHtml = '';
+        for (let i = 0; i < 24; i++) {
+            const left = Math.round(Math.random() * 94 + 3);
+            const top = Math.round(Math.random() * 94 + 3);
+            const size = (Math.random() * 4 + 2).toFixed(1);
+            const delay = (Math.random() * 3).toFixed(2);
+            const dur = (Math.random() * 3 + 2.5).toFixed(2);
+            dustHtml += `<span class="zen-dust-particle" style="left:${left}%; top:${top}%; width:${size}px; height:${size}px; animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+        }
+
+        overlay.innerHTML = `
+            <div class="zen-backdrop"></div>
+            <div class="zen-dust-field">${dustHtml}</div>
+            <div class="zen-content-box">
+                <div class="zen-sparkles-halo">
+                    <span class="zen-sparkle s1">✨</span>
+                    <span class="zen-sparkle s2">⭐</span>
+                    <span class="zen-sparkle s3">✨</span>
+                    <span class="zen-sparkle s4">⭐</span>
+                    <span class="zen-sparkle s5">✨</span>
+                    <span class="zen-sparkle s6">⭐</span>
+                </div>
+                <div id="btn-zen-giant-emoji" class="zen-emoji-anchor" role="button" tabindex="0" title="Clique pour débloquer la Fin Zen">
+                    <div class="zen-aura-pulse"></div>
+                    <span class="zen-giant-emoji">🧘</span>
+                </div>
+                <h2 class="zen-heading">La Voie du Non-Agir</h2>
+                <p class="zen-subtext">Tu as suspendu le temps à moins de 10 clics de l'abîme.<br>Respire... La paix est à portée de main.</p>
+                <div class="zen-cta-pill">✨ Clique sur l'Éveil pour débloquer la Fin Zen ✨</div>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        // RÈGLE SOUVERAINE MELVIN : Clic sur l'émoji géant pour débloquer l'autre fin (Fin Zen)
+        const trigger = overlay.querySelector('#btn-zen-giant-emoji') || overlay.querySelector('.zen-giant-emoji');
+        const triggerZenEnding = (e) => {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            this.removeZenOverlay();
+            if (this.achievementManager) {
                 this.achievementManager.unlock('patient');
-            }, 30000);
+            }
+            this.triggerEnding('patient');
+        };
+
+        if (trigger) {
+            trigger.addEventListener('click', triggerZenEnding);
+            trigger.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerZenEnding(e);
+                }
+            });
         }
     }
 
@@ -1961,6 +2037,7 @@ class GameEngine {
         if (this.state.patientTimer) clearTimeout(this.state.patientTimer);
 
         this.removePortalButton();
+        this.removeZenOverlay();
         const secretBtn = document.getElementById('secret-btn');
         if (secretBtn) secretBtn.remove();
 
@@ -2172,6 +2249,7 @@ class GameEngine {
             }
             const floating = document.getElementById('floating-ending-controls');
             if (floating) floating.remove();
+            this.removeZenOverlay();
 
             // Nettoyer les éléments corrompus ou déplacés
             document.querySelectorAll('.permanently-corrupted').forEach(el => {
@@ -2488,6 +2566,7 @@ class GameEngine {
                 e.target.closest('#absence-overlay') ||
                 e.target.closest('#ending-screen') ||
                 e.target.closest('#secret-btn') ||
+                e.target.closest('#zen-mode-overlay') ||
                 e.target.closest('#floating-ending-controls') ||
                 e.target.closest('.ranking-widget') ||
                 e.target.closest('#btn-leaderboard-nav') ||

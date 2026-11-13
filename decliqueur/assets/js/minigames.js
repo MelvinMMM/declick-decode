@@ -360,8 +360,8 @@
 
             // Joueur (Byte Runner)
             this.player = {
-                x: 35,
-                y: 190,
+                x: 30,
+                y: 220,
                 w: 16,
                 h: 20,
                 vx: 0,
@@ -371,8 +371,8 @@
                 gravity: 0.44,
                 onGround: false,
                 color: '#00ff87',
-                spawnX: 35,
-                spawnY: 190
+                spawnX: 30,
+                spawnY: 220
             };
 
             this.particles = [];
@@ -383,44 +383,59 @@
             const w = this.canvas ? this.canvas.width : 560;
             const h = this.canvas ? this.canvas.height : 280;
 
-            // Plateformes selon le palier (Difficulté progressive)
+            // Plateformes selon le palier (Difficulté progressive - RÈGLE SOUVERAINE MELVIN)
+            // Plus de simple escalier passif : plateformes mouvantes (H & V), friables et barres rouges mouvantes
             const isHard = this.threshold <= 300000;
             const isMedium = this.threshold <= 600000 && !isHard;
 
-            this.platforms = [
-                // Sol de départ
-                { x: 10, y: 240, w: 90, h: 16, type: 'solid' },
-                // Première marche
-                { x: 130, y: 205, w: 75, h: 14, type: 'solid' },
-                // Plateforme centrale (mouvante en medium/hard)
-                {
-                    x: 235, y: 170, w: 75, h: 14,
-                    type: isMedium || isHard ? 'moving' : 'solid',
-                    vx: 1.4, minX: 215, maxX: 300
-                },
-                // Plateforme haute
-                {
-                    x: 340, y: 135, w: 70, h: 14,
-                    type: isHard ? 'crumbling' : 'solid',
-                    crumbleTimer: 0, collapsed: false
-                },
-                // Palier final
-                { x: 440, y: 110, w: 105, h: 16, type: 'solid' }
-            ];
-
-            // Obstacles / Pièges (Lasers rouges pulsants)
-            this.hazards = [];
-            if (isMedium || isHard) {
-                this.hazards.push({
-                    x: 320, y: 180, w: 10, h: 60,
-                    active: true, blinkTimer: 0
-                });
+            if (isHard) {
+                // Paliers 300k, 200k, 100k : Niveau Expert Kernel Panic
+                this.platforms = [
+                    { x: 10, y: 245, w: 60, h: 14, type: 'solid' },
+                    { x: 100, y: 205, w: 50, h: 14, type: 'crumbling', crumbleTimer: 0, collapsed: false },
+                    { x: 180, y: 165, w: 55, h: 14, type: 'moving', vx: 2.2, minX: 160, maxX: 240 },
+                    { x: 280, y: 145, w: 55, h: 14, type: 'moving-v', vy: 1.6, minY: 110, maxY: 175 },
+                    { x: 365, y: 125, w: 50, h: 14, type: 'crumbling', crumbleTimer: 0, collapsed: false },
+                    { x: 460, y: 95, w: 85, h: 16, type: 'solid' }
+                ];
+                // RÈGLE SOUVERAINE MELVIN : Barres rouges verticales qui bougent globalement
+                this.hazards = [
+                    { x: 235, y: 95, w: 12, h: 90, vx: 2.4, minX: 170, maxX: 290, active: true, blinkTimer: 0 },
+                    { x: 415, y: 65, w: 12, h: 90, vx: 1.9, minX: 380, maxX: 450, active: true, blinkTimer: 0 }
+                ];
+            } else if (isMedium) {
+                // Paliers 600k, 500k, 400k : Niveau Intermédiaire
+                this.platforms = [
+                    { x: 10, y: 245, w: 65, h: 14, type: 'solid' },
+                    { x: 110, y: 205, w: 60, h: 14, type: 'moving-v', vy: 1.2, minY: 170, maxY: 220 },
+                    { x: 205, y: 165, w: 55, h: 14, type: 'crumbling', crumbleTimer: 0, collapsed: false },
+                    { x: 295, y: 135, w: 60, h: 14, type: 'moving', vx: 1.8, minX: 275, maxX: 350 },
+                    { x: 390, y: 155, w: 50, h: 14, type: 'solid' },
+                    { x: 470, y: 100, w: 75, h: 16, type: 'solid' }
+                ];
+                this.hazards = [
+                    { x: 250, y: 110, w: 12, h: 85, vx: 2.0, minX: 190, maxX: 300, active: true, blinkTimer: 0 },
+                    { x: 430, y: 70, w: 10, h: 70, vy: 1.4, minY: 55, maxY: 130, active: true, blinkTimer: 0 }
+                ];
+            } else {
+                // Paliers 900k, 800k, 700k : Niveau Débutant
+                this.platforms = [
+                    { x: 10, y: 240, w: 75, h: 14, type: 'solid' },
+                    { x: 115, y: 200, w: 65, h: 14, type: 'crumbling', crumbleTimer: 0, collapsed: false },
+                    { x: 215, y: 165, w: 70, h: 14, type: 'moving', vx: 1.4, minX: 195, maxX: 275 },
+                    { x: 325, y: 135, w: 65, h: 14, type: 'solid' },
+                    { x: 435, y: 105, w: 95, h: 16, type: 'solid' }
+                ];
+                this.hazards = [
+                    { x: 270, y: 115, w: 12, h: 80, vx: 1.6, minX: 200, maxX: 330, active: true, blinkTimer: 0 }
+                ];
             }
 
-            // Objectif : Portail d'extraction
+            // Objectif : Portail d'extraction sur la plateforme finale
+            const lastPlat = this.platforms[this.platforms.length - 1];
             this.portal = {
-                x: w - 50,
-                y: 70,
+                x: lastPlat.x + Math.round(lastPlat.w / 2) - 13,
+                y: lastPlat.y - 40,
                 w: 26,
                 h: 40,
                 pulse: 0
@@ -520,7 +535,7 @@
             p.y += p.vy;
             p.onGround = false;
 
-            // Mise à jour plateformes mouvantes
+            // Mise à jour plateformes mouvantes (horizontales & verticales)
             this.platforms.forEach(plat => {
                 if (plat.type === 'moving') {
                     plat.x += plat.vx;
@@ -528,9 +543,15 @@
                         plat.vx = -plat.vx;
                     }
                 }
+                if (plat.type === 'moving-v') {
+                    plat.y += plat.vy;
+                    if (plat.y < plat.minY || plat.y > plat.maxY) {
+                        plat.vy = -plat.vy;
+                    }
+                }
                 if (plat.type === 'crumbling' && plat.crumbleTimer > 0) {
                     plat.crumbleTimer += dt;
-                    if (plat.crumbleTimer > 0.6) {
+                    if (plat.crumbleTimer > 0.55) {
                         plat.collapsed = true;
                     }
                 }
@@ -553,6 +574,9 @@
                     if (plat.type === 'moving') {
                         p.x += plat.vx;
                     }
+                    if (plat.type === 'moving-v') {
+                        p.y += plat.vy;
+                    }
                     if (plat.type === 'crumbling' && plat.crumbleTimer === 0) {
                         plat.crumbleTimer = 0.01;
                     }
@@ -564,19 +588,31 @@
                 this.respawnPlayer();
             }
 
-            // Vérification collisions pièges (lasers)
+            // RÈGLE SOUVERAINE MELVIN : Barres rouges verticales qui bougent globalement
             this.hazards.forEach(h => {
-                h.blinkTimer += dt;
-                h.active = (Math.sin(h.blinkTimer * 4) > -0.2); // Clignotement
-                if (h.active) {
-                    if (
-                        p.x + p.w > h.x &&
-                        p.x < h.x + h.w &&
-                        p.y + p.h > h.y &&
-                        p.y < h.y + h.h
-                    ) {
-                        this.respawnPlayer();
+                if (h.vx) {
+                    h.x += h.vx;
+                    if (h.x <= h.minX || h.x >= h.maxX) {
+                        h.vx = -h.vx;
                     }
+                }
+                if (h.vy) {
+                    h.y += h.vy;
+                    if (h.y <= h.minY || h.y >= h.maxY) {
+                        h.vy = -h.vy;
+                    }
+                }
+                h.blinkTimer = (h.blinkTimer || 0) + dt;
+                h.active = true;
+
+                // Collision mortelle avec le laser
+                if (
+                    p.x + p.w > h.x &&
+                    p.x < h.x + h.w &&
+                    p.y + p.h > h.y &&
+                    p.y < h.y + h.h
+                ) {
+                    this.respawnPlayer();
                 }
             });
 
@@ -644,28 +680,52 @@
             // Rendu Plateformes
             this.platforms.forEach(plat => {
                 if (plat.collapsed) return;
+                ctx.save();
+                let drawX = plat.x;
+                let drawY = plat.y;
                 if (plat.type === 'crumbling') {
-                    ctx.fillStyle = plat.crumbleTimer > 0 ? '#f59e0b' : '#38bdf8';
+                    if (plat.crumbleTimer > 0) {
+                        drawX += (Math.random() - 0.5) * 3;
+                        drawY += (Math.random() - 0.5) * 2;
+                        ctx.fillStyle = '#ef4444'; // rouge clignotant avant effondrement
+                    } else {
+                        ctx.fillStyle = '#f59e0b'; // ambre instable
+                    }
                 } else if (plat.type === 'moving') {
-                    ctx.fillStyle = '#a855f7';
+                    ctx.fillStyle = '#a855f7'; // violet néon plateforme horizontale
+                } else if (plat.type === 'moving-v') {
+                    ctx.fillStyle = '#06b6d4'; // cyan néon ascenseur vertical
                 } else {
-                    ctx.fillStyle = '#10b981';
+                    ctx.fillStyle = '#10b981'; // vert néon solide
                 }
-                ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+                ctx.fillRect(drawX, drawY, plat.w, plat.h);
 
-                // Bord supérieur néon
+                // Bord supérieur néon lumineux
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(plat.x, plat.y, plat.w, 2);
+                ctx.fillRect(drawX, drawY, plat.w, 2);
+                ctx.restore();
             });
 
-            // Rendu Pièges (Lasers)
+            // Rendu Pièges (Barres rouges verticales mouvantes & pulsantes - RÈGLE SOUVERAINE MELVIN)
             this.hazards.forEach(haz => {
                 if (haz.active) {
-                    ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
-                    ctx.shadowColor = '#ef4444';
-                    ctx.shadowBlur = 10;
+                    ctx.save();
+                    // Lueur néon rouge diffuse intense
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.92)';
+                    ctx.shadowColor = '#ff2222';
+                    ctx.shadowBlur = 14;
                     ctx.fillRect(haz.x, haz.y, haz.w, haz.h);
+
+                    // Cœur laser blanc au centre du rayon
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(haz.x + haz.w / 2 - 1, haz.y, 2, haz.h);
+
+                    // Émetteurs cybernétiques haut et bas
+                    ctx.fillStyle = '#7f1d1d';
                     ctx.shadowBlur = 0;
+                    ctx.fillRect(haz.x - 2, haz.y - 3, haz.w + 4, 3);
+                    ctx.fillRect(haz.x - 2, haz.y + haz.h, haz.w + 4, 3);
+                    ctx.restore();
                 }
             });
 

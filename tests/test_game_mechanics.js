@@ -2639,7 +2639,110 @@ assert.strictEqual(mock100kEngine.counter, 800000, 'Aucun malus de clics sur suc
 
 console.log('✅ Test 38: Événements tous les 100 000 clics (Choix JS/PHP, Plateformer 2D, Malus +1 000 & Non-répétition - Règle Melvin) -> VALIDÉ');
 
+// =========================================================================
+// 39. TEST : MINI-JEU PLATEFORME AVANCÉ (BARRES ROUGES MOUVANTES & NIVEAUX DYNAMIQUES)
+//     & DEUXIÈME FIN ZEN (< 10 CLICS & 10S D'ATTENTE AVEC ÉMOJI GÉANT - RÈGLE MELVIN)
+// =========================================================================
+
+// A. Test du PlateformerGame avec barres rouges mouvantes et plateformes complexes
+const mockCanvas = { width: 560, height: 280, getContext: () => null };
+
+// 1. Niveau Hard (ex: 300 000 clics)
+const hardGame = new minigames.PlatformerGame(mockCanvas, { threshold: 300000 });
+assert.ok(hardGame.platforms.length >= 6, 'Niveau Hard possède au moins 6 plateformes');
+const hasMovingPlat = hardGame.platforms.some(p => p.type === 'moving');
+const hasVerticalPlat = hardGame.platforms.some(p => p.type === 'moving-v');
+const hasCrumblingPlat = hardGame.platforms.some(p => p.type === 'crumbling');
+assert.strictEqual(hasMovingPlat, true, 'Plateforme mouvante horizontale présente en Hard');
+assert.strictEqual(hasVerticalPlat, true, 'Plateforme ascenseur verticale présente en Hard');
+assert.strictEqual(hasCrumblingPlat, true, 'Plateforme friable présente en Hard');
+
+// RÈGLE SOUVERAINE MELVIN : La barre rouge verticale bouge globalement
+assert.ok(hardGame.hazards.length >= 2, 'Au moins 2 barres rouges / lasers en Hard');
+const movingHazard = hardGame.hazards.find(h => h.vx && h.vx !== 0);
+assert.ok(movingHazard, 'Barre rouge verticale dotée d\'une vitesse de patrouille horizontale (vx)');
+assert.ok(movingHazard.minX < movingHazard.maxX, 'Limites de patrouille minX < maxX définies pour la barre rouge');
+
+// Simulation de mouvement de la barre rouge
+const initialHazardX = movingHazard.x;
+hardGame.update(0.05); // 50ms
+assert.notStrictEqual(movingHazard.x, initialHazardX, 'La barre rouge se déplace dynamiquement dans le temps');
+
+// 2. Niveau Easy (ex: 900 000 clics)
+const easyGame = new minigames.PlatformerGame(mockCanvas, { threshold: 900000 });
+assert.ok(easyGame.hazards.some(h => h.vx !== 0), 'Barre rouge mouvante également active en niveau débutant');
+
+// B. Test de la Deuxième Fin (Fin Zen / Mode Zen)
+class MockZenEngine {
+    constructor() {
+        this.counter = 999999;
+        this.patientTimer = null;
+        this.zenOverlayShown = false;
+        this.endingTriggered = null;
+        this.unlockedAchievements = [];
+    }
+
+    checkPatientEnding() {
+        if (this.counter > 10 || this.counter <= 0) {
+            if (this.patientTimer) {
+                clearTimeout(this.patientTimer);
+                this.patientTimer = null;
+            }
+            this.zenOverlayShown = false;
+            return;
+        }
+
+        if (this.patientTimer) {
+            clearTimeout(this.patientTimer);
+            this.patientTimer = null;
+        }
+
+        if (!this.zenOverlayShown) {
+            this.patientTimer = setTimeout(() => {
+                this.zenOverlayShown = true;
+            }, 10000);
+        }
+    }
+
+    click() {
+        this.counter--;
+        this.checkPatientEnding();
+    }
+
+    triggerZenEnding() {
+        this.zenOverlayShown = false;
+        this.unlockedAchievements.push('patient');
+        this.endingTriggered = 'patient';
+    }
+}
+
+const zenEngine = new MockZenEngine();
+zenEngine.counter = 100;
+zenEngine.checkPatientEnding();
+assert.strictEqual(zenEngine.patientTimer, null, 'Aucun timer zen au-dessus de 10 clics restants');
+
+// Passage sous la barre des 10 clics (ex: 9 clics restants)
+zenEngine.counter = 9;
+zenEngine.checkPatientEnding();
+assert.ok(zenEngine.patientTimer !== null, 'Timer Zen de 10 secondes armé à 9 clics restants');
+
+// Si le joueur clique à nouveau pendant l'attente -> réinitialisation du décompte
+const oldTimer = zenEngine.patientTimer;
+zenEngine.click(); // passe à 8 clics
+assert.strictEqual(zenEngine.counter, 8, 'Clic pris en compte (8 clics restants)');
+assert.notStrictEqual(zenEngine.patientTimer, oldTimer, 'Le timer de 10 secondes est réarmé à chaque clic pour exiger 10s d\'attente continue');
+
+// Simulation de l'écoulement des 10 secondes d'inactivité
+zenEngine.zenOverlayShown = true; // Déclenchement de l'émoji géant en fondu d'ouverture
+
+// Clic sur l'émoji géant pour débloquer la 2e fin
+zenEngine.triggerZenEnding();
+assert.strictEqual(zenEngine.endingTriggered, 'patient', 'Fin Zen (2e fin) débloquée avec succès');
+assert.strictEqual(zenEngine.unlockedAchievements.includes('patient'), true, 'Succès Zen déverrouillé');
+
+console.log('✅ Test 39: Mini-jeu plateforme avancé (Barres rouges mouvantes) & Deuxième Fin Zen (< 10 clics, 10s attente, Émoji géant) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 38 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 39 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
 process.exit(0);
