@@ -887,7 +887,8 @@ body.ending-active .image-glitching {
 }
 
 /* Phase 4 - Conforme RGAA 10.12 (zéro effet stroboscopique, dégradation atmosphérique stylisée sans flash < 3Hz) */
-.phase-4 {
+.phase-4 .dashboard-layout,
+.phase-4 .main-wrapper {
     filter: contrast(1.15) saturate(1.25);
     animation: phase4Atmosphere 12s ease-in-out infinite;
 }
@@ -899,7 +900,8 @@ body.ending-active .image-glitching {
 
 /* Neutralisation totale des filtres et glitchs en écran de fin pour conformité stricte RGAA */
 body.ending-active,
-body.ending-active.phase-4 {
+body.ending-active .dashboard-layout,
+body.ending-active.phase-4 .dashboard-layout {
     filter: none !important;
     animation: none !important;
 }
@@ -1052,27 +1054,70 @@ body.ending-active #glitch-canvas {
 }
 
 /* ==========================================================================
-   RÈGLE SOUVERAINE MELVIN : ENDGAME CHAOS (-1000 CLICS) & LES 4 ÉLÉMENTS PROTÉGÉS
+   RÈGLE SOUVERAINE MELVIN : ENDGAME CHAOS (-1000 CLICS) & EFFET ROUGE INTÉGRAL
    ========================================================================== */
 
-/* 1. L'overlay de tempête chaotique recouvrant l'interface (-1000 clics restants) */
+/* Overlay rouge intégral et continu sur 100% de la surface visible et de la page */
+.endgame-fullscreen-red-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    min-width: 100%;
+    min-height: 100%;
+    pointer-events: none;
+    z-index: 99978;
+}
+
+body.endgame-chaos .endgame-fullscreen-red-overlay,
+body.endgame-tier-1k .endgame-fullscreen-red-overlay,
+body.endgame-tier-500 .endgame-fullscreen-red-overlay,
+body.endgame-tier-100 .endgame-fullscreen-red-overlay,
+body.endgame-tier-50 .endgame-fullscreen-red-overlay,
+body.endgame-tier-10 .endgame-fullscreen-red-overlay,
+body.endgame-tier-5 .endgame-fullscreen-red-overlay,
+body[class*="endgame-tier-"] .endgame-fullscreen-red-overlay {
+    display: block !important;
+    background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.28) 0%, rgba(220, 38, 38, 0.55) 55%, rgba(127, 29, 29, 0.9) 100%),
+                repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px),
+                rgba(220, 38, 38, 0.16);
+    box-shadow: inset 0 0 130px rgba(239, 68, 68, 0.9), inset 0 0 280px rgba(127, 29, 29, 0.95);
+    animation: borderRedPulse 0.45s ease-in-out infinite alternate;
+}
+
+body.ending-active .endgame-fullscreen-red-overlay {
+    display: none !important;
+}
+
+/* 1. L'overlay de tempête chaotique recouvrant l'interface (-1000 clics restants - Règle Melvin) */
 body.endgame-chaos {
     position: relative;
     overflow-x: hidden;
+    background-color: #1a0507 !important;
+}
+
+body.endgame-chaos .dashboard-layout,
+body[class*="endgame-tier-"] .dashboard-layout {
+    background: linear-gradient(180deg, rgba(239, 68, 68, 0.14) 0%, rgba(127, 29, 29, 0.22) 100%), #0f0305;
 }
 
 body.endgame-chaos::before {
     content: "";
     position: fixed;
-    top: 0; left: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw; height: 100vh;
+    min-width: 100%; min-height: 100%;
     background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.35) 0px,
-        rgba(0, 0, 0, 0.35) 1px,
+        rgba(0, 0, 0, 0.28) 0px,
+        rgba(0, 0, 0, 0.28) 1px,
         transparent 1px,
         transparent 3px
-    ), radial-gradient(circle at center, transparent 35%, rgba(185, 28, 28, 0.45) 100%);
+    ), radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.26) 0%, rgba(185, 28, 28, 0.58) 55%, rgba(127, 29, 29, 0.9) 100%), rgba(220, 38, 38, 0.18);
     pointer-events: none;
     z-index: 99980;
     animation: crtChaosScan 0.1s steps(2) infinite;
@@ -1081,9 +1126,10 @@ body.endgame-chaos::before {
 body.endgame-chaos::after {
     content: "";
     position: fixed;
-    top: 0; left: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw; height: 100vh;
-    box-shadow: inset 0 0 100px rgba(239, 68, 68, 0.75), inset 0 0 200px rgba(0, 0, 0, 0.85);
+    min-width: 100%; min-height: 100%;
+    box-shadow: inset 0 0 120px rgba(239, 68, 68, 0.85), inset 0 0 260px rgba(127, 29, 29, 0.92);
     pointer-events: none;
     z-index: 99981;
     animation: borderRedPulse 0.5s ease-in-out infinite alternate;
@@ -1592,27 +1638,70 @@ body.faille-temporaire-active::after {
 }
 
 /* ==========================================================================
-   RÈGLE SOUVERAINE MELVIN : ENDGAME CHAOS (-1000 CLICS) & LES 4 ÉLÉMENTS PROTÉGÉS
+   RÈGLE SOUVERAINE MELVIN : ENDGAME CHAOS (-1000 CLICS) & EFFET ROUGE INTÉGRAL
    ========================================================================== */
 
-/* 1. L'overlay de tempête chaotique recouvrant l'interface (-1000 clics restants) */
+/* Overlay rouge intégral et continu sur 100% de la surface visible et de la page */
+.endgame-fullscreen-red-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    min-width: 100%;
+    min-height: 100%;
+    pointer-events: none;
+    z-index: 99978;
+}
+
+body.endgame-chaos .endgame-fullscreen-red-overlay,
+body.endgame-tier-1k .endgame-fullscreen-red-overlay,
+body.endgame-tier-500 .endgame-fullscreen-red-overlay,
+body.endgame-tier-100 .endgame-fullscreen-red-overlay,
+body.endgame-tier-50 .endgame-fullscreen-red-overlay,
+body.endgame-tier-10 .endgame-fullscreen-red-overlay,
+body.endgame-tier-5 .endgame-fullscreen-red-overlay,
+body[class*="endgame-tier-"] .endgame-fullscreen-red-overlay {
+    display: block !important;
+    background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.28) 0%, rgba(220, 38, 38, 0.55) 55%, rgba(127, 29, 29, 0.9) 100%),
+                repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px),
+                rgba(220, 38, 38, 0.16);
+    box-shadow: inset 0 0 130px rgba(239, 68, 68, 0.9), inset 0 0 280px rgba(127, 29, 29, 0.95);
+    animation: borderRedPulse 0.45s ease-in-out infinite alternate;
+}
+
+body.ending-active .endgame-fullscreen-red-overlay {
+    display: none !important;
+}
+
+/* 1. L'overlay de tempête chaotique recouvrant l'interface (-1000 clics restants - Règle Melvin) */
 body.endgame-chaos {
     position: relative;
     overflow-x: hidden;
+    background-color: #1a0507 !important;
+}
+
+body.endgame-chaos .dashboard-layout,
+body[class*="endgame-tier-"] .dashboard-layout {
+    background: linear-gradient(180deg, rgba(239, 68, 68, 0.14) 0%, rgba(127, 29, 29, 0.22) 100%), #0f0305;
 }
 
 body.endgame-chaos::before {
     content: "";
     position: fixed;
-    top: 0; left: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw; height: 100vh;
+    min-width: 100%; min-height: 100%;
     background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.35) 0px,
-        rgba(0, 0, 0, 0.35) 1px,
+        rgba(0, 0, 0, 0.28) 0px,
+        rgba(0, 0, 0, 0.28) 1px,
         transparent 1px,
         transparent 3px
-    ), radial-gradient(circle at center, transparent 35%, rgba(185, 28, 28, 0.45) 100%);
+    ), radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.26) 0%, rgba(185, 28, 28, 0.58) 55%, rgba(127, 29, 29, 0.9) 100%), rgba(220, 38, 38, 0.18);
     pointer-events: none;
     z-index: 99980;
     animation: crtChaosScan 0.1s steps(2) infinite;
@@ -1621,9 +1710,10 @@ body.endgame-chaos::before {
 body.endgame-chaos::after {
     content: "";
     position: fixed;
-    top: 0; left: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw; height: 100vh;
-    box-shadow: inset 0 0 100px rgba(239, 68, 68, 0.75), inset 0 0 200px rgba(0, 0, 0, 0.85);
+    min-width: 100%; min-height: 100%;
+    box-shadow: inset 0 0 120px rgba(239, 68, 68, 0.85), inset 0 0 260px rgba(127, 29, 29, 0.92);
     pointer-events: none;
     z-index: 99981;
     animation: borderRedPulse 0.5s ease-in-out infinite alternate;
@@ -2158,73 +2248,109 @@ body.endgame-tier-10k::after {
     z-index: 99980;
 }
 
-/* 3. Palier < 1 000 clics restants (Endgame Chaos Standard) */
+/* 3. Palier < 1 000 clics restants (Endgame Chaos Standard - Règle Melvin : Rouge intégral sur l'ensemble de la page) */
+body.endgame-tier-1k {
+    background-color: #1a0507 !important;
+}
+
 body.endgame-tier-1k::after {
     content: "";
     position: fixed;
-    top: 0; left: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw; height: 100vh;
-    box-shadow: inset 0 0 110px rgba(239, 68, 68, 0.8), inset 0 0 200px rgba(0, 0, 0, 0.85);
+    min-width: 100%; min-height: 100%;
+    box-shadow: inset 0 0 130px rgba(239, 68, 68, 0.88), inset 0 0 280px rgba(127, 29, 29, 0.9);
+    background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.26) 0%, rgba(185, 28, 28, 0.52) 60%, rgba(127, 29, 29, 0.85) 100%), rgba(220, 38, 38, 0.16);
     pointer-events: none;
     z-index: 99981;
     animation: borderRedPulse 0.45s ease-in-out infinite alternate;
 }
 
 /* 4. Palier < 500 clics restants */
+body.endgame-tier-500 {
+    background-color: #180305 !important;
+}
+
 body.endgame-tier-500::after {
     content: "";
     position: fixed;
-    top: 0; left: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw; height: 100vh;
-    box-shadow: inset 0 0 135px rgba(239, 68, 68, 0.88), inset 0 0 230px rgba(0, 0, 0, 0.9);
+    min-width: 100%; min-height: 100%;
+    box-shadow: inset 0 0 150px rgba(239, 68, 68, 0.92), inset 0 0 300px rgba(127, 29, 29, 0.93);
+    background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.3) 0%, rgba(185, 28, 28, 0.58) 60%, rgba(127, 29, 29, 0.88) 100%), rgba(220, 38, 38, 0.18);
     pointer-events: none;
     z-index: 99981;
     animation: borderRedPulse 0.35s ease-in-out infinite alternate;
 }
 
 /* 5. Palier < 100 clics restants */
+body.endgame-tier-100 {
+    background-color: #160204 !important;
+}
+
 body.endgame-tier-100::after {
     content: "";
     position: fixed;
-    top: 0; left: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw; height: 100vh;
-    box-shadow: inset 0 0 160px rgba(239, 68, 68, 0.92), inset 0 0 260px rgba(0, 0, 0, 0.95);
+    min-width: 100%; min-height: 100%;
+    box-shadow: inset 0 0 175px rgba(239, 68, 68, 0.95), inset 0 0 330px rgba(127, 29, 29, 0.95);
+    background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.34) 0%, rgba(185, 28, 28, 0.62) 60%, rgba(127, 29, 29, 0.9) 100%), rgba(220, 38, 38, 0.22);
     pointer-events: none;
     z-index: 99981;
     animation: borderRedPulse 0.25s ease-in-out infinite alternate;
 }
 
 /* 6. Palier < 50 clics restants */
+body.endgame-tier-50 {
+    background-color: #140103 !important;
+}
+
 body.endgame-tier-50::after {
     content: "";
     position: fixed;
-    top: 0; left: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw; height: 100vh;
-    box-shadow: inset 0 0 180px rgba(255, 0, 0, 0.95), inset 0 0 300px rgba(0, 0, 0, 0.98);
+    min-width: 100%; min-height: 100%;
+    box-shadow: inset 0 0 200px rgba(255, 0, 0, 0.98), inset 0 0 360px rgba(127, 29, 29, 0.96);
+    background: radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0.36) 0%, rgba(220, 38, 38, 0.66) 60%, rgba(127, 29, 29, 0.94) 100%), rgba(220, 38, 38, 0.25);
     pointer-events: none;
     z-index: 99981;
     animation: borderRedPulse 0.18s ease-in-out infinite alternate;
 }
 
 /* 7. Palier < 10 clics restants */
+body.endgame-tier-10 {
+    background-color: #120002 !important;
+}
+
 body.endgame-tier-10::after {
     content: "";
     position: fixed;
-    top: 0; left: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw; height: 100vh;
-    box-shadow: inset 0 0 210px rgba(255, 0, 0, 1), inset 0 0 350px rgba(20, 0, 0, 0.98);
+    min-width: 100%; min-height: 100%;
+    box-shadow: inset 0 0 230px rgba(255, 0, 0, 1), inset 0 0 400px rgba(100, 0, 0, 0.98);
+    background: radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0.4) 0%, rgba(220, 38, 38, 0.7) 60%, rgba(100, 0, 0, 0.96) 100%), rgba(220, 38, 38, 0.28);
     pointer-events: none;
     z-index: 99981;
     animation: borderRedPulse 0.12s ease-in-out infinite alternate;
 }
 
 /* 8. Palier < 5 clics restants (À CHAQUE CLIC jusqu'à 1) */
+body.endgame-tier-5 {
+    background-color: #100002 !important;
+}
+
 body.endgame-tier-5::after {
     content: "";
     position: fixed;
-    top: 0; left: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw; height: 100vh;
-    box-shadow: inset 0 0 250px rgba(255, 20, 20, 1), inset 0 0 400px rgba(0, 0, 0, 1);
+    min-width: 100%; min-height: 100%;
+    box-shadow: inset 0 0 270px rgba(255, 20, 20, 1), inset 0 0 450px rgba(80, 0, 0, 1);
+    background: radial-gradient(circle at 50% 50%, rgba(255, 20, 20, 0.45) 0%, rgba(220, 38, 38, 0.75) 60%, rgba(80, 0, 0, 0.98) 100%), rgba(220, 38, 38, 0.32);
     pointer-events: none;
     z-index: 99982;
     animation: borderRedPulse 0.08s ease-in-out infinite alternate;

@@ -1553,6 +1553,7 @@ class GlitchDirector {
 
             if (currentCounter <= 1000) {
                 document.body.classList.add('endgame-chaos');
+                this.ensureEndgameOverlay();
             }
             document.body.classList.add(`phase-${phaseLevel}`);
             this.setPhase(phaseLevel);
@@ -1932,6 +1933,7 @@ class GlitchDirector {
                     // 1. Restauration des classes d'ambiance, de paliers et de phase du body
                     if (state.endgameChaos || (counter <= 1000 && counter > 0)) {
                         document.body.classList.add('endgame-chaos');
+                        this.ensureEndgameOverlay();
                     }
                     if (state.ambientRift) {
                         document.body.classList.add('ambient-dark-red-rift');
@@ -2068,166 +2070,25 @@ class GlitchDirector {
         }
     }
 
-    ensureGlitchIntensity(counter) {
-        if (typeof document === 'undefined' || counter >= 999999) return;
-
-        // 1. Bug inaugural sur la carte parrainage
-        const cardParrainage = document.getElementById('card-parrainage');
-        if (cardParrainage) cardParrainage.classList.add('card-permanently-bugged');
-
-        // 2. Incident banner (s'affiche et bugue avec le reste de l'interface - Règle Melvin)
-        const incidentBanner = document.getElementById('system-incident-banner');
-        if (incidentBanner) {
-            incidentBanner.classList.remove('hidden');
-            if (targetPhase >= 1) {
-                incidentBanner.classList.add('banner-glitching');
-            }
-            if (targetPhase >= 3) {
-                incidentBanner.classList.add('card-permanently-bugged');
+    ensureEndgameOverlay() {
+        if (typeof document === 'undefined') return;
+        let overlay = document.getElementById('endgame-fullscreen-red-overlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'endgame-fullscreen-red-overlay';
+            overlay.className = 'endgame-fullscreen-red-overlay';
+            overlay.setAttribute('aria-hidden', 'true');
+            if (document.body && document.body.firstChild) {
+                document.body.insertBefore(overlay, document.body.firstChild);
+            } else if (document.body) {
+                document.body.appendChild(overlay);
             }
         }
-
-        // Déterminer la phase et le volume cible selon le compteur restant
-        let targetPhase = 0;
-        let minCorrupted = 1;
-        let minDisplaced = 1;
-        let minVanished = 0;
-
-        if (counter > 998998) {
-            // Clic 1 à 1000 : Bug inaugural (1 texte corrompu, 1 bloc déplacé)
-            targetPhase = 0;
-            minCorrupted = 1;
-            minDisplaced = 1;
-        } else if (counter > 600000) {
-            // Phase 1 (1001+ clics)
-            targetPhase = 1;
-            minCorrupted = 2;
-            minDisplaced = 1;
-        } else if (counter > 200000) {
-            // Phase 2
-            targetPhase = 2;
-            minCorrupted = 4;
-            minDisplaced = 2;
-        } else if (counter > 1000) {
-            // Phase 3
-            targetPhase = 3;
-            minCorrupted = 8;
-            minDisplaced = 3;
-            minVanished = 1;
-        } else {
-            // Phase 4 (Endgame Chaos, <= 1000 clics)
-            targetPhase = 4;
-            minCorrupted = 12;
-            minDisplaced = 4;
-            minVanished = 2;
-        }
-
-        // Appliquer la phase au body
-        document.body.classList.add(`phase-${targetPhase}`);
-        this.setPhase(targetPhase);
-
-        if (counter <= 1000 && counter > 0) {
-            document.body.classList.add('endgame-chaos');
-        }
-
-        // Appliquer le palier endgame
-        if (counter < 5 && counter > 0) {
-            document.body.classList.add('endgame-tier-5', 'endgame-chaos');
-        } else if (counter < 10) {
-            document.body.classList.add('endgame-tier-10', 'endgame-chaos');
-        } else if (counter < 50) {
-            document.body.classList.add('endgame-tier-50', 'endgame-chaos');
-        } else if (counter < 100) {
-            document.body.classList.add('endgame-tier-100', 'endgame-chaos');
-        } else if (counter < 500) {
-            document.body.classList.add('endgame-tier-500', 'endgame-chaos');
-        } else if (counter < 1000) {
-            document.body.classList.add('endgame-tier-1k', 'endgame-chaos');
-        } else if (counter < 10000) {
-            document.body.classList.add('endgame-tier-10k');
-        } else if (counter < 50000) {
-            document.body.classList.add('endgame-tier-50k');
-        }
-
-        // Vérifier le compte d'éléments corrompus actuels sur le DOM
-        const curCorrupted = document.querySelectorAll('.permanently-corrupted').length;
-        if (curCorrupted < minCorrupted && this.effects && this.effects.scramble) {
-            const needed = minCorrupted - curCorrupted;
-            for (let i = 0; i < needed; i++) {
-                const rawUncorrupted = document.querySelectorAll(
-                    '.nav-section-title:not(.permanently-corrupted), ' +
-                    '.stat-label:not(.permanently-corrupted), ' +
-                    '.rendu-title:not(.permanently-corrupted), ' +
-                    '.ranking-name:not(.permanently-corrupted), ' +
-                    '.section-header h2:not(.permanently-corrupted), ' +
-                    '.nav-item:not(.active):not(.permanently-corrupted), ' +
-                    '.incident-text:not(.permanently-corrupted), ' +
-                    '.incident-tag:not(.permanently-corrupted), ' +
-                    '#incident-banner-text:not(.permanently-corrupted), ' +
-                    '#incident-banner-tag:not(.permanently-corrupted), ' +
-                    '[data-glitch]:not(.permanently-corrupted)'
-                );
-                const validTargets = Array.from(rawUncorrupted).filter(el => !isProtectedElement(el));
-                if (validTargets.length === 0) break;
-                this.effects.scramble.apply(targetPhase, 1.2, minCorrupted, true, validTargets[0]);
-            }
-        }
-
-        // Vérifier le compte d'éléments déplacés actuels sur le DOM
-        const curDisplaced = document.querySelectorAll('.permanently-displaced').length;
-        if (curDisplaced < minDisplaced && this.effects && this.effects.displace) {
-            const needed = minDisplaced - curDisplaced;
-            for (let i = 0; i < needed; i++) {
-                const rawUndisplaced = document.querySelectorAll(
-                    '.stat-card:not(.permanently-displaced), .system-incident-banner:not(.permanently-displaced), #system-incident-banner:not(.permanently-displaced), .rendu-card:not(.permanently-displaced), .ranking-widget:not(.permanently-displaced)'
-                );
-                const validTargets = Array.from(rawUndisplaced).filter(el => !isProtectedElement(el));
-                if (validTargets.length === 0) break;
-                this.effects.displace.apply(1.2, targetPhase, 8, validTargets[0]);
-            }
-        }
-
-        // Vérifier les éléments disparus si phase 3 ou 4
-        const curVanished = document.querySelectorAll('[data-vanished="true"]').length;
-        if (curVanished < minVanished && this.effects && this.effects.vanishing) {
-            const needed = minVanished - curVanished;
-            for (let i = 0; i < needed; i++) {
-                const rawCandidates = document.querySelectorAll(
-                    '.rendu-card:not([data-vanished="true"]), .schedule-block:not([data-vanished="true"]), .ranking-item:not([data-vanished="true"]), .stat-card:not([data-vanished="true"]), .nav-item:not(.active):not([data-vanished="true"])'
-                );
-                const validTargets = Array.from(rawCandidates).filter(el => !isProtectedElement(el) && el.dataset.vanished !== 'true');
-                if (validTargets.length === 0) break;
-                this.effects.vanishing.apply(targetPhase, true, validTargets[0]);
-            }
-        }
-
-        if (targetPhase >= 3 && this.effects && this.effects.noise) {
-            this.effects.noise.apply();
-        }
-
-        // Sauvegarder l'état enrichi
-        this.saveGlitchState();
     }
 
     ensureGlitchIntensity(counter) {
         if (typeof document === 'undefined' || counter >= 999999) return;
 
-        // 1. Bug inaugural sur la carte parrainage
-        const cardParrainage = document.getElementById('card-parrainage');
-        if (cardParrainage) cardParrainage.classList.add('card-permanently-bugged');
-
-        // 2. Incident banner (s'affiche et bugue avec le reste de l'interface - Règle Melvin)
-        const incidentBanner = document.getElementById('system-incident-banner');
-        if (incidentBanner) {
-            incidentBanner.classList.remove('hidden');
-            if (targetPhase >= 1) {
-                incidentBanner.classList.add('banner-glitching');
-            }
-            if (targetPhase >= 3) {
-                incidentBanner.classList.add('card-permanently-bugged');
-            }
-        }
-
         // Déterminer la phase et le volume cible selon le compteur restant
         let targetPhase = 0;
         let minCorrupted = 1;
@@ -2263,27 +2124,50 @@ class GlitchDirector {
             minVanished = 2;
         }
 
+        // 1. Bug inaugural sur la carte parrainage
+        const cardParrainage = document.getElementById('card-parrainage');
+        if (cardParrainage) cardParrainage.classList.add('card-permanently-bugged');
+
+        // 2. Incident banner (s'affiche et bugue avec le reste de l'interface - Règle Melvin)
+        const incidentBanner = document.getElementById('system-incident-banner');
+        if (incidentBanner) {
+            incidentBanner.classList.remove('hidden');
+            if (targetPhase >= 1) {
+                incidentBanner.classList.add('banner-glitching');
+            }
+            if (targetPhase >= 3) {
+                incidentBanner.classList.add('card-permanently-bugged');
+            }
+        }
+
         // Appliquer la phase au body
         document.body.classList.add(`phase-${targetPhase}`);
         this.setPhase(targetPhase);
 
         if (counter <= 1000 && counter > 0) {
             document.body.classList.add('endgame-chaos');
+            this.ensureEndgameOverlay();
         }
 
         // Appliquer le palier endgame
         if (counter < 5 && counter > 0) {
             document.body.classList.add('endgame-tier-5', 'endgame-chaos');
+            this.ensureEndgameOverlay();
         } else if (counter < 10) {
             document.body.classList.add('endgame-tier-10', 'endgame-chaos');
+            this.ensureEndgameOverlay();
         } else if (counter < 50) {
             document.body.classList.add('endgame-tier-50', 'endgame-chaos');
+            this.ensureEndgameOverlay();
         } else if (counter < 100) {
             document.body.classList.add('endgame-tier-100', 'endgame-chaos');
+            this.ensureEndgameOverlay();
         } else if (counter < 500) {
             document.body.classList.add('endgame-tier-500', 'endgame-chaos');
+            this.ensureEndgameOverlay();
         } else if (counter < 1000) {
             document.body.classList.add('endgame-tier-1k', 'endgame-chaos');
+            this.ensureEndgameOverlay();
         } else if (counter < 10000) {
             document.body.classList.add('endgame-tier-10k');
         } else if (counter < 50000) {
@@ -2385,6 +2269,8 @@ class GlitchDirector {
             document.querySelectorAll('.system-incident-banner').forEach(el => {
                 el.classList.remove('banner-glitching', 'card-permanently-bugged');
             });
+            const endgameOverlay = document.getElementById('endgame-fullscreen-red-overlay');
+            if (endgameOverlay) endgameOverlay.remove();
             document.body.classList.remove(
                 'endgame-chaos', 'phase-1', 'phase-2', 'phase-3', 'phase-4', 'ambient-dark-red-rift',
                 'endgame-tier-50k', 'endgame-tier-10k', 'endgame-tier-1k', 'endgame-tier-500',

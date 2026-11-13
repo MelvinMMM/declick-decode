@@ -959,6 +959,31 @@ class MockElement {
         return child;
     }
 
+    insertBefore(child, refNode) {
+        child.parentElement = this;
+        const idx = this.children.indexOf(refNode);
+        if (idx !== -1) {
+            this.children.splice(idx, 0, child);
+        } else {
+            this.children.unshift(child);
+        }
+        return child;
+    }
+
+    remove() {
+        if (this.parentElement) {
+            const idx = this.parentElement.children.indexOf(this);
+            if (idx !== -1) {
+                this.parentElement.children.splice(idx, 1);
+            }
+            this.parentElement = null;
+        }
+    }
+
+    get firstChild() {
+        return this.children.length > 0 ? this.children[0] : null;
+    }
+
     matches(sel) {
         const parts = sel.split(',').map(s => s.trim());
         for (let p of parts) {
@@ -1844,6 +1869,78 @@ assert.strictEqual(banner.style.transform, 'translate(3px, -2px) rotate(0.8deg)'
 
 console.log('✅ Test 31: Intégration et Glitches du Bloc Incident Système avec l\'Interface (Règle Melvin) -> VALIDÉ');
 
+// 32. Test de l'Extension de l'Effet Rouge Intégral sur l'Ensemble de la Page au Palier < 1000 (Règle Melvin)
+const test32DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+const test32GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
+const test32DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'game.css'), 'utf8');
+const test32GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
+const test32DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+
+// 1. Présence de l'élément d'overlay plein écran dans le HTML
+assert.strictEqual(test32DashboardHtml.includes('id="endgame-fullscreen-red-overlay"'), true, 'Élément #endgame-fullscreen-red-overlay présent dans dashboard.html');
+assert.strictEqual(test32DashboardHtml.includes('class="endgame-fullscreen-red-overlay"'), true, 'Classe .endgame-fullscreen-red-overlay présente dans dashboard.html');
+
+// 2. Définition et règles CSS de l'overlay rouge plein écran (100vw, 100vh, min-width/height 100%, fixed, z-index)
+[test32GameCss, test32DecliqueurGameCss].forEach((css, idx) => {
+    const label = idx === 0 ? 'css/game.css' : 'decliqueur/assets/css/game.css';
+    assert.strictEqual(css.includes('.endgame-fullscreen-red-overlay'), true, `.endgame-fullscreen-red-overlay défini dans ${label}`);
+    assert.strictEqual(css.includes('width: 100vw;'), true, `width: 100vw présent dans ${label}`);
+    assert.strictEqual(css.includes('height: 100vh;'), true, `height: 100vh présent dans ${label}`);
+    assert.strictEqual(css.includes('min-width: 100%;'), true, `min-width: 100% présent dans ${label}`);
+    assert.strictEqual(css.includes('min-height: 100%;'), true, `min-height: 100% présent dans ${label}`);
+    
+    // Découplage du filter sur body pour la phase 4 afin d'éviter la formation d'un containing block qui tronque le fixed au scroll
+    assert.strictEqual(css.includes('.phase-4 .dashboard-layout'), true, `Filtre phase-4 appliqué sur le layout et non body dans ${label}`);
+    
+    // Nappe rouge intégrale sur tous les sous-paliers < 1000
+    const endgameTiers = ['endgame-tier-1k', 'endgame-tier-500', 'endgame-tier-100', 'endgame-tier-50', 'endgame-tier-10', 'endgame-tier-5'];
+    endgameTiers.forEach(tier => {
+        assert.strictEqual(css.includes(`body.${tier}::after`), true, `Pseudo-élément ::after défini pour body.${tier} dans ${label}`);
+    });
+
+    // Préservation absolue des 4 éléments protégés avec z-index: 1002 !important
+    assert.strictEqual(css.includes('#card-parrainage,') || css.includes('#card-parrainage'), true, `Protection card-parrainage présente dans ${label}`);
+    assert.strictEqual(css.includes('z-index: 1002 !important;'), true, `z-index 1002 !important maintenu pour les éléments protégés dans ${label}`);
+});
+
+// 3. Implémentation JavaScript de la méthode d'injection/garantie de l'overlay rouge
+[test32GlitchJs, test32DecliqueurGlitchJs].forEach((jsCode, idx) => {
+    const label = idx === 0 ? 'js/glitch.js' : 'decliqueur/assets/js/glitch.js';
+    assert.strictEqual(jsCode.includes('ensureEndgameOverlay()'), true, `Méthode ensureEndgameOverlay() présente dans ${label}`);
+    assert.strictEqual(jsCode.includes('endgame-fullscreen-red-overlay'), true, `endgame-fullscreen-red-overlay géré dans ${label}`);
+});
+
+// 4. Test unitaire dynamique : injection dynamique de l'overlay dans un DOM simulé
+global.document = {
+    body: mockBody,
+    querySelectorAll: (s) => mockDoc.querySelectorAll(s),
+    querySelector: (s) => mockDoc.querySelector(s),
+    createElement: (t) => new MockElement(t),
+    createElementNS: (ns, t) => new MockElement(t),
+    getElementById: (id) => mockDoc.querySelector('#' + id),
+    addEventListener: () => {}
+};
+
+// Nettoyage préalable pour tester le cycle complet
+director.clearGlitchState(true);
+assert.strictEqual(global.document.getElementById('endgame-fullscreen-red-overlay'), null, 'L\'overlay est absent avant l\'injection');
+
+// Vérification de la création dynamique de l'overlay si absent du DOM
+director.ensureEndgameOverlay();
+const createdOverlay = global.document.getElementById('endgame-fullscreen-red-overlay');
+assert.ok(createdOverlay !== null, 'L\'overlay #endgame-fullscreen-red-overlay a bien été injecté dynamiquement dans le DOM');
+assert.strictEqual(createdOverlay.className.includes('endgame-fullscreen-red-overlay'), true, 'L\'élément porte la classe endgame-fullscreen-red-overlay');
+
+director.ensureGlitchIntensity(781);
+assert.strictEqual(mockBody.classList.contains('endgame-chaos'), true, 'Palier 781 applique endgame-chaos');
+assert.strictEqual(mockBody.classList.contains('endgame-tier-1k'), true, 'Palier 781 applique endgame-tier-1k');
+
+// Vérification du nettoyage
+director.clearGlitchState(true);
+assert.strictEqual(global.document.getElementById('endgame-fullscreen-red-overlay'), null, 'L\'overlay est retiré lors du clearGlitchState');
+
+console.log('✅ Test 32: Extension de l\'Effet Rouge Intégral sur l\'Ensemble de la Page au Palier < 1000 (Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 31 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 32 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
