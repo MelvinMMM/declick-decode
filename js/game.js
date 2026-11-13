@@ -1318,45 +1318,32 @@ class GameEngine {
             this.state.halfwayPhenomenonTriggered = false;
             return false;
         }
-        if (this.state.halfwayPhenomenonTriggered) return true;
-        try {
-            if (typeof localStorage !== 'undefined') {
-                const userKey = StorageManager.getStorageKey().replace(StorageManager.STORAGE_KEY, 'decodex_midway_triggered');
-                if (localStorage.getItem(userKey) === 'true' || localStorage.getItem('decodex_midway_triggered') === 'true') {
-                    return true;
-                }
-            }
-        } catch (e) {}
-        return false;
+        return !!this.state.halfwayPhenomenonTriggered;
     }
 
     markMidwayTriggered() {
         this.state.halfwayPhenomenonTriggered = true;
-        this._midwayShownInDom = true;
         try {
             if (typeof localStorage !== 'undefined') {
                 const userKey = StorageManager.getStorageKey().replace(StorageManager.STORAGE_KEY, 'decodex_midway_triggered');
-                localStorage.setItem(userKey, 'true');
-                localStorage.setItem('decodex_midway_triggered', 'true');
+                localStorage.removeItem(userKey);
+                localStorage.removeItem('decodex_midway_triggered');
             }
         } catch (e) {}
     }
 
     checkMidwayPhenomenonTrigger() {
         if (this.isMidwayAlreadyTriggered()) {
-            this.state.halfwayPhenomenonTriggered = true;
             return;
         }
         if (this.state.counter <= 500000 && this.state.counter > 0) {
-            this.markMidwayTriggered();
             this.triggerMidwayPhenomenon();
         }
     }
 
     triggerMidwayPhenomenon() {
-        if (this._midwayShownInDom) return;
-        this._midwayShownInDom = true;
-        this.markMidwayTriggered();
+        if (this.state.halfwayPhenomenonTriggered) return;
+        this.state.halfwayPhenomenonTriggered = true;
 
         // Phénomène Audio : son cinématique de mi-parcours + ducking musique
         if (window.GlitchAudio && typeof window.GlitchAudio.playMidwaySound === 'function') {
@@ -1372,10 +1359,10 @@ class GameEngine {
             document.body.classList.remove('reality-rift-flash');
         }, 1600);
 
-        // Déverrouillage officiel du trophée de mi-parcours
+        // Déverrouillage officiel du trophée de mi-parcours (pour le profil du joueur)
         this.achievementManager.unlock('halfway');
 
-        // Bannière cinématique monumentale (apparaît STRICTEMENT UNE SEULE FOIS lors d'une partie)
+        // Bannière cinématique monumentale (apparaît STRICTEMENT UNE SEULE FOIS par partie de jeu)
         const banner = document.getElementById('midway-cinematic-banner');
         if (banner) {
             banner.classList.remove('hidden');
@@ -1384,10 +1371,23 @@ class GameEngine {
                 banner.classList.add('hidden');
             };
             if (dismissBtn) dismissBtn.onclick = closeMidway;
+            banner.onclick = (e) => {
+                if (e.target === banner) closeMidway();
+            };
             setTimeout(closeMidway, 9000);
         }
 
         NotificationFactory.showToast('⚡ PHÉNOMÈNE DE MI-PARCOURS : 50% du Décliqueur franchi !');
+
+        // Sauvegarde immédiate dans la session de jeu
+        StorageManager.save({
+            counter:                    this.state.counter,
+            totalClicks:                this.state.totalClicks,
+            totalMalus:                 this.state.totalMalus,
+            gameStartedAt:              this.state.gameStartedAt,
+            halfwayPhenomenonTriggered: true,
+            achievements:               this.achievementManager.serialize()
+        });
     }
 
     showCatastrophicModal() {
@@ -1751,20 +1751,17 @@ class GameEngine {
 
             // RÈGLE SOUVERAINE MELVIN : Le palier 500 000 doit arriver UNE FOIS PAR PARTIE DE JEU.
             // Si le compteur de la partie est supérieur à 500 000, le palier est réarmé pour cette partie.
+            // Si le compteur est <= 500 000, on conserve l'état sauvegardé de la partie (évite de réafficher en revenant des paramètres).
+            try {
+                localStorage.removeItem('decodex_midway_triggered');
+                const userKey = StorageManager.getStorageKey().replace(StorageManager.STORAGE_KEY, 'decodex_midway_triggered');
+                localStorage.removeItem(userKey);
+            } catch (e) {}
+
             if (this.state.counter > 500000) {
                 this.state.halfwayPhenomenonTriggered = false;
-                this._midwayShownInDom = false;
-                try {
-                    const userKey = StorageManager.getStorageKey().replace(StorageManager.STORAGE_KEY, 'decodex_midway_triggered');
-                    localStorage.removeItem(userKey);
-                    localStorage.removeItem('decodex_midway_triggered');
-                } catch (e) {}
             } else {
-                this.state.halfwayPhenomenonTriggered = (data.halfwayPhenomenonTriggered === true)
-                    || this.isMidwayAlreadyTriggered();
-                if (this.state.halfwayPhenomenonTriggered) {
-                    this._midwayShownInDom = true;
-                }
+                this.state.halfwayPhenomenonTriggered = (data.halfwayPhenomenonTriggered === true);
             }
         } else {
             this.state.totalMalus    = 0;
@@ -1865,6 +1862,7 @@ class GameEngine {
                 } else if (debugTrigger === 'derogation') {
                     setTimeout(() => this.showDerogationModal(), 600);
                 } else if (debugTrigger === 'midway') {
+                    this.state.halfwayPhenomenonTriggered = false;
                     setTimeout(() => this.triggerMidwayPhenomenon(), 600);
                 }
             }
