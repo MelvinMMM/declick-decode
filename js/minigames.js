@@ -12,6 +12,8 @@
 
     // =========================================================================
     // 1. DÉFINITION DES 9 DÉFIS DE CODE (PALIERS 900K À 100K)
+    // RÈGLE SOUVERAINE MELVIN : Aucun code pré-rempli, aucune fonction pré-écrite.
+    // Le joueur écrit lui-même la fonction de A à Z.
     // =========================================================================
     const CHALLENGES_100K = {
         900000: {
@@ -23,7 +25,6 @@
             points: 10,
             js: {
                 fnName: 'addition',
-                template: `function addition(a, b) {\n    // Écris ton code ici\n    return a + b;\n}`,
                 tests: [
                     { args: [2, 3], expected: 5 },
                     { args: [-4, 10], expected: 6 },
@@ -33,7 +34,6 @@
             },
             php: {
                 fnName: 'addition',
-                template: `function addition($a, $b) {\n    // Écris ton code ici\n    return $a + $b;\n}`,
                 tests: [
                     { args: [2, 3], expected: 5 },
                     { args: [-4, 10], expected: 6 },
@@ -51,7 +51,6 @@
             points: 12,
             js: {
                 fnName: 'estPair',
-                template: `function estPair(n) {\n    // Écris ton code ici\n    return n % 2 === 0;\n}`,
                 tests: [
                     { args: [4], expected: true },
                     { args: [7], expected: false },
@@ -61,7 +60,6 @@
             },
             php: {
                 fnName: 'estPair',
-                template: `function estPair($n) {\n    // Écris ton code ici\n    return $n % 2 === 0;\n}`,
                 tests: [
                     { args: [4], expected: true },
                     { args: [7], expected: false },
@@ -79,7 +77,6 @@
             points: 15,
             js: {
                 fnName: 'inverser',
-                template: `function inverser(str) {\n    // Écris ton code ici\n    return str.split('').reverse().join('');\n}`,
                 tests: [
                     { args: ['hello'], expected: 'olleh' },
                     { args: ['decode'], expected: 'edoced' },
@@ -89,7 +86,6 @@
             },
             php: {
                 fnName: 'inverser',
-                template: `function inverser($str) {\n    // Écris ton code ici\n    return strrev($str);\n}`,
                 tests: [
                     { args: ['hello'], expected: 'olleh' },
                     { args: ['decode'], expected: 'edoced' },
@@ -107,7 +103,6 @@
             points: 18,
             js: {
                 fnName: 'trouverMax',
-                template: `function trouverMax(arr) {\n    // Écris ton code ici\n    return Math.max(...arr);\n}`,
                 tests: [
                     { args: [[1, 5, 3, 9, 2]], expected: 9 },
                     { args: [[-10, -3, -50]], expected: -3 },
@@ -116,7 +111,6 @@
             },
             php: {
                 fnName: 'trouverMax',
-                template: `function trouverMax($arr) {\n    // Écris ton code ici\n    return max($arr);\n}`,
                 tests: [
                     { args: [[1, 5, 3, 9, 2]], expected: 9 },
                     { args: [[-10, -3, -50]], expected: -3 },
@@ -133,7 +127,6 @@
             points: 20,
             js: {
                 fnName: 'positifs',
-                template: `function positifs(arr) {\n    // Écris ton code ici\n    return arr.filter(x => x > 0);\n}`,
                 tests: [
                     { args: [[-2, 4, -1, 7, 0, 9]], expected: [4, 7, 9] },
                     { args: [[-5, -2]], expected: [] },
@@ -142,7 +135,6 @@
             },
             php: {
                 fnName: 'positifs',
-                template: `function positifs($arr) {\n    // Écris ton code ici\n    return array_values(array_filter($arr, fn($x) => $x > 0));\n}`,
                 tests: [
                     { args: [[-2, 4, -1, 7, 0, 9]], expected: [4, 7, 9] },
                     { args: [[-5, -2]], expected: [] },
@@ -159,7 +151,6 @@
             points: 22,
             js: {
                 fnName: 'compterVoyelles',
-                template: `function compterVoyelles(str) {\n    // Écris ton code ici\n    return (str.match(/[aeiouy]/gi) || []).length;\n}`,
                 tests: [
                     { args: ['decodex'], expected: 3 },
                     { args: ['bcdfg'], expected: 0 },
@@ -168,7 +159,6 @@
             },
             php: {
                 fnName: 'compterVoyelles',
-                template: `function compterVoyelles($str) {\n    // Écris ton code ici\n    preg_match_all('/[aeiouy]/i', $str, $m);\n    return count($m[0]);\n}`,
                 tests: [
                     { args: ['decodex'], expected: 3 },
                     { args: ['bcdfg'], expected: 0 },
@@ -185,7 +175,6 @@
             points: 25,
             js: {
                 fnName: 'factorielle',
-                template: `function factorielle(n) {\n    // Écris ton code ici\n    if (n <= 1) return 1;\n    let r = 1;\n    for (let i = 2; i <= n; i++) r *= i;\n    return r;\n}`,
                 tests: [
                     { args: [0], expected: 1 },
                     { args: [1], expected: 1 },
@@ -195,7 +184,6 @@
             },
             php: {
                 fnName: 'factorielle',
-                template: `function factorielle($n) {\n    // Écris ton code ici\n    if ($n <= 1) return 1;\n    $r = 1;\n    for ($i = 2; $i <= $n; $i++) $r *= $i;\n    return $r;\n}`,
                 tests: [
                     { args: [0], expected: 1 },
                     { args: [1], expected: 1 },
@@ -213,7 +201,6 @@
             points: 28,
             js: {
                 fnName: 'estPalindrome',
-                template: `function estPalindrome(str) {\n    // Écris ton code ici\n    const s = str.toLowerCase().replace(/[^a-z0-9]/g, '');\n    return s === s.split('').reverse().join('');\n}`,
                 tests: [
                     { args: ['Kayak'], expected: true },
                     { args: ['radar'], expected: true },
@@ -223,7 +210,6 @@
             },
             php: {
                 fnName: 'estPalindrome',
-                template: `function estPalindrome($str) {\n    // Écris ton code ici\n    $s = strtolower(preg_replace('/[^a-z0-9]/', '', $str));\n    return $s === strrev($s);\n}`,
                 tests: [
                     { args: ['Kayak'], expected: true },
                     { args: ['radar'], expected: true },
@@ -241,7 +227,6 @@
             points: 35,
             js: {
                 fnName: 'sommeChiffres',
-                template: `function sommeChiffres(n) {\n    // Écris ton code ici\n    return String(n).split('').reduce((acc, c) => acc + Number(c), 0);\n}`,
                 tests: [
                     { args: [1234], expected: 10 },
                     { args: [999], expected: 27 },
@@ -251,7 +236,6 @@
             },
             php: {
                 fnName: 'sommeChiffres',
-                template: `function sommeChiffres($n) {\n    // Écris ton code ici\n    return array_sum(str_split((string)$n));\n}`,
                 tests: [
                     { args: [1234], expected: 10 },
                     { args: [999], expected: 27 },
@@ -811,13 +795,14 @@
             const tabJs = document.getElementById('tab-code-js');
             const tabPhp = document.getElementById('tab-code-php');
             const editor = document.getElementById('code-challenge-editor');
-            const ch = CHALLENGES_100K[this.currentThreshold];
 
             if (tabJs) tabJs.classList.toggle('active', lang === 'js');
             if (tabPhp) tabPhp.classList.toggle('active', lang === 'php');
 
-            if (editor && ch) {
-                editor.value = (lang === 'js' ? ch.js.template : ch.php.template);
+            // RÈGLE SOUVERAINE MELVIN : Aucun code pré-rempli, aucun template, aucun 'Écris ton code ici'
+            // Le joueur tape lui-même sa fonction de A à Z dans un éditeur 100% vierge
+            if (editor) {
+                editor.placeholder = '';
             }
 
             const langBadge = document.getElementById('code-lang-indicator');
@@ -863,14 +848,21 @@
             const descEl = document.getElementById('code-challenge-desc');
             const pointsEl = document.getElementById('code-challenge-points');
             const consoleEl = document.getElementById('code-challenge-console');
+            const editor = document.getElementById('code-challenge-editor');
 
             if (badgeEl) badgeEl.textContent = ch.badge;
             if (titleEl) titleEl.textContent = `${ch.title} (${ch.level})`;
             if (descEl) descEl.innerHTML = ch.desc;
             if (pointsEl) pointsEl.textContent = `+${ch.points} PTS`;
             if (consoleEl) {
-                consoleEl.textContent = 'En attente d\'exécution... Clique sur "Exécuter & Valider" pour tester ta fonction.';
+                consoleEl.textContent = 'En attente d\'exécution... Écris ta fonction puis clique sur "Exécuter & Valider".';
                 consoleEl.className = 'code-console-output waiting';
+            }
+
+            // RÈGLE SOUVERAINE MELVIN : Aucun code pré-rempli, aucun template, aucun 'Écris ton code ici'
+            if (editor) {
+                editor.value = '';
+                editor.placeholder = '';
             }
 
             this.switchLanguage(this.currentLanguage || 'js');
@@ -917,7 +909,14 @@
             const consoleEl = document.getElementById('code-challenge-console');
             if (!ch || !editor || !consoleEl) return;
 
-            const code = editor.value;
+            const rawCode = editor.value || '';
+            const code = rawCode.trim();
+            if (!code) {
+                consoleEl.textContent = '❌ La zone de saisie est vide. Écris ta fonction avant de valider.';
+                consoleEl.className = 'code-console-output error';
+                return;
+            }
+
             const lang = this.currentLanguage;
             const spec = lang === 'js' ? ch.js : ch.php;
 
@@ -1011,3 +1010,4 @@
     }
 
 })(typeof window !== 'undefined' ? window : global);
+
