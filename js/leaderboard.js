@@ -199,7 +199,7 @@ window.LeaderboardModule = (() => {
         }
     }
 
-    async function show() {
+    async function show(onClose) {
         const modal = document.getElementById('leaderboard-modal');
         const content = document.getElementById('leaderboard-content');
         const closeBtn = document.getElementById('btn-close-leaderboard');
@@ -209,11 +209,18 @@ window.LeaderboardModule = (() => {
         content.innerHTML = '<p style="color:#6b7280;text-align:center;padding:24px;">Chargement du classement…</p>';
         modal.classList.remove('hidden');
 
+        const closeModal = () => {
+            modal.classList.add('hidden');
+            if (typeof onClose === 'function') {
+                try { onClose(); } catch (err) {}
+            }
+        };
+
         if (closeBtn) {
-            closeBtn.onclick = () => modal.classList.add('hidden');
+            closeBtn.onclick = closeModal;
         }
         modal.onclick = (e) => {
-            if (e.target === modal) modal.classList.add('hidden');
+            if (e.target === modal) closeModal();
         };
 
         let scores;

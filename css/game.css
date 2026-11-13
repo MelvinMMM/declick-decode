@@ -3266,14 +3266,21 @@ body.satan-hit-quake {
 .platformer-touch-controls {
     display: none;
     justify-content: center;
+    align-items: center;
     gap: 12px;
     margin-bottom: 12px;
+    flex-wrap: wrap;
 }
 
 @media (max-width: 768px) {
     .platformer-touch-controls {
         display: flex;
     }
+}
+
+.plat-touch-row {
+    display: inline-flex;
+    gap: 10px;
 }
 
 .plat-touch-btn {

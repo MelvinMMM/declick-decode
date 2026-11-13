@@ -1027,15 +1027,17 @@
                 <canvas id="platformer-canvas" width="560" height="280"></canvas>
             </div>
 
-            <div class="platformer-instructions">
+            <div class="platformer-instructions desktop-only">
                 <span>Contrôles : <strong>Flèches</strong> ou <strong>ZQSD/WASD</strong> pour courir • <strong>Espace / Haut</strong> pour sauter</span>
             </div>
 
             <!-- Contrôles tactiles (Mobilité / Accessibilité) -->
             <div class="platformer-touch-controls">
-                <button type="button" id="plat-touch-left" class="plat-touch-btn">◀</button>
-                <button type="button" id="plat-touch-jump" class="plat-touch-btn jump">▲ SAUT</button>
-                <button type="button" id="plat-touch-right" class="plat-touch-btn">▶</button>
+                <div class="plat-touch-row">
+                    <button type="button" id="plat-touch-left" class="plat-touch-btn" aria-label="Gauche">◀</button>
+                    <button type="button" id="plat-touch-right" class="plat-touch-btn" aria-label="Droite">▶</button>
+                </div>
+                <button type="button" id="plat-touch-jump" class="plat-touch-btn jump" aria-label="Saut">▲ SAUT</button>
             </div>
 
             <div class="platformer-actions">

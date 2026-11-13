@@ -2167,7 +2167,7 @@ class GameEngine {
                 </div>
             </div>
             <div class="ending-actions-row">
-                <button class="modal-btn btn-view-leaderboard" onclick="if (window.LeaderboardModule && typeof window.LeaderboardModule.show === 'function') window.LeaderboardModule.show();" title="Ouvrir le tableau complet du classement général" style="background: rgba(99, 102, 241, 0.25); border-color: #6366f1; color: #c7d2fe;">
+                <button class="modal-btn btn-view-leaderboard" onclick="const es=document.getElementById('ending-screen'); if(es) es.classList.add('hidden'); if (window.LeaderboardModule && typeof window.LeaderboardModule.show === 'function') window.LeaderboardModule.show(() => { const es=document.getElementById('ending-screen'); if(es) es.classList.remove('hidden'); });" title="Ouvrir le tableau complet du classement général" style="background: rgba(99, 102, 241, 0.25); border-color: #6366f1; color: #c7d2fe;">
                     📊 Voir le Classement Général
                 </button>
                 <button class="modal-btn btn-view-ruins" onclick="GameState.viewRuins()" title="Fermer l'overlay pour admirer le site complètement détruit">
