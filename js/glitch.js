@@ -164,7 +164,7 @@ class TextScrambleEffect extends BaseGlitchEffect {
 
         let target = targetElement;
         if (!target) {
-            // Cible prioritairement les textes encore intègres NON protégés
+            // Cible prioritairement les textes encore intègres NON protégés (incluant la bannière d'incident système)
             const rawUncorrupted = document.querySelectorAll(
                 '.nav-section-title:not(.permanently-corrupted), ' +
                 '.stat-label:not(.permanently-corrupted), ' +
@@ -172,6 +172,10 @@ class TextScrambleEffect extends BaseGlitchEffect {
                 '.ranking-name:not(.permanently-corrupted), ' +
                 '.section-header h2:not(.permanently-corrupted), ' +
                 '.nav-item:not(.active):not(.permanently-corrupted), ' +
+                '.incident-text:not(.permanently-corrupted), ' +
+                '.incident-tag:not(.permanently-corrupted), ' +
+                '#incident-banner-text:not(.permanently-corrupted), ' +
+                '#incident-banner-tag:not(.permanently-corrupted), ' +
                 '[data-glitch]:not(.permanently-corrupted), ' +
                 '.ranking-item .ranking-name:not(.permanently-corrupted)'
             );
@@ -180,7 +184,7 @@ class TextScrambleEffect extends BaseGlitchEffect {
             if (uncorrupted.length > 0) {
                 target = uncorrupted[Math.floor(Math.random() * uncorrupted.length)];
             } else {
-                const rawAll = document.querySelectorAll('.nav-section-title, .stat-label, .rendu-title, .ranking-name, .section-header h2, .nav-item');
+                const rawAll = document.querySelectorAll('.nav-section-title, .stat-label, .rendu-title, .ranking-name, .section-header h2, .nav-item, .incident-text, .incident-tag, #incident-banner-text, #incident-banner-tag');
                 const allTargets = Array.from(rawAll).filter(el => !isProtectedElement(el));
                 if (!allTargets.length) return;
                 target = allTargets[Math.floor(Math.random() * allTargets.length)];
@@ -200,13 +204,13 @@ class ElementDisplaceEffect extends BaseGlitchEffect {
         let el = target;
         if (!el) {
             const rawElements = document.querySelectorAll(
-                '.stat-card:not(.permanently-displaced), .content-section:not(.permanently-displaced), .calendar-widget:not(.permanently-displaced), .ranking-widget:not(.permanently-displaced), .nav-item:not(.permanently-displaced)'
+                '.stat-card:not(.permanently-displaced), .system-incident-banner:not(.permanently-displaced), #system-incident-banner:not(.permanently-displaced), .content-section:not(.permanently-displaced), .calendar-widget:not(.permanently-displaced), .ranking-widget:not(.permanently-displaced), .nav-item:not(.permanently-displaced)'
             );
             const undisplaced = Array.from(rawElements).filter(item => !isProtectedElement(item));
             if (undisplaced.length > 0) {
                 el = undisplaced[Math.floor(Math.random() * undisplaced.length)];
             } else {
-                const rawAll = document.querySelectorAll('.stat-card, .content-section, .calendar-widget, .ranking-widget, .nav-item');
+                const rawAll = document.querySelectorAll('.stat-card, .system-incident-banner, #system-incident-banner, .content-section, .calendar-widget, .ranking-widget, .nav-item');
                 const elements = Array.from(rawAll).filter(item => !isProtectedElement(item));
                 if (!elements.length) return;
                 el = elements[Math.floor(Math.random() * elements.length)];
@@ -432,7 +436,7 @@ class SvgTearGlitchEffect extends BaseGlitchEffect {
         this.injectSvgDefs();
 
         const rawCandidates = document.querySelectorAll(
-            '.stat-card, .rendu-card, .ranking-widget, .calendar-widget, .nav-item, .section-header, .sidebar-logo'
+            '.stat-card, .system-incident-banner, #system-incident-banner, .rendu-card, .ranking-widget, .calendar-widget, .nav-item, .section-header, .sidebar-logo'
         );
         const candidates = Array.from(rawCandidates).filter(el => !isProtectedElement(el));
         if (!candidates.length) return;
@@ -2071,9 +2075,17 @@ class GlitchDirector {
         const cardParrainage = document.getElementById('card-parrainage');
         if (cardParrainage) cardParrainage.classList.add('card-permanently-bugged');
 
-        // 2. Incident banner
+        // 2. Incident banner (s'affiche et bugue avec le reste de l'interface - Règle Melvin)
         const incidentBanner = document.getElementById('system-incident-banner');
-        if (incidentBanner) incidentBanner.classList.remove('hidden');
+        if (incidentBanner) {
+            incidentBanner.classList.remove('hidden');
+            if (targetPhase >= 1) {
+                incidentBanner.classList.add('banner-glitching');
+            }
+            if (targetPhase >= 3) {
+                incidentBanner.classList.add('card-permanently-bugged');
+            }
+        }
 
         // Déterminer la phase et le volume cible selon le compteur restant
         let targetPhase = 0;
@@ -2149,6 +2161,10 @@ class GlitchDirector {
                     '.ranking-name:not(.permanently-corrupted), ' +
                     '.section-header h2:not(.permanently-corrupted), ' +
                     '.nav-item:not(.active):not(.permanently-corrupted), ' +
+                    '.incident-text:not(.permanently-corrupted), ' +
+                    '.incident-tag:not(.permanently-corrupted), ' +
+                    '#incident-banner-text:not(.permanently-corrupted), ' +
+                    '#incident-banner-tag:not(.permanently-corrupted), ' +
                     '[data-glitch]:not(.permanently-corrupted)'
                 );
                 const validTargets = Array.from(rawUncorrupted).filter(el => !isProtectedElement(el));
@@ -2163,7 +2179,7 @@ class GlitchDirector {
             const needed = minDisplaced - curDisplaced;
             for (let i = 0; i < needed; i++) {
                 const rawUndisplaced = document.querySelectorAll(
-                    '.stat-card:not(.permanently-displaced), .rendu-card:not(.permanently-displaced), .ranking-widget:not(.permanently-displaced)'
+                    '.stat-card:not(.permanently-displaced), .system-incident-banner:not(.permanently-displaced), #system-incident-banner:not(.permanently-displaced), .rendu-card:not(.permanently-displaced), .ranking-widget:not(.permanently-displaced)'
                 );
                 const validTargets = Array.from(rawUndisplaced).filter(el => !isProtectedElement(el));
                 if (validTargets.length === 0) break;
@@ -2200,9 +2216,17 @@ class GlitchDirector {
         const cardParrainage = document.getElementById('card-parrainage');
         if (cardParrainage) cardParrainage.classList.add('card-permanently-bugged');
 
-        // 2. Incident banner
+        // 2. Incident banner (s'affiche et bugue avec le reste de l'interface - Règle Melvin)
         const incidentBanner = document.getElementById('system-incident-banner');
-        if (incidentBanner) incidentBanner.classList.remove('hidden');
+        if (incidentBanner) {
+            incidentBanner.classList.remove('hidden');
+            if (targetPhase >= 1) {
+                incidentBanner.classList.add('banner-glitching');
+            }
+            if (targetPhase >= 3) {
+                incidentBanner.classList.add('card-permanently-bugged');
+            }
+        }
 
         // Déterminer la phase et le volume cible selon le compteur restant
         let targetPhase = 0;
@@ -2278,6 +2302,10 @@ class GlitchDirector {
                     '.ranking-name:not(.permanently-corrupted), ' +
                     '.section-header h2:not(.permanently-corrupted), ' +
                     '.nav-item:not(.active):not(.permanently-corrupted), ' +
+                    '.incident-text:not(.permanently-corrupted), ' +
+                    '.incident-tag:not(.permanently-corrupted), ' +
+                    '#incident-banner-text:not(.permanently-corrupted), ' +
+                    '#incident-banner-tag:not(.permanently-corrupted), ' +
                     '[data-glitch]:not(.permanently-corrupted)'
                 );
                 const validTargets = Array.from(rawUncorrupted).filter(el => !isProtectedElement(el));
@@ -2292,7 +2320,7 @@ class GlitchDirector {
             const needed = minDisplaced - curDisplaced;
             for (let i = 0; i < needed; i++) {
                 const rawUndisplaced = document.querySelectorAll(
-                    '.stat-card:not(.permanently-displaced), .rendu-card:not(.permanently-displaced), .ranking-widget:not(.permanently-displaced)'
+                    '.stat-card:not(.permanently-displaced), .system-incident-banner:not(.permanently-displaced), #system-incident-banner:not(.permanently-displaced), .rendu-card:not(.permanently-displaced), .ranking-widget:not(.permanently-displaced)'
                 );
                 const validTargets = Array.from(rawUndisplaced).filter(el => !isProtectedElement(el));
                 if (validTargets.length === 0) break;
@@ -2353,6 +2381,9 @@ class GlitchDirector {
             });
             document.querySelectorAll('.svg-torn, .svg-torn-heavy').forEach(el => {
                 el.classList.remove('svg-torn', 'svg-torn-heavy');
+            });
+            document.querySelectorAll('.system-incident-banner').forEach(el => {
+                el.classList.remove('banner-glitching', 'card-permanently-bugged');
             });
             document.body.classList.remove(
                 'endgame-chaos', 'phase-1', 'phase-2', 'phase-3', 'phase-4', 'ambient-dark-red-rift',

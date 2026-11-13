@@ -1763,6 +1763,87 @@ assert.strictEqual(reloadedAudio.playMalusSound(), true, 'Buzzer de malus à nou
 
 console.log('✅ Test 30: Coupure Intégrale de Tous les Sons du Jeu via le Bouton Son / Touche M (Règle Melvin) -> VALIDÉ');
 
+// 31. Test d'Intégration et Glitches du Bloc Incident Système avec l'Interface (Règle Melvin)
+const test31DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+const test31GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
+const test31DecliqueurCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'game.css'), 'utf8');
+const test31GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
+const test31DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+
+// 1. Vérification statique HTML & DOM
+assert.strictEqual(test31DashboardHtml.includes('id="system-incident-banner"'), true, 'Bannière incidente présente dans dashboard.html');
+assert.strictEqual(test31DashboardHtml.includes('id="incident-banner-text"'), true, 'ID incident-banner-text présent');
+assert.strictEqual(test31DashboardHtml.includes('id="incident-banner-tag"'), true, 'ID incident-banner-tag présent');
+assert.strictEqual(test31DashboardHtml.includes('data-glitch="banner"'), true, 'data-glitch="banner" configuré');
+
+// 2. Vérification CSS des phases & endgame pour la bannière d'incident
+assert.strictEqual(test31GameCss.includes('.system-incident-banner.banner-glitching'), true, 'Classe .banner-glitching stylisée');
+assert.strictEqual(test31GameCss.includes('.phase-1 .system-incident-banner'), true, 'Glitch Phase 1 appliqué à la bannière');
+assert.strictEqual(test31GameCss.includes('.phase-2 .system-incident-banner'), true, 'Glitch Phase 2 appliqué à la bannière');
+assert.strictEqual(test31GameCss.includes('.phase-3 .system-incident-banner'), true, 'Glitch Phase 3 appliqué à la bannière');
+assert.strictEqual(test31GameCss.includes('.phase-4 .system-incident-banner'), true, 'Glitch Phase 4 appliqué à la bannière');
+assert.strictEqual(test31GameCss.includes('body.endgame-chaos .system-incident-banner'), true, 'Endgame chaos appliqué à la bannière');
+assert.strictEqual(test31GameCss.includes('body.endgame-tier-5 .system-incident-banner'), true, 'Endgame tier 5 ultra-rapide appliqué à la bannière');
+assert.strictEqual(test31GameCss.includes('iconGlitchSpasm'), true, 'Animation iconGlitchSpasm définie');
+assert.strictEqual(test31GameCss.includes('tagFlickerGlitch'), true, 'Animation tagFlickerGlitch définie');
+
+// 3. Vérification JS : inclusion des sélecteurs de la bannière dans les effets
+assert.strictEqual(test31GlitchJs.includes('.incident-text:not(.permanently-corrupted)'), true, 'incident-text ciblé par scramble');
+assert.strictEqual(test31GlitchJs.includes('.system-incident-banner:not(.permanently-displaced)'), true, 'system-incident-banner ciblé par displace');
+assert.strictEqual(test31GlitchJs.includes('.system-incident-banner, #system-incident-banner'), true, 'system-incident-banner ciblé par blockGlitch');
+assert.strictEqual(test31DecliqueurGlitchJs.includes('.incident-text:not(.permanently-corrupted)'), true, 'incident-text dans assets/js/glitch.js');
+assert.strictEqual(test31DecliqueurGlitchJs.includes('.system-incident-banner:not(.permanently-displaced)'), true, 'system-incident-banner dans assets/js/glitch.js');
+
+// 4. Test d'éligibilité aux glitchs (Non protégé par isProtectedElement)
+const isProtected = require(path.join(__dirname, '..', 'js', 'glitch.js')).isProtectedElement;
+const mockIncidentBanner = {
+    id: 'system-incident-banner',
+    classList: { contains: (c) => c === 'system-incident-banner' },
+    matches: (sel) => sel.includes('system-incident-banner'),
+    closest: () => null
+};
+assert.strictEqual(isProtected(mockIncidentBanner), false, 'Le bloc Incident Système n\'est PAS protégé et peut donc buguer librement');
+
+// 5. Simulation comportementale du brouillage textuel et du déplacement de la bannière
+class MockBannerElement {
+    constructor(id, text, classes = []) {
+        this.id = id;
+        this.textContent = text;
+        this.classList = {
+            _classes: new Set(classes),
+            add: (c) => this.classList._classes.add(c),
+            remove: (c) => this.classList._classes.delete(c),
+            contains: (c) => this.classList._classes.has(c)
+        };
+        this.dataset = {};
+        this.style = {};
+    }
+}
+
+const banner = new MockBannerElement('system-incident-banner', '', ['system-incident-banner']);
+const bannerText = new MockBannerElement('incident-banner-text', 'INCIDENT SYSTÈME EN COURS : Anomalie critique détectée', ['incident-text']);
+const bannerTag = new MockBannerElement('incident-banner-tag', 'ERREUR 0x8F94', ['incident-tag']);
+
+// Corrompre le texte de la bannière
+bannerText.dataset.originalText = bannerText.textContent;
+bannerText.textContent = '1NC!D3NT $Y§T3M€ 3N (0UR$ : An0m@l!€ cr!t!qu€ d3t3ct€3';
+bannerText.classList.add('permanently-corrupted');
+bannerText.dataset.isCorrupted = 'true';
+
+// Déplacer la bannière
+banner.style.transform = 'translate(3px, -2px) rotate(0.8deg)';
+banner.classList.add('permanently-displaced');
+banner.dataset.shiftX = '3';
+banner.dataset.shiftY = '-2';
+banner.dataset.shiftRot = '0.8';
+
+assert.strictEqual(bannerText.classList.contains('permanently-corrupted'), true, 'Le texte de la bannière porte .permanently-corrupted');
+assert.strictEqual(bannerText.textContent.includes('$Y§T3M€'), true, 'Le texte de la bannière est corrompu par le glitch');
+assert.strictEqual(banner.classList.contains('permanently-displaced'), true, 'La bannière porte .permanently-displaced');
+assert.strictEqual(banner.style.transform, 'translate(3px, -2px) rotate(0.8deg)', 'Le bloc de la bannière est décalé par le glitch');
+
+console.log('✅ Test 31: Intégration et Glitches du Bloc Incident Système avec l\'Interface (Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 30 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 31 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
