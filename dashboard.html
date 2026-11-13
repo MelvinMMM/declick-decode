@@ -456,48 +456,8 @@
                             </div>
 
                             <div class="ranking-list">
-                                <!-- Rank 1 -->
-                                <div class="ranking-item">
-                                    <div class="ranking-badge">
-                                        <span class="rank-number">#1</span>
-                                    </div>
-                                    <div class="ranking-info">
-                                        <div class="ranking-name">Imane Mohammed Seghir</div>
-                                        <div class="ranking-stats">CLICS : 464 • 6m 52s • 1 MALUS</div>
-                                    </div>
-                                </div>
-
-                                <!-- Rank 2 -->
-                                <div class="ranking-item">
-                                    <div class="ranking-badge">
-                                        <span class="rank-number">#2</span>
-                                    </div>
-                                    <div class="ranking-info">
-                                        <div class="ranking-name">Yassir Sabbar</div>
-                                        <div class="ranking-stats">CLICS : 812 • 8m 50s • 3 MALUS</div>
-                                    </div>
-                                </div>
-
-                                <!-- Rank 3 -->
-                                <div class="ranking-item">
-                                    <div class="ranking-badge">
-                                        <span class="rank-number">#3</span>
-                                    </div>
-                                    <div class="ranking-info">
-                                        <div class="ranking-name">Thomas Cornu</div>
-                                        <div class="ranking-stats">CLICS : 1 048 • 10m 20s • 5 MALUS</div>
-                                    </div>
-                                </div>
-
-                                <!-- Rank 4 -->
-                                <div class="ranking-item">
-                                    <div class="ranking-badge">
-                                        <span class="rank-number">#4</span>
-                                    </div>
-                                    <div class="ranking-info">
-                                        <div class="ranking-name">Avidan Benguigui</div>
-                                        <div class="ranking-stats">CLICS : 1 212 • 13m 0s • 6 MALUS</div>
-                                    </div>
+                                <div class="empty-state text-gray" style="text-align: center; padding: 24px 12px; font-size: 13px; color: #94a3b8; font-style: italic;">
+                                    Aucun score dans le classement général pour le moment.
                                 </div>
                             </div>
 
@@ -510,7 +470,7 @@
                                     </svg>
                                     <span>Votre position globale :</span>
                                 </div>
-                                <div class="ranking-footer-right">En cours...</div>
+                                <div class="ranking-footer-right">-</div>
                             </div>
                         </section>
                     </div>
@@ -642,7 +602,7 @@
         </div>
     </div>
 
-    <!-- Énorme Message d'Erreur Catastrophique (Avant le dernier clic // 1 clic restant) -->
+    <!-- Énorme Message d'Erreur Catastrophique (Avant le dernier clic // 2 clics restants) -->
     <div id="catastrophic-error-modal" class="catastrophic-modal hidden" role="dialog" aria-modal="true" aria-labelledby="catastrophic-title">
         <div class="catastrophic-backdrop"></div>
         <div class="catastrophic-dialog">
@@ -661,7 +621,7 @@
             <div class="catastrophic-body">
                 <div class="catastrophic-counter-alert">
                     <span class="pulse-dot"></span>
-                    <span>COMPTEUR DU PORTAIL : <strong id="catastrophic-counter-badge">1 DERNIER CLIC RESTANT</strong></span>
+                    <span>COMPTEUR DU PORTAIL : <strong id="catastrophic-counter-badge">2 DERNIERS CLICS RESTANTS</strong></span>
                 </div>
 
                 <div class="catastrophic-warning-box">
@@ -669,7 +629,7 @@
                         <strong>ATTENTION JOUEUR :</strong> Le système <code>.decodex</code> a atteint son seuil de rupture terminal.
                     </p>
                     <p class="catastrophic-text">
-                        Il ne reste plus qu'un <strong>tout dernier clic</strong> avant l'anéantissement total et irréversible de l'intranet.
+                        Il ne reste plus que <strong>2 derniers clics</strong> avant l'anéantissement total et irréversible de l'intranet.
                         Tous les modules scolaires, notes, plannings et protocoles de l'école vont s'effondrer.
                     </p>
                     <div class="catastrophic-question">
@@ -680,10 +640,10 @@
 
             <div class="catastrophic-actions">
                 <button type="button" id="btn-catastrophic-hesitate" class="catastrophic-btn-hesitate">
-                    <span>🛡️</span> HÉSITER ET LAISSER LE SYSTÈME SUSPENDU (1 CLIC)
+                    <span>🛡️</span> HÉSITER ET LAISSER LE SYSTÈME SUSPENDU (2 CLICS)
                 </button>
                 <button type="button" id="btn-catastrophic-confirm" class="catastrophic-btn-destroy">
-                    <span>🔥</span> OUI, DÉTRUIRE LE SYSTÈME (DERNIER CLIC)
+                    <span>🔥</span> OUI, DÉTRUIRE LE SYSTÈME (CONSOMMER 1 CLIC)
                 </button>
             </div>
             <div class="catastrophic-hazard-tape bottom">

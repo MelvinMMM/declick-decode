@@ -3,14 +3,10 @@
 window.LeaderboardModule = (() => {
     const STORAGE_KEY = 'decodex_leaderboard_scores';
 
-    const DEFAULT_SCORES = [
-        { username: 'Imane Mohammed Seghir', total_clicks: 464, time_seconds: 412, total_malus: 1, composite_score: 464, achieved_at: '2026-11-01' },
-        { username: 'Yassir Sabbar', total_clicks: 812, time_seconds: 530, total_malus: 3, composite_score: 812, achieved_at: '2026-11-02' },
-        { username: 'Thomas Cornu', total_clicks: 1048, time_seconds: 620, total_malus: 5, composite_score: 1048, achieved_at: '2026-11-03' },
-        { username: 'Avidan Benguigui', total_clicks: 1212, time_seconds: 780, total_malus: 6, composite_score: 1212, achieved_at: '2026-11-04' }
-    ];
+    const DEFAULT_SCORES = [];
 
     function sortScores(list) {
+        if (!Array.isArray(list)) return [];
         return [...list].sort((a, b) => {
             const scoreA = (typeof a.composite_score === 'number' && !isNaN(a.composite_score))
                 ? a.composite_score
@@ -25,14 +21,14 @@ window.LeaderboardModule = (() => {
     function getLocalScores() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) {
+            if (raw !== null) {
                 const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) {
+                if (Array.isArray(parsed)) {
                     return sortScores(parsed);
                 }
             }
         } catch (e) {}
-        return sortScores([...DEFAULT_SCORES]);
+        return [];
     }
 
     function saveLocalScore(scoreObj) {
@@ -149,7 +145,23 @@ window.LeaderboardModule = (() => {
         const listEl = document.querySelector('.ranking-list');
         if (!listEl) return;
 
-        const effectiveScores = (Array.isArray(scores) && scores.length > 0) ? scores : getLocalScores();
+        const effectiveScores = Array.isArray(scores) ? scores : getLocalScores();
+
+        if (effectiveScores.length === 0) {
+            listEl.innerHTML = `
+                <div class="empty-state text-gray" style="text-align: center; padding: 24px 12px; font-size: 13px; color: #94a3b8; font-style: italic;">
+                    Aucun score dans le classement général pour le moment.
+                </div>
+            `;
+            const footerRight = document.querySelector('.ranking-footer-right');
+            if (footerRight) {
+                footerRight.textContent = '-';
+                footerRight.style.color = '';
+                footerRight.style.fontWeight = '';
+            }
+            return;
+        }
+
         const top = effectiveScores.slice(0, 4);
 
         listEl.innerHTML = top.map((row, i) => {
@@ -278,7 +290,7 @@ window.LeaderboardModule = (() => {
     }
 
     function resetLeaderboard() {
-        const fresh = [...DEFAULT_SCORES];
+        const fresh = [];
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
             if (typeof BroadcastChannel !== 'undefined') {

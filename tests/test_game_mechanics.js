@@ -1247,12 +1247,12 @@ endgameThresholdsToTest.forEach(({ counter, expectedClass }) => {
     }
 });
 
-// Vérification de l'interception catastrophique avant le dernier clic
+// Vérification de l'interception catastrophique à 2 clics de la fin (Règle Melvin)
 let endingTriggered = false;
 let mockEngine = {
     state: {
-        counter: 2,
-        totalClicks: 999997,
+        counter: 3,
+        totalClicks: 999996,
         totalMalus: 0,
         catastrophicModalOpen: false,
         catastrophicConfirmed: false
@@ -1264,8 +1264,8 @@ let mockEngine = {
 
 function simulateClick(engine, step = 1) {
     const target = engine.state.counter - step;
-    if (target <= 0 && !engine.state.catastrophicConfirmed) {
-        engine.state.counter = 1;
+    if (target <= 1 && !engine.state.catastrophicConfirmed) {
+        engine.state.counter = 2;
         engine.state.catastrophicModalOpen = true;
         return;
     }
@@ -1276,42 +1276,52 @@ function simulateClick(engine, step = 1) {
     }
 }
 
-// 1er clic (2 -> 1)
+// 1er clic (3 -> 2) : pas encore d'alerte catastrophique
 simulateClick(mockEngine, 1);
-assert.strictEqual(mockEngine.state.counter, 1, 'Le compteur passe à 1 clic restant');
-assert.strictEqual(mockEngine.state.catastrophicModalOpen, false);
+assert.strictEqual(mockEngine.state.counter, 2, 'Le compteur passe à 2 clics restants');
+assert.strictEqual(mockEngine.state.catastrophicModalOpen, false, 'Modale fermée tant que counter >= 2');
 
-// 2ème clic (tentative de jouer le dernier clic de 1 -> 0 sans confirmation)
+// 2ème clic (tentative de cliquer à 2 clics restants sans confirmation)
 simulateClick(mockEngine, 1);
-assert.strictEqual(mockEngine.state.counter, 1, 'Le compteur est bloqué à 1 clic');
-assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'Le message d erreur catastrophique est apparu avant le dernier clic');
+assert.strictEqual(mockEngine.state.counter, 2, 'Le compteur est bloqué à 2 clics');
+assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'Le message d erreur catastrophique est apparu à 2 clics de la fin');
 assert.strictEqual(endingTriggered, false, 'La fin de jeu n est PAS déclenchée sans confirmation');
 
 // Le joueur hésite
 mockEngine.state.catastrophicModalOpen = false;
-assert.strictEqual(mockEngine.state.counter, 1, 'Le système reste suspendu à 1 clic');
+assert.strictEqual(mockEngine.state.counter, 2, 'Le système reste suspendu à 2 clics');
 
 // Le joueur re-clique : la modale catastrophique reparaît
 simulateClick(mockEngine, 1);
 assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'La modale catastrophique redemande confirmation');
 
-// Le joueur confirme la destruction du système
-mockEngine.state.catastrophicConfirmed = true;
-mockEngine.state.catastrophicModalOpen = false;
+// Le joueur confirme la destruction du système : "Oui, détruire le système" équivaut à 1 clic (2 -> 1 clic)
+function confirmCatastrophicDestruction(engine) {
+    engine.state.catastrophicConfirmed = true;
+    engine.state.catastrophicModalOpen = false;
+    engine.state.counter = 1;
+    engine.state.totalClicks += 1;
+}
+confirmCatastrophicDestruction(mockEngine);
+assert.strictEqual(mockEngine.state.counter, 1, 'Cliquer sur Oui détruire le système consomme 1 clic (passage de 2 à 1)');
+assert.strictEqual(mockEngine.state.totalClicks, 999998, 'Total clicks incrémenté de 1');
+assert.strictEqual(endingTriggered, false, 'L effondrement n est pas encore déclenché : il reste 1 dernier clic');
+
+// Le joueur effectue le tout dernier clic final (1 -> 0) sur le portail
 simulateClick(mockEngine, 1);
 assert.strictEqual(mockEngine.state.counter, 0, 'Le dernier clic est consommé (0 clics)');
-assert.strictEqual(endingTriggered, true, 'La fin de jeu classique (effondrement) est déclenchée après confirmation');
+assert.strictEqual(endingTriggered, true, 'La fin de jeu classique (effondrement) est déclenchée après le dernier clic');
 
 // Test avec tentative de saut violent (ex: Shift-clic 10 000 clics alors qu'il reste 5 clics)
 mockEngine.state.counter = 5;
 mockEngine.state.catastrophicConfirmed = false;
 endingTriggered = false;
 simulateClick(mockEngine, 10000);
-assert.strictEqual(mockEngine.state.counter, 1, 'Même un saut violent est intercepté et plafonné à 1 clic restant');
-assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'La modale catastrophique est forcée');
+assert.strictEqual(mockEngine.state.counter, 2, 'Même un saut violent est intercepté et plafonné à 2 clics restants');
+assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'La modale catastrophique est forcée à 2 clics');
 assert.strictEqual(endingTriggered, false);
 
-console.log('✅ Test 24: Paliers Critiques de Fin de Jeu (<50k à <5) & Message Catastrophique Ultime (1 clic) -> VALIDÉ');
+console.log('✅ Test 24: Paliers Critiques de Fin de Jeu (<50k à <5) & Message Catastrophique Ultime (déclenchement à 2 clics, confirmation = 1 clic) -> VALIDÉ');
 
 // 25. Test du Cooldown de Clics Abaissé à 40 ms (Réactivité Maximale Melvin)
 assert.ok(gameJsContent.includes('this.CLICK_COOLDOWN = 40;'), 'GameEngine configure CLICK_COOLDOWN à 40 ms');
@@ -1344,42 +1354,32 @@ assert.strictEqual(simulateThrottledClicks(40, [0, 45]), 2, 'Un clic à 45 ms es
 
 console.log('✅ Test 25: Cooldown de Clics Abaissé à 40 ms (Cadence jusqu\'à 25 clics/seconde) -> VALIDÉ');
 
-// 26. Test de Réinitialisation Complète du Classement Général
-const DEFAULT_LEADERBOARD_ENTRIES = [
-    { username: 'Imane Mohammed Seghir', total_clicks: 464, time_seconds: 412, total_malus: 1, composite_score: 464 },
-    { username: 'Yassir Sabbar', total_clicks: 812, time_seconds: 530, total_malus: 3, composite_score: 812 },
-    { username: 'Thomas Cornu', total_clicks: 1048, time_seconds: 620, total_malus: 5, composite_score: 1048 },
-    { username: 'Avidan Benguigui', total_clicks: 1212, time_seconds: 780, total_malus: 6, composite_score: 1212 }
-];
+// 26. Test de Suppression Totale des Valeurs du Classement Général (0 entrée par défaut)
+const DEFAULT_LEADERBOARD_ENTRIES = [];
 
 let testStorage = {};
 const LB_KEY = 'decodex_leaderboard_scores';
 
-// 1. Simuler l'ajout de scores de test polluant le classement
+// 1. Simuler l'ajout de scores dans le classement
 const dirtyLeaderboard = [
     { username: 'Melvin', total_clicks: 100, time_seconds: 45, total_malus: 0, composite_score: 48 },
-    ...DEFAULT_LEADERBOARD_ENTRIES,
+    { username: 'Thomas', total_clicks: 1048, time_seconds: 620, total_malus: 5, composite_score: 1048 },
     { username: 'TestBot99', total_clicks: 2, time_seconds: 10, total_malus: 0, composite_score: 5 }
 ];
 testStorage[LB_KEY] = JSON.stringify(dirtyLeaderboard);
-assert.strictEqual(JSON.parse(testStorage[LB_KEY]).length, 6, 'Classement pollué par 2 scores de test (6 entrées)');
+assert.strictEqual(JSON.parse(testStorage[LB_KEY]).length, 3, 'Classement avec 3 entrées');
 
-// 2. Exécution de la réinitialisation
+// 2. Exécution de la suppression / réinitialisation complète
 function executeLeaderboardReset(storage) {
     storage[LB_KEY] = JSON.stringify([...DEFAULT_LEADERBOARD_ENTRIES]);
     return JSON.parse(storage[LB_KEY]);
 }
 
 const cleaned = executeLeaderboardReset(testStorage);
-assert.strictEqual(cleaned.length, 4, 'Le classement réinitialisé contient strictement 4 entrées');
-assert.strictEqual(cleaned[0].username, 'Imane Mohammed Seghir', '#1 = Imane');
-assert.strictEqual(cleaned[1].username, 'Yassir Sabbar', '#2 = Yassir');
-assert.strictEqual(cleaned[2].username, 'Thomas Cornu', '#3 = Thomas');
-assert.strictEqual(cleaned[3].username, 'Avidan Benguigui', '#4 = Avidan');
-assert.ok(!cleaned.some(s => s.username === 'Melvin'), 'Melvin a été purgé du classement réinitialisé');
-assert.ok(!cleaned.some(s => s.username === 'TestBot99'), 'TestBot99 a été purgé du classement réinitialisé');
+assert.strictEqual(cleaned.length, 0, 'Le classement général vidé contient strictement 0 entrée');
+assert.deepStrictEqual(cleaned, [], 'Le tableau est totalement vide');
 
-console.log('✅ Test 26: Réinitialisation Complète du Classement Général (Restauration Scores d\'Origine & Purge) -> VALIDÉ');
+console.log('✅ Test 26: Suppression Totale des Valeurs du Classement Général (0 entrée par défaut) -> VALIDÉ');
 
 // 27. Test de Maintien Strict de l'Intensité et de la Quantité des Glitchs lors de l'Aller-Retour Dashboard <-> Admin
 // -----------------------------------------------------------------------------------------------------------------

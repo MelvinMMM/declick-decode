@@ -820,11 +820,11 @@ class GameEngine {
         if (this.state.clicksInverted) {
             this.state.counter = Math.min(this.MAX_COUNTER, this.state.counter + step);
         } else {
-            // RÈGLE SOUVERAINE MELVIN : Avant le dernier clic, un énorme message d'erreur catastrophique
+            // RÈGLE SOUVERAINE MELVIN : À 2 clics de la fin, un énorme message d'erreur catastrophique
             // apparaît pour demander au joueur une dernière fois s'il est sûr de vouloir détruire le système.
             const targetCounter = this.state.counter - step;
-            if (targetCounter <= 0 && !this.state.catastrophicConfirmed) {
-                this.state.counter = 1;
+            if (targetCounter <= 1 && !this.state.catastrophicConfirmed) {
+                this.state.counter = 2;
                 this.updateUiDisplays();
                 this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
                 this.showCatastrophicModal();
@@ -1414,7 +1414,7 @@ class GameEngine {
                     <div class="catastrophic-body">
                         <div class="catastrophic-counter-alert">
                             <span class="pulse-dot"></span>
-                            <span>COMPTEUR DU PORTAIL : <strong id="catastrophic-counter-badge">1 DERNIER CLIC RESTANT</strong></span>
+                            <span>COMPTEUR DU PORTAIL : <strong id="catastrophic-counter-badge">2 DERNIERS CLICS RESTANTS</strong></span>
                         </div>
 
                         <div class="catastrophic-warning-box">
@@ -1422,7 +1422,7 @@ class GameEngine {
                                 <strong>ATTENTION JOUEUR :</strong> Le système <code>.decodex</code> a atteint son seuil de rupture terminal.
                             </p>
                             <p class="catastrophic-text">
-                                Il ne reste plus qu'un <strong>tout dernier clic</strong> avant l'anéantissement total et irréversible de l'intranet.
+                                Il ne reste plus que <strong>2 derniers clics</strong> avant l'anéantissement total et irréversible de l'intranet.
                                 Tous les modules scolaires, notes, plannings et protocoles de l'école vont s'effondrer.
                             </p>
                             <div class="catastrophic-question">
@@ -1433,10 +1433,10 @@ class GameEngine {
 
                     <div class="catastrophic-actions">
                         <button type="button" id="btn-catastrophic-hesitate" class="catastrophic-btn-hesitate">
-                            <span>🛡️</span> HÉSITER ET LAISSER LE SYSTÈME SUSPENDU (1 CLIC)
+                            <span>🛡️</span> HÉSITER ET LAISSER LE SYSTÈME SUSPENDU (2 CLICS)
                         </button>
                         <button type="button" id="btn-catastrophic-confirm" class="catastrophic-btn-destroy">
-                            <span>🔥</span> OUI, DÉTRUIRE LE SYSTÈME (DERNIER CLIC)
+                            <span>🔥</span> OUI, DÉTRUIRE LE SYSTÈME (CONSOMMER 1 CLIC)
                         </button>
                     </div>
                     <div class="catastrophic-hazard-tape bottom">
@@ -1472,22 +1472,22 @@ class GameEngine {
                 this.state.catastrophicConfirmed = true;
                 this.state.catastrophicModalOpen = false;
 
-                // Exécution du DERNIER clic irréversible : passage à 0 et effondrement final !
-                this.state.counter = 0;
+                // RÈGLE MELVIN : Cliquer sur "Oui, détruire le système" équivaut à 1 clic (passage de 2 à 1 clic restant)
+                this.state.counter = 1;
                 this.state.totalClicks += 1;
                 this.updateUiDisplays();
-                this.eventBus.emit(GameEvents.CLICK, { counter: 0, step: 1 });
+                this.eventBus.emit(GameEvents.CLICK, { counter: 1, step: 1 });
                 this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
 
                 StorageManager.save({
-                    counter: 0,
+                    counter: 1,
                     totalClicks: this.state.totalClicks,
                     totalMalus: this.state.totalMalus,
                     gameStartedAt: this.state.gameStartedAt,
                     achievements: this.achievementManager.serialize()
                 });
 
-                this.triggerEnding('classic');
+                NotificationFactory.showToast('⚠️ Confirmation enregistrée : 1 tout dernier clic restant !', 3800);
             };
         }
 
@@ -1498,7 +1498,7 @@ class GameEngine {
                 modal.classList.add('hidden');
                 document.body.classList.remove('catastrophic-active');
                 this.state.catastrophicModalOpen = false;
-                NotificationFactory.showToast('⚠️ Le système reste suspendu à 1 tout dernier clic de l’effondrement total...', 3800);
+                NotificationFactory.showToast('⚠️ Le système reste suspendu à 2 derniers clics de l’effondrement total...', 3800);
             };
         }
     }
