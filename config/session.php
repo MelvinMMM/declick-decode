@@ -31,7 +31,10 @@ function validateCsrfToken(string $token): bool {
 
 function isAllowedAccountEmail(string $email): bool {
     $email = strtolower(trim($email));
-    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+    if (filter_var($email, FILTER_VALIDATE_EMAIL) !== false) {
+        return str_ends_with($email, '@ecole-decode.fr');
+    }
+    return false;
 }
 
 function roleForEmail(string $email): string {

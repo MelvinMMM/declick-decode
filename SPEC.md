@@ -123,3 +123,4 @@ erDiagram
 2. **Contrainte de rôle (`CHECK`) :** Le champ `role` est restreint par contrainte SQL aux valeurs `'admin'` et `'student'`.
 3. **Suppression en cascade (`ON DELETE CASCADE`) :** La suppression d'un compte utilisateur purge automatiquement sa progression, ses scores et ses jetons de sécurité associés.
 4. **Indexation de performance :** Index sur `user_id`, `email`, et `composite_score` pour garantir un chargement du classement général sous les 10 ms.
+

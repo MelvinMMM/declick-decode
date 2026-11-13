@@ -110,6 +110,21 @@ body {
     color: var(--text-dark);
 }
 
+.nav-item-static {
+    cursor: default !important;
+    user-select: none;
+    opacity: 0.85;
+}
+
+.nav-item-static:hover {
+    background-color: transparent !important;
+    color: var(--text-gray) !important;
+}
+
+.nav-item-static .nav-icon-svg {
+    opacity: 0.75;
+}
+
 .nav-item.active {
     background-color: rgba(108, 99, 255, 0.1);
     color: var(--primary);

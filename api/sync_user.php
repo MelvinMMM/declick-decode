@@ -94,7 +94,7 @@ if (
 
 $email = strtolower(trim($firebaseUser['email']));
 if (!isAllowedAccountEmail($email) || strlen($email) > 255) {
-    respond(403, ['success' => false, 'message' => 'Adresse email invalide']);
+    respond(403, ['success' => false, 'message' => 'Accès refusé : Seules les adresses institutionnelles @ecole-decode.fr sont autorisées']);
 }
 $role = roleForEmail($email);
 

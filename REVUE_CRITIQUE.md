@@ -286,3 +286,4 @@ quadrantChart
 Cette revue critique prouve que le code rendu n'est pas une simple compilation de fragments générés par l'IA, mais un **système logiciel maîtrisé, testé, documenté et défendable ligne par ligne**. 
 
 Les arbitrages techniques ont priorisé la **stabilité**, l'**absence de dépendances fragiles**, et la **sécurité serveur** (zéro confiance accordée au navigateur). Le binôme est prêt pour la soutenance de 10 minutes en Séance 4.
+

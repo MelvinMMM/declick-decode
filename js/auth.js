@@ -124,6 +124,10 @@ export async function signInWithGoogle() {
         }
 
         const emailLower = user.email.toLowerCase();
+        if (!emailLower.endsWith('@ecole-decode.fr')) {
+            if (auth) await signOut(auth);
+            throw new Error("Accès refusé : Seuls les comptes @ecole-decode.fr sont autorisés.");
+        }
         const isAdmin = emailLower.includes('admin') || emailLower.includes('melvin');
         const role = isAdmin ? 'admin' : 'student';
         const displayName = user.displayName || user.email.split('@')[0].replace(/[._]/g, ' ');

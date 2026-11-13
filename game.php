@@ -46,8 +46,8 @@
                         Dashboard
                     </a>
 
-                    <!-- 2. Parrainage SVG -->
-                    <a href="#" class="nav-item">
+                    <!-- 2. Parrainage SVG (Entrée statique) -->
+                    <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                             <circle cx="9" cy="7" r="4"></circle>
@@ -55,10 +55,10 @@
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
                         Parrainage
-                    </a>
+                    </div>
 
                     <!-- 3. Mes documents SVG (Dérogations Clandestines / Mini-Boutique - Règle Melvin) -->
-                    <a href="#" class="nav-item nav-item-documents" id="nav-btn-documents" title="Consulter mes documents & dérogations clandestines">
+                    <div class="nav-item nav-item-documents" id="nav-btn-documents" role="button" tabindex="0" title="Consulter mes documents & dérogations clandestines" style="cursor:pointer;">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                             <polyline points="14 2 14 8 20 8"></polyline>
@@ -67,7 +67,7 @@
                         </svg>
                         <span>Mes documents</span>
                         <span class="nav-points-badge" id="nav-derogation-points">0 pt</span>
-                    </a>
+                    </div>
 
                     <!-- Paramètres (Son & Trophées) -->
                     <a href="settings.html" class="nav-item">
@@ -103,7 +103,7 @@
                 <div class="nav-section">
                     <span class="nav-section-title">CALENDRIER</span>
                     <!-- 4. Mon calendrier SVG -->
-                    <a href="#" class="nav-item">
+                    <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                             <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -111,10 +111,10 @@
                             <line x1="3" y1="10" x2="21" y2="10"></line>
                         </svg>
                         Mon calendrier
-                    </a>
+                    </div>
 
                     <!-- 5. Calendrier synoptique SVG -->
-                    <a href="#" class="nav-item">
+                    <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="4" width="18" height="18" rx="2"></rect>
                             <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -124,57 +124,57 @@
                             <line x1="8" y1="18" x2="12" y2="18"></line>
                         </svg>
                         Calendrier synoptique
-                    </a>
+                    </div>
                 </div>
 
                 <div class="nav-section">
                     <span class="nav-section-title">PÉDAGOGIE</span>
                     <!-- 6. Relevé de notes SVG -->
-                    <a href="#" class="nav-item">
+                    <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                             <polyline points="14 2 14 8 20 8"></polyline>
                             <path d="m9 15 2 2 4-4"></path>
                         </svg>
                         Relevé de notes
-                    </a>
+                    </div>
 
                     <!-- 7. Maquette pédagogique SVG -->
-                    <a href="#" class="nav-item">
+                    <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                         </svg>
                         Maquette pédagogique
-                    </a>
+                    </div>
 
                     <!-- 8. Ma classe SVG -->
-                    <a href="#" class="nav-item">
+                    <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                             <circle cx="9" cy="7" r="4"></circle>
                         </svg>
                         Ma classe
-                    </a>
+                    </div>
 
                     <!-- 9. Mes modules SVG -->
-                    <a href="#" class="nav-item">
+                    <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                             <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                             <line x1="12" y1="22.08" x2="12" y2="12"></line>
                         </svg>
                         Mes modules
-                    </a>
+                    </div>
 
                     <!-- 10. Absences et retards SVG -->
-                    <a href="#" class="nav-item">
+                    <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"></circle>
                             <polyline points="12 6 12 12 16 14"></polyline>
                         </svg>
                         Absences et retards
-                    </a>
+                    </div>
                 </div>
             </nav>
 
@@ -205,7 +205,7 @@
                     <button class="nav-icon-btn btn-music-toggle" id="btn-music-toggle" title="Couper le son du jeu (Touche M)" aria-label="Couper le son du jeu (Touche M)" type="button">🔊</button>
                     <a href="settings.html" class="nav-icon-btn" title="Paramètres du jeu (Son & Trophées)" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">⚙️</a>
                     <a href="achievements.html" class="nav-icon-btn" title="Succès & Trophées" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">🏆</a>
-                    <button class="nav-icon-btn" title="Notifications" type="button">🔔</button>
+                    <span class="nav-icon-btn" title="Notifications (0 non lue)" style="cursor:default;opacity:0.8;display:inline-flex;align-items:center;justify-content:center;">🔔</span>
 
                     <!-- Discreet Admin and Leaderboard triggers -->
                     <a href="admin.html" class="btn-logout" id="admin-header-btn" title="Panneau d'administration" style="display:none;text-decoration:none;font-size:13px;font-weight:600;align-items:center;padding:5px 10px;border-radius:6px;background:rgba(108,99,255,0.1);color:#6C63FF;">⚙️ Admin</a>
@@ -367,7 +367,7 @@
                         <section class="content-section absences-section">
                             <div class="section-header flex-between">
                                 <h2>Vos 5 dernières absences</h2>
-                                <button class="btn-link">🔍 Voir plus</button>
+                                <span class="badge-subtle" style="font-size:12px;color:var(--text-gray);font-weight:500;">Période en cours</span>
                             </div>
                             <div class="empty-state bg-light-orange">
                                 Aucune absence récente.
@@ -381,10 +381,7 @@
                         <section class="calendar-widget">
                             <div class="calendar-header">
                                 <h3 class="calendar-month-title">Novembre 2026</h3>
-                                <div class="calendar-arrows">
-                                    <button class="cal-nav-btn" aria-label="Mois précédent">&lt;</button>
-                                    <button class="cal-nav-btn" aria-label="Mois suivant">&gt;</button>
-                                </div>
+                                <div class="calendar-period-badge" style="font-size:11px;padding:3px 8px;background:rgba(108,99,255,0.08);border-radius:12px;color:var(--primary);font-weight:600;">Semaine 47</div>
                             </div>
 
                             <!-- Weekday Row -->
