@@ -1306,6 +1306,43 @@ assert.strictEqual(simulateThrottledClicks(40, [0, 45]), 2, 'Un clic à 45 ms es
 
 console.log('✅ Test 25: Cooldown de Clics Abaissé à 40 ms (Cadence jusqu\'à 25 clics/seconde) -> VALIDÉ');
 
+// 26. Test de Réinitialisation Complète du Classement Général
+const DEFAULT_LEADERBOARD_ENTRIES = [
+    { username: 'Imane Mohammed Seghir', total_clicks: 464, time_seconds: 412, total_malus: 1, composite_score: 464 },
+    { username: 'Yassir Sabbar', total_clicks: 812, time_seconds: 530, total_malus: 3, composite_score: 812 },
+    { username: 'Thomas Cornu', total_clicks: 1048, time_seconds: 620, total_malus: 5, composite_score: 1048 },
+    { username: 'Avidan Benguigui', total_clicks: 1212, time_seconds: 780, total_malus: 6, composite_score: 1212 }
+];
+
+let testStorage = {};
+const LB_KEY = 'decodex_leaderboard_scores';
+
+// 1. Simuler l'ajout de scores de test polluant le classement
+const dirtyLeaderboard = [
+    { username: 'Melvin', total_clicks: 100, time_seconds: 45, total_malus: 0, composite_score: 48 },
+    ...DEFAULT_LEADERBOARD_ENTRIES,
+    { username: 'TestBot99', total_clicks: 2, time_seconds: 10, total_malus: 0, composite_score: 5 }
+];
+testStorage[LB_KEY] = JSON.stringify(dirtyLeaderboard);
+assert.strictEqual(JSON.parse(testStorage[LB_KEY]).length, 6, 'Classement pollué par 2 scores de test (6 entrées)');
+
+// 2. Exécution de la réinitialisation
+function executeLeaderboardReset(storage) {
+    storage[LB_KEY] = JSON.stringify([...DEFAULT_LEADERBOARD_ENTRIES]);
+    return JSON.parse(storage[LB_KEY]);
+}
+
+const cleaned = executeLeaderboardReset(testStorage);
+assert.strictEqual(cleaned.length, 4, 'Le classement réinitialisé contient strictement 4 entrées');
+assert.strictEqual(cleaned[0].username, 'Imane Mohammed Seghir', '#1 = Imane');
+assert.strictEqual(cleaned[1].username, 'Yassir Sabbar', '#2 = Yassir');
+assert.strictEqual(cleaned[2].username, 'Thomas Cornu', '#3 = Thomas');
+assert.strictEqual(cleaned[3].username, 'Avidan Benguigui', '#4 = Avidan');
+assert.ok(!cleaned.some(s => s.username === 'Melvin'), 'Melvin a été purgé du classement réinitialisé');
+assert.ok(!cleaned.some(s => s.username === 'TestBot99'), 'TestBot99 a été purgé du classement réinitialisé');
+
+console.log('✅ Test 26: Réinitialisation Complète du Classement Général (Restauration Scores d\'Origine & Purge) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 25 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 26 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');

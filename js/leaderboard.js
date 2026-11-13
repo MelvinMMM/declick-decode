@@ -277,7 +277,21 @@ window.LeaderboardModule = (() => {
         }
     }
 
-    return { init, show, saveScore, fetchScores, updateWidget, getLocalScores };
+    function resetLeaderboard() {
+        const fresh = [...DEFAULT_SCORES];
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+            if (typeof BroadcastChannel !== 'undefined') {
+                const bc = new BroadcastChannel('decodex_leaderboard_channel');
+                bc.postMessage({ type: 'LEADERBOARD_UPDATE', scores: fresh });
+                bc.close();
+            }
+        } catch (e) {}
+        updateWidget(fresh);
+        return fresh;
+    }
+
+    return { init, show, saveScore, fetchScores, updateWidget, getLocalScores, resetLeaderboard, DEFAULT_SCORES };
 })();
 
 document.addEventListener('DOMContentLoaded', () => window.LeaderboardModule.init());

@@ -80,5 +80,14 @@ window.LeaderboardModule = (() => {
         return div.innerHTML;
     }
 
-    return { show };
+    async function resetLeaderboard() {
+        try {
+            await fetch('/decliqueur/api/reset_leaderboard.php', { method: 'POST' });
+        } catch (e) {}
+        try {
+            localStorage.removeItem('decodex_leaderboard_scores');
+        } catch (e) {}
+    }
+
+    return { show, resetLeaderboard };
 })();

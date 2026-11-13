@@ -270,6 +270,24 @@
                                     Permet d'ouvrir le dashboard et de déclencher immédiatement la faille sombre et rouge, le document secret de dérogation ou le phénomène de bascule à 500 000 clics.
                                 </div>
                             </div>
+
+                            <div style="background:#fafafc; border:1px solid var(--border-color); border-radius:8px; padding:18px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                    <div style="font-weight:700; font-size:14px;">🏆 Classement Général (Leaderboard)</div>
+                                    <div class="current-counter-badge" id="leaderboard-count-badge">4 entrées (Défaut)</div>
+                                </div>
+                                <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                                    <button type="button" class="admin-btn btn-danger" id="btn-reset-leaderboard">
+                                        <span>🏆</span> Réinitialiser le Classement
+                                    </button>
+                                    <button type="button" class="admin-btn btn-outline" id="btn-view-leaderboard">
+                                        <span>👁️</span> Voir les Scores
+                                    </button>
+                                </div>
+                                <div style="font-size:12px; color:var(--text-gray);">
+                                    Remet instantanément le classement général à zéro avec les scores d'origine (Imane, Yassir, Thomas, Avidan) et purge tous les scores de test.
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -411,6 +429,25 @@
                     <button type="submit" class="admin-btn">Créer l'utilisateur</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal Voir Classement Général -->
+    <div class="admin-modal-overlay hidden" id="modal-view-leaderboard">
+        <div class="admin-modal-box" style="max-width: 650px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="margin:0;">🏆 Classement Général en direct</h3>
+                <span class="current-counter-badge" id="modal-lb-count">4 entrées</span>
+            </div>
+            <div id="modal-leaderboard-content" style="max-height: 400px; overflow-y: auto;">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="modal-actions" style="margin-top:16px;">
+                <button type="button" class="admin-btn btn-danger" id="btn-modal-reset-lb">
+                    <span>🔄</span> Réinitialiser
+                </button>
+                <button type="button" class="admin-btn btn-outline" id="btn-close-view-leaderboard">Fermer</button>
+            </div>
         </div>
     </div>
 
@@ -796,6 +833,94 @@
             showToast(`🎯 Compteur fixé à ${num.toLocaleString('fr-FR')} clics restants`);
         }
 
+        // Leaderboard Management
+        const DEFAULT_LEADERBOARD_SCORES = [
+            { username: 'Imane Mohammed Seghir', total_clicks: 464, time_seconds: 412, total_malus: 1, composite_score: 464, achieved_at: '2026-11-01' },
+            { username: 'Yassir Sabbar', total_clicks: 812, time_seconds: 530, total_malus: 3, composite_score: 812, achieved_at: '2026-11-02' },
+            { username: 'Thomas Cornu', total_clicks: 1048, time_seconds: 620, total_malus: 5, composite_score: 1048, achieved_at: '2026-11-03' },
+            { username: 'Avidan Benguigui', total_clicks: 1212, time_seconds: 780, total_malus: 6, composite_score: 1212, achieved_at: '2026-11-04' }
+        ];
+
+        function getStoredLeaderboard() {
+            try {
+                const raw = localStorage.getItem('decodex_leaderboard_scores');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {}
+            return [...DEFAULT_LEADERBOARD_SCORES];
+        }
+
+        function resetLeaderboardScores() {
+            try {
+                localStorage.setItem('decodex_leaderboard_scores', JSON.stringify(DEFAULT_LEADERBOARD_SCORES));
+                if (typeof BroadcastChannel !== 'undefined') {
+                    const bc = new BroadcastChannel('decodex_leaderboard_channel');
+                    bc.postMessage({ type: 'LEADERBOARD_UPDATE', scores: DEFAULT_LEADERBOARD_SCORES });
+                    bc.close();
+                }
+            } catch (e) {}
+            try {
+                fetch('/decliqueur/api/reset_leaderboard.php', { method: 'POST' }).catch(() => {});
+            } catch (e) {}
+
+            updateLeaderboardBadge();
+            renderModalLeaderboard();
+            showToast('🏆 Classement général réinitialisé aux 4 scores d\'origine !');
+        }
+
+        function updateLeaderboardBadge() {
+            const badge = document.getElementById('leaderboard-count-badge');
+            if (!badge) return;
+            const scores = getStoredLeaderboard();
+            const isCustom = scores.length !== 4 || scores.some(s => !['Imane Mohammed Seghir', 'Yassir Sabbar', 'Thomas Cornu', 'Avidan Benguigui'].includes(s.username));
+            badge.innerHTML = `${scores.length} entrée${scores.length > 1 ? 's' : ''} ${isCustom ? '<span style="color:#ef4444;font-size:11px;">(modifié)</span>' : '<span style="color:#10b981;font-size:11px;">(défaut)</span>'}`;
+        }
+
+        function renderModalLeaderboard() {
+            const container = document.getElementById('modal-leaderboard-content');
+            const countBadge = document.getElementById('modal-lb-count');
+            if (!container) return;
+            const scores = getStoredLeaderboard();
+            if (countBadge) countBadge.textContent = `${scores.length} entrées`;
+
+            if (scores.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#6b7280;padding:20px;">Aucun score dans le classement.</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table class="users-table" style="font-size:13px;width:100%;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Joueur</th>
+                            <th>Score</th>
+                            <th>Temps</th>
+                            <th>Clics</th>
+                            <th>Malus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${scores.map((s, i) => `
+                            <tr>
+                                <td><strong>#${i + 1}</strong></td>
+                                <td><strong>${s.username || 'Anonyme'}</strong></td>
+                                <td>${(s.composite_score || 0).toLocaleString('fr-FR')}</td>
+                                <td>${Math.floor((s.time_seconds || 0)/60)}m ${(s.time_seconds || 0)%60}s</td>
+                                <td>${(s.total_clicks || 0).toLocaleString('fr-FR')}</td>
+                                <td>${s.total_malus || 0}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        window.resetLeaderboardScores = resetLeaderboardScores;
+        window.getStoredLeaderboard = getStoredLeaderboard;
+
         // Export global garanti
         window.setQuickCounter = setQuickCounter;
         window.updateCounterDisplay = updateCounterDisplay;
@@ -980,6 +1105,7 @@
             const currentProg = getStoredProgress();
             updateCounterDisplay(currentProg.counter !== undefined ? currentProg.counter : 999999);
             updateMalusDisplay(currentProg.totalMalus || 0);
+            updateLeaderboardBadge();
 
             // Tabs navigation
             document.querySelectorAll('.admin-tab-btn').forEach(btn => {
@@ -1060,6 +1186,29 @@
                 saveStoredProgress(progress);
                 updateMalusDisplay(progress.totalMalus);
                 showToast(`💀 Malus ajouté (Total: ${progress.totalMalus})`);
+            });
+
+            // Leaderboard management
+            document.getElementById('btn-reset-leaderboard')?.addEventListener('click', () => {
+                resetLeaderboardScores();
+            });
+
+            const lbModal = document.getElementById('modal-view-leaderboard');
+            document.getElementById('btn-view-leaderboard')?.addEventListener('click', () => {
+                renderModalLeaderboard();
+                lbModal?.classList.remove('hidden');
+            });
+
+            document.getElementById('btn-close-view-leaderboard')?.addEventListener('click', () => {
+                lbModal?.classList.add('hidden');
+            });
+
+            document.getElementById('btn-modal-reset-lb')?.addEventListener('click', () => {
+                resetLeaderboardScores();
+            });
+
+            lbModal?.addEventListener('click', (e) => {
+                if (e.target === lbModal) lbModal.classList.add('hidden');
             });
 
             // Unlock all achievements
