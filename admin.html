@@ -7,6 +7,15 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/admin.css">
+    <script>
+        (function() {
+            try {
+                const s = localStorage.getItem('decodex_theme');
+                const isDark = s ? (s === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
     <!-- Sidebar Backdrop for Mobile Drawer -->
@@ -101,6 +110,7 @@
                     <span class="breadcrumb"><a href="dashboard.html" style="color:inherit;text-decoration:none;">🏠</a> &gt; Intranet &gt; <strong>Administration</strong></span>
                 </div>
                 <div class="navbar-right">
+                    <button class="nav-icon-btn btn-theme-toggle" id="btn-theme-toggle" title="Basculer en mode sombre/clair" aria-label="Basculer en mode sombre/clair" type="button">🌙</button>
                     <span class="icon">⚙️</span>
                     <span class="icon">🔔</span>
                     <div class="user-profile">

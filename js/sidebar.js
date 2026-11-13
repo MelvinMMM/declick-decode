@@ -127,6 +127,80 @@
         }
     }
 
+    // --- 4. Gestionnaire Universel de Thème Sombre/Clair (.decodex ThemeManager) ---
+    const ThemeManager = {
+        STORAGE_KEY: 'decodex_theme',
+
+        init() {
+            let saved = null;
+            try { saved = localStorage.getItem(this.STORAGE_KEY); } catch (_) {}
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const currentTheme = saved || (prefersDark ? 'dark' : 'light');
+            this.applyTheme(currentTheme, false);
+
+            document.querySelectorAll('.btn-theme-toggle, #btn-theme-toggle, #toggle-theme-switch').forEach((el) => {
+                el.addEventListener('click', (e) => {
+                    if (el.tagName === 'INPUT' && el.type === 'checkbox') {
+                        this.applyTheme(el.checked ? 'dark' : 'light', true);
+                    } else {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        this.toggle();
+                    }
+                });
+            });
+
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+                    try {
+                        if (!localStorage.getItem(this.STORAGE_KEY)) {
+                            this.applyTheme(e.matches ? 'dark' : 'light', false);
+                        }
+                    } catch (_) {}
+                });
+            }
+        },
+
+        getTheme() {
+            return document.documentElement.getAttribute('data-theme') || (document.body && document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        },
+
+        applyTheme(theme, save = true) {
+            const isDark = (theme === 'dark');
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            if (document.body) {
+                document.body.classList.toggle('dark-theme', isDark);
+            }
+            if (save) {
+                try { localStorage.setItem(this.STORAGE_KEY, isDark ? 'dark' : 'light'); } catch (_) {}
+            }
+            this.updateUi(isDark);
+        },
+
+        toggle() {
+            const next = this.getTheme() === 'dark' ? 'light' : 'dark';
+            this.applyTheme(next, true);
+            return next;
+        },
+
+        updateUi(isDark) {
+            const icon = isDark ? '☀️' : '🌙';
+            const label = isDark ? 'Passer en thème clair' : 'Passer en thème sombre';
+            document.querySelectorAll('.btn-theme-toggle, #btn-theme-toggle').forEach((btn) => {
+                btn.textContent = icon;
+                btn.setAttribute('title', label);
+                btn.setAttribute('aria-label', label);
+            });
+            const themeSwitch = document.getElementById('toggle-theme-switch');
+            if (themeSwitch) {
+                themeSwitch.checked = isDark;
+            }
+        }
+    };
+
+    window.ThemeManager = ThemeManager;
+    ThemeManager.init();
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initMobileControls);
     } else {

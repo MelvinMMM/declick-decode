@@ -751,3 +751,106 @@ input:checked + .slider-toggle:before {
     }
 }
 
+/* ==========================================================================
+   SETTINGS - THÈME SOMBRE
+   ========================================================================== */
+[data-theme="dark"] .setting-card,
+body.dark-theme .setting-card,
+[data-theme="dark"] .shortcuts-table-card,
+body.dark-theme .shortcuts-table-card,
+[data-theme="dark"] .trophy-card,
+body.dark-theme .trophy-card {
+    background: var(--card-bg, #161f30);
+    border-color: var(--border-color, #243048);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .setting-card-title h2,
+body.dark-theme .setting-card-title h2 {
+    color: var(--text-dark, #f8fafc);
+}
+
+[data-theme="dark"] .setting-card-header,
+body.dark-theme .setting-card-header {
+    border-bottom-color: var(--border-color, #243048);
+}
+
+[data-theme="dark"] .track-info-box,
+body.dark-theme .track-info-box {
+    background: var(--slate-50, #1a2438);
+    border-color: var(--border-color, #243048);
+}
+
+[data-theme="dark"] .track-name-bold,
+body.dark-theme .track-name-bold {
+    color: var(--text-dark, #f8fafc);
+}
+
+[data-theme="dark"] .btn-audio-action,
+body.dark-theme .btn-audio-action,
+[data-theme="dark"] .sfx-test-btn,
+body.dark-theme .sfx-test-btn {
+    background: var(--slate-100, #1e293b);
+    border-color: var(--border-color, #243048);
+    color: var(--text-dark, #f8fafc);
+}
+
+[data-theme="dark"] .btn-audio-action:hover,
+body.dark-theme .btn-audio-action:hover,
+[data-theme="dark"] .sfx-test-btn:hover,
+body.dark-theme .sfx-test-btn:hover {
+    background: var(--slate-200, #2a3854);
+    border-color: var(--primary, #818cf8);
+}
+
+[data-theme="dark"] .settings-tab-btn,
+body.dark-theme .settings-tab-btn {
+    background: var(--slate-100, #1e293b);
+    border-color: var(--border-color, #243048);
+    color: var(--slate-400, #94a3b8);
+}
+
+[data-theme="dark"] .settings-tab-btn.active,
+body.dark-theme .settings-tab-btn.active {
+    background: var(--primary, #818cf8);
+    color: #ffffff;
+    border-color: var(--primary, #818cf8);
+}
+
+[data-theme="dark"] .shortcuts-table th,
+body.dark-theme .shortcuts-table th {
+    background: var(--slate-50, #1a2438);
+    color: var(--text-dark, #f8fafc);
+    border-color: var(--border-color, #243048);
+}
+
+[data-theme="dark"] .shortcuts-table td,
+body.dark-theme .shortcuts-table td {
+    color: var(--text-dark, #f8fafc);
+    border-color: var(--border-color, #243048);
+}
+
+[data-theme="dark"] .shortcuts-table tr:hover td,
+body.dark-theme .shortcuts-table tr:hover td {
+    background: var(--slate-50, #1a2438);
+}
+
+[data-theme="dark"] .trophy-pill,
+body.dark-theme .trophy-pill {
+    background: var(--slate-100, #1e293b);
+    border-color: var(--border-color, #243048);
+    color: var(--slate-400, #94a3b8);
+}
+
+[data-theme="dark"] .trophy-pill.active,
+body.dark-theme .trophy-pill.active {
+    background: var(--primary, #818cf8);
+    color: #ffffff;
+}
+
+[data-theme="dark"] .audio-reset-bar,
+body.dark-theme .audio-reset-bar {
+    background: var(--card-bg, #161f30);
+    border-color: var(--border-color, #243048);
+}
+

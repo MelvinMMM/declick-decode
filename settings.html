@@ -7,6 +7,15 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/settings.css">
+    <script>
+        (function() {
+            try {
+                const s = localStorage.getItem('decodex_theme');
+                const isDark = s ? (s === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
     <!-- Sidebar Backdrop for Mobile Drawer -->
@@ -97,6 +106,7 @@
                     <span class="breadcrumb"><a href="dashboard.html" style="color:inherit;text-decoration:none;">🏠</a> &gt; Intranet &gt; <strong>Paramètres du Jeu</strong></span>
                 </div>
                 <div class="navbar-right">
+                    <button class="nav-icon-btn btn-theme-toggle" id="btn-theme-toggle" title="Basculer en mode sombre/clair" aria-label="Basculer en mode sombre/clair" type="button">🌙</button>
                     <button class="nav-icon-btn btn-music-toggle" id="btn-music-toggle" title="Couper le son du jeu (Touche M)" aria-label="Couper le son du jeu (Touche M)" type="button">🔊</button>
                     <a href="dashboard.html" class="header-action-btn" style="padding:6px 14px;font-size:12px;">
                         <span>🎮</span> Reprendre le jeu
@@ -257,6 +267,34 @@
 
                             <div style="margin-top:16px; font-size:12px; color:#64748b; display:flex; align-items:center; gap:6px;">
                                 <span>🛡️</span> Les bruitages sont générés en temps réel par Web Audio API sans latence.
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Thème Visuel de l'Interface (Dark / Light Mode) -->
+                        <div class="setting-card">
+                            <div>
+                                <div class="setting-card-header">
+                                    <div class="setting-card-title">
+                                        <div class="setting-icon-badge">🌙</div>
+                                        <div>
+                                            <h2>Thème de l'interface</h2>
+                                            <p>Mode Sombre (Dark Mode) / Mode Clair standard</p>
+                                        </div>
+                                    </div>
+                                    <label class="switch-label">
+                                        <span id="theme-toggle-status-text">Sombre</span>
+                                        <div class="switch">
+                                            <input type="checkbox" id="toggle-theme-switch">
+                                            <span class="slider-toggle"></span>
+                                        </div>
+                                    </label>
+                                </div>
+                                <p style="font-size:13px; color:var(--text-gray); margin-top:12px; line-height:1.5;">
+                                    Basculez entre le thème clair intranet de l'école et le thème sombre immersif haute performance (.decodex Obsidian).
+                                </p>
+                            </div>
+                            <div style="margin-top:16px; font-size:12px; color:var(--text-gray); display:flex; align-items:center; gap:6px;">
+                                <span>💡</span> Astuce : vous pouvez aussi cliquer sur l'icône 🌙 / ☀️ dans la barre de navigation supérieure.
                             </div>
                         </div>
                     </div>

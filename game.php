@@ -7,6 +7,15 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/game.css">
+    <script>
+        (function() {
+            try {
+                const s = localStorage.getItem('decodex_theme');
+                const isDark = s ? (s === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
     <!-- Overlay Rouge Intégral Plein Écran (< 1000 clics - Règle Melvin) -->
@@ -194,6 +203,7 @@
                     <div class="sidebar-user-role" id="sidebar-user-role">Étudiant</div>
                 </div>
                 <div class="sidebar-user-actions">
+                    <button class="sidebar-action-btn btn-theme-toggle" id="btn-sidebar-theme" title="Basculer thème sombre/clair" type="button">🌙 Thème</button>
                     <button class="sidebar-action-btn btn-music-toggle" id="btn-sidebar-music" title="Couper le son" type="button">🔊 Son</button>
                     <button id="sidebar-logout-btn" class="sidebar-logout-btn" title="Se déconnecter" type="button">🚪 Déconnexion</button>
                 </div>
@@ -233,6 +243,7 @@
                     <div class="year-badge-nav">2026-2027</div>
 
                     <!-- Action icons -->
+                    <button class="nav-icon-btn btn-theme-toggle" id="btn-theme-toggle" title="Basculer en mode sombre/clair" aria-label="Basculer en mode sombre/clair" type="button">🌙</button>
                     <button class="nav-icon-btn btn-music-toggle desktop-only" id="btn-music-toggle" title="Couper le son du jeu (Touche M)" aria-label="Couper le son du jeu (Touche M)" type="button">🔊</button>
                     <a href="settings.html" class="nav-icon-btn desktop-only" title="Paramètres du jeu (Son & Trophées)" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">⚙️</a>
                     <a href="achievements.html" class="nav-icon-btn desktop-only" title="Succès & Trophées" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">🏆</a>
