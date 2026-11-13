@@ -163,6 +163,12 @@ L'application applique une stricte séparation des privilèges basée sur les se
 - Génération d'un token cryptographique aléatoire de 32 octets (`bin2hex(random_bytes(32))`) stocké dans la session de l'utilisateur ([config/session.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/config/session.php)).
 - Chaque requête de mutation (`POST`) exige la soumission du token validé par `hash_equals()`.
 
+### 5.4 Gestion Complète des Utilisateurs, Privilèges & Bannissement (`users.html` & `api/users.php`)
+- **Contrôle strict des mutations administratives :** L'endpoint `api/users.php` rejette immédiatement (code HTTP 403) toute tentative de création, modification de rôle, bannissement ou suppression par un utilisateur non pourvu du rôle `admin`.
+- **Politique de bannissement temporaire ou définitif :** Prise en charge native de la colonne `locked_until` de la table `users` pour verrouiller l'accès aux joueurs contrevenants.
+- **Garde-fou contre l'auto-suppression :** L'administrateur actif ne peut en aucun cas supprimer son propre compte en cours de session (`(int) $_SESSION['user_id'] === $userId`).
+- **Supervision dédiée en anglais (`users.html`) :** Interface dédiée permettant d'effectuer la gestion complète du cycle de vie des comptes utilisateurs (recherche instantanée, changement de rôle, bannissement, réinitialisation de score et suppression définitive).
+
 ---
 
 ## 6. Conformité à la Spécification (SPEC.md)
@@ -178,7 +184,9 @@ L'application applique une stricte séparation des privilèges basée sur les se
 | **Corruption en 4 Phases** | [js/glitch.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/js/glitch.js) : Phase 0 (calme), Phase 1 (secousses), Phase 2 (déstructuration), Phase 3 (rupture & palette rouge). | ✅ 100 % |
 | **Persistance PostgreSQL** | [sql/init.sql](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/sql/init.sql), tables `users`, `game_progress`, `scores`, volume Docker. | ✅ 100 % |
 | **Sanctuarisation de Lisibilité** | Règle absolue : `#clicker-btn`, compteur et réglages audio restent cliquables et protégés des destructions CSS. | ✅ 100 % |
-| **Deux Fins Distinctes** | Fin Destructrice (clics frénétiques à 0) vs Fin Zen (patience 10s sous les 10 clics). | ✅ 100 % |
+| **Deux Fins Distinctes & Mode Contemplation** | Fin Destructrice (clics frénétiques à 0) vs Fin Zen (patience 10s sous les 10 clics). Verrouillage absolu des clics en mode contemplation. | ✅ 100 % |
+| **Thème Sombre & Design System Modulaire** | Palette Obsidian `#0B0F19`, variables CSS `:root`, zéro clignotement (`anti-flicker`), bascule `ThemeManager` et logo SVG blanc. | ✅ 100 % |
+| **Portail Utilisateurs Dédié (English)** | [users.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/users.html) avec KPI, recherche, statuts actif/banni, modales d'édition et suppression sécurisée. | ✅ 100 % |
 
 ### 6.2 Hors-Périmètre Explicitement Respecté
 Conformément à la règle de coupe (*« Le périmètre est votre principal outil de pilotage »*), les fonctionnalités suivantes ont été **volontairement exclues** et aucune trace de code inachevé ou de composant fantôme n'a été laissée dans le projet :
@@ -223,6 +231,7 @@ Project_IA/
 ├── game.php              -> Cœur du jeu, structure DOM intranet camouflée, injection CSRF
 ├── dashboard.html        -> Vue statistiques joueur, historique et performances
 ├── admin.html            -> Console administrateur, gestion globale du jeu et du classement
+├── users.html            -> Console anglophone dédiée à la gestion complète des utilisateurs (CRUD, ban, KPI)
 ├── settings.html         -> Réglages utilisateur (accessibilité, audio, thème)
 ├── achievements.html     -> Galerie des trophées débloqués et anonymisation des trophées secrets
 ├── config/

@@ -219,6 +219,20 @@ body.dark-theme .watermark-img {
     opacity: 0.05;
 }
 
+[data-theme="dark"] .sidebar-logo img,
+body.dark-theme .sidebar-logo img,
+[data-theme="dark"] .sidebar-logo-img,
+body.dark-theme .sidebar-logo-img {
+    filter: brightness(0) invert(1) !important;
+    opacity: 0.95;
+}
+
+[data-theme="dark"] .watermark-img,
+body.dark-theme .watermark-img {
+    filter: brightness(0) invert(1) !important;
+    opacity: 0.05;
+}
+
 [data-theme="dark"] .stat-card,
 body.dark-theme .stat-card {
     border: 1px solid var(--border-color);
@@ -843,59 +857,6 @@ body.sidebar-open .sidebar-backdrop {
     font-size: 12px;
 }
 
-.rendu-card {
-    display: flex;
-    align-items: center;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 16px;
-}
-
-.rendu-info {
-    flex: 1;
-}
-
-.rendu-tags {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 8px;
-}
-
-.tag {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 8px;
-    border-radius: 4px;
-}
-
-.tag-purple { background: var(--primary-rgb-10); color: var(--primary); }
-.tag-orange { background: var(--warning-rgb-10); color: var(--warning-orange); }
-.tag-green { background: var(--success-rgb-10); color: var(--success-green); }
-.tag-outline { border: 1px solid var(--border-color); color: var(--text-gray); font-size: 11px; padding: 2px 6px; border-radius: 4px; }
-
-.rendu-title {
-    font-weight: 600;
-    margin-bottom: 4px;
-}
-
-.rendu-subtitle {
-    font-size: 13px;
-    color: var(--text-gray);
-}
-
-.rendu-datetime {
-    text-align: right;
-    margin-right: 16px;
-}
-
-.rendu-date { font-weight: 600; }
-.rendu-time { font-size: 13px; color: var(--text-gray); }
-
-.rendu-chevron {
-    color: var(--text-light);
-    font-weight: 600;
-}
-
 .empty-state {
     padding: 16px;
     border-radius: 8px;
@@ -1320,11 +1281,11 @@ body.sidebar-open .sidebar-backdrop {
 }
 
 .rendus-section {
-    background: var(--card-bg);
+    background: var(--bg-card);
     border-radius: 16px;
     padding: 24px;
     box-shadow: var(--card-shadow);
-    border: 1px solid var(--slate-100);
+    border: 1px solid var(--border-color);
 }
 
 .rendus-header {
@@ -1343,20 +1304,20 @@ body.sidebar-open .sidebar-backdrop {
 .rendus-header-left h2 {
     font-size: 18px;
     font-weight: 700;
-    color: var(--slate-900);
+    color: var(--text-dark);
     margin: 0;
 }
 
 .rendus-clock-icon {
     width: 22px;
     height: 22px;
-    stroke: var(--primary-indigo);
+    stroke: var(--primary);
     display: block;
 }
 
 .badge-pill {
-    background: var(--primary-badge-bg) !important;
-    color: var(--primary-indigo) !important;
+    background: var(--primary-light) !important;
+    color: var(--primary) !important;
     font-size: 13px !important;
     font-weight: 700 !important;
     padding: 3px 12px !important;
@@ -1369,10 +1330,10 @@ body.sidebar-open .sidebar-backdrop {
 .rendus-list {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    max-height: 420px;
+    gap: 20px;
+    max-height: 480px;
     overflow-y: auto;
-    padding-right: 6px;
+    padding-right: 10px;
 }
 
 .rendus-list::-webkit-scrollbar {
@@ -1380,146 +1341,206 @@ body.sidebar-open .sidebar-backdrop {
 }
 
 .rendus-list::-webkit-scrollbar-track {
-    background: var(--slate-50);
+    background: var(--bg-tertiary);
     border-radius: 999px;
 }
 
 .rendus-list::-webkit-scrollbar-thumb {
-    background: var(--slate-400);
+    background: var(--text-muted);
     border-radius: 999px;
 }
 
 .rendus-list::-webkit-scrollbar-thumb:hover {
-    background: var(--slate-500);
+    background: var(--text-gray);
 }
 
 .rendu-card {
-    display: flex;
-    flex-direction: column;
-    border: none;
-    border-bottom: 1px solid var(--slate-100);
-    padding: 0 0 16px 0;
-    margin-bottom: 0;
-    background: transparent;
-    border-radius: 0;
-    box-shadow: none;
-    transition: none;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    border: none !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    padding: 0 0 18px 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transition: none !important;
+    width: 100% !important;
 }
 
 .rendu-card:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
 }
 
 .rendu-tags {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
 }
 
 .rendu-tags .tag {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.3px;
-    padding: 3px 10px;
-    border-radius: 9999px;
-    text-transform: uppercase;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.3px !important;
+    padding: 3px 10px !important;
+    border-radius: 9999px !important;
+    text-transform: uppercase !important;
+    display: inline-flex !important;
 }
 
 .tag-amber {
-    background: var(--warning-bg-light) !important;
-    color: var(--warning-text-dark) !important;
-    border: 1px solid var(--warning-border);
+    background: #FEF3C7 !important;
+    color: #B45309 !important;
+    border: 1px solid #FCD34D !important;
 }
 
 .tag-cyan {
-    background: var(--teal-subtle) !important;
-    color: var(--teal-text) !important;
-    border: 1px solid var(--teal-border);
+    background: #CCFBF1 !important;
+    color: #0F766E !important;
+    border: 1px solid #5EEAD4 !important;
 }
 
 .tag-lavender {
-    background: var(--primary-subtle) !important;
-    color: var(--primary-dark-indigo) !important;
-    border: 1px solid var(--primary-subtle-border);
+    background: #E0E7FF !important;
+    color: #4338CA !important;
+    border: 1px solid #A5B4FC !important;
 }
 
 .tag-pink {
-    background: var(--rose-subtle) !important;
-    color: var(--rose-text) !important;
-    border: 1px solid var(--rose-border);
+    background: #FFE4E6 !important;
+    color: #BE123C !important;
+    border: 1px solid #FDA4AF !important;
+}
+
+.tag-purple {
+    background: #EDE9FE !important;
+    color: #6D28D9 !important;
+    border: 1px solid #C4B5FD !important;
+}
+
+[data-theme="dark"] .tag-amber,
+body.dark-theme .tag-amber {
+    background: rgba(245, 158, 11, 0.15) !important;
+    color: #FBBF24 !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+[data-theme="dark"] .tag-cyan,
+body.dark-theme .tag-cyan {
+    background: rgba(20, 184, 166, 0.15) !important;
+    color: #2DD4BF !important;
+    border-color: rgba(20, 184, 166, 0.35) !important;
+}
+
+[data-theme="dark"] .tag-lavender,
+body.dark-theme .tag-lavender {
+    background: rgba(99, 102, 241, 0.15) !important;
+    color: #A5B4FC !important;
+    border-color: rgba(99, 102, 241, 0.35) !important;
+}
+
+[data-theme="dark"] .tag-pink,
+body.dark-theme .tag-pink {
+    background: rgba(244, 63, 94, 0.15) !important;
+    color: #FB7185 !important;
+    border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+[data-theme="dark"] .tag-purple,
+body.dark-theme .tag-purple {
+    background: rgba(139, 92, 246, 0.15) !important;
+    color: #C4B5FD !important;
+    border-color: rgba(139, 92, 246, 0.35) !important;
 }
 
 .rendu-main-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    width: 100% !important;
+    text-align: left !important;
 }
 
 .rendu-text-wrap {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    text-align: left !important;
 }
 
 .rendu-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--slate-900);
-    line-height: 1.35;
-    margin-bottom: 4px;
-    word-break: break-word;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--text-dark) !important;
+    line-height: 1.35 !important;
+    margin: 0 0 4px 0 !important;
+    word-break: break-word !important;
+    text-align: left !important;
 }
 
 .rendu-subtitle {
-    font-size: 13px;
-    color: var(--slate-500);
-    line-height: 1.4;
-    word-break: break-word;
+    font-size: 13px !important;
+    color: var(--text-gray) !important;
+    line-height: 1.4 !important;
+    word-break: break-word !important;
+    text-align: left !important;
+    margin: 0 !important;
 }
 
 .rendu-meta-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-    padding-top: 2px;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex-shrink: 0 !important;
+    padding-top: 2px !important;
+    text-align: right !important;
 }
 
 .rendu-datetime {
-    text-align: right;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+    text-align: right !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
 }
 
 .rendu-date {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--slate-900);
-    white-space: nowrap;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--text-dark) !important;
+    white-space: nowrap !important;
+    text-align: right !important;
 }
 
 .rendu-date.text-red {
-    color: var(--danger-red-dark);
+    color: var(--danger-red-dark) !important;
 }
 
 .rendu-time {
-    font-size: 12px;
-    color: var(--slate-500);
-    white-space: nowrap;
+    font-size: 12px !important;
+    color: var(--text-gray) !important;
+    white-space: nowrap !important;
+    text-align: right !important;
 }
 
 .rendu-chevron {
-    color: var(--slate-400);
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
+    color: var(--text-muted) !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    cursor: pointer !important;
 }
 
 .calendar-widget {
