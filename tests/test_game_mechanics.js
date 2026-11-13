@@ -2376,6 +2376,7 @@ const test37AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achie
     assert.strictEqual(code.includes('checkSatanEventTrigger'), true, `checkSatanEventTrigger présent dans ${label}`);
     assert.strictEqual(code.includes('triggerSatanEvent'), true, `triggerSatanEvent présent dans ${label}`);
     assert.strictEqual(code.includes('dismissSatan'), true, `dismissSatan présent dans ${label}`);
+    assert.strictEqual(code.includes('updateSatanDismissButtonText'), true, `updateSatanDismissButtonText présent dans ${label}`);
     assert.strictEqual(code.includes('isSatanEventAlreadyTriggered'), true, `isSatanEventAlreadyTriggered présent dans ${label}`);
     assert.strictEqual(code.includes('satanEventTriggered'), true, `satanEventTriggered présent dans ${label}`);
     assert.strictEqual(code.includes('playSatanLaughSound'), true, `Appel playSatanLaughSound présent dans ${label}`);
@@ -2387,6 +2388,7 @@ const test37AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achie
     const label = idx === 0 ? 'js/glitch.js' : 'decliqueur/assets/js/glitch.js';
     assert.strictEqual(code.includes('playSatanLaughSound()'), true, `Méthode sonore playSatanLaughSound présente dans ${label}`);
     assert.strictEqual(code.includes('laughBursts'), true, `Séquence de rires gutturaux présente dans ${label}`);
+    assert.strictEqual(code.includes('playSatanExplosionSound()'), true, `Méthode sonore playSatanExplosionSound présente dans ${label}`);
 });
 
 // Contrôles sur les styles CSS (game.css & décliqueur)
@@ -2395,6 +2397,7 @@ const test37AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achie
     assert.strictEqual(code.includes('.satan-overlay'), true, `.satan-overlay présent dans ${label}`);
     assert.strictEqual(code.includes('.satan-overlay.hidden'), true, `.satan-overlay.hidden présent dans ${label}`);
     assert.strictEqual(code.includes('.satan-stage'), true, `.satan-stage présent dans ${label}`);
+    assert.strictEqual(code.includes('.satan-exploding'), true, `.satan-exploding présent dans ${label}`);
     assert.strictEqual(code.includes('.satan-banish-btn'), true, `.satan-banish-btn présent dans ${label}`);
     assert.strictEqual(code.includes('.infernal-chasm-wrap'), true, `.infernal-chasm-wrap présent dans ${label}`);
     assert.strictEqual(code.includes('.satan-departing'), true, `.satan-departing présent dans ${label}`);
@@ -2425,7 +2428,9 @@ class MockSatanGameEngine {
         this.counter = 999999;
         this.satanEventTriggered = false;
         this.eventCount = 0;
+        this.hitsRemaining = 5;
         this.isDismissed = false;
+        this.exploded = false;
     }
 
     isSatanEventAlreadyTriggered() {
@@ -2452,15 +2457,27 @@ class MockSatanGameEngine {
         }
     }
 
-    dismissSatan() {
-        this.isDismissed = true;
+    dismissSatan(force = false) {
+        if (force) {
+            this.hitsRemaining = 0;
+            this.isDismissed = true;
+            this.exploded = true;
+            return;
+        }
+        this.hitsRemaining--;
+        if (this.hitsRemaining <= 0) {
+            this.isDismissed = true;
+            this.exploded = true;
+        }
     }
 
     triggerSatanEvent() {
         if (this.satanEventTriggered) return;
         this.satanEventTriggered = true;
         this.eventCount++;
+        this.hitsRemaining = 5;
         this.isDismissed = false;
+        this.exploded = false;
     }
 }
 
@@ -2489,9 +2506,17 @@ satanEngine.checkSatanEventTrigger(666667, 666666);
 assert.strictEqual(satanEngine.satanEventTriggered, true, 'Déclenché au clic exact qui atteint 666 666');
 assert.strictEqual(satanEngine.eventCount, 1, 'Événement Satan exécuté exactement 1 fois');
 
-// D. Test du bouton de bannissement (dismissSatan)
+// D. RÈGLE SOUVERAINE MELVIN : Le joueur doit cliquer plusieurs fois sur le bouton pour faire disparaître Satan dans une explosion
+// Coups 1 à 4 : Satan subit des dégâts mais ne disparaît pas encore
+for (let hit = 1; hit <= 4; hit++) {
+    satanEngine.dismissSatan();
+    assert.strictEqual(satanEngine.isDismissed, false, `Coup ${hit}/5 : Satan résiste toujours, n'a pas encore disparu`);
+    assert.strictEqual(satanEngine.exploded, false, 'Pas encore explosé');
+}
+// 5e coup : coup de grâce -> Explosion cataclysmique et disparition de Satan !
 satanEngine.dismissSatan();
-assert.strictEqual(satanEngine.isDismissed, true, 'Le bouton permet bien à Satan de se retirer dans l\'abîme');
+assert.strictEqual(satanEngine.isDismissed, true, '5e coup : Satan est vaincu et disparaît');
+assert.strictEqual(satanEngine.exploded, true, 'Satan a explosé avec succès');
 
 // E. Clics subséquents sous le palier (ex: 666 665, 500 000) : pas de double déclenchement
 satanEngine.counter = 666665;

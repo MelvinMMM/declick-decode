@@ -1455,35 +1455,108 @@ class GameEngine {
         }
     }
 
-    dismissSatan(e) {
+    updateSatanDismissButtonText() {
+        const dismissBtn = document.getElementById('btn-satan-dismiss');
+        if (!dismissBtn) return;
+        const remaining = (typeof this._satanHitsRemaining === 'number') ? this._satanHitsRemaining : 5;
+        if (remaining <= 0) {
+            dismissBtn.innerHTML = `<span>💥</span> ANNIHILATION TOTALE !`;
+        } else if (remaining === 1) {
+            dismissBtn.innerHTML = `<span>💥</span> COUP DE GRÂCE ! (1 COUP RESTANT)`;
+        } else {
+            dismissBtn.innerHTML = `<span>💥</span> FRAPPER ET BANNIR SATAN (${remaining} COUPS RESTANTS)`;
+        }
+    }
+
+    dismissSatan(e, force = false) {
         if (e) {
             if (typeof e.preventDefault === 'function') e.preventDefault();
             if (typeof e.stopPropagation === 'function') e.stopPropagation();
         }
-        if (this._satanAutoDismissTimer) {
-            clearTimeout(this._satanAutoDismissTimer);
-            this._satanAutoDismissTimer = null;
-        }
+        if (this._satanDismissInProgress) return;
+
         const overlay = document.getElementById('satan-event-overlay');
         if (!overlay) return;
 
-        if (this._satanDismissInProgress) return;
+        // RÈGLE SOUVERAINE MELVIN : Satan ne part pas tout seul. Le joueur doit cliquer plusieurs
+        // fois sur le bouton pour le faire disparaître avec une animation de style explosion.
+        const TOTAL_HITS = 5;
+        if (typeof this._satanHitsRemaining !== 'number') {
+            this._satanHitsRemaining = TOTAL_HITS;
+        }
+
+        if (!force) {
+            this._satanHitsRemaining--;
+        } else {
+            this._satanHitsRemaining = 0;
+        }
+
+        // Si des coups restent à porter : feedback de dégât et mise à jour du bouton
+        if (this._satanHitsRemaining > 0) {
+            if (window.GlitchAudio && typeof window.GlitchAudio.playSatanHitSound === 'function') {
+                window.GlitchAudio.playSatanHitSound();
+            }
+
+            // Secousse violente d'impact sur l'avatar et le body
+            const avatarWrap = overlay.querySelector('.satan-avatar-wrap');
+            if (avatarWrap) {
+                avatarWrap.classList.remove('satan-hit');
+                void avatarWrap.offsetWidth; // Force reflow
+                avatarWrap.classList.add('satan-hit');
+                setTimeout(() => avatarWrap.classList.remove('satan-hit'), 240);
+            }
+
+            document.body.classList.remove('satan-hit-quake');
+            void document.body.offsetWidth;
+            document.body.classList.add('satan-hit-quake');
+            setTimeout(() => document.body.classList.remove('satan-hit-quake'), 240);
+
+            this.updateSatanDismissButtonText();
+            return;
+        }
+
+        // =====================================================================
+        // DERNIER COUP PORTÉ : EXPLOSION CATACLYSMIQUE DE SATAN (RÈGLE MELVIN)
+        // =====================================================================
         this._satanDismissInProgress = true;
+        this.updateSatanDismissButtonText();
+
+        // 1. Détonation sonore cataclysmique
+        if (window.GlitchAudio && typeof window.GlitchAudio.playSatanExplosionSound === 'function') {
+            window.GlitchAudio.playSatanExplosionSound();
+        }
 
         const chasmWrap = overlay.querySelector('.infernal-chasm-wrap');
         const satanStage = overlay.querySelector('.satan-stage');
 
-        if (satanStage) satanStage.classList.add('satan-departing');
-        if (chasmWrap) chasmWrap.classList.add('chasm-closing');
+        // 2. Déclenchement de l'animation d'explosion sur Satan
+        if (satanStage) {
+            satanStage.classList.add('satan-exploding', 'satan-departing');
+        }
+        if (chasmWrap) {
+            chasmWrap.classList.add('chasm-closing');
+        }
+
+        // 3. Flash lumineux et onde de choc expansive
+        const flash = document.createElement('div');
+        flash.className = 'satan-explosion-flash';
+        document.body.appendChild(flash);
+
+        const shockwave = document.createElement('div');
+        shockwave.className = 'satan-explosion-shockwave';
+        if (satanStage) satanStage.appendChild(shockwave);
 
         setTimeout(() => {
+            if (flash && flash.parentNode) flash.remove();
+            if (shockwave && shockwave.parentNode) shockwave.remove();
             overlay.classList.add('hidden');
             overlay.style.display = 'none';
-            document.body.classList.remove('satan-event-active');
+            document.body.classList.remove('satan-event-active', 'satan-hit-quake', 'hell-quake-shake');
             this._satanDismissInProgress = false;
             this._satanActiveInDom = false;
-            NotificationFactory.showToast('🔥 Palier 666 666 : Satan s\'est volatilisé dans un vortex de soufre... Les enfers se referment !', 4000);
-        }, 850);
+            this._satanHitsRemaining = TOTAL_HITS;
+            NotificationFactory.showToast('💥 Cataclysme au palier 666 666 : Satan a été pulvérisé dans une explosion cataclysmique ! Les enfers se referment.', 4500);
+        }, 980);
     }
 
     triggerSatanEvent() {
@@ -1491,6 +1564,7 @@ class GameEngine {
         this.state.satanEventTriggered = true;
         this._satanActiveInDom = true;
         this._satanDismissInProgress = false;
+        this._satanHitsRemaining = 5;
 
         // 1. Phénomène Audio : Rire machiavélique de Satan et grondement tellurique
         if (window.GlitchAudio && typeof window.GlitchAudio.playSatanLaughSound === 'function') {
@@ -1516,26 +1590,23 @@ class GameEngine {
 
         if (overlay) {
             if (chasmWrap) chasmWrap.classList.remove('chasm-closing');
-            if (satanStage) satanStage.classList.remove('satan-departing');
+            if (satanStage) satanStage.classList.remove('satan-departing', 'satan-exploding');
             overlay.classList.remove('hidden');
             overlay.style.display = 'flex';
+
+            this.updateSatanDismissButtonText();
 
             if (dismissBtn) {
                 dismissBtn.onclick = (e) => this.dismissSatan(e);
                 dismissBtn.onpointerdown = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
             }
 
-            overlay.onclick = (e) => {
-                if (e.target === overlay || (e.target.classList && e.target.classList.contains('satan-backdrop'))) {
-                    this.dismissSatan(e);
-                }
-            };
-
-            // RÈGLE MELVIN : Satan apparaît, rit, fait ouvrir les enfers, puis part automatiquement
-            if (this._satanAutoDismissTimer) clearTimeout(this._satanAutoDismissTimer);
-            this._satanAutoDismissTimer = setTimeout(() => {
-                this.dismissSatan();
-            }, 5200);
+            // RÈGLE MELVIN : Satan ne part PAS tout seul. Le joueur doit obligatoirement cliquer
+            // plusieurs fois sur le bouton pour le frapper et le faire exploser.
+            if (this._satanAutoDismissTimer) {
+                clearTimeout(this._satanAutoDismissTimer);
+                this._satanAutoDismissTimer = null;
+            }
         } else {
             NotificationFactory.showToast('🔥 ⛧ Palier 666 666 : Les entrailles des enfers s\'ouvrent... Satan rit machiavéliquement ! ⛧', 4000);
         }
@@ -1976,6 +2047,7 @@ class GameEngine {
             this.state.satanEventTriggered = false;
             this._satanActiveInDom = false;
             this._satanDismissInProgress = false;
+            this._satanHitsRemaining = 5;
             if (this._satanAutoDismissTimer) {
                 clearTimeout(this._satanAutoDismissTimer);
                 this._satanAutoDismissTimer = null;

@@ -3542,14 +3542,123 @@ body.hell-quake-shake {
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* Animation d'Explosion Cataclysmique de Satan (Règle Melvin) */
+.satan-stage.satan-exploding,
 .satan-stage.satan-departing {
-    animation: satanStageVanish 1.2s ease-in forwards !important;
+    animation: satanCataclysmicExplosion 1.05s cubic-bezier(0.12, 0.8, 0.32, 1) forwards !important;
 }
 
-@keyframes satanStageVanish {
-    0% { opacity: 1; transform: scale(1) translateY(0); filter: brightness(1); }
-    40% { opacity: 0.9; transform: scale(1.18) translateY(-30px); filter: brightness(2.2) drop-shadow(0 0 60px #ff2200); }
-    100% { opacity: 0; transform: scale(0.2) translateY(-140px); filter: blur(25px) brightness(5); }
+@keyframes satanCataclysmicExplosion {
+    0% {
+        transform: scale(1);
+        filter: brightness(1) saturate(1);
+    }
+    15% {
+        transform: scale(1.15) rotate(-3deg);
+        filter: brightness(2.8) saturate(3) drop-shadow(0 0 50px #ff0022);
+    }
+    30% {
+        transform: scale(1.32) rotate(4deg);
+        filter: brightness(5) drop-shadow(0 0 80px #ff3b00) drop-shadow(0 0 120px #fff);
+    }
+    45% {
+        transform: scale(1.6);
+        opacity: 0.95;
+        filter: brightness(8) contrast(2) drop-shadow(0 0 160px #ffea00);
+    }
+    60% {
+        transform: scale(2.0) translateY(-10px);
+        opacity: 0.8;
+        filter: blur(8px) brightness(10);
+    }
+    85% {
+        transform: scale(2.6) translateY(-30px);
+        opacity: 0.35;
+        filter: blur(25px) brightness(12);
+    }
+    100% {
+        transform: scale(3.4) translateY(-50px);
+        opacity: 0;
+        filter: blur(45px) brightness(15);
+    }
+}
+
+/* Onde de choc d'explosion ardente */
+.satan-explosion-shockwave {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 99;
+    border: 6px solid #ffea00;
+    box-shadow: 0 0 40px #ff3300, inset 0 0 40px #ff0022;
+    animation: shockwaveExpand 0.9s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+
+@keyframes shockwaveExpand {
+    0% {
+        width: 10px;
+        height: 10px;
+        opacity: 1;
+        border-width: 14px;
+    }
+    50% {
+        opacity: 0.9;
+        border-width: 8px;
+    }
+    100% {
+        width: 1300px;
+        height: 1300px;
+        opacity: 0;
+        border-width: 1px;
+    }
+}
+
+/* Flash aveuglant d'explosion sur l'écran */
+.satan-explosion-flash {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #ffaa00 35%, #ff0022 75%, rgba(20, 0, 4, 0.95) 100%);
+    z-index: 9999999;
+    pointer-events: none;
+    animation: flashBurst 0.95s ease-out forwards;
+}
+
+@keyframes flashBurst {
+    0% { opacity: 0; }
+    20% { opacity: 0.96; }
+    50% { opacity: 0.7; }
+    100% { opacity: 0; }
+}
+
+/* Secousse violente d'impact à chaque coup porté à Satan */
+.satan-avatar-wrap.satan-hit {
+    animation: satanTakeDamage 0.22s ease-in-out !important;
+}
+
+@keyframes satanTakeDamage {
+    0% { transform: scale(1) translate(0, 0); filter: brightness(1); }
+    25% { transform: scale(0.92) translate(-12px, 8px) rotate(-4deg); filter: brightness(3) saturate(3) drop-shadow(0 0 35px #fff); }
+    50% { transform: scale(1.08) translate(14px, -8px) rotate(5deg); filter: brightness(2.5) drop-shadow(0 0 45px #ff0022); }
+    75% { transform: scale(0.96) translate(-6px, 4px) rotate(-2deg); filter: brightness(1.8); }
+    100% { transform: scale(1) translate(0, 0); filter: brightness(1); }
+}
+
+body.satan-hit-quake {
+    animation: satanHitQuake 0.24s cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
+}
+
+@keyframes satanHitQuake {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-10px, 8px) rotate(-0.5deg); }
+    40% { transform: translate(12px, -8px) rotate(0.6deg); }
+    60% { transform: translate(-8px, 6px); }
+    80% { transform: translate(6px, -4px); }
+    100% { transform: translate(0, 0); }
 }
 
 /* Halo Pentagramme */

@@ -1593,6 +1593,106 @@ class GlitchAudioSynthesizer {
             console.warn('Erreur audio Satan:', e);
         }
     }
+
+    // 15. Impact de Frappe contre Satan (Règle Melvin)
+    playSatanHitSound() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
+
+            // Punch sub-bass d'impact
+            const punchOsc = this.ctx.createOscillator();
+            const punchGain = this.ctx.createGain();
+            punchOsc.type = 'sawtooth';
+            punchOsc.frequency.setValueAtTime(220, now);
+            punchOsc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
+            punchGain.gain.setValueAtTime(0.32 * scale, now);
+            punchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+            const punchFilter = this.ctx.createBiquadFilter();
+            punchFilter.type = 'lowpass';
+            punchFilter.frequency.setValueAtTime(450, now);
+            punchFilter.frequency.exponentialRampToValueAtTime(90, now + 0.16);
+
+            punchOsc.connect(punchFilter);
+            punchFilter.connect(punchGain);
+            punchGain.connect(this.ctx.destination);
+            punchOsc.start(now);
+            punchOsc.stop(now + 0.2);
+
+            // Bruit de craquement d'os
+            const crackSize = Math.floor(this.ctx.sampleRate * 0.12);
+            const crackBuf = this.ctx.createBuffer(1, crackSize, this.ctx.sampleRate);
+            const data = crackBuf.getChannelData(0);
+            for (let i = 0; i < crackSize; i++) data[i] = Math.random() * 2 - 1;
+            const crackSrc = this.ctx.createBufferSource();
+            crackSrc.buffer = crackBuf;
+            const crackGain = this.ctx.createGain();
+            crackGain.gain.setValueAtTime(0.18 * scale, now);
+            crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            crackSrc.connect(crackGain);
+            crackGain.connect(this.ctx.destination);
+            crackSrc.start(now);
+        } catch (e) {}
+    }
+
+    // 16. Explosion Cataclysmique de Satan (Règle Melvin)
+    playSatanExplosionSound() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
+
+            if (typeof this.duckBgm === 'function') {
+                this.duckBgm(0.01, 3500);
+            }
+
+            // A. Détonation sub-harmonique cataclysmique
+            const blastOsc = this.ctx.createOscillator();
+            const blastGain = this.ctx.createGain();
+            blastOsc.type = 'sawtooth';
+            blastOsc.frequency.setValueAtTime(110, now);
+            blastOsc.frequency.exponentialRampToValueAtTime(22, now + 1.2);
+            blastGain.gain.setValueAtTime(0.55 * scale, now);
+            blastGain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+
+            const blastFilter = this.ctx.createBiquadFilter();
+            blastFilter.type = 'lowpass';
+            blastFilter.frequency.setValueAtTime(320, now);
+            blastFilter.frequency.exponentialRampToValueAtTime(45, now + 1.2);
+
+            blastOsc.connect(blastFilter);
+            blastFilter.connect(blastGain);
+            blastGain.connect(this.ctx.destination);
+            blastOsc.start(now);
+            blastOsc.stop(now + 1.45);
+
+            // B. Souffle de feu et plasma explosif (Bruit blanc filtré résonnant)
+            const blastBufSize = Math.floor(this.ctx.sampleRate * 1.3);
+            const blastNoiseBuf = this.ctx.createBuffer(1, blastBufSize, this.ctx.sampleRate);
+            const nData = blastNoiseBuf.getChannelData(0);
+            for (let i = 0; i < blastBufSize; i++) nData[i] = Math.random() * 2 - 1;
+            const noiseSrc = this.ctx.createBufferSource();
+            noiseSrc.buffer = blastNoiseBuf;
+
+            const noiseFilter = this.ctx.createBiquadFilter();
+            noiseFilter.type = 'bandpass';
+            noiseFilter.frequency.setValueAtTime(1200, now);
+            noiseFilter.frequency.exponentialRampToValueAtTime(80, now + 1.2);
+            noiseFilter.Q.setValueAtTime(2.5, now);
+
+            const noiseGain = this.ctx.createGain();
+            noiseGain.gain.setValueAtTime(0.35 * scale, now);
+            noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+
+            noiseSrc.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(this.ctx.destination);
+            noiseSrc.start(now);
+            noiseSrc.stop(now + 1.35);
+        } catch (e) {}
+    }
 }
 
 const glitchAudioInstance = new GlitchAudioSynthesizer();
