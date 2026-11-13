@@ -1312,8 +1312,13 @@ class GameEngine {
     // 3. PHÉNOMÈNES AUDIOVISUELS À MI-PARCOURS (~500 000 CLICS - RÈGLE MELVIN)
     // =========================================================================
     isMidwayAlreadyTriggered() {
+        // RÈGLE SOUVERAINE MELVIN : Le palier 500 000 doit arriver UNE FOIS PAR PARTIE DE JEU,
+        // et NON une seule fois par joueur. Ne JAMAIS bloquer selon les trophées débloqués du joueur.
+        if (this.state.counter > 500000) {
+            this.state.halfwayPhenomenonTriggered = false;
+            return false;
+        }
         if (this.state.halfwayPhenomenonTriggered) return true;
-        if (this.achievementManager && this.achievementManager.isUnlocked('halfway')) return true;
         try {
             if (typeof localStorage !== 'undefined') {
                 const userKey = StorageManager.getStorageKey().replace(StorageManager.STORAGE_KEY, 'decodex_midway_triggered');
@@ -1743,10 +1748,23 @@ class GameEngine {
                 ? data.gameStartedAt
                 : (this.state.counter < this.MAX_COUNTER ? (this.state.gameStartedAt || Date.now()) : null);
             this.achievementManager.init(data.achievements || {});
-            this.state.halfwayPhenomenonTriggered = (data.halfwayPhenomenonTriggered === true)
-                || this.isMidwayAlreadyTriggered();
-            if (this.state.halfwayPhenomenonTriggered) {
-                this._midwayShownInDom = true;
+
+            // RÈGLE SOUVERAINE MELVIN : Le palier 500 000 doit arriver UNE FOIS PAR PARTIE DE JEU.
+            // Si le compteur de la partie est supérieur à 500 000, le palier est réarmé pour cette partie.
+            if (this.state.counter > 500000) {
+                this.state.halfwayPhenomenonTriggered = false;
+                this._midwayShownInDom = false;
+                try {
+                    const userKey = StorageManager.getStorageKey().replace(StorageManager.STORAGE_KEY, 'decodex_midway_triggered');
+                    localStorage.removeItem(userKey);
+                    localStorage.removeItem('decodex_midway_triggered');
+                } catch (e) {}
+            } else {
+                this.state.halfwayPhenomenonTriggered = (data.halfwayPhenomenonTriggered === true)
+                    || this.isMidwayAlreadyTriggered();
+                if (this.state.halfwayPhenomenonTriggered) {
+                    this._midwayShownInDom = true;
+                }
             }
         } else {
             this.state.totalMalus    = 0;
@@ -1847,9 +1865,7 @@ class GameEngine {
                 } else if (debugTrigger === 'derogation') {
                     setTimeout(() => this.showDerogationModal(), 600);
                 } else if (debugTrigger === 'midway') {
-                    if (!this.state.halfwayPhenomenonTriggered && !this.isMidwayAlreadyTriggered()) {
-                        setTimeout(() => this.triggerMidwayPhenomenon(), 600);
-                    }
+                    setTimeout(() => this.triggerMidwayPhenomenon(), 600);
                 }
             }
         } catch (e) {}

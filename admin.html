@@ -811,7 +811,7 @@
             const progress = getStoredProgress();
             progress.counter = num;
             progress.firstClickDone = (num < 999999);
-            if (num >= 999999) {
+            if (num > 500000) {
                 progress.halfwayPhenomenonTriggered = false;
                 try {
                     localStorage.removeItem('decodex_midway_triggered');
@@ -820,7 +820,7 @@
                         localStorage.removeItem(`decodex_midway_triggered:${encodeURIComponent(user.email.toLowerCase())}`);
                     }
                 } catch (e) {}
-            } else if (num < 500000) {
+            } else {
                 progress.halfwayPhenomenonTriggered = true;
                 try {
                     localStorage.setItem('decodex_midway_triggered', 'true');
