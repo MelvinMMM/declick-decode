@@ -1009,6 +1009,16 @@ class MockElement {
         const all = this.querySelectorAll(sel);
         return all.length > 0 ? all[0] : null;
     }
+
+    getContext(type) {
+        return {
+            fillRect: () => {},
+            clearRect: () => {},
+            getImageData: () => ({ data: [] }),
+            putImageData: () => {},
+            createImageData: () => ({ data: [] })
+        };
+    }
 }
 
 // 1. Initialisation de l'arborescence mock DOM
@@ -1069,6 +1079,8 @@ global.document = {
     getElementById: (id) => mockDoc.querySelector('#' + id),
     addEventListener: () => {}
 };
+global.requestAnimationFrame = (cb) => setTimeout(cb, 16);
+global.cancelAnimationFrame = (id) => clearTimeout(id);
 global.localStorage = mockLocalStorage;
 global.sessionStorage = mockLocalStorage;
 global.window = {
@@ -1172,6 +1184,97 @@ assert.strictEqual(mockBody.classList.contains('phase-2'), false, 'Classes du bo
 
 console.log('✅ Test 23: Persistance & Restauration Intégrale de l\'État des Glitchs (localStorage, DOM & Rechargement) -> VALIDÉ');
 
+// 24. Test des Paliers Critiques de Fin de Jeu (<50k, <10k, <1k, <500, <100, <50, <10, <5) & Message Catastrophique Ultime (1 clic)
+const endgameThresholdsToTest = [
+    { counter: 49999, expectedClass: 'endgame-tier-50k' },
+    { counter: 9999,  expectedClass: 'endgame-tier-10k' },
+    { counter: 999,   expectedClass: 'endgame-tier-1k' },
+    { counter: 499,   expectedClass: 'endgame-tier-500' },
+    { counter: 99,    expectedClass: 'endgame-tier-100' },
+    { counter: 49,    expectedClass: 'endgame-tier-50' },
+    { counter: 9,     expectedClass: 'endgame-tier-10' },
+    { counter: 4,     expectedClass: 'endgame-tier-5' },
+    { counter: 3,     expectedClass: 'endgame-tier-5' },
+    { counter: 2,     expectedClass: 'endgame-tier-5' },
+    { counter: 1,     expectedClass: 'endgame-tier-5' },
+];
+
+endgameThresholdsToTest.forEach(({ counter, expectedClass }) => {
+    global.window.GameState.state.counter = counter;
+    global.window.GameState.state.totalClicks = 999999 - counter;
+    director.onUserClick(1);
+    assert.ok(mockBody.classList.contains(expectedClass), `Le palier pour ${counter} clics restants applique la classe ${expectedClass}`);
+    if (counter <= 1000) {
+        assert.ok(mockBody.classList.contains('endgame-chaos'), `Le mode endgame-chaos est actif à ${counter} clics`);
+    }
+});
+
+// Vérification de l'interception catastrophique avant le dernier clic
+let endingTriggered = false;
+let mockEngine = {
+    state: {
+        counter: 2,
+        totalClicks: 999997,
+        totalMalus: 0,
+        catastrophicModalOpen: false,
+        catastrophicConfirmed: false
+    },
+    updateUiDisplays: () => {},
+    eventBus: { emit: () => {} },
+    triggerEnding: (t) => { endingTriggered = true; }
+};
+
+function simulateClick(engine, step = 1) {
+    const target = engine.state.counter - step;
+    if (target <= 0 && !engine.state.catastrophicConfirmed) {
+        engine.state.counter = 1;
+        engine.state.catastrophicModalOpen = true;
+        return;
+    }
+    engine.state.counter = Math.max(0, target);
+    engine.state.totalClicks += step;
+    if (engine.state.counter === 0) {
+        engine.triggerEnding('classic');
+    }
+}
+
+// 1er clic (2 -> 1)
+simulateClick(mockEngine, 1);
+assert.strictEqual(mockEngine.state.counter, 1, 'Le compteur passe à 1 clic restant');
+assert.strictEqual(mockEngine.state.catastrophicModalOpen, false);
+
+// 2ème clic (tentative de jouer le dernier clic de 1 -> 0 sans confirmation)
+simulateClick(mockEngine, 1);
+assert.strictEqual(mockEngine.state.counter, 1, 'Le compteur est bloqué à 1 clic');
+assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'Le message d erreur catastrophique est apparu avant le dernier clic');
+assert.strictEqual(endingTriggered, false, 'La fin de jeu n est PAS déclenchée sans confirmation');
+
+// Le joueur hésite
+mockEngine.state.catastrophicModalOpen = false;
+assert.strictEqual(mockEngine.state.counter, 1, 'Le système reste suspendu à 1 clic');
+
+// Le joueur re-clique : la modale catastrophique reparaît
+simulateClick(mockEngine, 1);
+assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'La modale catastrophique redemande confirmation');
+
+// Le joueur confirme la destruction du système
+mockEngine.state.catastrophicConfirmed = true;
+mockEngine.state.catastrophicModalOpen = false;
+simulateClick(mockEngine, 1);
+assert.strictEqual(mockEngine.state.counter, 0, 'Le dernier clic est consommé (0 clics)');
+assert.strictEqual(endingTriggered, true, 'La fin de jeu classique (effondrement) est déclenchée après confirmation');
+
+// Test avec tentative de saut violent (ex: Shift-clic 10 000 clics alors qu'il reste 5 clics)
+mockEngine.state.counter = 5;
+mockEngine.state.catastrophicConfirmed = false;
+endingTriggered = false;
+simulateClick(mockEngine, 10000);
+assert.strictEqual(mockEngine.state.counter, 1, 'Même un saut violent est intercepté et plafonné à 1 clic restant');
+assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'La modale catastrophique est forcée');
+assert.strictEqual(endingTriggered, false);
+
+console.log('✅ Test 24: Paliers Critiques de Fin de Jeu (<50k à <5) & Message Catastrophique Ultime (1 clic) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 23 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 24 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');

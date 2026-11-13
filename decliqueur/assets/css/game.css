@@ -1557,7 +1557,946 @@ body.faille-temporaire-active::after {
     100% { filter: invert(0) hue-rotate(0deg); }
 }
 
+/* ==========================================================================
+   RÈGLE SOUVERAINE MELVIN : ENDGAME CHAOS (-1000 CLICS) & LES 4 ÉLÉMENTS PROTÉGÉS
+   ========================================================================== */
+
+/* 1. L'overlay de tempête chaotique recouvrant l'interface (-1000 clics restants) */
+body.endgame-chaos {
+    position: relative;
+    overflow-x: hidden;
+}
+
+body.endgame-chaos::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.35) 0px,
+        rgba(0, 0, 0, 0.35) 1px,
+        transparent 1px,
+        transparent 3px
+    ), radial-gradient(circle at center, transparent 35%, rgba(185, 28, 28, 0.45) 100%);
+    pointer-events: none;
+    z-index: 99980;
+    animation: crtChaosScan 0.1s steps(2) infinite;
+}
+
+body.endgame-chaos::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    box-shadow: inset 0 0 100px rgba(239, 68, 68, 0.75), inset 0 0 200px rgba(0, 0, 0, 0.85);
+    pointer-events: none;
+    z-index: 99981;
+    animation: borderRedPulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes crtChaosScan {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(3px); }
+}
+
+@keyframes borderRedPulse {
+    0% { opacity: 0.6; }
+    100% { opacity: 1; }
+}
+
+/* Éléments non protégés tremblent et se déforment sous le glitch storm */
+body.endgame-chaos .sidebar,
+body.endgame-chaos .calendar-widget,
+body.endgame-chaos .ranking-widget,
+body.endgame-chaos .content-section,
+body.endgame-chaos .stats-row > .stat-card:not(#card-parrainage):not(.parrainage-card) {
+    animation: chaoticTremor 0.16s ease-in-out infinite alternate !important;
+    filter: contrast(1.3) saturate(1.4) drop-shadow(3px 0 0 rgba(239, 68, 68, 0.5)) drop-shadow(-3px 0 0 rgba(59, 130, 246, 0.5)) !important;
+}
+
+@keyframes chaoticTremor {
+    0% { transform: translate(0, 0) skewX(0deg); }
+    25% { transform: translate(-3px, 2px) skewX(-1.5deg); }
+    50% { transform: translate(3px, -2px) skewX(1.5deg); }
+    75% { transform: translate(-2px, -1px) skewX(-0.5deg); }
+    100% { transform: translate(2px, 1px) skewX(1deg); }
+}
+
+/* --- RÈGLE SOUVERAINE MELVIN : LES 4 ÉLÉMENTS PROTÉGÉS (STRICTEMENT AUCUN GLITCH) ---
+   1. Le nombre de clics restants
+   2. Le bouton de déconnexion
+   3. Le bouton de son / musique
+   4. Le bouton des paramètres du jeu
+-------------------------------------------------------------------------------------- */
+#clicks-count,
+#counter-value,
+#card-parrainage,
+.parrainage-card,
+.parrainage-amount-wrap,
+.clicks-card,
+#logout-btn,
+.btn-logout-session,
+#btn-logout,
+#btn-admin-direct-logout,
+.btn-logout,
+#btn-music-toggle,
+.btn-music-toggle,
+#audio-toggle-btn,
+a[href="settings.html"],
+a[href*="settings"],
+#btn-settings,
+.btn-settings-header,
+#nav-settings-btn,
+.nav-settings-item {
+    position: relative !important;
+    z-index: 9999999 !important;
+    filter: none !important;
+    -webkit-filter: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    user-select: auto !important;
+    animation: none !important;
+}
+
+/* En mode Endgame Chaos : mise en valeur ultra lisible, contrastée et isolée */
+body.endgame-chaos #card-parrainage,
+body.endgame-chaos .parrainage-card {
+    background: #ffffff !important;
+    border: 2px solid #6C63FF !important;
+    box-shadow: 0 0 35px rgba(108, 99, 255, 0.9), 0 10px 40px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.endgame-chaos #clicks-count,
+body.endgame-chaos #counter-value {
+    color: #6C63FF !important;
+    font-size: 30px !important;
+    font-weight: 900 !important;
+    font-family: inherit !important;
+    text-shadow: 0 0 12px rgba(108, 99, 255, 0.6) !important;
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body.endgame-chaos #logout-btn,
+body.endgame-chaos .btn-logout-session,
+body.endgame-chaos #btn-logout,
+body.endgame-chaos #btn-admin-direct-logout {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+    box-shadow: 0 0 25px rgba(239, 68, 68, 0.95), 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+    cursor: pointer !important;
+    border-radius: 8px !important;
+}
+
+body.endgame-chaos #btn-music-toggle,
+body.endgame-chaos .btn-music-toggle {
+    background: #ffffff !important;
+    border: 2px solid #10b981 !important;
+    box-shadow: 0 0 25px rgba(16, 185, 129, 0.95), 0 4px 15px rgba(0, 0, 0, 0.25) !important;
+    opacity: 1 !important;
+    cursor: pointer !important;
+    border-radius: 8px !important;
+}
+
+body.endgame-chaos a[href="settings.html"],
+body.endgame-chaos #btn-settings,
+body.endgame-chaos .btn-settings-header {
+    background: #ffffff !important;
+    border: 2px solid #6C63FF !important;
+    box-shadow: 0 0 25px rgba(108, 99, 255, 0.95), 0 4px 15px rgba(0, 0, 0, 0.25) !important;
+    opacity: 1 !important;
+    cursor: pointer !important;
+    border-radius: 8px !important;
+}
+
+/* Neutralisation totale dès que l'écran de fin est actif (victoire ou défaite) */
+body.ending-active::before,
+body.ending-active::after {
+    display: none !important;
+}
+body.ending-active.endgame-chaos {
+    animation: none !important;
+    filter: none !important;
+}
+
+/* ==========================================================================
+   RÈGLE MELVIN : FAILLES TEMPORAIRES (AMBIANCE SOMBRE & ROUGE)
+   ========================================================================== */
+body.faille-temporaire-active {
+    position: relative;
+    background-color: #0b0204 !important;
+    transition: background-color 0.8s ease;
+}
+
+body.faille-temporaire-active::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: radial-gradient(circle at 50% 30%, rgba(185, 28, 28, 0.42) 0%, rgba(50, 4, 8, 0.88) 65%, rgba(12, 1, 2, 0.98) 100%);
+    pointer-events: none;
+    z-index: 99970;
+    animation: failleDarkRedGlow 2.5s ease-in-out infinite alternate;
+}
+
+body.faille-temporaire-active::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    box-shadow: inset 0 0 140px rgba(220, 38, 38, 0.7), inset 0 0 280px rgba(0, 0, 0, 0.95);
+    pointer-events: none;
+    z-index: 99971;
+}
+
+@keyframes failleDarkRedGlow {
+    0% { opacity: 0.82; filter: brightness(0.9); }
+    100% { opacity: 1; filter: brightness(1.15) drop-shadow(0 0 20px rgba(239, 68, 68, 0.5)); }
+}
+
+/* HUD Faille Temporaire (Top Banner Flottante) */
+.faille-hud {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 680px;
+    background: linear-gradient(135deg, rgba(20, 2, 5, 0.95), rgba(45, 6, 12, 0.98));
+    border: 2px solid #ef4444;
+    box-shadow: 0 0 35px rgba(239, 68, 68, 0.75), 0 10px 30px rgba(0, 0, 0, 0.6);
+    border-radius: 14px;
+    padding: 12px 20px;
+    z-index: 9999990;
+    backdrop-filter: blur(8px);
+    animation: failleHudSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    color: #ffffff;
+}
+
+@keyframes failleHudSlide {
+    from { opacity: 0; transform: translate(-50%, -25px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.faille-hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.faille-pulse-badge {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fecaca;
+    letter-spacing: 0.6px;
+    text-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.faille-boost-badge {
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.8px;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.8);
+}
+
+.faille-time-badge {
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: 900;
+    color: #fca5a5;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 3px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.faille-progress-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.faille-progress-bar {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #f87171, #ef4444, #dc2626);
+    box-shadow: 0 0 10px #ef4444;
+    transition: width 0.1s linear;
+}
+
+.faille-hud-desc {
+    font-size: 11px;
+    color: #fca5a5;
+    text-align: center;
+    font-weight: 500;
+    opacity: 0.9;
+}
+
+/* ==========================================================================
+   RÈGLE MELVIN : DÉROGATIONS CLANDESTINES (MODALE DOCUMENT CONFIDENTIEL)
+   ========================================================================== */
+.derogation-box {
+    position: relative;
+    background: #0f172a !important;
+    border: 2px solid #8b5cf6 !important;
+    box-shadow: 0 0 40px rgba(139, 92, 246, 0.5), 0 20px 50px rgba(0, 0, 0, 0.7) !important;
+    color: #f8fafc !important;
+    max-width: 540px !important;
+    overflow: hidden;
+    border-radius: 16px;
+}
+
+.derogation-stamp {
+    position: absolute;
+    top: 14px;
+    right: -25px;
+    transform: rotate(25deg);
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border: 2px solid #ef4444;
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 35px;
+    letter-spacing: 1.2px;
+    pointer-events: none;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+}
+
+.derogation-header h2 {
+    color: #c4b5fd !important;
+    font-size: 16px !important;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.derogation-lore {
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.5;
+    margin: 14px 0 20px 0;
+    border-left: 3px solid #8b5cf6;
+    padding-left: 12px;
+}
+
+.derogation-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.derogation-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.derogation-btn .btn-emoji {
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.derogation-btn .btn-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.derogation-btn .btn-text strong {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.derogation-btn .btn-text small {
+    font-size: 11px;
+    opacity: 0.8;
+}
+
+.derogation-btn-primary {
+    background: rgba(139, 92, 246, 0.15);
+    border-color: rgba(139, 92, 246, 0.4);
+    color: #e0e7ff;
+}
+
+.derogation-btn-primary:hover {
+    background: rgba(139, 92, 246, 0.3);
+    border-color: #8b5cf6;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+.derogation-btn-rift {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #fee2e2;
+}
+
+.derogation-btn-rift:hover {
+    background: rgba(239, 68, 68, 0.3);
+    border-color: #ef4444;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.derogation-btn-cancel {
+    background: rgba(30, 41, 59, 0.6);
+    border-color: rgba(71, 85, 105, 0.4);
+    color: #cbd5e1;
+}
+
+.derogation-btn-cancel:hover {
+    background: rgba(51, 65, 85, 0.7);
+    border-color: #64748b;
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   RÈGLE MELVIN : PHÉNOMÈNES AUDIOVISUELS À MI-PARCOURS (500 000 CLICS)
+   ========================================================================== */
+.midway-cinematic-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(7, 4, 15, 0.88);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999998;
+    animation: midwayFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes midwayFadeIn {
+    from { opacity: 0; transform: scale(1.08); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.midway-cinematic-card {
+    background: linear-gradient(145deg, #130a24, #0b0718);
+    border: 2px solid #a855f7;
+    border-radius: 20px;
+    padding: 36px 32px;
+    max-width: 620px;
+    width: 90%;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 0 50px rgba(168, 85, 247, 0.6), 0 25px 60px rgba(0, 0, 0, 0.8);
+    animation: midwayCardEntrance 0.8s ease-out;
+}
+
+@keyframes midwayCardEntrance {
+    0% { transform: translateY(40px) scale(0.92); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.midway-badge {
+    display: inline-block;
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    border: 1px solid #f59e0b;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 30px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+}
+
+.midway-headline {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: #f3e8ff;
+    text-shadow: 0 0 20px rgba(168, 85, 247, 0.8);
+    margin: 0 0 12px 0;
+}
+
+.midway-subline {
+    font-size: 14px;
+    color: #cbd5e1;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.midway-metric-pill {
+    display: inline-block;
+    font-family: monospace;
+    font-size: 22px;
+    font-weight: 900;
+    color: #c084fc;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1.5px solid #a855f7;
+    padding: 8px 24px;
+    border-radius: 12px;
+    letter-spacing: 1.5px;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+    margin-bottom: 24px;
+}
+
+.midway-confirm-btn {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #a855f7, #7c3aed);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
+    transition: all 0.2s ease;
+}
+
+.midway-confirm-btn:hover {
+    background: linear-gradient(135deg, #c084fc, #9333ea);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(168, 85, 247, 0.7);
+}
+
+/* Flash de Réalité Inversée (Mi-parcours) */
+.reality-rift-flash {
+    animation: realityRiftAnim 1.6s ease forwards !important;
+}
+
+@keyframes realityRiftAnim {
+    0% { filter: invert(0) hue-rotate(0deg); }
+    15% { filter: invert(0.9) hue-rotate(180deg) contrast(1.6); }
+    40% { filter: invert(0.4) hue-rotate(90deg); }
+    70% { filter: invert(0.8) hue-rotate(240deg) contrast(1.4); }
+    100% { filter: invert(0) hue-rotate(0deg); }
+}
+
 /* Accessibilité RGAA / WCAG 2.1 (Préférence système mouvements réduits) */
+/* ==========================================================================
+   RÈGLE MELVIN : PALIERS DE FIN DE JEU & APOCALYPSE DU COMPTEUR (<50k à <5)
+   ========================================================================== */
+
+/* 1. Palier < 50 000 clics restants */
+body.endgame-tier-50k::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    box-shadow: inset 0 0 45px rgba(239, 68, 68, 0.35);
+    pointer-events: none;
+    z-index: 99980;
+}
+
+/* 2. Palier < 10 000 clics restants */
+body.endgame-tier-10k::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    box-shadow: inset 0 0 75px rgba(239, 68, 68, 0.55), inset 0 0 120px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    z-index: 99980;
+}
+
+/* 3. Palier < 1 000 clics restants (Endgame Chaos Standard) */
+body.endgame-tier-1k::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    box-shadow: inset 0 0 110px rgba(239, 68, 68, 0.8), inset 0 0 200px rgba(0, 0, 0, 0.85);
+    pointer-events: none;
+    z-index: 99981;
+    animation: borderRedPulse 0.45s ease-in-out infinite alternate;
+}
+
+/* 4. Palier < 500 clics restants */
+body.endgame-tier-500::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    box-shadow: inset 0 0 135px rgba(239, 68, 68, 0.88), inset 0 0 230px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+    z-index: 99981;
+    animation: borderRedPulse 0.35s ease-in-out infinite alternate;
+}
+
+/* 5. Palier < 100 clics restants */
+body.endgame-tier-100::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    box-shadow: inset 0 0 160px rgba(239, 68, 68, 0.92), inset 0 0 260px rgba(0, 0, 0, 0.95);
+    pointer-events: none;
+    z-index: 99981;
+    animation: borderRedPulse 0.25s ease-in-out infinite alternate;
+}
+
+/* 6. Palier < 50 clics restants */
+body.endgame-tier-50::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    box-shadow: inset 0 0 180px rgba(255, 0, 0, 0.95), inset 0 0 300px rgba(0, 0, 0, 0.98);
+    pointer-events: none;
+    z-index: 99981;
+    animation: borderRedPulse 0.18s ease-in-out infinite alternate;
+}
+
+/* 7. Palier < 10 clics restants */
+body.endgame-tier-10::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    box-shadow: inset 0 0 210px rgba(255, 0, 0, 1), inset 0 0 350px rgba(20, 0, 0, 0.98);
+    pointer-events: none;
+    z-index: 99981;
+    animation: borderRedPulse 0.12s ease-in-out infinite alternate;
+}
+
+/* 8. Palier < 5 clics restants (À CHAQUE CLIC jusqu'à 1) */
+body.endgame-tier-5::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    box-shadow: inset 0 0 250px rgba(255, 20, 20, 1), inset 0 0 400px rgba(0, 0, 0, 1);
+    pointer-events: none;
+    z-index: 99982;
+    animation: borderRedPulse 0.08s ease-in-out infinite alternate;
+}
+
+body.endgame-tier-5 .sidebar,
+body.endgame-tier-5 .calendar-widget,
+body.endgame-tier-5 .ranking-widget,
+body.endgame-tier-5 .content-section,
+body.endgame-tier-5 .stats-row > .stat-card:not(#card-parrainage):not(.parrainage-card) {
+    animation: chaoticTremor 0.09s ease-in-out infinite alternate !important;
+    filter: contrast(1.6) saturate(1.8) drop-shadow(4px 0 0 rgba(239, 68, 68, 0.8)) drop-shadow(-4px 0 0 rgba(59, 130, 246, 0.8)) !important;
+}
+
+/* Protection Souveraine Absolue des 4 Éléments sur TOUS les paliers Endgame */
+body[class*="endgame-tier-"] #card-parrainage,
+body[class*="endgame-tier-"] .parrainage-card,
+body[class*="endgame-tier-"] #clicks-count,
+body[class*="endgame-tier-"] #counter-value,
+body[class*="endgame-tier-"] #logout-btn,
+body[class*="endgame-tier-"] .btn-logout-session,
+body[class*="endgame-tier-"] #btn-music-toggle,
+body[class*="endgame-tier-"] .btn-music-toggle,
+body[class*="endgame-tier-"] a[href="settings.html"],
+body[class*="endgame-tier-"] #btn-settings,
+body[class*="endgame-tier-"] .btn-settings-header {
+    visibility: visible !important;
+    opacity: 1 !important;
+    filter: none !important;
+    animation: none !important;
+    position: relative !important;
+    z-index: 1002 !important;
+}
+
+/* ==========================================================================
+   MESSAGE D'ERREUR CATASTROPHIQUE (AVANT LE DERNIER CLIC // 1 CLIC RESTANT)
+   ========================================================================== */
+.catastrophic-modal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 9999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.catastrophic-modal.hidden {
+    display: none !important;
+}
+
+.catastrophic-backdrop {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(10, 1, 3, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.catastrophic-dialog {
+    position: relative;
+    max-width: 740px;
+    width: 100%;
+    background: #0d0305;
+    border: 3px solid #ef4444;
+    border-radius: 14px;
+    box-shadow: 0 0 70px rgba(239, 68, 68, 0.8), 0 0 130px rgba(0, 0, 0, 0.98);
+    overflow: hidden;
+    animation: catastrophicPulse 0.8s ease-in-out infinite alternate;
+    color: #ffffff;
+    z-index: 1;
+}
+
+@keyframes catastrophicPulse {
+    from {
+        box-shadow: 0 0 45px rgba(239, 68, 68, 0.65), 0 0 90px rgba(0, 0, 0, 0.9);
+        border-color: #ef4444;
+    }
+    to {
+        box-shadow: 0 0 85px rgba(255, 42, 59, 1), 0 0 150px rgba(239, 68, 68, 0.4);
+        border-color: #ff6b6b;
+    }
+}
+
+.catastrophic-hazard-tape {
+    background: repeating-linear-gradient(
+        45deg,
+        #ef4444,
+        #ef4444 14px,
+        #000000 14px,
+        #000000 28px
+    );
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 7px 12px;
+    text-align: center;
+    user-select: none;
+    text-shadow: 0 1px 2px #000;
+}
+
+.catastrophic-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid rgba(239, 68, 68, 0.35);
+    background: rgba(30, 4, 8, 0.5);
+}
+
+.catastrophic-titles {
+    flex: 1;
+    text-align: center;
+}
+
+.catastrophic-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #f59e0b;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+}
+
+.catastrophic-main-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: #ff3344;
+    text-shadow: 0 0 18px rgba(255, 51, 68, 0.9);
+    letter-spacing: 1px;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.catastrophic-icon-pulse {
+    font-size: 36px;
+    animation: iconScalePulse 0.55s infinite alternate ease-in-out;
+}
+
+@keyframes iconScalePulse {
+    from { transform: scale(1) rotate(-3deg); }
+    to { transform: scale(1.2) rotate(3deg); }
+}
+
+.catastrophic-body {
+    padding: 22px 24px 16px 24px;
+}
+
+.catastrophic-counter-alert {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1.5px solid #ef4444;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fca5a5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.catastrophic-counter-alert strong {
+    color: #ffffff;
+    font-size: 18px;
+    text-shadow: 0 0 10px #ef4444;
+}
+
+.catastrophic-warning-box {
+    background: rgba(0, 0, 0, 0.55);
+    border-left: 4px solid #ef4444;
+    padding: 16px 18px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+}
+
+.catastrophic-lead {
+    font-size: 15px;
+    color: #ffffff;
+    line-height: 1.5;
+    margin: 0 0 10px 0;
+}
+
+.catastrophic-text {
+    font-size: 13.5px;
+    color: #cbd5e1;
+    line-height: 1.6;
+    margin: 0 0 16px 0;
+}
+
+.catastrophic-question {
+    font-size: 17px;
+    font-weight: 900;
+    color: #ff2a3b;
+    text-align: center;
+    padding: 14px 12px;
+    background: rgba(239, 68, 68, 0.15);
+    border: 2px dashed #ef4444;
+    border-radius: 8px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    animation: questionGlow 0.9s infinite alternate;
+}
+
+@keyframes questionGlow {
+    from {
+        text-shadow: 0 0 8px rgba(255, 42, 59, 0.6);
+        border-color: #ef4444;
+    }
+    to {
+        text-shadow: 0 0 22px rgba(255, 42, 59, 1), 0 0 35px rgba(255, 42, 59, 0.6);
+        border-color: #ff8888;
+        background: rgba(239, 68, 68, 0.25);
+    }
+}
+
+.catastrophic-actions {
+    display: flex;
+    gap: 14px;
+    padding: 16px 24px 20px 24px;
+    justify-content: flex-end;
+    background: rgba(0, 0, 0, 0.45);
+    border-top: 1px solid rgba(239, 68, 68, 0.25);
+    flex-wrap: wrap;
+}
+
+.catastrophic-btn-hesitate {
+    flex: 1;
+    min-width: 220px;
+    background: #1e293b;
+    border: 2px solid #475569;
+    color: #e2e8f0;
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.catastrophic-btn-hesitate:hover {
+    background: #334155;
+    border-color: #94a3b8;
+    color: #ffffff;
+}
+
+.catastrophic-btn-destroy {
+    flex: 1.2;
+    min-width: 260px;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    border: 2px solid #ff7b72;
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 14.5px;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 25px rgba(239, 68, 68, 0.8);
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    animation: buttonDestructionPulse 0.55s infinite alternate;
+}
+
+.catastrophic-btn-destroy:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 45px rgba(239, 68, 68, 1);
+    background: linear-gradient(135deg, #ff3344, #dc2626);
+}
+
+@keyframes buttonDestructionPulse {
+    from { transform: scale(1); filter: brightness(1); }
+    to { transform: scale(1.02); filter: brightness(1.2); }
+}
+
+@keyframes catastrophicShakeScreen {
+    0% { transform: translate(0, 0); }
+    15% { transform: translate(-6px, 4px) rotate(-0.5deg); }
+    30% { transform: translate(6px, -4px) rotate(0.5deg); }
+    45% { transform: translate(-4px, -3px) rotate(-0.3deg); }
+    60% { transform: translate(4px, 3px) rotate(0.3deg); }
+    75% { transform: translate(-2px, 1px); }
+    100% { transform: translate(0, 0); }
+}
+
+.catastrophic-shake-screen {
+    animation: catastrophicShakeScreen 0.5s ease-in-out !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;

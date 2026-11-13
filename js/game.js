@@ -639,6 +639,8 @@ class GameEngine {
             clicksSinceLastDerogation: 0,
             nextDerogationThreshold:   4500 + Math.floor(Math.random() * 3000),
             halfwayPhenomenonTriggered: false,
+            catastrophicModalOpen:     false,
+            catastrophicConfirmed:     false,
         };
 
         this.setupEventListeners();
@@ -828,7 +830,18 @@ class GameEngine {
         if (this.state.clicksInverted) {
             this.state.counter = Math.min(this.MAX_COUNTER, this.state.counter + step);
         } else {
-            this.state.counter = Math.max(0, this.state.counter - step);
+            // RÈGLE SOUVERAINE MELVIN : Avant le dernier clic, un énorme message d'erreur catastrophique
+            // apparaît pour demander au joueur une dernière fois s'il est sûr de vouloir détruire le système.
+            const targetCounter = this.state.counter - step;
+            if (targetCounter <= 0 && !this.state.catastrophicConfirmed) {
+                this.state.counter = 1;
+                this.updateUiDisplays();
+                this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
+                this.showCatastrophicModal();
+                return;
+            } else {
+                this.state.counter = Math.max(0, targetCounter);
+            }
         }
 
         this.state.totalClicks += step;
@@ -1290,6 +1303,124 @@ class GameEngine {
         NotificationFactory.showToast('⚡ PHÉNOMÈNE DE MI-PARCOURS : 50% du Décliqueur franchi !');
     }
 
+    showCatastrophicModal() {
+        if (typeof document === 'undefined') return;
+        this.state.catastrophicModalOpen = true;
+
+        let modal = document.getElementById('catastrophic-error-modal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'catastrophic-error-modal';
+            modal.className = 'catastrophic-modal hidden';
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
+            modal.innerHTML = `
+                <div class="catastrophic-backdrop"></div>
+                <div class="catastrophic-dialog">
+                    <div class="catastrophic-hazard-tape top">
+                        <span>⚠️ DANGER CRITIQUE // EFFONDREMENT IMMINENT // CODE D'ERREUR 0xDEAD0001 ⚠️</span>
+                    </div>
+                    <div class="catastrophic-header">
+                        <div class="catastrophic-icon-pulse">☢️</div>
+                        <div class="catastrophic-titles">
+                            <span class="catastrophic-badge">RUPTURE DE SÉCURITÉ NIVEAU 5</span>
+                            <h1 class="catastrophic-main-title">ALERTE CATASTROPHIQUE ABSOLUE</h1>
+                        </div>
+                        <div class="catastrophic-icon-pulse">☠️</div>
+                    </div>
+                    
+                    <div class="catastrophic-body">
+                        <div class="catastrophic-counter-alert">
+                            <span class="pulse-dot"></span>
+                            <span>COMPTEUR DU PORTAIL : <strong id="catastrophic-counter-badge">1 DERNIER CLIC RESTANT</strong></span>
+                        </div>
+
+                        <div class="catastrophic-warning-box">
+                            <p class="catastrophic-lead">
+                                <strong>ATTENTION JOUEUR :</strong> Le système <code>.decodex</code> a atteint son seuil de rupture terminal.
+                            </p>
+                            <p class="catastrophic-text">
+                                Il ne reste plus qu'un <strong>tout dernier clic</strong> avant l'anéantissement total et irréversible de l'intranet.
+                                Tous les modules scolaires, notes, plannings et protocoles de l'école vont s'effondrer.
+                            </p>
+                            <div class="catastrophic-question">
+                                ÊTES-VOUS ABSOLUMENT SÛR DE VOULOIR DÉTRUIRE LE SYSTÈME ?
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="catastrophic-actions">
+                        <button type="button" id="btn-catastrophic-hesitate" class="catastrophic-btn-hesitate">
+                            <span>🛡️</span> HÉSITER ET LAISSER LE SYSTÈME SUSPENDU (1 CLIC)
+                        </button>
+                        <button type="button" id="btn-catastrophic-confirm" class="catastrophic-btn-destroy">
+                            <span>🔥</span> OUI, DÉTRUIRE LE SYSTÈME (DERNIER CLIC)
+                        </button>
+                    </div>
+                    <div class="catastrophic-hazard-tape bottom">
+                        <span>⚠️ AUCUNE ANNULATION POSSIBLE : CE CLIC ACTIVERAPROMPTEMENT L'EFFONDREMENT ⚠️</span>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Déclencher l'alarme catastrophique
+        if (window.GlitchAudio && typeof window.GlitchAudio.playCatastrophicAlarm === 'function') {
+            window.GlitchAudio.playCatastrophicAlarm();
+        }
+
+        // Secousse d'écran catastrophique
+        document.body.classList.add('catastrophic-active', 'catastrophic-shake-screen');
+        setTimeout(() => {
+            document.body.classList.remove('catastrophic-shake-screen');
+        }, 600);
+
+        modal.classList.remove('hidden');
+
+        const confirmBtn = document.getElementById('btn-catastrophic-confirm');
+        const hesitateBtn = document.getElementById('btn-catastrophic-hesitate');
+
+        if (confirmBtn) {
+            confirmBtn.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                modal.classList.add('hidden');
+                document.body.classList.remove('catastrophic-active');
+                this.state.catastrophicConfirmed = true;
+                this.state.catastrophicModalOpen = false;
+
+                // Exécution du DERNIER clic irréversible : passage à 0 et effondrement final !
+                this.state.counter = 0;
+                this.state.totalClicks += 1;
+                this.updateUiDisplays();
+                this.eventBus.emit(GameEvents.CLICK, { counter: 0, step: 1 });
+                this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
+
+                StorageManager.save({
+                    counter: 0,
+                    totalClicks: this.state.totalClicks,
+                    totalMalus: this.state.totalMalus,
+                    gameStartedAt: this.state.gameStartedAt,
+                    achievements: this.achievementManager.serialize()
+                });
+
+                this.triggerEnding('classic');
+            };
+        }
+
+        if (hesitateBtn) {
+            hesitateBtn.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                modal.classList.add('hidden');
+                document.body.classList.remove('catastrophic-active');
+                this.state.catastrophicModalOpen = false;
+                NotificationFactory.showToast('⚠️ Le système reste suspendu à 1 tout dernier clic de l’effondrement total...', 3800);
+            };
+        }
+    }
+
     triggerEnding(type) {
         if (this.state.keyboardNextIn) clearTimeout(this.state.keyboardNextIn);
         if (this.state.autoClickInterval) clearInterval(this.state.autoClickInterval);
@@ -1414,12 +1545,16 @@ class GameEngine {
             }
 
             // Réinitialiser les classes du body
-            document.body.classList.remove('ending-active', 'game-started', 'endgame-chaos', 'faille-temporaire-active', 'autoclick-active', 'phase-1', 'phase-2', 'phase-3', 'phase-4');
+            document.body.classList.remove('ending-active', 'game-started', 'endgame-chaos', 'faille-temporaire-active', 'autoclick-active', 'catastrophic-active', 'catastrophic-shake-screen', 'phase-1', 'phase-2', 'phase-3', 'phase-4');
             document.body.classList.add('phase-0');
 
-            // Cacher et retirer les modales de fin
+            // Cacher et retirer les modales de fin et alertes
             const endingScreen = document.getElementById('ending-screen');
             if (endingScreen) endingScreen.classList.add('hidden');
+            const catastrophicModal = document.getElementById('catastrophic-error-modal');
+            if (catastrophicModal) catastrophicModal.classList.add('hidden');
+            this.state.catastrophicConfirmed = false;
+            this.state.catastrophicModalOpen = false;
             const floating = document.getElementById('floating-ending-controls');
             if (floating) floating.remove();
 
@@ -1682,7 +1817,8 @@ class GameEngine {
                 e.target.closest('#floating-ending-controls') ||
                 e.target.closest('.ranking-widget') ||
                 e.target.closest('#btn-leaderboard-nav') ||
-                e.target.closest('#logout-btn')) {
+                e.target.closest('#logout-btn') ||
+                e.target.closest('#catastrophic-error-modal')) {
                 return;
             }
             if (isPointerPressed) return;

@@ -366,6 +366,56 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
     </div>
 </div>
 
+<!-- Énorme Message d'Erreur Catastrophique (Avant le dernier clic // 1 clic restant) -->
+<div id="catastrophic-error-modal" class="catastrophic-modal hidden" role="dialog" aria-modal="true" aria-labelledby="catastrophic-title">
+    <div class="catastrophic-backdrop"></div>
+    <div class="catastrophic-dialog">
+        <div class="catastrophic-hazard-tape top">
+            <span>⚠️ DANGER CRITIQUE // EFFONDREMENT IMMINENT // CODE D'ERREUR 0xDEAD0001 ⚠️</span>
+        </div>
+        <div class="catastrophic-header">
+            <div class="catastrophic-icon-pulse">☢️</div>
+            <div class="catastrophic-titles">
+                <span class="catastrophic-badge">RUPTURE DE SÉCURITÉ NIVEAU 5</span>
+                <h1 id="catastrophic-title" class="catastrophic-main-title">ALERTE CATASTROPHIQUE ABSOLUE</h1>
+            </div>
+            <div class="catastrophic-icon-pulse">☠️</div>
+        </div>
+        
+        <div class="catastrophic-body">
+            <div class="catastrophic-counter-alert">
+                <span class="pulse-dot"></span>
+                <span>COMPTEUR DU PORTAIL : <strong id="catastrophic-counter-badge">1 DERNIER CLIC RESTANT</strong></span>
+            </div>
+
+            <div class="catastrophic-warning-box">
+                <p class="catastrophic-lead">
+                    <strong>ATTENTION JOUEUR :</strong> Le système <code>.decodex</code> a atteint son seuil de rupture terminal.
+                </p>
+                <p class="catastrophic-text">
+                    Il ne reste plus qu'un <strong>tout dernier clic</strong> avant l'anéantissement total et irréversible de l'intranet.
+                    Tous les modules scolaires, notes, plannings et protocoles de l'école vont s'effondrer.
+                </p>
+                <div class="catastrophic-question">
+                    ÊTES-VOUS ABSOLUMENT SÛR DE VOULOIR DÉTRUIRE LE SYSTÈME ?
+                </div>
+            </div>
+        </div>
+
+        <div class="catastrophic-actions">
+            <button type="button" id="btn-catastrophic-hesitate" class="catastrophic-btn-hesitate">
+                <span>🛡️</span> HÉSITER ET LAISSER LE SYSTÈME SUSPENDU (1 CLIC)
+            </button>
+            <button type="button" id="btn-catastrophic-confirm" class="catastrophic-btn-destroy">
+                <span>🔥</span> OUI, DÉTRUIRE LE SYSTÈME (DERNIER CLIC)
+            </button>
+        </div>
+        <div class="catastrophic-hazard-tape bottom">
+            <span>⚠️ AUCUNE ANNULATION POSSIBLE : CE CLIC ACTIVERAPROMPTEMENT L'EFFONDREMENT ⚠️</span>
+        </div>
+    </div>
+</div>
+
 <div id="toast-container"></div>
 
 <script>

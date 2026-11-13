@@ -268,7 +268,7 @@ class CanvasNoiseEffect extends BaseGlitchEffect {
         this.canvas.style.pointerEvents = 'none';
         this.canvas.style.zIndex = '99990';
         document.body.appendChild(this.canvas);
-        this.ctx = this.canvas.getContext('2d');
+        this.ctx = (this.canvas && typeof this.canvas.getContext === 'function') ? this.canvas.getContext('2d') : null;
 
         const resize = () => {
             this.canvas.width = window.innerWidth;
@@ -285,7 +285,9 @@ class CanvasNoiseEffect extends BaseGlitchEffect {
 
             // Neutralisation stricte de l'effet stroboscopique sur l'écran de fin (RGAA 10.12)
             if (document.body.classList.contains('ending-active')) {
+                if (typeof requestAnimationFrame !== 'undefined') {
                 this.animFrame = requestAnimationFrame(renderNoise);
+            }
                 return;
             }
 
@@ -307,7 +309,9 @@ class CanvasNoiseEffect extends BaseGlitchEffect {
                     this.ctx.putImageData(imgData, 0, Math.floor(Math.random() * h));
                 }
             }
-            this.animFrame = requestAnimationFrame(renderNoise);
+            if (typeof requestAnimationFrame !== 'undefined') {
+                this.animFrame = requestAnimationFrame(renderNoise);
+            }
         };
         renderNoise();
     }
@@ -1170,13 +1174,56 @@ class GlitchAudioSynthesizer {
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(freq, now + idx * 0.04);
                 gain.gain.setValueAtTime(0.08 * scale, now + idx * 0.04);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.035);
+                gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.035);
 
                 osc.connect(gain);
                 gain.connect(this.ctx.destination);
                 osc.start(now + idx * 0.04);
                 osc.stop(now + idx * 0.04 + 0.04);
             });
+        } catch (e) {}
+    }
+
+    // 12. Alarme Catastrophique Ultime (Avant le dernier clic // 1 clic restant)
+    playCatastrophicAlarm() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
+
+            // Sub-bass lourd et menaçant d'effondrement
+            const sub = this.ctx.createOscillator();
+            const subGain = this.ctx.createGain();
+            sub.type = 'sawtooth';
+            sub.frequency.setValueAtTime(85, now);
+            sub.frequency.exponentialRampToValueAtTime(28, now + 1.2);
+            subGain.gain.setValueAtTime(0.32 * scale, now);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+            sub.connect(subGain);
+            subGain.connect(this.ctx.destination);
+            sub.start(now);
+            sub.stop(now + 1.3);
+
+            // Double sirène d'alerte nucléaire / défaillance critique (deux tons alternés)
+            const freqs = [880, 580, 880, 580, 440];
+            freqs.forEach((freq, idx) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                const startTime = now + idx * 0.16;
+                osc.frequency.setValueAtTime(freq, startTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.85, startTime + 0.15);
+
+                gain.gain.setValueAtTime(0.13 * scale, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.15);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 0.16);
+            });
+
+            this.playStaticBurst(0.6, 0.22 * scale);
         } catch (e) {}
     }
 }
@@ -1200,6 +1247,7 @@ class GlitchDirector {
         this.loopTimer = null;
         this.clicksSinceLastGlitch = 0;
         this.nextGlitchThreshold = 150 + Math.floor(Math.random() * 80);
+        this.lastCrossedThreshold = 999999;
     }
 
     getEffectivePhase() {
@@ -1281,33 +1329,145 @@ class GlitchDirector {
             return;
         }
 
-        // --- 3. CHAOS FINAL (-1000 clics, soit currentCounter <= 1000) ---
-        // Lorsque l'on approche de la fin (-1000 clics), les glitchs doivent recouvrir
-        // l'interface de manière extrêmement chaotique.
-        // Seuls quatre éléments doivent rester lisibles: le nombre de clics restants
-        // et les boutons de déconnexion, de son, et des paramètres du jeu.
-        const isEndgame = currentCounter <= 1000 && currentCounter > 0;
-        if (isEndgame) {
-            document.body.classList.add('endgame-chaos');
-            document.body.classList.add('phase-4');
-            this.setPhase(4);
+        // --- 3. PALIERS DE FIN DE JEU (COUNTDOWN CRITIQUE SUR currentCounter < 50 000) ---
+        // RÈGLE SOUVERAINE MELVIN :
+        // Paliers spécifiés : < 50000, < 10000, < 1000, < 500, < 100, < 50, < 10, < 5,
+        // puis à CHAQUE CLIC jusqu'à ce qu'il ne reste qu'un clic (counter === 1).
+        const isEndgameActive = currentCounter < 50000 && currentCounter > 0;
+        if (isEndgameActive) {
+            let endgameTierClass = 'endgame-tier-50k';
+            let interval = 8;
+            let intensity = 2.0;
+            let maxScramble = 55;
+            let maxShift = 22;
+            let phaseLevel = 3;
+            let mustTriggerEveryClick = false;
+
+            if (currentCounter < 5) {
+                // < 5 (4, 3, 2, 1) : À CHAQUE CLIC jusqu'à 1 restant !
+                endgameTierClass = 'endgame-tier-5';
+                interval = 1;
+                intensity = 4.2;
+                maxScramble = 999;
+                maxShift = 50;
+                phaseLevel = 4;
+                mustTriggerEveryClick = true;
+            } else if (currentCounter < 10) {
+                endgameTierClass = 'endgame-tier-10';
+                interval = 1; // à chaque clic
+                intensity = 3.6;
+                maxScramble = 600;
+                maxShift = 42;
+                phaseLevel = 4;
+                mustTriggerEveryClick = true;
+            } else if (currentCounter < 50) {
+                endgameTierClass = 'endgame-tier-50';
+                interval = 1; // à chaque clic
+                intensity = 3.2;
+                maxScramble = 350;
+                maxShift = 38;
+                phaseLevel = 4;
+                mustTriggerEveryClick = true;
+            } else if (currentCounter < 100) {
+                endgameTierClass = 'endgame-tier-100';
+                interval = 1;
+                intensity = 2.9;
+                maxScramble = 250;
+                maxShift = 34;
+                phaseLevel = 4;
+            } else if (currentCounter < 500) {
+                endgameTierClass = 'endgame-tier-500';
+                interval = 2;
+                intensity = 2.7;
+                maxScramble = 180;
+                maxShift = 32;
+                phaseLevel = 4;
+            } else if (currentCounter < 1000) {
+                endgameTierClass = 'endgame-tier-1k';
+                interval = 2;
+                intensity = 2.5;
+                maxScramble = 120;
+                maxShift = 30;
+                phaseLevel = 4;
+            } else if (currentCounter < 10000) {
+                endgameTierClass = 'endgame-tier-10k';
+                interval = 5;
+                intensity = 2.3;
+                maxScramble = 85;
+                maxShift = 26;
+                phaseLevel = 3;
+            } else {
+                endgameTierClass = 'endgame-tier-50k';
+                interval = 8;
+                intensity = 2.0;
+                maxScramble = 55;
+                maxShift = 22;
+                phaseLevel = 3;
+            }
+
+            // Gestion propre des classes de paliers sur document.body
+            const allTierClasses = [
+                'endgame-tier-50k', 'endgame-tier-10k', 'endgame-tier-1k',
+                'endgame-tier-500', 'endgame-tier-100', 'endgame-tier-50',
+                'endgame-tier-10', 'endgame-tier-5'
+            ];
+            allTierClasses.forEach(cls => {
+                if (cls !== endgameTierClass) document.body.classList.remove(cls);
+            });
+            document.body.classList.add(endgameTierClass);
+
+            if (currentCounter <= 1000) {
+                document.body.classList.add('endgame-chaos');
+            }
+            document.body.classList.add(`phase-${phaseLevel}`);
+            this.setPhase(phaseLevel);
+
+            // Détection du premier franchissement de seuil
+            const allThresholds = [50000, 10000, 1000, 500, 100, 50, 10, 5];
+            let isFirstThresholdCrossing = false;
+            for (const th of allThresholds) {
+                if (currentCounter < th && this.lastCrossedThreshold >= th) {
+                    this.lastCrossedThreshold = currentCounter;
+                    isFirstThresholdCrossing = true;
+                    break;
+                }
+            }
 
             const numStep = (typeof step === 'number' && step > 0) ? Math.min(step, 40) : 1;
             this.clicksSinceLastGlitch += numStep;
 
-            // Tempête chaotique à cadence ultra rapprochée (tous les 1 à 3 clics)
-            if (this.clicksSinceLastGlitch >= 2) {
+            const shouldTrigger = mustTriggerEveryClick || isFirstThresholdCrossing || (this.clicksSinceLastGlitch >= interval);
+
+            if (shouldTrigger) {
                 this.clicksSinceLastGlitch = 0;
-                this.effects.scramble.apply(4, 2.5, 999);
-                this.effects.displace.apply(2.5, 4, 30);
-                this.effects.svgTear.apply(2.5);
-                this.effects.imageGlitch.apply(2.5);
-                if (Math.random() < 0.35) this.effects.vanishing.apply(4);
+
+                if (isFirstThresholdCrossing) {
+                    document.body.classList.add('catastrophic-shake-screen');
+                    setTimeout(() => document.body.classList.remove('catastrophic-shake-screen'), 450);
+                    if (window.GlitchAudio) {
+                        if (currentCounter < 50 && typeof window.GlitchAudio.playCatastrophicAlarm === 'function') {
+                            window.GlitchAudio.playCatastrophicAlarm();
+                        } else if (typeof window.GlitchAudio.playStaticBurst === 'function') {
+                            window.GlitchAudio.playStaticBurst(0.35, 0.2);
+                        }
+                    }
+                }
+
+                this.effects.scramble.apply(phaseLevel, intensity, maxScramble);
+                this.effects.displace.apply(intensity, phaseLevel, maxShift);
+                this.effects.svgTear.apply(intensity);
+                this.effects.imageGlitch.apply(intensity);
+                if (Math.random() < (currentCounter < 100 ? 0.6 : 0.35)) {
+                    this.effects.vanishing.apply(phaseLevel);
+                }
                 this.saveGlitchState();
             }
             return;
         } else {
-            document.body.classList.remove('endgame-chaos');
+            document.body.classList.remove(
+                'endgame-chaos', 'endgame-tier-50k', 'endgame-tier-10k', 'endgame-tier-1k',
+                'endgame-tier-500', 'endgame-tier-100', 'endgame-tier-50', 'endgame-tier-10', 'endgame-tier-5'
+            );
         }
 
         // --- 4. À PARTIR DU 1001ème CLIC : LES GLITCHS RECOMMENCENT PAR PALIERS COURTS ---
@@ -1317,45 +1477,45 @@ class GlitchDirector {
 
         const progress = Math.max(totalClicks, 999999 - currentCounter);
         let tier = 1;
-        let intervalMin = 40;
-        let intervalRange = 30;
-        let intensity = 1.0;
-        let maxScramble = 5;
-        let maxShift = 4;
+        let intervalMin = 20;
+        let intervalRange = 15;
+        let intensity = 1.15;
+        let maxScramble = 8;
+        let maxShift = 5;
         let phaseLevel = 1;
 
         if (progress <= 3000) {
-            // Palier 1 (1 001 à 3 000 clics) : Intervalle 40-70 clics, intensité 1.0
+            // Palier 1 (1 001 à 3 000 clics)
             tier = 1;
-            intervalMin = 40; intervalRange = 30; intensity = 1.0; maxScramble = 5; maxShift = 4; phaseLevel = 1;
+            intervalMin = 20; intervalRange = 15; intensity = 1.15; maxScramble = 8; maxShift = 5; phaseLevel = 1;
         } else if (progress <= 10000) {
-            // Palier 2 (3 001 à 10 000 clics) : Intervalle 35-60 clics, intensité 1.15
+            // Palier 2 (3 001 à 10 000 clics)
             tier = 2;
-            intervalMin = 35; intervalRange = 25; intensity = 1.15; maxScramble = 8; maxShift = 6; phaseLevel = 1;
+            intervalMin = 16; intervalRange = 12; intensity = 1.3; maxScramble = 14; maxShift = 7; phaseLevel = 1;
         } else if (progress <= 30000) {
-            // Palier 3 (10 001 à 30 000 clics) : Intervalle 30-50 clics, intensité 1.3
+            // Palier 3 (10 001 à 30 000 clics)
             tier = 3;
-            intervalMin = 30; intervalRange = 20; intensity = 1.3; maxScramble = 12; maxShift = 8; phaseLevel = 2;
+            intervalMin = 14; intervalRange = 10; intensity = 1.45; maxScramble = 20; maxShift = 9; phaseLevel = 2;
         } else if (progress <= 75000) {
-            // Palier 4 (30 001 à 75 000 clics) : Intervalle 25-45 clics, intensité 1.45
+            // Palier 4 (30 001 à 75 000 clics)
             tier = 4;
-            intervalMin = 25; intervalRange = 20; intensity = 1.45; maxScramble = 16; maxShift = 10; phaseLevel = 2;
+            intervalMin = 12; intervalRange = 8; intensity = 1.6; maxScramble = 28; maxShift = 12; phaseLevel = 2;
         } else if (progress <= 150000) {
-            // Palier 5 (75 001 à 150 000 clics) : Intervalle 20-35 clics, intensité 1.6
+            // Palier 5 (75 001 à 150 000 clics)
             tier = 5;
-            intervalMin = 20; intervalRange = 15; intensity = 1.6; maxScramble = 22; maxShift = 13; phaseLevel = 2;
+            intervalMin = 10; intervalRange = 7; intensity = 1.75; maxScramble = 36; maxShift = 15; phaseLevel = 2;
         } else if (progress <= 300000) {
-            // Palier 6 (150 001 à 300 000 clics) : Intervalle 16-30 clics, intensité 1.8
+            // Palier 6 (150 001 à 300 000 clics)
             tier = 6;
-            intervalMin = 16; intervalRange = 14; intensity = 1.8; maxScramble = 30; maxShift = 16; phaseLevel = 3;
+            intervalMin = 8; intervalRange = 6; intensity = 1.9; maxScramble = 48; maxShift = 18; phaseLevel = 3;
         } else if (progress <= 600000) {
-            // Palier 7 (300 001 à 600 000 clics) : Intervalle 12-24 clics, intensité 2.0
+            // Palier 7 (300 001 à 600 000 clics)
             tier = 7;
-            intervalMin = 12; intervalRange = 12; intensity = 2.0; maxScramble = 42; maxShift = 20; phaseLevel = 3;
+            intervalMin = 6; intervalRange = 5; intensity = 2.05; maxScramble = 60; maxShift = 20; phaseLevel = 3;
         } else {
-            // Palier 8 (600 001 clics jusqu'à 1000 restants) : Intervalle 8-16 clics, intensité 2.3
+            // Palier 8 (600 001 clics jusqu'à 50 000 restants)
             tier = 8;
-            intervalMin = 8; intervalRange = 8; intensity = 2.3; maxScramble = 60; maxShift = 25; phaseLevel = 4;
+            intervalMin = 5; intervalRange = 4; intensity = 2.2; maxScramble = 75; maxShift = 24; phaseLevel = 3;
         }
 
         // Reprise immédiate au 1001ème clic ou déclenchement au seuil
@@ -1372,13 +1532,13 @@ class GlitchDirector {
         if (tier >= 1) {
             this.effects.displace.apply(intensity, phaseLevel, maxShift);
         }
-        if (tier >= 2 && Math.random() < (0.2 + tier * 0.06)) {
+        if (tier >= 2 && Math.random() < (0.25 + tier * 0.06)) {
             this.effects.imageGlitch.apply(intensity);
         }
-        if (tier >= 3 && Math.random() < (0.15 + tier * 0.07)) {
+        if (tier >= 3 && Math.random() < (0.2 + tier * 0.07)) {
             this.effects.svgTear.apply(intensity);
         }
-        if (tier >= 5 && Math.random() < (0.1 + tier * 0.04)) {
+        if (tier >= 4 && Math.random() < (0.15 + tier * 0.05)) {
             this.effects.vanishing.apply(phaseLevel);
         }
 
@@ -1576,13 +1736,33 @@ class GlitchDirector {
             const state = JSON.parse(raw);
             if (!state) return false;
 
-            // 1. Restauration des classes d'ambiance et de phase du body
+            // 1. Restauration des classes d'ambiance, de paliers et de phase du body
             if (state.endgameChaos || (counter <= 1000 && counter > 0)) {
                 document.body.classList.add('endgame-chaos');
             }
             if (state.ambientRift) {
                 document.body.classList.add('ambient-dark-red-rift');
             }
+
+            // Restauration dynamique du palier endgame selon le compteur
+            if (counter < 5 && counter > 0) {
+                document.body.classList.add('endgame-tier-5', 'endgame-chaos');
+            } else if (counter < 10) {
+                document.body.classList.add('endgame-tier-10', 'endgame-chaos');
+            } else if (counter < 50) {
+                document.body.classList.add('endgame-tier-50', 'endgame-chaos');
+            } else if (counter < 100) {
+                document.body.classList.add('endgame-tier-100', 'endgame-chaos');
+            } else if (counter < 500) {
+                document.body.classList.add('endgame-tier-500', 'endgame-chaos');
+            } else if (counter < 1000) {
+                document.body.classList.add('endgame-tier-1k', 'endgame-chaos');
+            } else if (counter < 10000) {
+                document.body.classList.add('endgame-tier-10k');
+            } else if (counter < 50000) {
+                document.body.classList.add('endgame-tier-50k');
+            }
+
             if (state.phase && state.phase > 0) {
                 this.setPhase(state.phase);
                 document.body.classList.add(`phase-${state.phase}`);
@@ -1719,11 +1899,16 @@ class GlitchDirector {
             document.querySelectorAll('.svg-torn, .svg-torn-heavy').forEach(el => {
                 el.classList.remove('svg-torn', 'svg-torn-heavy');
             });
-            document.body.classList.remove('endgame-chaos', 'phase-1', 'phase-2', 'phase-3', 'phase-4', 'ambient-dark-red-rift');
+            document.body.classList.remove(
+                'endgame-chaos', 'phase-1', 'phase-2', 'phase-3', 'phase-4', 'ambient-dark-red-rift',
+                'endgame-tier-50k', 'endgame-tier-10k', 'endgame-tier-1k', 'endgame-tier-500',
+                'endgame-tier-100', 'endgame-tier-50', 'endgame-tier-10', 'endgame-tier-5', 'catastrophic-active'
+            );
         }
 
         this.clicksSinceLastGlitch = 0;
         this.phase = 0;
+        this.lastCrossedThreshold = 999999;
     }
 
     tick() {
