@@ -28,7 +28,6 @@ if ($code === '') {
     sendJson(400, ['success' => false, 'message' => 'Le code administrateur est requis']);
 }
 
-// Liste des codes secrets d'administration acceptés
 $envAdminCode = getenv('ADMIN_CODE') ?: '';
 $validCodes = array_filter([
     'DECODEX2026',
@@ -57,7 +56,6 @@ if (!$isValid) {
     ]);
 }
 
-// Code valide : persistance en base PostgreSQL (si disponible) et session
 $userId = 1;
 try {
     $db = Database::getInstance();
@@ -79,7 +77,7 @@ try {
         }
     }
 } catch (Exception $e) {
-    // Si PostgreSQL est hors-ligne, session locale sécurisée
+    
     error_log('Admin login DB sync fallback: ' . $e->getMessage());
 }
 

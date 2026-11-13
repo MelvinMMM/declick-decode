@@ -1,10 +1,5 @@
 'use strict';
 
-// RÈGLE SOUVERAINE MELVIN : LES 4 ÉLÉMENTS DOIVENT RESTER STRICTEMENT LISIBLES ET PROTÉGÉS :
-// 1. Le nombre de clics restants
-// 2. Le bouton de déconnexion
-// 3. Le bouton de son / musique
-// 4. Le bouton des paramètres du jeu
 function isProtectedElement(el) {
     if (!el || !((typeof Element !== 'undefined' && el instanceof Element) || (typeof el === 'object' && el.nodeType === 1))) return false;
     const protectedSelector = [
@@ -30,7 +25,7 @@ function isProtectedElement(el) {
         '.btn-settings-header',
         '#nav-settings-btn',
         '.nav-settings-item',
-        // RÈGLE SOUVERAINE MELVIN : LE BOUTON ET LE DOCUMENT "MES DOCUMENTS" (DÉROGATIONS CLANDESTINES)
+        
         '#nav-btn-documents',
         '.nav-item-documents',
         '#derogation-modal',
@@ -54,7 +49,6 @@ function isProtectedElement(el) {
         if (el.closest && el.closest(protectedSelector)) return true;
     } catch (e) {}
 
-    // Sécurités de secours additionnelles (IDs, classes, liens)
     if (el.id && [
         'clicks-count', 'counter-value', 'card-parrainage', 'card-clicks-remaining',
         'logout-btn', 'btn-logout', 'btn-admin-direct-logout', 'btn-music-toggle',
@@ -160,7 +154,6 @@ class TextScrambleEffect extends BaseGlitchEffect {
 
         element.dataset.isScrambling = 'true';
 
-        // Jouer le son de glitch textuel synchronisé
         if (typeof window !== 'undefined' && window.GlitchAudio && typeof window.GlitchAudio.playTextGlitchSound === 'function') {
             window.GlitchAudio.playTextGlitchSound();
         }
@@ -176,7 +169,7 @@ class TextScrambleEffect extends BaseGlitchEffect {
                 .join('');
             if (iterations >= originalText.length) {
                 clearInterval(interval);
-                // Melvin : Le bug RESTE permanent et ne disparaît JAMAIS
+                
                 const corruptedText = this.generateCorruptedText(originalText);
                 element.textContent = corruptedText;
                 element.classList.add('permanently-corrupted');
@@ -195,7 +188,7 @@ class TextScrambleEffect extends BaseGlitchEffect {
     }
 
     apply(phase = 1, intensity = 1.0, maxCap = null, immediate = false, targetElement = null) {
-        // Plafonnement strict du nombre d'éléments corrompus selon palier court ou phase
+        
         const corruptedCount = document.querySelectorAll('.permanently-corrupted').length;
         let maxAllowed = maxCap || 4;
         if (!maxCap) {
@@ -208,7 +201,7 @@ class TextScrambleEffect extends BaseGlitchEffect {
 
         let target = targetElement;
         if (!target) {
-            // Cible prioritairement les textes encore intègres NON protégés (incluant la bannière d'incident système)
+            
             const rawUncorrupted = document.querySelectorAll(
                 '.nav-section-title:not(.permanently-corrupted), ' +
                 '.stat-label:not(.permanently-corrupted), ' +
@@ -262,7 +255,6 @@ class ElementDisplaceEffect extends BaseGlitchEffect {
         }
         if (!el || isProtectedElement(el)) return;
 
-        // Déplacement progressif plafonné selon le palier court ou la phase
         let maxShift = maxShiftLimit || 4;
         let maxRot = 2;
         if (!maxShiftLimit) {
@@ -302,7 +294,7 @@ class ElementDisplaceEffect extends BaseGlitchEffect {
 
 class ElementVanishingEffect extends BaseGlitchEffect {
     apply(phase = 1, immediate = false, target = null) {
-        if (phase < 3) return; // Aucun élément ne disparaît en début de partie !
+        if (phase < 3) return; 
         let chosen = target;
         if (!chosen) {
             const rawCandidates = document.querySelectorAll(
@@ -404,13 +396,11 @@ class CanvasNoiseEffect extends BaseGlitchEffect {
         const renderNoise = (time) => {
             if (!this.isRunning || !this.ctx) return;
 
-            // Neutralisation stricte de l'effet stroboscopique sur l'écran de fin (RGAA 10.12)
             if (!this.shouldRun()) {
                 this.stopLoop();
                 return;
             }
 
-            // Limitation du rendu à 20 FPS (intervalle ~50ms) pour diviser la charge CPU/GPU par 4
             if (!this.lastFrameTime || time - this.lastFrameTime >= 50) {
                 this.lastFrameTime = time;
                 const w = this.canvas.width;
@@ -527,7 +517,7 @@ class SvgTearGlitchEffect extends BaseGlitchEffect {
                 this.isRippling = false;
                 return;
             }
-            // Throttling du recalcul Skia CPU à ~16 FPS (toutes les 60ms) pour éviter les freeze d'interface
+            
             if (time - lastUpdate >= 60) {
                 lastUpdate = time;
                 const freqY = (0.7 + Math.random() * 0.5).toFixed(2);
@@ -560,12 +550,10 @@ class SvgTearGlitchEffect extends BaseGlitchEffect {
         target.classList.add(className);
         this.rippleTurbulence(Math.min(600, 260 * intensity));
 
-        // Jouer le son de glitch image/visuel en même temps
         if (typeof window !== 'undefined' && window.GlitchAudio && typeof window.GlitchAudio.playImageGlitchSound === 'function') {
             window.GlitchAudio.playImageGlitchSound();
         }
 
-        // Déchirure temporaire (70%) ou permanente (30%)
         const permanentGlitch = Math.random() < 0.30;
         if (!permanentGlitch) {
             setTimeout(() => {
@@ -599,7 +587,6 @@ class ImageGlitchEffect extends BaseGlitchEffect {
 
         target.classList.add('image-glitching');
 
-        // Jouer le son de glitch image/visuel synchronisé
         if (typeof window !== 'undefined' && window.GlitchAudio && typeof window.GlitchAudio.playImageGlitchSound === 'function') {
             window.GlitchAudio.playImageGlitchSound();
         }
@@ -625,12 +612,10 @@ class ColorInvertGlitchEffect extends BaseGlitchEffect {
         const target = candidates[Math.floor(Math.random() * candidates.length)];
         if (!target || isProtectedElement(target)) return;
 
-        // Effet sonore d'inversion chromatique
         if (typeof window !== 'undefined' && window.GlitchAudio && typeof window.GlitchAudio.playColorInvertGlitchSound === 'function') {
             window.GlitchAudio.playColorInvertGlitchSound();
         }
 
-        // Global micro-flash de couleur (1 chance sur 5 au palier élevé ou endgame)
         const isGlobalSpasm = phaseLevel >= 3 && Math.random() < 0.22;
         if (isGlobalSpasm) {
             const wrapper = document.querySelector('.main-wrapper') || document.querySelector('.dashboard-layout');
@@ -642,7 +627,6 @@ class ColorInvertGlitchEffect extends BaseGlitchEffect {
             }
         }
 
-        // Micro-spasme temporaire ou corruption permanente
         const permanentGlitch = forcePermanent || (Math.random() < (0.30 + phaseLevel * 0.08));
 
         target.classList.add('color-invert-glitch');
@@ -937,10 +921,9 @@ class GlitchAudioSynthesizer {
     }
 
     playVictoryMusic() {
-        // Stopper la boucle cyberpunk
+        
         this.pauseBgm();
 
-        // Si le son est coupé (général, musique ou bruitages), aucun son ne doit retentir
         if (this.masterMuted || this.bgmMuted || this.muted) return;
 
         const vol = Math.max(0.2, this.bgmVolume || 0.4);
@@ -1002,7 +985,7 @@ class GlitchAudioSynthesizer {
                 this.bgmPlaying = true;
                 this.updateBgmUi();
             }).catch(() => {
-                // Autoplay bloqué jusqu'au prochain clic utilisateur
+                
             });
         }
     }
@@ -1014,11 +997,8 @@ class GlitchAudioSynthesizer {
         this.updateBgmUi();
     }
 
-    // =========================================================================
-    // CONTRÔLE GLOBAL DU SON DU JEU (RÈGLE MELVIN : COUPER TOUS LES SONS)
-    // =========================================================================
     toggleSound() {
-        // Si le son est actif (musique ou effets), on coupe TOUS les sons du jeu
+        
         const isCurrentlyActive = !this.masterMuted && (!this.bgmMuted || !this.muted);
         if (isCurrentlyActive) {
             this.masterMuted = true;
@@ -1030,7 +1010,7 @@ class GlitchAudioSynthesizer {
                 this.ctx.suspend().catch(() => {});
             }
         } else {
-            // Réactivation complète de tous les sons
+            
             this.masterMuted = false;
             this.bgmMuted = false;
             this.muted = false;
@@ -1056,7 +1036,6 @@ class GlitchAudioSynthesizer {
         return !this.masterMuted;
     }
 
-    // Alias rétro-compatible : toggleMusic contrôle désormais le son général du jeu
     toggleMusic() {
         return this.toggleSound();
     }
@@ -1115,7 +1094,6 @@ class GlitchAudioSynthesizer {
         return ctx && ctx.state === 'running';
     }
 
-    // 1. Clic digital mécanique et snappy (avec limitation de cadence audio pour éviter l'empilement d'oscillateurs)
     playClick() {
         if (!this.isAudioActive()) return;
         const nowPerf = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -1144,7 +1122,6 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 2. Grésillement de friture statique type radio/télé cathodique
     playStaticBurst(duration = 0.16, volume = 0.09) {
         if (!this.isAudioActive()) return;
         try {
@@ -1178,7 +1155,6 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 3. Bleeps & chirps d'erreur numérique aléatoires
     playGlitchTone(duration = 0.08) {
         if (!this.isAudioActive()) return;
         try {
@@ -1203,13 +1179,11 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 4. L'impact inaugural du 1er clic : Explosion sonore mémorable
     playFirstClickBurst() {
         if (!this.isAudioActive()) return;
         try {
             const now = this.ctx.currentTime;
 
-            // Couche A : Sub-bass drop lourd (effondrement système)
             const subOsc = this.ctx.createOscillator();
             const subGain = this.ctx.createGain();
             subOsc.type = 'sine';
@@ -1224,10 +1198,8 @@ class GlitchAudioSynthesizer {
             subOsc.start(now);
             subOsc.stop(now + 0.48);
 
-            // Couche B : Tearing / Friture électrique
             this.playStaticBurst(0.32, 0.16);
 
-            // Couche C : Bip de défaillance descendante en cascade
             [0.06, 0.14, 0.22].forEach((offset, idx) => {
                 const chirpOsc = this.ctx.createOscillator();
                 const chirpGain = this.ctx.createGain();
@@ -1245,7 +1217,6 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 5. Signal d'alerte / Buzzer strident lors d'un malus
     playMalusSound() {
         if (!this.isAudioActive()) return;
         try {
@@ -1273,7 +1244,6 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 6. Drone de transition de phase
     playPhaseShiftSound(phase) {
         if (!this.isAudioActive()) return;
         try {
@@ -1300,7 +1270,6 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 7. Son de glitch textuel : micro-rafale de cliquetis numériques de caractères corrompus
     playTextGlitchSound() {
         if (!this.isAudioActive()) return;
         try {
@@ -1333,7 +1302,6 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 8. Son de glitch image : déchirure CRT, déphasage RGB et zap électrostatique
     playImageGlitchSound() {
         if (!this.isAudioActive()) return;
         try {
@@ -1388,7 +1356,6 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 9. Son d'Ouverture de Faille Temporaire (Brèche sombre et rouge)
     playRiftOpenSound() {
         if (!this.isAudioActive()) return;
         try {
@@ -1410,7 +1377,6 @@ class GlitchAudioSynthesizer {
 
             this.playStaticBurst(0.35, 0.14 * scale);
 
-            // Bip d'alarme de brèche
             const alarmOsc = this.ctx.createOscillator();
             const alarmGain = this.ctx.createGain();
             alarmOsc.type = 'square';
@@ -1427,14 +1393,12 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 10. Son de Phénomène Audiovisuel à Mi-Parcours (500 000 clics)
     playMidwaySound() {
         if (!this.isAudioActive()) return;
         try {
             const now = this.ctx.currentTime;
             const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
 
-            // Grand impact sub-bass de scission
             const sub = this.ctx.createOscillator();
             const subGain = this.ctx.createGain();
             sub.type = 'sine';
@@ -1448,7 +1412,6 @@ class GlitchAudioSynthesizer {
             sub.start(now);
             sub.stop(now + 1.2);
 
-            // Accord dissonant ascendant / descendant
             [220, 293, 370, 440].forEach((f, idx) => {
                 const chordOsc = this.ctx.createOscillator();
                 const chordGain = this.ctx.createGain();
@@ -1468,7 +1431,6 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 11. Son d'Interception de Dérogation Clandestine (Télex crypté)
     playClandestineSound() {
         if (!this.isAudioActive()) return;
         try {
@@ -1491,14 +1453,12 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 12. Alarme Catastrophique Ultime (Avant le dernier clic // 1 clic restant)
     playCatastrophicAlarm() {
         if (!this.isAudioActive()) return;
         try {
             const now = this.ctx.currentTime;
             const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
 
-            // Sub-bass lourd et menaçant d'effondrement
             const sub = this.ctx.createOscillator();
             const subGain = this.ctx.createGain();
             sub.type = 'sawtooth';
@@ -1511,7 +1471,6 @@ class GlitchAudioSynthesizer {
             sub.start(now);
             sub.stop(now + 1.3);
 
-            // Double sirène d'alerte nucléaire / défaillance critique (deux tons alternés)
             const freqs = [880, 580, 880, 580, 440];
             freqs.forEach((freq, idx) => {
                 const osc = this.ctx.createOscillator();
@@ -1554,19 +1513,16 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 14. Rire Machiavélique de Satan & Tremblement Sismique des Enfers (Palier 666 666 - Règle Melvin)
     playSatanLaughSound() {
         if (!this.isAudioActive()) return;
         try {
             const now = this.ctx.currentTime;
             const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
 
-            // Baisse temporaire du volume musical pour faire résonner la voix infernale
             if (typeof this.duckBgm === 'function') {
                 this.duckBgm(0.02, 5500);
             }
 
-            // 0. Impact viscéral & déchirement de chair/os (Attaque gore initiale)
             const crunchOsc = this.ctx.createOscillator();
             const crunchGain = this.ctx.createGain();
             crunchOsc.type = 'sawtooth';
@@ -1585,7 +1541,6 @@ class GlitchAudioSynthesizer {
             crunchOsc.start(now);
             crunchOsc.stop(now + 0.26);
 
-            // A. Séisme tellurique infernal (Sub-bass volcanique profond)
             const quakeSub = this.ctx.createOscillator();
             const quakeGain = this.ctx.createGain();
             quakeSub.type = 'sawtooth';
@@ -1605,7 +1560,6 @@ class GlitchAudioSynthesizer {
             quakeSub.start(now);
             quakeSub.stop(now + 3.3);
 
-            // B. Rire machiavélique guttural de Satan : "MOUAHAHAHAHA ! HA ! HA !"
             const laughBursts = [
                 { time: 0.12, dur: 0.42, startF: 175, endF: 110, vol: 0.28 },
                 { time: 0.60, dur: 0.35, startF: 215, endF: 125, vol: 0.32 },
@@ -1650,7 +1604,6 @@ class GlitchAudioSynthesizer {
                 subVoiceOsc.stop(bTime + burst.dur + 0.05);
             });
 
-            // C. Crépitement de braises et flammes infernales
             const bufferSize = Math.floor(this.ctx.sampleRate * 1.8);
             const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
             const output = noiseBuffer.getChannelData(0);
@@ -1681,14 +1634,12 @@ class GlitchAudioSynthesizer {
         }
     }
 
-    // 15. Impact de Frappe contre Satan (Règle Melvin)
     playSatanHitSound() {
         if (!this.isAudioActive()) return;
         try {
             const now = this.ctx.currentTime;
             const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
 
-            // Punch sub-bass d'impact
             const punchOsc = this.ctx.createOscillator();
             const punchGain = this.ctx.createGain();
             punchOsc.type = 'sawtooth';
@@ -1708,7 +1659,6 @@ class GlitchAudioSynthesizer {
             punchOsc.start(now);
             punchOsc.stop(now + 0.2);
 
-            // Bruit de craquement d'os
             const crackSize = Math.floor(this.ctx.sampleRate * 0.12);
             const crackBuf = this.ctx.createBuffer(1, crackSize, this.ctx.sampleRate);
             const data = crackBuf.getChannelData(0);
@@ -1724,7 +1674,6 @@ class GlitchAudioSynthesizer {
         } catch (e) {}
     }
 
-    // 16. Explosion Cataclysmique de Satan (Règle Melvin)
     playSatanExplosionSound() {
         if (!this.isAudioActive()) return;
         try {
@@ -1735,7 +1684,6 @@ class GlitchAudioSynthesizer {
                 this.duckBgm(0.01, 3500);
             }
 
-            // A. Détonation sub-harmonique cataclysmique
             const blastOsc = this.ctx.createOscillator();
             const blastGain = this.ctx.createGain();
             blastOsc.type = 'sawtooth';
@@ -1755,7 +1703,6 @@ class GlitchAudioSynthesizer {
             blastOsc.start(now);
             blastOsc.stop(now + 1.45);
 
-            // B. Souffle de feu et plasma explosif (Bruit blanc filtré résonnant)
             const blastBufSize = Math.floor(this.ctx.sampleRate * 1.3);
             const blastNoiseBuf = this.ctx.createBuffer(1, blastBufSize, this.ctx.sampleRate);
             const nData = blastNoiseBuf.getChannelData(0);
@@ -1826,8 +1773,7 @@ class GlitchDirector {
     }
 
     firstClickCorrupt() {
-        // Au tout premier clic : un bug visuel inaugural significatif
-        // 1. Scramble de 1 ou 2 éléments visibles pour marquer le coup (non protégés)
+
         const primeTargets = Array.from(document.querySelectorAll(
             '.rendu-title:not(.permanently-corrupted), .stat-label:not(.permanently-corrupted)'
         )).filter(el => !isProtectedElement(el));
@@ -1842,11 +1788,11 @@ class GlitchDirector {
                 this.effects.scramble.scramble(el, original);
             }
         }
-        // 2. Décale 1 bloc de manière permanente (non protégé)
+        
         this.effects.displace.apply(1.0, 1, 4);
-        // 3. Glitch visuel d'image avec son immédiat (non protégé)
+        
         this.effects.imageGlitch.apply(1.2);
-        // Sauvegarde immédiate de l'état des glitchs inauguraux
+        
         this.saveGlitchState();
     }
 
@@ -1855,7 +1801,6 @@ class GlitchDirector {
         if (document.body.classList.contains('ending-active')) return;
         if (!this.isGameActive()) return;
 
-        // Récupérer le compteur restant actuel et le cumul de clics
         let currentCounter = 999999;
         let totalClicks = 0;
         if (window.GameState && window.GameState.state) {
@@ -1876,18 +1821,10 @@ class GlitchDirector {
             totalClicks = Math.max(0, 999999 - currentCounter);
         }
 
-        // --- RÈGLE SOUVERAINE MELVIN : ---
-        // 1. Le premier clic crée bien un premier bug (firstClickCorrupt).
-        // 2. Après, les 1000 prochains clics ne font STRICTEMENT RIEN (calme plat absolu).
-        //    (Total de clics <= 1000 et compteur > 1000)
         if (totalClicks <= 1000 && currentCounter > 1000) {
             return;
         }
 
-        // --- 3. PALIERS DE FIN DE JEU (COUNTDOWN CRITIQUE SUR currentCounter < 50 000) ---
-        // RÈGLE SOUVERAINE MELVIN :
-        // Paliers spécifiés : < 50000, < 10000, < 1000, < 500, < 100, < 50, < 10, < 5,
-        // puis à CHAQUE CLIC jusqu'à ce qu'il ne reste qu'un clic (counter === 1).
         const isEndgameActive = currentCounter < 50000 && currentCounter > 0;
         if (isEndgameActive) {
             let endgameTierClass = 'endgame-tier-50k';
@@ -1899,7 +1836,7 @@ class GlitchDirector {
             let mustTriggerEveryClick = false;
 
             if (currentCounter < 5) {
-                // < 5 (4, 3, 2, 1) : À CHAQUE CLIC jusqu'à 1 restant !
+                
                 endgameTierClass = 'endgame-tier-5';
                 interval = 1;
                 intensity = 4.2;
@@ -1909,7 +1846,7 @@ class GlitchDirector {
                 mustTriggerEveryClick = true;
             } else if (currentCounter < 10) {
                 endgameTierClass = 'endgame-tier-10';
-                interval = 1; // à chaque clic
+                interval = 1; 
                 intensity = 3.6;
                 maxScramble = 600;
                 maxShift = 42;
@@ -1917,7 +1854,7 @@ class GlitchDirector {
                 mustTriggerEveryClick = true;
             } else if (currentCounter < 50) {
                 endgameTierClass = 'endgame-tier-50';
-                interval = 1; // à chaque clic
+                interval = 1; 
                 intensity = 3.2;
                 maxScramble = 350;
                 maxShift = 38;
@@ -1960,7 +1897,6 @@ class GlitchDirector {
                 phaseLevel = 3;
             }
 
-            // Gestion propre des classes de paliers sur document.body
             const allTierClasses = [
                 'endgame-tier-50k', 'endgame-tier-10k', 'endgame-tier-1k',
                 'endgame-tier-500', 'endgame-tier-100', 'endgame-tier-50',
@@ -1978,7 +1914,6 @@ class GlitchDirector {
             document.body.classList.add(`phase-${phaseLevel}`);
             this.setPhase(phaseLevel);
 
-            // Détection du premier franchissement de seuil
             const allThresholds = [50000, 10000, 1000, 500, 100, 50, 10, 5];
             let isFirstThresholdCrossing = false;
             for (const th of allThresholds) {
@@ -2029,8 +1964,6 @@ class GlitchDirector {
             );
         }
 
-        // --- 4. À PARTIR DU 1001ème CLIC : LES GLITCHS RECOMMENCENT PAR PALIERS COURTS ---
-        // Les glitchs augmentent en nombre et en intensité avec les clics, par paliers courts.
         const numStep = (typeof step === 'number' && step > 0) ? Math.min(step, 40) : 1;
         this.clicksSinceLastGlitch += numStep;
 
@@ -2044,40 +1977,39 @@ class GlitchDirector {
         let phaseLevel = 1;
 
         if (progress <= 3000) {
-            // Palier 1 (1 001 à 3 000 clics)
+            
             tier = 1;
             intervalMin = 20; intervalRange = 15; intensity = 1.15; maxScramble = 8; maxShift = 5; phaseLevel = 1;
         } else if (progress <= 10000) {
-            // Palier 2 (3 001 à 10 000 clics)
+            
             tier = 2;
             intervalMin = 16; intervalRange = 12; intensity = 1.3; maxScramble = 14; maxShift = 7; phaseLevel = 1;
         } else if (progress <= 30000) {
-            // Palier 3 (10 001 à 30 000 clics)
+            
             tier = 3;
             intervalMin = 14; intervalRange = 10; intensity = 1.45; maxScramble = 20; maxShift = 9; phaseLevel = 2;
         } else if (progress <= 75000) {
-            // Palier 4 (30 001 à 75 000 clics)
+            
             tier = 4;
             intervalMin = 12; intervalRange = 8; intensity = 1.6; maxScramble = 28; maxShift = 12; phaseLevel = 2;
         } else if (progress <= 150000) {
-            // Palier 5 (75 001 à 150 000 clics)
+            
             tier = 5;
             intervalMin = 10; intervalRange = 7; intensity = 1.75; maxScramble = 36; maxShift = 15; phaseLevel = 2;
         } else if (progress <= 300000) {
-            // Palier 6 (150 001 à 300 000 clics)
+            
             tier = 6;
             intervalMin = 8; intervalRange = 6; intensity = 1.9; maxScramble = 48; maxShift = 18; phaseLevel = 3;
         } else if (progress <= 600000) {
-            // Palier 7 (300 001 à 600 000 clics)
+            
             tier = 7;
             intervalMin = 6; intervalRange = 5; intensity = 2.05; maxScramble = 60; maxShift = 20; phaseLevel = 3;
         } else {
-            // Palier 8 (600 001 clics jusqu'à 50 000 restants)
+            
             tier = 8;
             intervalMin = 5; intervalRange = 4; intensity = 2.2; maxScramble = 75; maxShift = 24; phaseLevel = 3;
         }
 
-        // Reprise immédiate au 1001ème clic ou déclenchement au seuil
         const isExactlyResumptionClick = (totalClicks === 1001);
         if (!isExactlyResumptionClick && this.clicksSinceLastGlitch < this.nextGlitchThreshold) {
             return;
@@ -2086,7 +2018,6 @@ class GlitchDirector {
         this.clicksSinceLastGlitch = 0;
         this.nextGlitchThreshold = intervalMin + Math.floor(Math.random() * intervalRange);
 
-        // Application des effets selon le palier court (tous les effets respectent les 4 éléments protégés)
         this.effects.scramble.apply(phaseLevel, intensity, maxScramble);
         if (tier >= 1) {
             this.effects.displace.apply(intensity, phaseLevel, maxShift);
@@ -2104,7 +2035,6 @@ class GlitchDirector {
             this.effects.colorInvert.apply(intensity, phaseLevel);
         }
 
-        // Sauvegarde de l'état des glitchs (throttled pour garantir la fluidité du main thread)
         this.scheduleSaveGlitchState();
     }
 
@@ -2323,7 +2253,6 @@ class GlitchDirector {
                 });
             });
 
-            // GARANTIE ANTI-EFFACEMENT : Ne jamais écraser une sauvegarde riche par du vide lors d'un cycle de chargement
             const userKey = this.getStorageKey();
             if (corruptedElements.length === 0 && displacedElements.length === 0 && vanishedElements.length === 0 && svgTornElements.length === 0 && invertedElements.length === 0) {
                 const existing = localStorage.getItem(userKey) || localStorage.getItem('decodex_glitch_state');
@@ -2336,7 +2265,7 @@ class GlitchDirector {
                             (Array.isArray(parsed.vanishedElements) && parsed.vanishedElements.length > 0) ||
                             (Array.isArray(parsed.invertedElements) && parsed.invertedElements.length > 0)
                         )) {
-                            return; // Conserver l'état existant dans le stockage
+                            return; 
                         }
                     } catch (e) {}
                 }
@@ -2371,7 +2300,6 @@ class GlitchDirector {
         try {
             const { counter, firstClickDone } = this.getEffectiveGameProgress();
 
-            // Si le jeu est totalement intact (999 999 clics et aucun 1er clic), ne rien restaurer
             if (counter >= 999999 && !firstClickDone) {
                 return false;
             }
@@ -2391,7 +2319,7 @@ class GlitchDirector {
             if (raw) {
                 const state = JSON.parse(raw);
                 if (state) {
-                    // 1. Restauration des classes d'ambiance, de paliers et de phase du body
+                    
                     if (state.endgameChaos || (counter <= 1000 && counter > 0)) {
                         document.body.classList.add('endgame-chaos');
                         this.ensureEndgameOverlay();
@@ -2400,7 +2328,6 @@ class GlitchDirector {
                         document.body.classList.add('ambient-dark-red-rift');
                     }
 
-                    // Restauration dynamique du palier endgame selon le compteur
                     if (counter < 5 && counter > 0) {
                         document.body.classList.add('endgame-tier-5', 'endgame-chaos');
                     } else if (counter < 10) {
@@ -2430,7 +2357,6 @@ class GlitchDirector {
                         this.nextGlitchThreshold = state.nextGlitchThreshold;
                     }
 
-                    // 2. Restauration des textes corrompus
                     if (Array.isArray(state.corruptedElements)) {
                         state.corruptedElements.forEach(item => {
                             let target = null;
@@ -2461,7 +2387,6 @@ class GlitchDirector {
                         });
                     }
 
-                    // 3. Restauration des déplacements
                     if (Array.isArray(state.displacedElements)) {
                         state.displacedElements.forEach(item => {
                             let target = null;
@@ -2484,7 +2409,6 @@ class GlitchDirector {
                         });
                     }
 
-                    // 4. Restauration des éléments disparus (vanished)
                     if (Array.isArray(state.vanishedElements)) {
                         state.vanishedElements.forEach(item => {
                             let target = null;
@@ -2502,7 +2426,6 @@ class GlitchDirector {
                         });
                     }
 
-                    // 5. Restauration des déchirures SVG
                     if (Array.isArray(state.svgTornElements)) {
                         state.svgTornElements.forEach(item => {
                             let target = null;
@@ -2518,7 +2441,6 @@ class GlitchDirector {
                         });
                     }
 
-                    // 6. Restauration des inversions de couleurs permanentes (Règle Melvin)
                     if (Array.isArray(state.invertedElements)) {
                         state.invertedElements.forEach(item => {
                             let target = null;
@@ -2535,8 +2457,6 @@ class GlitchDirector {
                 }
             }
 
-            // RÈGLE SOUVERAINE MELVIN : Les glitchs ne doivent pas revenir à zéro.
-            // L'intensité et la quantité de bugs doivent strictement correspondre à la progression actuelle.
             this.ensureGlitchIntensity(counter);
 
             return true;
@@ -2560,7 +2480,7 @@ class GlitchDirector {
                 document.body.appendChild(overlay);
             }
         }
-        // Couverture rouge intégrale à 100% sur l'ensemble de la page (Règle Melvin)
+        
         if (document.documentElement && document.body) {
             const tiers = ['endgame-chaos', 'endgame-tier-1k', 'endgame-tier-500', 'endgame-tier-100', 'endgame-tier-50', 'endgame-tier-10', 'endgame-tier-5'];
             tiers.forEach(cls => {
@@ -2574,46 +2494,43 @@ class GlitchDirector {
     ensureGlitchIntensity(counter) {
         if (typeof document === 'undefined' || counter >= 999999) return;
 
-        // Déterminer la phase et le volume cible selon le compteur restant
         let targetPhase = 0;
         let minCorrupted = 1;
         let minDisplaced = 1;
         let minVanished = 0;
 
         if (counter > 998998) {
-            // Clic 1 à 1000 : Bug inaugural (1 texte corrompu, 1 bloc déplacé)
+            
             targetPhase = 0;
             minCorrupted = 1;
             minDisplaced = 1;
         } else if (counter > 600000) {
-            // Phase 1 (1001+ clics)
+            
             targetPhase = 1;
             minCorrupted = 2;
             minDisplaced = 1;
         } else if (counter > 200000) {
-            // Phase 2
+            
             targetPhase = 2;
             minCorrupted = 4;
             minDisplaced = 2;
         } else if (counter > 1000) {
-            // Phase 3
+            
             targetPhase = 3;
             minCorrupted = 8;
             minDisplaced = 3;
             minVanished = 1;
         } else {
-            // Phase 4 (Endgame Chaos, <= 1000 clics)
+            
             targetPhase = 4;
             minCorrupted = 12;
             minDisplaced = 4;
             minVanished = 2;
         }
 
-        // 1. Bug inaugural sur la carte parrainage
         const cardParrainage = document.getElementById('card-parrainage');
         if (cardParrainage) cardParrainage.classList.add('card-permanently-bugged');
 
-        // 2. Incident banner (s'affiche et bugue avec le reste de l'interface - Règle Melvin)
         const incidentBanner = document.getElementById('system-incident-banner');
         if (incidentBanner) {
             incidentBanner.classList.remove('hidden');
@@ -2625,7 +2542,6 @@ class GlitchDirector {
             }
         }
 
-        // Appliquer la phase au body
         document.body.classList.add(`phase-${targetPhase}`);
         this.setPhase(targetPhase);
 
@@ -2634,7 +2550,6 @@ class GlitchDirector {
             this.ensureEndgameOverlay();
         }
 
-        // Appliquer le palier endgame
         if (counter < 5 && counter > 0) {
             document.body.classList.add('endgame-tier-5', 'endgame-chaos');
             this.ensureEndgameOverlay();
@@ -2659,7 +2574,6 @@ class GlitchDirector {
             document.body.classList.add('endgame-tier-50k');
         }
 
-        // Vérifier le compte d'éléments corrompus actuels sur le DOM
         const curCorrupted = document.querySelectorAll('.permanently-corrupted').length;
         if (curCorrupted < minCorrupted && this.effects && this.effects.scramble) {
             const needed = minCorrupted - curCorrupted;
@@ -2683,7 +2597,6 @@ class GlitchDirector {
             }
         }
 
-        // Vérifier le compte d'éléments déplacés actuels sur le DOM
         const curDisplaced = document.querySelectorAll('.permanently-displaced').length;
         if (curDisplaced < minDisplaced && this.effects && this.effects.displace) {
             const needed = minDisplaced - curDisplaced;
@@ -2697,7 +2610,6 @@ class GlitchDirector {
             }
         }
 
-        // Vérifier les éléments disparus si phase 3 ou 4
         const curVanished = document.querySelectorAll('[data-vanished="true"]').length;
         if (curVanished < minVanished && this.effects && this.effects.vanishing) {
             const needed = minVanished - curVanished;
@@ -2711,7 +2623,6 @@ class GlitchDirector {
             }
         }
 
-        // Vérifier le compte d'éléments aux couleurs inversées sur le DOM (Règle Melvin)
         if (targetPhase >= 1 && this.effects && this.effects.colorInvert) {
             const minInverted = Math.min(targetPhase, 3);
             const curInverted = document.querySelectorAll('.permanently-inverted').length;
@@ -2727,7 +2638,6 @@ class GlitchDirector {
             this.effects.noise.apply();
         }
 
-        // Sauvegarder l'état enrichi
         this.saveGlitchState();
     }
 
@@ -2790,13 +2700,11 @@ class GlitchDirector {
     }
 
     tick() {
-        // RÈGLE MELVIN : Le temps qui passe n'a STRICTEMENT AUCUN impact sur les glitchs.
-        // Seuls les clics de l'utilisateur provoquent des glitchs.
-        // Aucun traitement périodique basé sur le temps n'est exécuté.
+
     }
 
     start() {
-        // Restauration immédiate des glitchs sauvegardés dès le chargement du DOM
+        
         this.restoreGlitchState();
         if (typeof setTimeout !== 'undefined') {
             setTimeout(() => this.restoreGlitchState(), 120);
@@ -2818,7 +2726,6 @@ class GlitchDirector {
             }
         }, { passive: true });
 
-        // RÈGLE SOUVERAINE MELVIN : ZÉRO timer périodique. Le temps ne produit AUCUN glitch !
         if (this.loopTimer) {
             clearInterval(this.loopTimer);
             this.loopTimer = null;
@@ -2842,7 +2749,7 @@ if (typeof window !== 'undefined') {
 }
 
 if (typeof window !== 'undefined') {
-    // Sauvegarde automatique lorsque l'utilisateur quitte ou ferme la page
+    
     window.addEventListener('beforeunload', () => {
         if (glitchDirectorInstance && typeof glitchDirectorInstance.saveGlitchState === 'function') {
             glitchDirectorInstance.saveGlitchState();
@@ -2863,7 +2770,6 @@ if (typeof document !== 'undefined') {
         }
     });
 
-    // Clic sur le bouton de bascule son (Coupe ou réactive TOUS les sons du jeu)
     document.addEventListener('click', (e) => {
         const toggleBtn = e.target.closest('#btn-music-toggle, .btn-music-toggle');
         if (toggleBtn) {
@@ -2883,7 +2789,6 @@ if (typeof document !== 'undefined') {
         }
     });
 
-    // Raccourci clavier 'M' pour couper/activer TOUS les sons du jeu
     document.addEventListener('keydown', (e) => {
         if ((e.key === 'm' || e.key === 'M') && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
             if (window.GlitchAudio && typeof window.GlitchAudio.toggleSound === 'function') {

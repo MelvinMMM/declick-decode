@@ -1,7 +1,7 @@
-// decodex - Mobile Navigation & Calendar Interactivity
+
 (function () {
     function initMobileControls() {
-        // --- 1. Sidebar Drawer Controls ---
+        
         const toggleBtn = document.getElementById('btn-sidebar-toggle');
         const closeBtn = document.getElementById('btn-sidebar-close');
         const backdrop = document.getElementById('sidebar-backdrop');
@@ -45,7 +45,6 @@
             });
         }
 
-        // Close drawer when clicking any nav-item on mobile
         if (sidebar) {
             sidebar.querySelectorAll('.nav-item').forEach((item) => {
                 item.addEventListener('click', () => {
@@ -56,7 +55,6 @@
             });
         }
 
-        // Delegate mobile logout button in sidebar to main logout button
         if (sidebarLogoutBtn && logoutBtn) {
             sidebarLogoutBtn.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -64,14 +62,12 @@
             });
         }
 
-        // Close on Escape key
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && document.body.classList.contains('sidebar-open')) {
                 closeSidebar();
             }
         });
 
-        // --- 2. Calendar Day Switching ---
         const dayCols = document.querySelectorAll('.cal-day-col');
         const emptyBox = document.getElementById('calendar-empty-box');
         const scheduleSection = document.getElementById('calendar-schedule-section');
@@ -92,7 +88,6 @@
 
                     const dayVal = col.getAttribute('data-day') || (num ? num.textContent.trim() : '');
 
-                    // Mercredi 11 has scheduled courses; others show empty state
                     if (dayVal === '11') {
                         if (emptyBox) emptyBox.classList.add('hidden');
                         if (scheduleSection) scheduleSection.classList.remove('hidden');
@@ -104,7 +99,6 @@
             });
         }
 
-        // --- 3. Sync User Profile in Sidebar ---
         function syncSidebarUser() {
             const userNameEl = document.getElementById('user-name');
             const userRoleEl = document.getElementById('user-role');
@@ -127,13 +121,12 @@
         }
     }
 
-    // --- 4. Gestionnaire Universel de Thème Sombre/Clair (.decodex ThemeManager) ---
     const ThemeManager = {
         STORAGE_KEY: 'decodex_theme',
 
         init() {
             let saved = null;
-            try { saved = localStorage.getItem(this.STORAGE_KEY); } catch (_) {}
+            try { saved = localStorage.getItem(this.STORAGE_KEY); } catch (_) { }
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
             const currentTheme = saved || (prefersDark ? 'dark' : 'light');
             this.applyTheme(currentTheme, false);
@@ -156,7 +149,7 @@
                         if (!localStorage.getItem(this.STORAGE_KEY)) {
                             this.applyTheme(e.matches ? 'dark' : 'light', false);
                         }
-                    } catch (_) {}
+                    } catch (_) { }
                 });
             }
         },
@@ -172,7 +165,7 @@
                 document.body.classList.toggle('dark-theme', isDark);
             }
             if (save) {
-                try { localStorage.setItem(this.STORAGE_KEY, isDark ? 'dark' : 'light'); } catch (_) {}
+                try { localStorage.setItem(this.STORAGE_KEY, isDark ? 'dark' : 'light'); } catch (_) { }
             }
             this.updateUi(isDark);
         },

@@ -11,7 +11,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// Vérification stricte des droits d'accès administrateur côté serveur
 if (empty($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => 'Accès refusé : privilèges administrateur requis']);
@@ -35,5 +34,4 @@ try {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Erreur serveur lors de la réinitialisation du classement']);
 }
-
 

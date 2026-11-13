@@ -53,7 +53,6 @@ CREATE TABLE IF NOT EXISTS csrf_tokens (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- Données initiales par défaut du portail .decodex
 INSERT INTO users (email, username, role) VALUES
     ('admin@ecole-decode.fr', 'Melvin (Admin)', 'admin'),
     ('najat.ahriche@ecole-decode.fr', 'Najat Ahriche', 'student'),

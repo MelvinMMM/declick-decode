@@ -1,6 +1,4 @@
-/* ==========================================================================
-   SETTINGS.CSS - Styles de la page Paramètres (Son & Trophées)
-   ========================================================================== */
+
 
 .settings-content {
     flex: 1;
@@ -60,7 +58,6 @@
     box-shadow: 0 4px 12px rgba(108, 99, 255, 0.35);
 }
 
-/* --- Tabs Navigation --- */
 .settings-tabs {
     display: flex;
     gap: 10px;
@@ -112,7 +109,6 @@
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* --- Audio Settings Grid --- */
 .audio-settings-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
@@ -177,7 +173,6 @@
     margin: 0;
 }
 
-/* --- Toggle Switch iOS Style --- */
 .switch-label {
     display: flex;
     align-items: center;
@@ -235,7 +230,6 @@ input:checked + .slider-toggle:before {
     transform: translateX(22px);
 }
 
-/* --- Range Volume Slider --- */
 .volume-control-group {
     margin: 20px 0;
 }
@@ -300,7 +294,6 @@ input:checked + .slider-toggle:before {
     border: none;
 }
 
-/* --- Music Info & Test Buttons --- */
 .track-info-box {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
@@ -360,7 +353,6 @@ input:checked + .slider-toggle:before {
     border-color: #94a3b8;
 }
 
-/* --- SFX Soundboard Buttons --- */
 .sfx-soundboard {
     margin-top: 16px;
 }
@@ -410,7 +402,6 @@ input:checked + .slider-toggle:before {
     background: rgba(108, 99, 255, 0.1);
 }
 
-/* --- Sound Reset Button Bar --- */
 .audio-reset-bar {
     display: flex;
     justify-content: flex-end;
@@ -444,7 +435,6 @@ input:checked + .slider-toggle:before {
     color: #dc2626;
 }
 
-/* --- Trophies Tab Styling --- */
 .trophies-progress-banner {
     background: #ffffff;
     border: 1px solid var(--border-color, #e2e8f0);
@@ -516,7 +506,6 @@ input:checked + .slider-toggle:before {
     color: #1e293b;
 }
 
-/* --- Trophies Filter Pills --- */
 .trophy-filters {
     display: flex;
     gap: 8px;
@@ -547,7 +536,6 @@ input:checked + .slider-toggle:before {
     border-color: #1e1b4b;
 }
 
-/* --- Trophies Cards Grid --- */
 .trophies-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -673,7 +661,6 @@ input:checked + .slider-toggle:before {
     font-weight: 600;
 }
 
-/* --- Keyboard Shortcuts Table --- */
 .shortcuts-table-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -751,9 +738,6 @@ input:checked + .slider-toggle:before {
     }
 }
 
-/* ==========================================================================
-   SETTINGS - THÈME SOMBRE
-   ========================================================================== */
 [data-theme="dark"] .setting-card,
 body.dark-theme .setting-card,
 [data-theme="dark"] .shortcuts-table-card,

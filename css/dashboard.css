@@ -1,5 +1,5 @@
 :root {
-  /* --- Palette Principale (Brand & Primary) --- */
+  
   --primary: #6C63FF;
   --primary-hover: #5A52E0;
   --primary-dark: #4f46e5;
@@ -18,7 +18,6 @@
   --primary-light-rgb-35: rgba(92, 103, 245, 0.35);
   --primary-muted-rgb-45: rgba(139, 149, 246, 0.45);
 
-  /* --- Neutres & Arrière-plans (Grayscale & Slate) --- */
   --bg-main: #f5f5f5;
   --bg-sidebar: #ffffff;
   --card-bg: #ffffff;
@@ -46,15 +45,12 @@
   --text-light: #9ca3af;
   --border-color: #e5e7eb;
 
-  /* --- Statuts & Couleurs d'Accent (Status & Badges) --- */
-  /* Vert / Succès */
   --success-green: #22c55e;
   --success-emerald: #10b981;
   --success-dark: #16a34a;
   --success-rgb-10: rgba(34, 197, 94, 0.1);
   --success-rgb-95: rgba(16, 185, 129, 0.95);
 
-  /* Ambre / Avertissement / Retards */
   --warning-orange: #f59e0b;
   --warning-amber-dark: #d97706;
   --warning-gold: #ffc000;
@@ -65,7 +61,6 @@
   --warning-border: #fed7aa;
   --warning-rgb-10: rgba(245, 158, 11, 0.1);
 
-  /* Rouge / Danger / Absences & Glitch */
   --danger-red: #ef4444;
   --danger-red-dark: #dc2626;
   --danger-red-light: #fca5a5;
@@ -76,24 +71,19 @@
   --danger-rgb-35: rgba(239, 68, 68, 0.35);
   --danger-rgb-95: rgba(239, 68, 68, 0.95);
 
-  /* Bleu (Actions & Liens) */
   --action-blue: #3b82f6;
   --action-blue-dark: #2563eb;
 
-  /* Orange (Lab) */
   --tag-orange: #ea580c;
 
-  /* Cyan & Teal (Contrôle Continu) */
   --teal-subtle: #ccfbf1;
   --teal-text: #0f766e;
   --teal-border: #99f6e4;
 
-  /* Rose & Pink (Partiel) */
   --rose-subtle: #fce7f3;
   --rose-text: #be185d;
   --rose-border: #fbcfe8;
 
-  /* --- Ombres & Transparences Sombres (Shadows & Overlays) --- */
   --overlay-backdrop: rgba(15, 23, 42, 0.5);
   --shadow-sm: rgba(0, 0, 0, 0.04);
   --shadow-subtle: rgba(0, 0, 0, 0.05);
@@ -106,13 +96,9 @@
   --shadow-micro: rgba(0, 0, 0, 0.02);
 }
 
-/* ==========================================================================
-   THÈME SOMBRE UNIFIÉ (.decodex Dark Theme)
-   Support complet : data-theme="dark", body.dark-theme, transition fluide & WCAG AAA
-   ========================================================================== */
 [data-theme="dark"],
 body.dark-theme {
-  /* --- Palette Principale (Brand & Primary - Dark Mode) --- */
+  
   --primary: #818cf8;
   --primary-hover: #6366f1;
   --primary-dark: #3730a3;
@@ -131,7 +117,6 @@ body.dark-theme {
   --primary-light-rgb-35: rgba(99, 102, 241, 0.4);
   --primary-muted-rgb-45: rgba(129, 140, 248, 0.45);
 
-  /* --- Neutres & Surfaces Obscures (Deep Charcoal & Slate) --- */
   --bg-main: #0b0f19;
   --bg-sidebar: #111827;
   --card-bg: #161f30;
@@ -158,15 +143,12 @@ body.dark-theme {
   --text-light: #64748b;
   --border-color: #243048;
 
-  /* --- Statuts Contrastés Haute Lisibilité --- */
-  /* Vert / Succès */
   --success-green: #4ade80;
   --success-emerald: #34d399;
   --success-dark: #22c55e;
   --success-rgb-10: rgba(74, 222, 128, 0.2);
   --success-rgb-95: rgba(52, 211, 153, 0.95);
 
-  /* Ambre / Retards / Avertissements */
   --warning-orange: #fbbf24;
   --warning-amber-dark: #f59e0b;
   --warning-gold: #fcd34d;
@@ -177,7 +159,6 @@ body.dark-theme {
   --warning-border: rgba(245, 158, 11, 0.4);
   --warning-rgb-10: rgba(245, 158, 11, 0.22);
 
-  /* Rouge / Danger / Absences & Glitch */
   --danger-red: #f87171;
   --danger-red-dark: #ef4444;
   --danger-red-light: #fca5a5;
@@ -188,7 +169,6 @@ body.dark-theme {
   --danger-rgb-35: rgba(239, 68, 68, 0.45);
   --danger-rgb-95: rgba(239, 68, 68, 0.95);
 
-  /* Bleu & Teal */
   --action-blue: #60a5fa;
   --action-blue-dark: #3b82f6;
   --tag-orange: #fb923c;
@@ -199,7 +179,6 @@ body.dark-theme {
   --rose-text: #fda4af;
   --rose-border: rgba(244, 63, 94, 0.4);
 
-  /* Ombres & Voiles */
   --overlay-backdrop: rgba(0, 0, 0, 0.78);
   --shadow-sm: rgba(0, 0, 0, 0.35);
   --shadow-subtle: rgba(0, 0, 0, 0.4);
@@ -212,7 +191,6 @@ body.dark-theme {
   --shadow-micro: rgba(0, 0, 0, 0.2);
 }
 
-/* Transitions globales de thème */
 body,
 .sidebar,
 .navbar,
@@ -227,7 +205,20 @@ body,
     transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Spécificités Thème Sombre */
+[data-theme="dark"] .sidebar-logo img,
+body.dark-theme .sidebar-logo img,
+[data-theme="dark"] .sidebar-logo-img,
+body.dark-theme .sidebar-logo-img {
+    filter: brightness(0) invert(1) !important;
+    opacity: 0.95;
+}
+
+[data-theme="dark"] .watermark-img,
+body.dark-theme .watermark-img {
+    filter: brightness(0) invert(1) !important;
+    opacity: 0.05;
+}
+
 [data-theme="dark"] .stat-card,
 body.dark-theme .stat-card {
     border: 1px solid var(--border-color);
@@ -323,7 +314,6 @@ body.dark-theme ::-webkit-scrollbar-thumb:hover {
     background: #3e4e6e;
 }
 
-/* Bouton Theme Toggle */
 .btn-theme-toggle {
     font-size: 16px;
     display: inline-flex;
@@ -364,7 +354,6 @@ body {
     display: block;
 }
 
-/* Sidebar Backdrop for Mobile */
 .sidebar-backdrop {
     position: fixed;
     inset: 0;
@@ -384,14 +373,12 @@ body.sidebar-open .sidebar-backdrop {
     pointer-events: auto;
 }
 
-/* Layout */
 .dashboard-layout {
     display: flex;
     min-height: 100vh;
     width: 100%;
 }
 
-/* Sidebar */
 .sidebar {
     width: var(--sidebar-width);
     background-color: var(--bg-sidebar);
@@ -432,7 +419,6 @@ body.sidebar-open .sidebar-backdrop {
     color: var(--slate-900);
 }
 
-/* Sidebar mobile user profile footer */
 .sidebar-mobile-user {
     display: none;
     border-top: 1px solid var(--border-color);
@@ -577,7 +563,6 @@ body.sidebar-open .sidebar-backdrop {
     display: block;
 }
 
-/* Workspace */
 .workspace {
     flex: 1;
     margin-left: var(--sidebar-width);
@@ -587,7 +572,6 @@ body.sidebar-open .sidebar-backdrop {
     width: calc(100% - var(--sidebar-width));
 }
 
-/* Navbar */
 .navbar {
     height: 64px;
     background-color: var(--bg-sidebar);
@@ -614,7 +598,6 @@ body.sidebar-open .sidebar-backdrop {
     font-size: 14px;
 }
 
-/* Mobile Sidebar Toggle Button (Exact match purple split-pane icon in screenshot) */
 .mobile-sidebar-toggle {
     display: none;
     align-items: center;
@@ -744,7 +727,6 @@ body.sidebar-open .sidebar-backdrop {
     font-size: 12px;
 }
 
-/* Main Content */
 .main-content {
     padding: 24px 32px 48px 32px;
     width: 100%;
@@ -760,7 +742,6 @@ body.sidebar-open .sidebar-backdrop {
     width: 100%;
 }
 
-/* Stats Row */
 .stats-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -823,7 +804,6 @@ body.sidebar-open .sidebar-backdrop {
     color: var(--text-light);
 }
 
-/* Content Sections */
 .content-section {
     background: var(--card-bg);
     border-radius: 8px;
@@ -863,7 +843,6 @@ body.sidebar-open .sidebar-backdrop {
     font-size: 12px;
 }
 
-/* Rendu Card */
 .rendu-card {
     display: flex;
     align-items: center;
@@ -917,7 +896,6 @@ body.sidebar-open .sidebar-backdrop {
     font-weight: 600;
 }
 
-/* Empty States */
 .empty-state {
     padding: 16px;
     border-radius: 8px;
@@ -941,7 +919,6 @@ body.sidebar-open .sidebar-backdrop {
     font-size: 14px;
 }
 
-/* Classement Général Widget */
 .ranking-widget {
     background: var(--card-bg);
     border-radius: 12px;
@@ -1064,7 +1041,6 @@ body.sidebar-open .sidebar-backdrop {
     font-size: 15px;
 }
 
-/* Logout Button */
 .btn-logout {
     background: none;
     border: 1px solid var(--border-color);
@@ -1080,13 +1056,10 @@ body.sidebar-open .sidebar-backdrop {
     border-color: var(--danger-red-light);
 }
 
-/* Absences Section */
 .absences-section {
     background: linear-gradient(135deg, var(--warning-bg-subtle) 0%, var(--warning-bg-light) 100%);
 }
 
-
-/* --- Decodex Screenshot Exact Match Styles --- */
 .logo-title-wrap {
     display: flex;
     align-items: baseline;
@@ -1127,7 +1100,6 @@ body.sidebar-open .sidebar-backdrop {
     color: var(--slate-400);
 }
 
-/* Navbar Search & Widgets */
 .search-bar {
     display: flex;
     align-items: center;
@@ -1206,7 +1178,6 @@ body.sidebar-open .sidebar-backdrop {
     opacity: 0.8;
 }
 
-/* Bouton Déconnexion Universel (Étudiant & Administrateur) */
 .btn-logout-session,
 .btn-logout-admin-visible,
 #logout-btn {
@@ -1255,7 +1226,6 @@ body.sidebar-open .sidebar-backdrop {
     color: var(--slate-500);
 }
 
-/* Stat Cards */
 .text-amber {
     color: var(--warning-amber-dark) !important;
 }
@@ -1269,7 +1239,6 @@ body.sidebar-open .sidebar-backdrop {
     cursor: help;
 }
 
-/* Card Parrainage / Décliqueur - Z-Index & Visibilité Permanente */
 .parrainage-card {
     display: flex;
     flex-direction: column;
@@ -1350,7 +1319,6 @@ body.sidebar-open .sidebar-backdrop {
     z-index: 1001;
 }
 
-/* Prochains Rendus (Matching Screenshot) */
 .rendus-section {
     background: var(--card-bg);
     border-radius: 16px;
@@ -1554,7 +1522,6 @@ body.sidebar-open .sidebar-backdrop {
     cursor: pointer;
 }
 
-/* Right Column - Mini Calendar & Planning (Matching Screenshot) */
 .calendar-widget {
     background: var(--card-bg);
     border-radius: 16px;
@@ -1669,7 +1636,6 @@ body.sidebar-open .sidebar-backdrop {
     box-shadow: 0 2px 8px var(--primary-muted-rgb-45);
 }
 
-/* Empty day dashed box matching screenshot */
 .calendar-empty-box {
     border: 1.5px dashed var(--slate-300);
     border-radius: 16px;
@@ -1690,7 +1656,6 @@ body.sidebar-open .sidebar-backdrop {
     display: block;
 }
 
-/* Day Schedule */
 .schedule-section {
     display: flex;
     flex-direction: column;
@@ -1741,8 +1706,6 @@ body.sidebar-open .sidebar-backdrop {
     font-size: 11px;
 }
 
-
-/* --- Sidebar SVG Icons & Logo Exact Match Image 2 & 3 --- */
 .sidebar-logo {
     padding: 24px 20px 16px 20px;
     display: flex;
@@ -1783,7 +1746,6 @@ body.sidebar-open .sidebar-backdrop {
     stroke: var(--primary);
 }
 
-/* --- Classement Général Widget Exact Match Image 1 --- */
 .ranking-widget {
     background: var(--white);
     border: 1px solid var(--slate-100);
@@ -1890,13 +1852,6 @@ body.sidebar-open .sidebar-backdrop {
     font-size: 14px;
 }
 
-/* ==========================================================================
-   RÈGLE SOUVERAINE MELVIN : ENDGAME CHAOS & LES 4 ÉLÉMENTS PROTÉGÉS
-   1. Nombre de clics restants
-   2. Bouton de déconnexion
-   3. Bouton de son / musique
-   4. Bouton des paramètres du jeu
-   ========================================================================== */
 #clicks-count,
 #counter-value,
 #card-parrainage,
@@ -1984,11 +1939,6 @@ body.endgame-chaos .btn-settings-header {
     border-radius: 8px !important;
 }
 
-/* ==========================================================================
-   RESPONSIVE LAYOUT (TABLET & MOBILE)
-   Exact match with .decodex mobile interface
-   ========================================================================== */
-
 @media (max-width: 1200px) {
     .stats-row {
         grid-template-columns: repeat(2, 1fr);
@@ -2008,7 +1958,6 @@ body.endgame-chaos .btn-settings-header {
         display: contents;
     }
 
-    /* Mobile Visual Ordering matching screenshot */
     .system-incident-banner {
         order: 0;
         margin-bottom: 0;
@@ -2054,7 +2003,7 @@ body.endgame-chaos .btn-settings-header {
 }
 
 @media (max-width: 768px) {
-    /* Layout & Sidebar Drawer */
+    
     .dashboard-layout {
         display: block;
         width: 100%;
@@ -2101,7 +2050,6 @@ body.endgame-chaos .btn-settings-header {
         min-width: 0 !important;
     }
 
-    /* Navbar on Mobile (Exact Match with Screenshot) */
     .navbar {
         height: 58px;
         padding: 0 16px;
@@ -2132,7 +2080,6 @@ body.endgame-chaos .btn-settings-header {
         padding: 3px 10px;
     }
 
-    /* Main Content on Mobile */
     .main-content {
         padding: 14px 14px 36px 14px;
     }
@@ -2234,8 +2181,6 @@ body.endgame-chaos .btn-settings-header {
         width: 40px;
         height: 40px;
     }
-
-    /* Stats on Mobile */
 
     .stat-card {
         padding: 14px 12px;

@@ -18,12 +18,12 @@
     </script>
 </head>
 <body>
-    <!-- Overlay Rouge Intégral Plein Écran (< 1000 clics - Règle Melvin) -->
+    
     <div id="endgame-fullscreen-red-overlay" class="endgame-fullscreen-red-overlay" aria-hidden="true"></div>
-    <!-- Sidebar Backdrop for Mobile Drawer -->
+    
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="dashboard-layout">
-        <!-- Sidebar -->
+        
         <aside class="sidebar">
             <div class="sidebar-header-row">
                 <div class="sidebar-logo">
@@ -32,7 +32,6 @@
                 <button class="sidebar-close-btn" id="btn-sidebar-close" aria-label="Fermer le menu" type="button">&times;</button>
             </div>
 
-            <!-- Year Dropdown Pill -->
             <div class="sidebar-year-select">
                 <div class="year-left">
                     <svg class="nav-icon-svg" style="width:15px;height:15px;margin-right:4px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -49,7 +48,7 @@
             <nav class="sidebar-nav">
                 <div class="nav-section">
                     <span class="nav-section-title">PRINCIPALE</span>
-                    <!-- 1. Dashboard Bento Icon (Exact match Image 3) -->
+                    
                     <a href="dashboard.html" class="nav-item active">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="3" width="7" height="9" rx="2"></rect>
@@ -60,7 +59,6 @@
                         Dashboard
                     </a>
 
-                    <!-- 2. Parrainage SVG (Entrée statique) -->
                     <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -71,7 +69,6 @@
                         Parrainage
                     </div>
 
-                    <!-- 3. Mes documents SVG (Dérogations Clandestines / Mini-Boutique - Règle Melvin) -->
                     <div class="nav-item nav-item-documents" id="nav-btn-documents" role="button" tabindex="0" title="Consulter mes documents & dérogations clandestines" style="cursor:pointer;">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -83,7 +80,6 @@
                         <span class="nav-points-badge" id="nav-derogation-points">0 pt</span>
                     </div>
 
-                    <!-- Paramètres (Son & Trophées) -->
                     <a href="settings.html" class="nav-item">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="3"></circle>
@@ -92,7 +88,6 @@
                         Paramètres
                     </a>
 
-                    <!-- Succès & Trophées -->
                     <a href="achievements.html" class="nav-item">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
@@ -104,7 +99,6 @@
                         Trophées & Succès
                     </a>
 
-                    <!-- Admin link (visible only for admin) -->
                     <a href="admin.html" class="nav-item" id="nav-admin-link" style="display:none;">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="3"></circle>
@@ -116,7 +110,7 @@
 
                 <div class="nav-section">
                     <span class="nav-section-title">CALENDRIER</span>
-                    <!-- 4. Mon calendrier SVG -->
+                    
                     <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -127,7 +121,6 @@
                         Mon calendrier
                     </div>
 
-                    <!-- 5. Calendrier synoptique SVG -->
                     <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="4" width="18" height="18" rx="2"></rect>
@@ -143,7 +136,7 @@
 
                 <div class="nav-section">
                     <span class="nav-section-title">PÉDAGOGIE</span>
-                    <!-- 6. Relevé de notes SVG -->
+                    
                     <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -153,7 +146,6 @@
                         Relevé de notes
                     </div>
 
-                    <!-- 7. Maquette pédagogique SVG -->
                     <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
@@ -162,7 +154,6 @@
                         Maquette pédagogique
                     </div>
 
-                    <!-- 8. Ma classe SVG -->
                     <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -171,7 +162,6 @@
                         Ma classe
                     </div>
 
-                    <!-- 9. Mes modules SVG -->
                     <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
@@ -181,7 +171,6 @@
                         Mes modules
                     </div>
 
-                    <!-- 10. Absences et retards SVG -->
                     <div class="nav-item nav-item-static">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="10"></circle>
@@ -196,7 +185,6 @@
                 <img src="img/logo.svg" alt="" class="watermark-img">
             </div>
 
-            <!-- Sidebar Mobile User Profile Footer -->
             <div class="sidebar-mobile-user">
                 <div class="sidebar-user-info">
                     <div class="sidebar-user-name" id="sidebar-user-name">Najat Ahriche</div>
@@ -210,9 +198,8 @@
             </div>
         </aside>
 
-        <!-- Main Workspace -->
         <div class="workspace">
-            <!-- Navbar -->
+            
             <header class="navbar">
                 <div class="navbar-left">
                     <button class="mobile-sidebar-toggle" id="btn-sidebar-toggle" aria-label="Ouvrir le menu" type="button">
@@ -224,14 +211,13 @@
                     <span class="breadcrumb desktop-only">🏠 &gt;</span>
                 </div>
                 <div class="navbar-right">
-                    <!-- Search bar (desktop) -->
+                    
                     <div class="search-bar">
                         <span class="search-icon">🔍</span>
                         <input type="text" placeholder="Rechercher..." readonly class="search-input">
                         <kbd class="search-kbd">Ctrl K</kbd>
                     </div>
 
-                    <!-- Search icon button (mobile) -->
                     <button class="mobile-icon-btn mobile-search-btn" id="btn-mobile-search" title="Rechercher" aria-label="Rechercher" type="button">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle>
@@ -239,10 +225,8 @@
                         </svg>
                     </button>
 
-                    <!-- Year pill (shared desktop & mobile) -->
                     <div class="year-badge-nav">2026-2027</div>
 
-                    <!-- Action icons -->
                     <button class="nav-icon-btn btn-theme-toggle" id="btn-theme-toggle" title="Basculer en mode sombre/clair" aria-label="Basculer en mode sombre/clair" type="button">🌙</button>
                     <button class="nav-icon-btn btn-music-toggle desktop-only" id="btn-music-toggle" title="Couper le son du jeu (Touche M)" aria-label="Couper le son du jeu (Touche M)" type="button">🔊</button>
                     <a href="settings.html" class="nav-icon-btn desktop-only" title="Paramètres du jeu (Son & Trophées)" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">⚙️</a>
@@ -258,11 +242,9 @@
                         <span class="mobile-bell-badge">2</span>
                     </div>
 
-                    <!-- Discreet Admin and Leaderboard triggers -->
                     <a href="admin.html" class="btn-logout" id="admin-header-btn" title="Panneau d'administration" style="display:none;text-decoration:none;font-size:13px;font-weight:600;align-items:center;padding:5px 10px;border-radius:6px;background:rgba(108,99,255,0.1);color:#6C63FF;">⚙️ Admin</a>
                     <button id="btn-leaderboard-nav" class="btn-logout" title="Classement" style="display:none;" onclick="window.LeaderboardModule && window.LeaderboardModule.show()">🏆</button>
 
-                    <!-- User info -->
                     <div class="user-profile-header">
                         <div class="user-info" id="user-info">
                             <div class="user-name" id="user-name">Najat Ahriche</div>
@@ -273,21 +255,19 @@
                 </div>
             </header>
 
-            <!-- Main Content Area -->
             <main class="main-content">
                 <div class="content-grid">
-                    <!-- Left Column -->
+                    
                     <div class="main-column">
-                        <!-- Permanent System Incident Banner (appears on first click and stays) -->
+                        
                         <div class="system-incident-banner hidden" id="system-incident-banner" data-glitch="banner">
                             <span class="incident-icon" id="incident-banner-icon" data-glitch="icon">🚨</span>
                             <span class="incident-text" id="incident-banner-text" data-glitch="text"><strong>INCIDENT SYSTÈME EN COURS :</strong> Anomalie critique détectée sur l'intranet .decodex. Intégrité compromise suite à une interaction non autorisée.</span>
                             <span class="incident-tag" id="incident-banner-tag" data-glitch="tag">ERREUR 0x8F94</span>
                         </div>
 
-                        <!-- Top Stats Row (Décliqueur en haut / Card 1 pour visibilité immédiate du décompte) -->
                         <div class="stats-row">
-                            <!-- Card 1: Parrainage / Décliqueur (transforms into Clicker on click) -->
+                            
                             <div class="stat-card parrainage-card" id="card-parrainage">
                                 <div class="parrainage-header">
                                     <div class="parrainage-title-row">
@@ -308,26 +288,22 @@
                                 </div>
                             </div>
 
-                            <!-- Card 2: Retards -->
                             <div class="stat-card">
                                 <div class="stat-label">Retards <span class="info-circle">ⓘ</span></div>
                                 <div class="stat-value text-amber">1/5</div>
                             </div>
 
-                            <!-- Card 3: Absences injustifiées -->
                             <div class="stat-card">
                                 <div class="stat-label">Absences injustifiées</div>
                                 <div class="stat-value text-red">10/10</div>
                             </div>
 
-                            <!-- Card 4: Malus -->
                             <div class="stat-card">
                                 <div class="stat-label">Malus <span class="info-circle">ⓘ</span></div>
                                 <div class="stat-value text-dark" id="malus-display">-1,0</div>
                             </div>
                         </div>
 
-                        <!-- Prochains rendus (Conforme Image Maquette) -->
                         <section class="content-section rendus-section">
                             <div class="section-header flex-between" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
                                 <h2 style="margin:0; font-size:18px; font-weight:700; display:flex; align-items:center; gap:8px;">
@@ -336,7 +312,7 @@
                                 <span class="badge-pill" style="background:#eef2ff; color:#6366f1; font-weight:700; font-size:13px; padding:3px 10px; border-radius:999px;">6</span>
                             </div>
                             <div class="rendus-list">
-                                <!-- Rendu 1 -->
+                                
                                 <div class="rendu-card">
                                     <div class="rendu-tags">
                                         <span class="tag tag-amber">TP</span>
@@ -357,7 +333,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Rendu 2 -->
                                 <div class="rendu-card">
                                     <div class="rendu-tags">
                                         <span class="tag tag-lavender">TEST DE CONNAISSANCES</span>
@@ -378,7 +353,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Rendu 3 -->
                                 <div class="rendu-card">
                                     <div class="rendu-tags">
                                         <span class="tag tag-amber">TP</span>
@@ -399,7 +373,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Rendu 4 -->
                                 <div class="rendu-card">
                                     <div class="rendu-tags">
                                         <span class="tag tag-purple">PROJET</span>
@@ -420,7 +393,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Rendu 5 -->
                                 <div class="rendu-card">
                                     <div class="rendu-tags">
                                         <span class="tag tag-purple">PROJET</span>
@@ -441,7 +413,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Rendu 6 -->
                                 <div class="rendu-card">
                                     <div class="rendu-tags">
                                         <span class="tag tag-amber">TP</span>
@@ -464,7 +435,6 @@
                             </div>
                         </section>
 
-                        <!-- Notes publiées -->
                         <section class="content-section notes-section">
                             <div class="section-header">
                                 <h2>📊 Notes publiées ces 30 derniers jours</h2>
@@ -475,7 +445,6 @@
                             </div>
                         </section>
 
-                        <!-- Absences -->
                         <section class="content-section absences-section">
                             <div class="section-header flex-between">
                                 <h2>Vos 5 dernières absences</h2>
@@ -487,16 +456,14 @@
                         </section>
                     </div>
 
-                    <!-- Right Column: Mini-Calendar & Emploi du Temps + Classement Général Widget -->
                     <div class="calendar-column">
-                        <!-- Mini-Calendar -->
+                        
                         <section class="calendar-widget">
                             <div class="calendar-header">
                                 <h3 class="calendar-month-title">Novembre 2026</h3>
                                 <div class="calendar-period-badge" style="font-size:11px;padding:3px 8px;background:rgba(108,99,255,0.08);border-radius:12px;color:var(--primary);font-weight:600;">Semaine 47</div>
                             </div>
 
-                            <!-- Weekday Row (du 9 au 14 novembre 2026, vendredi 13 actif) -->
                             <div class="calendar-week-row">
                                 <div class="cal-day-col" data-day="9">
                                     <span class="cal-day-name">lun.</span>
@@ -524,7 +491,6 @@
                                 </div>
                             </div>
 
-                            <!-- Empty Day Container with dashed border (Exact match image mobile) -->
                             <div class="calendar-empty-box" id="calendar-empty-box">
                                 <svg class="calendar-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="3" y="4" width="18" height="18" rx="2.5"></rect>
@@ -535,9 +501,8 @@
                                 </svg>
                             </div>
 
-                            <!-- Schedule for Days with courses (shown when Wednesday 11 is clicked) -->
                             <div class="schedule-section hidden" id="calendar-schedule-section">
-                                <!-- Course 1 -->
+                                
                                 <div class="schedule-block">
                                     <div class="schedule-time">9H00 - 12H45</div>
                                     <div class="schedule-card">
@@ -548,7 +513,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Course 2 -->
                                 <div class="schedule-block">
                                     <div class="schedule-time">13H45 - 17H30</div>
                                     <div class="schedule-card">
@@ -561,7 +525,6 @@
                             </div>
                         </section>
 
-                        <!-- Classement Général Widget (Exact match Image 1, placé en bas du calendrier) -->
                         <section class="ranking-widget">
                             <div class="ranking-header">
                                 <div class="ranking-header-title">
@@ -600,7 +563,6 @@
         </div>
     </div>
 
-    <!-- Modal Validation Administrative -->
     <div id="keyboard-modal" class="modal-overlay hidden">
         <div class="modal-box" id="keyboard-modal-box">
             <div class="modal-header">
@@ -617,7 +579,6 @@
         </div>
     </div>
 
-    <!-- Modal Classement Général -->
     <div id="leaderboard-modal" class="modal-overlay hidden">
         <div class="modal-box leaderboard-box">
             <div class="modal-header">
@@ -629,7 +590,6 @@
         </div>
     </div>
 
-    <!-- Overlay Fausse Absence -->
     <div id="absence-overlay" class="absence-overlay hidden">
         <div class="absence-card">
             <div class="absence-icon">⚠️</div>
@@ -640,12 +600,10 @@
         </div>
     </div>
 
-    <!-- Écran de Fin -->
     <div id="ending-screen" class="ending-overlay hidden">
         <div class="ending-content" id="ending-content"></div>
     </div>
 
-    <!-- HUD Faille Temporaire (Brèche Sombre et Rouge) -->
     <div id="faille-temporaire-hud" class="faille-hud hidden" role="region" aria-label="Faille Temporaire Active">
         <div class="faille-hud-glow"></div>
         <div class="faille-hud-inner">
@@ -661,7 +619,6 @@
         </div>
     </div>
 
-    <!-- Modale Dérogation Clandestine (Document Confidentiel // Mini-Boutique de Compétences - Règle Melvin) -->
     <div id="derogation-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="derogation-title">
         <div class="modal-box derogation-box">
             <button type="button" class="derogation-close-btn" id="btn-derogation-close" aria-label="Fermer le dossier">×</button>
@@ -678,7 +635,6 @@
                 Ces documents confidentiels vous permettent d'activer des compétences clandestines pour altérer le flux du système.
             </p>
 
-            <!-- Banque de Points Clandestins (Règle Melvin : 1 point tous les 100 clics) -->
             <div class="derogation-wallet-hud" id="derogation-wallet-hud">
                 <div class="wallet-badge-container">
                     <span class="wallet-icon">🪙</span>
@@ -729,11 +685,9 @@
         </div>
     </div>
 
-    <!-- Événement Visuel Palier 666 666 : Apparition de Satan & Entrailles des Enfers (Règle Melvin) -->
     <div id="satan-event-overlay" class="satan-overlay hidden" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="satan-title">
         <div class="satan-backdrop"></div>
-        
-        <!-- Fissure centrale & entrailles des enfers (Lave, magma et chaînes infernales) -->
+
         <div class="infernal-chasm-wrap">
             <div class="infernal-chasm-cleft left"></div>
             <div class="infernal-chasm-cleft right"></div>
@@ -750,14 +704,13 @@
         </div>
 
         <div class="satan-stage">
-            <!-- Halo et Pentagramme maudit rotatif -->
+            
             <div class="satan-pentagram-glow">⛧</div>
 
-            <!-- Avatar majestueux, réaliste et viscéral de Satan (Gore & Démoniaque) -->
             <div class="satan-avatar-wrap">
                 <svg class="satan-svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
-                        <!-- Filtre de lueur infernale et distorsion sanglante -->
+                        
                         <filter id="gore-aura" x="-20%" y="-20%" width="140%" height="140%">
                             <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ff0022" flood-opacity="0.85" />
                         </filter>
@@ -805,16 +758,14 @@
                         </radialGradient>
                     </defs>
 
-                    <!-- 1. AILES DÉMONIAQUES DÉCHIRÉES & LACÉRÉES (class="satan-wings") -->
                     <g class="satan-wings" filter="url(#gore-aura)">
-                        <!-- Aile gauche lacérée -->
+                        
                         <path d="M160 210 C140 160 90 85 45 65 C30 58 18 72 20 90 C22 108 8 125 10 145 C12 165 35 178 50 170 C65 162 70 195 90 205 C110 215 140 215 160 210 Z" fill="url(#fleshCharred)" stroke="#7f1d1d" stroke-width="2.5"/>
                         <path d="M45 65 C65 105 100 150 160 210 M20 90 C50 120 90 160 160 210 M10 145 C45 160 85 180 160 210" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
                         <path d="M45 65 L36 54 L44 68 Z" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.5" />
                         <ellipse cx="65" cy="120" rx="6" ry="12" fill="#080102" stroke="#991b1b" stroke-width="1" transform="rotate(-15 65 120)"/>
                         <ellipse cx="85" cy="155" rx="5" ry="9" fill="#080102" stroke="#991b1b" stroke-width="1" transform="rotate(10 85 155)"/>
 
-                        <!-- Aile droite lacérée -->
                         <path d="M160 210 C180 160 230 85 275 65 C290 58 302 72 300 90 C298 108 312 125 310 145 C308 165 285 178 270 170 C255 162 250 195 230 205 C210 215 180 215 160 210 Z" fill="url(#fleshCharred)" stroke="#7f1d1d" stroke-width="2.5"/>
                         <path d="M275 65 C255 105 220 150 160 210 M300 90 C270 120 230 160 160 210 M310 145 C275 160 235 180 160 210" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
                         <path d="M275 65 L284 54 L276 68 Z" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.5" />
@@ -822,18 +773,15 @@
                         <ellipse cx="235" cy="155" rx="5" ry="9" fill="#080102" stroke="#991b1b" stroke-width="1" transform="rotate(-10 235 155)"/>
                     </g>
 
-                    <!-- 2. BUSTE ÉCORCHÉ, THORAX ÉVISCÉRÉ & CŒUR DE SOUFRE (class="satan-body") -->
                     <g class="satan-body">
-                        <!-- Épaules musculeuses et trapèzes écorchés -->
+                        
                         <path d="M110 220 C85 240 60 260 45 310 L275 310 C260 260 235 240 210 220 C185 235 135 235 110 220 Z" fill="url(#fleshCharred)" stroke="#991b1b" stroke-width="2.5"/>
                         <path d="M95 245 C75 270 65 295 55 310 L105 310 C100 280 102 260 95 245 Z" fill="url(#muscleGore)" opacity="0.9"/>
                         <path d="M225 245 C245 270 255 295 265 310 L215 310 C220 280 218 260 225 245 Z" fill="url(#muscleGore)" opacity="0.9"/>
 
-                        <!-- Cœur de Soufre / Noyau Démoniaque Pulsant -->
                         <circle class="satan-core" cx="160" cy="275" r="18" fill="url(#heartCoreGlow)"/>
                         <circle cx="160" cy="275" r="8" fill="#fff" opacity="0.85" filter="drop-shadow(0 0 10px #ff0022)"/>
 
-                        <!-- Cage thoracique osseuse noircie avec côtes proéminentes -->
                         <path d="M158 235 L162 235 L162 310 L158 310 Z" fill="#78350f" stroke="#b45309" stroke-width="1"/>
                         <path d="M158 248 C140 248 122 254 115 265 C125 265 145 258 158 255 Z" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
                         <path d="M158 262 C135 262 118 270 110 282 C122 280 142 272 158 269 Z" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
@@ -842,20 +790,17 @@
                         <path d="M162 262 C185 262 202 270 210 282 C198 280 178 272 162 269 Z" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
                         <path d="M162 276 C182 276 198 285 204 298 C194 295 176 286 162 283 Z" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
 
-                        <!-- Veines maudites qui pulsent sur le cou et clavicules -->
                         <path class="cursed-vein" d="M135 210 Q145 230 130 250 M145 205 Q152 220 148 238 M185 210 Q175 230 190 250 M175 205 Q168 220 172 238" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" fill="none"/>
                     </g>
 
-                    <!-- 3. GÉANTES CORNES DÉMONIAQUES CANNELÉES & ENSANGLANTÉES (class="satan-horns") -->
                     <g class="satan-horns" filter="url(#gore-aura)">
-                        <!-- Corne gauche géante recourbée -->
+                        
                         <path d="M125 105 C110 65 75 25 35 30 C15 32 10 55 25 75 C45 100 65 125 55 155 C75 140 95 125 125 105 Z" fill="url(#hornObsidian)" stroke="#ef4444" stroke-width="2"/>
                         <path d="M40 38 Q55 55 70 50 M32 55 Q50 72 65 68 M35 75 Q58 92 75 88 M48 98 Q70 115 85 110 M55 120 Q80 132 98 122" stroke="url(#hornRidge)" stroke-width="2" fill="none"/>
                         <path d="M35 30 Q25 45 28 60" stroke="#ff0022" stroke-width="2" fill="none"/>
                         <circle class="blood-drip d1" cx="28" cy="62" r="3" fill="#ff0022"/>
                         <circle class="blood-drip d2" cx="55" cy="158" r="3.5" fill="#ff0022"/>
 
-                        <!-- Corne droite géante recourbée -->
                         <path d="M195 105 C210 65 245 25 285 30 C305 32 310 55 295 75 C275 100 255 125 265 155 C245 140 225 125 195 105 Z" fill="url(#hornObsidian)" stroke="#ef4444" stroke-width="2"/>
                         <path d="M280 38 Q265 55 250 50 M288 55 Q270 72 255 68 M285 75 Q262 92 245 88 M272 98 Q250 115 235 110 M265 120 Q240 132 222 122" stroke="url(#hornRidge)" stroke-width="2" fill="none"/>
                         <path d="M285 30 Q295 45 292 60" stroke="#ff0022" stroke-width="2" fill="none"/>
@@ -863,16 +808,13 @@
                         <circle class="blood-drip d1" cx="265" cy="158" r="3.5" fill="#ff0022"/>
                     </g>
 
-                    <!-- 4. CRÂNE DÉMONIAQUE, ARCADE OSSEUSE & CHAIR ÉCORCHÉE (class="satan-head") -->
                     <g class="satan-head">
                         <path d="M160 85 C120 85 105 105 105 138 C105 170 125 195 135 225 C145 235 175 235 185 225 C195 195 215 170 215 138 C215 105 200 85 160 85 Z" fill="url(#fleshCharred)" stroke="#b91c1c" stroke-width="2.5"/>
                         <path d="M115 130 C110 150 118 175 128 190 C125 170 120 150 125 135 Z" fill="url(#muscleGore)"/>
                         <path d="M205 130 C210 150 202 175 192 190 C195 170 200 150 195 135 Z" fill="url(#muscleGore)"/>
 
-                        <!-- Arcade sourcilière osseuse -->
                         <path d="M118 122 C135 115 150 125 160 128 C170 125 185 115 202 122 C192 130 175 132 160 134 C145 132 128 130 118 122 Z" fill="#1c0406" stroke="#7f1d1d" stroke-width="2"/>
 
-                        <!-- PENTAGRAMME MAUDIT GRAVÉ DANS LA CHAIR DU FRONT (Saignant et incandescent) -->
                         <g class="satan-scar-pentagram" stroke="#ff0033" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" filter="drop-shadow(0 0 4px #ff0022)">
                             <path d="M160 92 L165 108 L148 98 L172 98 L155 108 Z" fill="rgba(255, 0, 50, 0.25)"/>
                             <circle cx="160" cy="101" r="11" fill="none" stroke="#dc2626" stroke-width="1" stroke-dasharray="2 1"/>
@@ -880,10 +822,8 @@
                             <circle cx="160" cy="126" r="1.8" fill="#ff0022"/>
                         </g>
 
-                        <!-- Cavités nasales squelettiques -->
                         <path d="M156 150 L158 158 L155 160 L159 160 L160 152 L161 160 L165 160 L162 158 L164 150 Z" fill="#050001" stroke="#450a0a" stroke-width="1"/>
 
-                        <!-- 5. YEUX DE BRAISE & LARMES DE SANG (class="satan-eye") -->
                         <ellipse cx="138" cy="138" rx="12" ry="8" fill="#050001" stroke="#500" stroke-width="1.5"/>
                         <ellipse class="satan-eye left" cx="138" cy="138" rx="8" ry="5.5" fill="url(#eyeIrisGore)" stroke="#ff0000" stroke-width="1.2" filter="drop-shadow(0 0 6px #ff4500)"/>
                         <ellipse class="satan-pupil left" cx="138" cy="138" rx="2" ry="5" fill="#180002"/>
@@ -896,19 +836,16 @@
                         <path d="M182 144 Q185 158 188 172" stroke="#ff0022" stroke-width="1.8" stroke-linecap="round" fill="none"/>
                         <circle class="blood-drip d2" cx="188" cy="173" r="2.2" fill="#ff0022"/>
 
-                        <!-- 6. GUEULE BÉANTE, CROCS ACÉRÉS & GORE VISCÉRAL (class="satan-mouth") -->
                         <g class="satan-mouth">
                             <path d="M125 168 C135 160 185 160 195 168 C202 188 195 212 160 216 C125 212 118 188 125 168 Z" fill="#0c0102" stroke="#b91c1c" stroke-width="2.5"/>
                             <ellipse cx="160" cy="188" rx="25" ry="14" fill="#3b0206"/>
                             <ellipse cx="160" cy="188" rx="14" ry="7" fill="#050001"/>
 
-                            <!-- Tendons de bave et de sang déchirés entre les mâchoires -->
                             <path d="M128 172 Q130 185 129 198" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
                             <path d="M132 175 Q135 188 133 202" stroke="#991b1b" stroke-width="1.4"/>
                             <path d="M192 172 Q190 185 191 198" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
                             <path d="M188 175 Q185 188 187 202" stroke="#991b1b" stroke-width="1.4"/>
 
-                            <!-- RANGÉE SUPÉRIEURE DE CROCS GÉANTS -->
                             <path d="M126 168 Q160 162 194 168" stroke="#7f1d1d" stroke-width="3" fill="none"/>
                             <polygon points="134,167 140,186 144,167" fill="url(#fangVisceral)" stroke="#7f1d1d" stroke-width="1"/>
                             <polygon points="144,167 148,179 152,167" fill="url(#fangVisceral)"/>
@@ -917,14 +854,12 @@
                             <polygon points="168,167 172,179 176,167" fill="url(#fangVisceral)"/>
                             <polygon points="176,167 180,186 186,167" fill="url(#fangVisceral)" stroke="#7f1d1d" stroke-width="1"/>
 
-                            <!-- RANGÉE INFÉRIEURE DE CROCS -->
                             <path d="M130 206 Q160 215 190 206" stroke="#7f1d1d" stroke-width="3" fill="none"/>
                             <polygon points="136,204 142,189 146,204" fill="url(#fangVisceral)" stroke="#7f1d1d" stroke-width="0.8"/>
                             <polygon points="148,206 153,194 158,206" fill="url(#fangVisceral)"/>
                             <polygon points="162,206 167,194 172,206" fill="url(#fangVisceral)"/>
                             <polygon points="174,204 178,189 184,204" fill="url(#fangVisceral)" stroke="#7f1d1d" stroke-width="0.8"/>
 
-                            <!-- Sang dégoulinant du menton et des crocs -->
                             <path d="M142 186 Q140 198 141 210" stroke="#ff0022" stroke-width="1.8" fill="none"/>
                             <circle class="blood-drip d1" cx="141" cy="214" r="2.5" fill="#ff0022"/>
                             <path d="M180 186 Q182 198 181 210" stroke="#ff0022" stroke-width="1.8" fill="none"/>
@@ -936,7 +871,6 @@
                 </svg>
             </div>
 
-            <!-- Dialogue & Héraldique démoniaque viscérale -->
             <div class="satan-dialogue-card">
                 <div class="satan-header-tag">
                     <span class="rune">⛧</span>
@@ -957,7 +891,6 @@
         </div>
     </div>
 
-    <!-- Bannière Phénomène de Mi-Parcours (500 000 clics) -->
     <div id="midway-cinematic-banner" class="midway-cinematic-overlay hidden" role="dialog" aria-modal="true">
         <div class="midway-cinematic-card">
             <div class="midway-badge">⚠️ POINT DE BASCULE CRITIQUE : 50% DU DÉCLIQUEUR ⚠️</div>
@@ -971,7 +904,6 @@
         </div>
     </div>
 
-    <!-- Énorme Message d'Erreur Catastrophique (Avant le dernier clic // 1 clic restant) -->
     <div id="catastrophic-error-modal" class="catastrophic-modal hidden" role="dialog" aria-modal="true" aria-labelledby="catastrophic-title">
         <div class="catastrophic-backdrop"></div>
         <div class="catastrophic-dialog">
@@ -1021,7 +953,6 @@
         </div>
     </div>
 
-    <!-- Terminal d'Urgence .decodex (Défis de Code JS / PHP tous les 100 000 clics - Règle Melvin) -->
     <div id="code-challenge-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="code-challenge-title">
         <div class="code-challenge-box">
             <div class="code-challenge-header">
@@ -1036,7 +967,6 @@
             <div class="code-challenge-body">
                 <p id="code-challenge-desc" class="code-instruction">Instructions du défi...</p>
 
-                <!-- Sélecteur de langage : Choix libre entre JavaScript et PHP (Règle Melvin) -->
                 <div class="code-lang-selector">
                     <span class="code-lang-label">Choisis ton langage :</span>
                     <div class="code-tabs">
@@ -1050,7 +980,6 @@
                     <span class="code-indicator-tag" id="code-lang-indicator">JAVASCRIPT ES6</span>
                 </div>
 
-                <!-- Éditeur de code monospace -->
                 <div class="code-editor-wrapper">
                     <div class="editor-header-bar">
                         <span>terminal_repair.decodex</span>
@@ -1059,7 +988,6 @@
                     <textarea id="code-challenge-editor" class="code-editor-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
                 </div>
 
-                <!-- Console de résultats des tests -->
                 <div class="code-console-wrapper">
                     <div class="console-label">Console de tests unitaires :</div>
                     <div id="code-challenge-console" class="code-console-output waiting">En attente d'exécution...</div>
@@ -1077,7 +1005,6 @@
         </div>
     </div>
 
-    <!-- Mini-Jeu Plateformer 2D Arcade : "Escape the Kernel" (30 secondes max - Règle Melvin) -->
     <div id="platformer-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="platformer-badge">
         <div class="platformer-box">
             <div class="platformer-header">
@@ -1103,7 +1030,6 @@
                 <span>Contrôles : <strong>Flèches</strong> ou <strong>ZQSD/WASD</strong> pour courir • <strong>Espace / Haut</strong> pour sauter</span>
             </div>
 
-            <!-- Contrôles tactiles (Mobilité / Accessibilité) -->
             <div class="platformer-touch-controls">
                 <div class="plat-touch-row">
                     <button type="button" id="plat-touch-left" class="plat-touch-btn" aria-label="Gauche">◀</button>
@@ -1120,7 +1046,6 @@
         </div>
     </div>
 
-    <!-- Toast Notifications -->
     <div id="toast-container"></div>
 
     <script src="js/api.js"></script>

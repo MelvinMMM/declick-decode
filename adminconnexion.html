@@ -225,7 +225,6 @@
             const togglePwdBtn = document.getElementById('btn-toggle-pwd');
             const card = document.getElementById('admin-card');
 
-            // Toggle show/hide password
             togglePwdBtn?.addEventListener('click', () => {
                 if (codeInput.type === 'password') {
                     codeInput.type = 'text';
@@ -244,7 +243,7 @@
                 }
                 if (card) {
                     card.classList.remove('shake');
-                    void card.offsetWidth; // Trigger reflow
+                    void card.offsetWidth; 
                     card.classList.add('shake');
                 }
                 codeInput.focus();
@@ -275,7 +274,7 @@
                 submitBtn.innerHTML = '<span>Vérification des accréditations...</span>';
 
                 try {
-                    // 1. Validation serveur via l'API dédiée
+                    
                     let serverAuthSuccess = false;
                     let responseData = null;
 
@@ -298,14 +297,12 @@
                         console.warn('API serveur inaccessible, bascule sur validation locale :', netErr);
                     }
 
-                    // 2. Validation de secours locale si exécution sans serveur PHP actif
                     const validLocalCodes = ['DECODEX2026', 'ADMIN2026', 'ADMIN123', 'ADMIN', 'DECODE', 'MELVIN', 'DECODEX_ADMIN'];
                     const isCodeValidLocally = validLocalCodes.includes(code.toUpperCase());
 
                     if (serverAuthSuccess || isCodeValidLocally) {
                         showSuccess('Accréditation validée. Redirection vers le panneau d\'administration...');
 
-                        // Enregistrement de la session dans UserManager & Storage
                         const adminUser = {
                             name: username,
                             displayName: username,

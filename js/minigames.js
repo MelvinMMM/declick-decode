@@ -1,20 +1,8 @@
-/**
- * Minigames & 100K Events Module for Décliqueur (.decodex)
- * - Paliers tous les 100 000 clics (900k à 100k)
- * - 70% Défis de Code (Choix libre du joueur entre JavaScript et PHP)
- * - 30% Mini-Jeu Plateformer 2D Canvas (Escape the Kernel - Finissable en 30s)
- * - Malus en cas d'échec : +1 000 clics au compteur
- * - Non-répétition garantie : un palier échoué ou réussi n'est JAMAIS rejoué
- */
+
 
 (function (global) {
     'use strict';
 
-    // =========================================================================
-    // 1. DÉFINITION DES 9 DÉFIS DE CODE (PALIERS 900K À 100K)
-    // RÈGLE SOUVERAINE MELVIN : Aucun code pré-rempli, aucune fonction pré-écrite.
-    // Le joueur écrit lui-même la fonction de A à Z.
-    // =========================================================================
     const CHALLENGES_100K = {
         900000: {
             threshold: 900000,
@@ -246,9 +234,6 @@
         }
     };
 
-    // =========================================================================
-    // 2. ÉVALUATEURS DE CODE (JS & PHP SÉCURISÉS)
-    // =========================================================================
     function areDeepEqual(a, b) {
         if (a === b) return true;
         if (typeof a !== typeof b) return false;
@@ -264,7 +249,7 @@
 
     function evaluateJsCode(codeStr, fnName, tests) {
         try {
-            // Création de la fonction dans une portée contrôlée
+            
             const factory = new Function(`"use strict"; ${codeStr}; return (typeof ${fnName} === 'function') ? ${fnName} : null;`);
             const userFn = factory();
             if (typeof userFn !== 'function') {
@@ -274,7 +259,7 @@
             const results = [];
             for (let i = 0; i < tests.length; i++) {
                 const t = tests[i];
-                // Cloner les arguments pour éviter toute mutation involontaire
+                
                 const argsClone = JSON.parse(JSON.stringify(t.args));
                 const actual = userFn.apply(null, argsClone);
                 const passed = areDeepEqual(actual, t.expected);
@@ -305,18 +290,18 @@
     }
 
     function evaluatePhpCode(codeStr, fnName, tests) {
-        // 1. Vérification syntaxique minimale PHP
+        
         const fnRegex = new RegExp(`function\\s+${fnName}\\s*\\(`, 'i');
         if (!fnRegex.test(codeStr)) {
             return { success: false, error: `La fonction PHP 'function ${fnName}(...)' est introuvable dans ton code.` };
         }
 
         try {
-            // 2. Transpilation client-side rapide pour les fonctions demandées
+            
             let jsEquivalent = codeStr
                 .replace(/<\?php/g, '')
                 .replace(/\?>/g, '')
-                .replace(/\$([a-zA-Z0-9_]+)/g, '$1') // $var -> var
+                .replace(/\$([a-zA-Z0-9_]+)/g, '$1') 
                 .replace(/strrev\(([^)]+)\)/g, '$1.split("").reverse().join("")')
                 .replace(/max\(([^)]+)\)/g, 'Math.max(...$1)')
                 .replace(/min\(([^)]+)\)/g, 'Math.min(...$1)')
@@ -338,9 +323,6 @@
         }
     }
 
-    // =========================================================================
-    // 3. MINI-JEU PLATEFORMER 2D CANVAS : "ESCAPE THE KERNEL" (30S MAX)
-    // =========================================================================
     class PlatformerGame {
         constructor(canvas, options = {}) {
             this.canvas = canvas;
@@ -355,10 +337,8 @@
             this.animFrame = null;
             this.lastFrameTime = 0;
 
-            // Contrôles
             this.keys = { left: false, right: false, up: false };
 
-            // Joueur (Byte Runner)
             this.player = {
                 x: 30,
                 y: 220,
@@ -383,13 +363,11 @@
             const w = this.canvas ? this.canvas.width : 560;
             const h = this.canvas ? this.canvas.height : 280;
 
-            // Plateformes selon le palier (Difficulté progressive - RÈGLE SOUVERAINE MELVIN)
-            // Plus de simple escalier passif : plateformes mouvantes (H & V), friables et barres rouges mouvantes
             const isHard = this.threshold <= 300000;
             const isMedium = this.threshold <= 600000 && !isHard;
 
             if (isHard) {
-                // Paliers 300k, 200k, 100k : Niveau Expert Kernel Panic
+                
                 this.platforms = [
                     { x: 10, y: 245, w: 60, h: 14, type: 'solid' },
                     { x: 95, y: 210, w: 55, h: 14, type: 'crumbling', crumbleTimer: 0, respawnTimer: 0, collapsed: false },
@@ -398,13 +376,13 @@
                     { x: 350, y: 130, w: 55, h: 14, type: 'crumbling', crumbleTimer: 0, respawnTimer: 0, collapsed: false },
                     { x: 460, y: 95, w: 85, h: 16, type: 'solid' }
                 ];
-                // RÈGLE SOUVERAINE MELVIN : Les barres rouges verticales se déplacent DE HAUT EN BAS (axe vertical Y)
+                
                 this.hazards = [
                     { x: 228, y: 90, w: 12, h: 75, vy: 1.8, minY: 50, maxY: 165, active: true, blinkTimer: 0 },
                     { x: 420, y: 70, w: 12, h: 75, vy: 1.8, minY: 40, maxY: 145, active: true, blinkTimer: 0 }
                 ];
             } else if (isMedium) {
-                // Paliers 600k, 500k, 400k : Niveau Intermédiaire
+                
                 this.platforms = [
                     { x: 10, y: 245, w: 65, h: 14, type: 'solid' },
                     { x: 110, y: 205, w: 60, h: 14, type: 'moving-v', vy: 1.2, minY: 170, maxY: 220 },
@@ -418,7 +396,7 @@
                     { x: 445, y: 60, w: 10, h: 70, vy: 1.5, minY: 45, maxY: 135, active: true, blinkTimer: 0 }
                 ];
             } else {
-                // Paliers 900k, 800k, 700k : Niveau Débutant
+                
                 this.platforms = [
                     { x: 10, y: 240, w: 75, h: 14, type: 'solid' },
                     { x: 115, y: 200, w: 65, h: 14, type: 'crumbling', crumbleTimer: 0, respawnTimer: 0, collapsed: false },
@@ -431,7 +409,6 @@
                 ];
             }
 
-            // Objectif : Portail d'extraction sur la plateforme finale
             const lastPlat = this.platforms[this.platforms.length - 1];
             this.portal = {
                 x: lastPlat.x + Math.round(lastPlat.w / 2) - 13,
@@ -497,7 +474,7 @@
         }
 
         update(dt) {
-            // Décompte chrono 30s
+            
             this.timeRemaining = Math.max(0, this.timeRemaining - dt);
             this.onTick(this.timeRemaining);
 
@@ -509,33 +486,27 @@
 
             const p = this.player;
 
-            // Déplacement horizontal
             p.vx = 0;
             if (this.keys.left) p.vx = -p.speed;
             if (this.keys.right) p.vx = p.speed;
 
-            // Saut
             if (this.keys.up && p.onGround) {
                 p.vy = p.jumpPower;
                 p.onGround = false;
                 this.spawnParticles(p.x + p.w / 2, p.y + p.h, 6, '#00ff87');
             }
 
-            // Gravité
             p.vy += p.gravity;
             if (p.vy > 9) p.vy = 9;
 
-            // Application déplacement X & collisions plateformes
             p.x += p.vx;
-            // Limites latérales de l'écran
+            
             if (p.x < 0) p.x = 0;
             if (p.x + p.w > this.canvas.width) p.x = this.canvas.width - p.w;
 
-            // Application déplacement Y & collisions
             p.y += p.vy;
             p.onGround = false;
 
-            // Mise à jour plateformes mouvantes (horizontales & verticales)
             this.platforms.forEach(plat => {
                 if (plat.type === 'moving') {
                     plat.x += plat.vx;
@@ -550,16 +521,16 @@
                     }
                 }
                 if (plat.type === 'crumbling') {
-                    // Phase 1 : Le joueur est dessus, la plateforme tremble avant de disparaître
+                    
                     if (plat.crumbleTimer > 0 && !plat.collapsed) {
                         plat.crumbleTimer += dt;
                         if (plat.crumbleTimer > 0.55) {
                             plat.collapsed = true;
-                            plat.respawnTimer = 1.4; // RÈGLE SOUVERAINE MELVIN : Disparaît puis revient après 1.4s
+                            plat.respawnTimer = 1.4; 
                             this.spawnParticles(plat.x + plat.w / 2, plat.y + plat.h / 2, 8, '#f59e0b');
                         }
                     }
-                    // Phase 2 : RÈGLE SOUVERAINE MELVIN : La plateforme réapparaît après son délai
+                    
                     else if (plat.collapsed) {
                         plat.respawnTimer = (plat.respawnTimer || 1.4) - dt;
                         if (plat.respawnTimer <= 0) {
@@ -572,7 +543,6 @@
                 }
             });
 
-            // Collision plateformes (uniquement en retombant par le haut)
             for (const plat of this.platforms) {
                 if (plat.collapsed) continue;
                 if (
@@ -598,12 +568,10 @@
                 }
             }
 
-            // Chute dans le vide (respawn immédiat)
             if (p.y > this.canvas.height + 30) {
                 this.respawnPlayer();
             }
 
-            // RÈGLE SOUVERAINE MELVIN : Les barres rouges verticales se déplacent STRICTEMENT DE HAUT EN BAS (axe vertical Y)
             this.hazards.forEach(h => {
                 if (h.vy) {
                     h.y += h.vy;
@@ -618,7 +586,6 @@
                 h.blinkTimer = (h.blinkTimer || 0) + dt;
                 h.active = true;
 
-                // Collision mortelle avec le laser
                 if (
                     p.x + p.w > h.x &&
                     p.x < h.x + h.w &&
@@ -629,7 +596,6 @@
                 }
             });
 
-            // Vérification Victoire : Atteindre le portail d'extraction
             const pt = this.portal;
             if (
                 p.x + p.w >= pt.x &&
@@ -642,7 +608,6 @@
                 return;
             }
 
-            // Particules
             this.particles.forEach(pt => {
                 pt.x += pt.vx;
                 pt.y += pt.vy;
@@ -658,7 +623,6 @@
             this.player.vy = 0;
             this.spawnParticles(this.player.x + 8, this.player.y + 10, 12, '#ef4444');
 
-            // RÈGLE SOUVERAINE MELVIN : Réinitialise instantanément toutes les plateformes friables au respawn
             this.platforms.forEach(plat => {
                 if (plat.type === 'crumbling') {
                     plat.collapsed = false;
@@ -686,7 +650,6 @@
             const w = this.canvas.width;
             const h = this.canvas.height;
 
-            // Fond cyberpunk avec quadrillage
             ctx.fillStyle = '#080c10';
             ctx.fillRect(0, 0, w, h);
 
@@ -699,10 +662,9 @@
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
             }
 
-            // Rendu Plateformes
             this.platforms.forEach(plat => {
                 if (plat.collapsed) {
-                    // Indication visuelle si la plateforme orange est sur le point de réapparaître
+                    
                     if (plat.respawnTimer && plat.respawnTimer < 0.5) {
                         ctx.save();
                         ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
@@ -719,40 +681,36 @@
                     if (plat.crumbleTimer > 0) {
                         drawX += (Math.random() - 0.5) * 3;
                         drawY += (Math.random() - 0.5) * 2;
-                        ctx.fillStyle = '#ef4444'; // rouge clignotant avant effondrement
+                        ctx.fillStyle = '#ef4444'; 
                     } else {
-                        ctx.fillStyle = '#f59e0b'; // ambre instable
+                        ctx.fillStyle = '#f59e0b'; 
                     }
                 } else if (plat.type === 'moving') {
-                    ctx.fillStyle = '#a855f7'; // violet néon plateforme horizontale
+                    ctx.fillStyle = '#a855f7'; 
                 } else if (plat.type === 'moving-v') {
-                    ctx.fillStyle = '#06b6d4'; // cyan néon ascenseur vertical
+                    ctx.fillStyle = '#06b6d4'; 
                 } else {
-                    ctx.fillStyle = '#10b981'; // vert néon solide
+                    ctx.fillStyle = '#10b981'; 
                 }
                 ctx.fillRect(drawX, drawY, plat.w, plat.h);
 
-                // Bord supérieur néon lumineux
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(drawX, drawY, plat.w, 2);
                 ctx.restore();
             });
 
-            // Rendu Pièges (Barres rouges verticales mouvantes & pulsantes - RÈGLE SOUVERAINE MELVIN)
             this.hazards.forEach(haz => {
                 if (haz.active) {
                     ctx.save();
-                    // Lueur néon rouge diffuse intense
+                    
                     ctx.fillStyle = 'rgba(239, 68, 68, 0.92)';
                     ctx.shadowColor = '#ff2222';
                     ctx.shadowBlur = 14;
                     ctx.fillRect(haz.x, haz.y, haz.w, haz.h);
 
-                    // Cœur laser blanc au centre du rayon
                     ctx.fillStyle = '#ffffff';
                     ctx.fillRect(haz.x + haz.w / 2 - 1, haz.y, 2, haz.h);
 
-                    // Émetteurs cybernétiques haut et bas
                     ctx.fillStyle = '#7f1d1d';
                     ctx.shadowBlur = 0;
                     ctx.fillRect(haz.x - 2, haz.y - 3, haz.w + 4, 3);
@@ -761,7 +719,6 @@
                 }
             });
 
-            // Rendu Portail d'extraction
             const pt = this.portal;
             pt.pulse = (pt.pulse || 0) + 0.05;
             const glow = Math.sin(pt.pulse) * 4 + 8;
@@ -774,19 +731,17 @@
             ctx.fillText('EXIT', pt.x + 2, pt.y + 24);
             ctx.shadowBlur = 0;
 
-            // Rendu Joueur (Byte Runner)
             const p = this.player;
             ctx.fillStyle = p.color;
             ctx.shadowColor = p.color;
             ctx.shadowBlur = 8;
             ctx.fillRect(p.x, p.y, p.w, p.h);
-            // Yeux pixélisés
+            
             ctx.fillStyle = '#05080c';
             ctx.shadowBlur = 0;
             ctx.fillRect(p.x + (p.vx < 0 ? 2 : 8), p.y + 4, 3, 3);
             ctx.fillRect(p.x + (p.vx < 0 ? 7 : 12), p.y + 4, 3, 3);
 
-            // Rendu Particules
             this.particles.forEach(part => {
                 ctx.fillStyle = part.color;
                 ctx.globalAlpha = part.life;
@@ -794,7 +749,6 @@
             });
             ctx.globalAlpha = 1.0;
 
-            // Affichage du Chronomètre 30s sur le Canvas
             ctx.fillStyle = this.timeRemaining < 8 ? '#ef4444' : '#00ff87';
             ctx.font = 'bold 13px monospace';
             ctx.fillText(`CHRONO : ${this.timeRemaining.toFixed(1)}s`, 14, 22);
@@ -813,14 +767,11 @@
         }
     }
 
-    // =========================================================================
-    // 4. GESTIONNAIRE D'ORCHESTRATION DES ÉVÉNEMENTS 100K (MINIGAMES DIRECTOR)
-    // =========================================================================
     class MinigameDirector {
         constructor() {
             this.activeModal = null;
             this.currentThreshold = null;
-            this.currentLanguage = 'js'; // 'js' ou 'php' au choix du joueur
+            this.currentLanguage = 'js'; 
             this.platformerInstance = null;
         }
 
@@ -831,7 +782,6 @@
         setupDOMElements() {
             if (typeof document === 'undefined') return;
 
-            // Liaison onglets JS / PHP
             const tabJs = document.getElementById('tab-code-js');
             const tabPhp = document.getElementById('tab-code-php');
             if (tabJs && tabPhp) {
@@ -839,7 +789,6 @@
                 tabPhp.onclick = () => this.switchLanguage('php');
             }
 
-            // Boutons d'action Défi de Code
             const btnRun = document.getElementById('btn-run-code-challenge');
             if (btnRun) {
                 btnRun.onclick = () => this.executeCodeSubmission();
@@ -850,13 +799,11 @@
                 btnAbandonCode.onclick = () => this.abandonChallenge('code');
             }
 
-            // Boutons d'action Plateformer
             const btnAbandonPlatformer = document.getElementById('btn-abandon-platformer');
             if (btnAbandonPlatformer) {
                 btnAbandonPlatformer.onclick = () => this.abandonChallenge('platformer');
             }
 
-            // Contrôles tactiles à l'écran pour mobile
             const btnLeft = document.getElementById('plat-touch-left');
             const btnRight = document.getElementById('plat-touch-right');
             const btnJump = document.getElementById('plat-touch-jump');
@@ -891,8 +838,6 @@
             if (tabJs) tabJs.classList.toggle('active', lang === 'js');
             if (tabPhp) tabPhp.classList.toggle('active', lang === 'php');
 
-            // RÈGLE SOUVERAINE MELVIN : Aucun code pré-rempli, aucun template, aucun 'Écris ton code ici'
-            // Le joueur tape lui-même sa fonction de A à Z dans un éditeur 100% vierge
             if (editor) {
                 editor.placeholder = '';
             }
@@ -908,7 +853,6 @@
             const ch = CHALLENGES_100K[threshold];
             if (!ch) return;
 
-            // RÈGLE SOUVERAINE MELVIN : Ratio 70% Défi de Code / 30% Plateformer 2D
             let eventType = forceType;
             if (!eventType) {
                 eventType = Math.random() < 0.70 ? 'code' : 'platformer';
@@ -934,7 +878,6 @@
 
             this.activeModal = 'code';
 
-            // Injection des textes
             const badgeEl = document.getElementById('code-challenge-badge');
             const titleEl = document.getElementById('code-challenge-title');
             const descEl = document.getElementById('code-challenge-desc');
@@ -951,7 +894,6 @@
                 consoleEl.className = 'code-console-output waiting';
             }
 
-            // RÈGLE SOUVERAINE MELVIN : Aucun code pré-rempli, aucun template, aucun 'Écris ton code ici'
             if (editor) {
                 editor.value = '';
                 editor.placeholder = '';
@@ -1078,7 +1020,6 @@
 
     const minigameDirectorInstance = new MinigameDirector();
 
-    // Export universel (Browser window + CommonJS pour les tests unitaires)
     global.MinigameDirector = minigameDirectorInstance;
     global.CHALLENGES_100K = CHALLENGES_100K;
     global.evaluateJsCode = evaluateJsCode;

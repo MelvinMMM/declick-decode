@@ -14,14 +14,12 @@ function sendJson(int $status, array $data): void {
 
 $method = $_SERVER['REQUEST_METHOD'];
 
-// READ (Consultation) : Accessible aux utilisateurs authentifiés
 if ($method === 'GET') {
     try {
         $db = Database::getInstance();
         $stmt = $db->query('SELECT id, email, username, role, created_at, locked_until FROM users ORDER BY id ASC');
         $users = $stmt->fetchAll();
 
-        // Si la base est encore vide, injecter les utilisateurs par défaut
         if (empty($users)) {
             $defaultUsers = [
                 ['admin@ecole-decode.fr', 'Melvin (Admin)', 'admin'],
@@ -48,7 +46,6 @@ if ($method === 'GET') {
     }
 }
 
-// Opérations de mutation (CREATE, UPDATE, DELETE) réservées aux administrateurs
 $isAdmin = (($_SESSION['role'] ?? '') === 'admin');
 if (!$isAdmin) {
     sendJson(403, ['success' => false, 'message' => 'Accès refusé : privilèges administrateur requis pour modifier les utilisateurs']);
@@ -58,22 +55,19 @@ $rawInput = file_get_contents('php://input');
 $input = json_decode($rawInput, true) ?? [];
 $action = strtolower(trim($input['action'] ?? ''));
 
-// Règle de validation CSRF pour toute mutation côté serveur
 if (!validateCsrfToken($input['csrf_token'] ?? '')) {
-    // Si la requête provient d'un appel AJAX admin autorisé avec token valide
+    
     if (empty($_SESSION['csrf_token']) || empty($input['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string) $input['csrf_token'])) {
         sendJson(403, ['success' => false, 'message' => 'Token CSRF invalide ou expiré']);
     }
 }
 
-// CREATE (Création d'un nouvel utilisateur)
 if ($method === 'POST' && ($action === 'create' || empty($action))) {
     $rawEmail  = strtolower(trim($input['email'] ?? ''));
     $email     = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);
     $username  = htmlspecialchars(trim($input['username'] ?? ''), ENT_QUOTES, 'UTF-8');
     $role      = in_array($input['role'] ?? '', ['admin', 'student'], true) ? $input['role'] : 'student';
 
-    // Validation stricte des entrées côté serveur
     if (!$email || !str_ends_with($email, '@ecole-decode.fr')) {
         sendJson(400, ['success' => false, 'message' => 'Adresse email invalide. Le domaine @ecole-decode.fr est obligatoire.']);
     }
@@ -85,7 +79,6 @@ if ($method === 'POST' && ($action === 'create' || empty($action))) {
     try {
         $db = Database::getInstance();
 
-        // Vérification d'unicité
         $check = $db->prepare('SELECT id FROM users WHERE email = ?');
         $check->execute([$email]);
         if ($check->fetch()) {
@@ -96,7 +89,6 @@ if ($method === 'POST' && ($action === 'create' || empty($action))) {
         $stmt->execute([$email, $username, $role]);
         $newUser = $stmt->fetch();
 
-        // Initialisation de la progression associée dans game_progress
         if ($newUser && !empty($newUser['id'])) {
             $progStmt = $db->prepare('INSERT INTO game_progress (user_id, counter) VALUES (?, 999999) ON CONFLICT (user_id) DO NOTHING');
             $progStmt->execute([(int) $newUser['id']]);
@@ -113,7 +105,6 @@ if ($method === 'POST' && ($action === 'create' || empty($action))) {
     }
 }
 
-// UPDATE (Modification du rôle ou des informations d'un utilisateur)
 if ($method === 'PUT' || ($method === 'POST' && $action === 'update')) {
     $userId   = (int) ($input['id'] ?? 0);
     $newRole  = $input['role'] ?? null;
@@ -134,7 +125,6 @@ if ($method === 'PUT' || ($method === 'POST' && $action === 'update')) {
     try {
         $db = Database::getInstance();
 
-        // Vérification existence
         $check = $db->prepare('SELECT id, email, role, username FROM users WHERE id = ?');
         $check->execute([$userId]);
         $existing = $check->fetch();
@@ -164,7 +154,6 @@ if ($method === 'PUT' || ($method === 'POST' && $action === 'update')) {
     }
 }
 
-// DELETE (Suppression d'un utilisateur et de ses données associées)
 if ($method === 'DELETE' || ($method === 'POST' && $action === 'delete')) {
     $userId = (int) ($input['id'] ?? 0);
 
@@ -172,7 +161,6 @@ if ($method === 'DELETE' || ($method === 'POST' && $action === 'delete')) {
         sendJson(400, ['success' => false, 'message' => 'Identifiant utilisateur invalide']);
     }
 
-    // Protection : Ne pas se supprimer soi-même
     if (!empty($_SESSION['user_id']) && (int) $_SESSION['user_id'] === $userId) {
         sendJson(400, ['success' => false, 'message' => 'Impossible de supprimer votre propre compte administrateur actif']);
     }
@@ -187,7 +175,6 @@ if ($method === 'DELETE' || ($method === 'POST' && $action === 'delete')) {
             sendJson(404, ['success' => false, 'message' => 'Utilisateur introuvable en base']);
         }
 
-        // La suppression dans users propage automatiquement en cascade sur game_progress et scores
         $del = $db->prepare('DELETE FROM users WHERE id = ?');
         $del->execute([$userId]);
 

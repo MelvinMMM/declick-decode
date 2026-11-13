@@ -121,7 +121,6 @@ $csrfToken = generateCsrfToken();
                     const user = result.user;
                     const email = (user.email || '').toLowerCase().trim();
 
-                    // Règle Melvin : L'email doit impérativement se terminer par @ecole-decode.fr
                     if (!email.endsWith('@ecole-decode.fr')) {
                         await signOut(auth);
                         showGoogleError("Accès refusé : Seuls les comptes institutionnels @ecole-decode.fr sont autorisés. Votre adresse (" + (user.email || 'inconnue') + ") n'a pas accès à l'intranet.");

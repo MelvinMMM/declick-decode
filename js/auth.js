@@ -9,17 +9,14 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import firebaseConfig from './firebase-config.js';
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-// Configure Google Provider
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
     prompt: 'select_account'
 });
 
-// Helper functions for errors
 function showError(message) {
     const errorEl = document.getElementById('error-message');
     if (errorEl) {
@@ -106,7 +103,6 @@ async function loadServerSession() {
     }
 }
 
-// Authentication Functions
 export async function signInWithGoogle() {
     hideError();
     if (!isFirebaseConfigured) {
@@ -207,7 +203,7 @@ export async function signInWithEmail(email, password) {
 
 export async function signOut() {
     try {
-        // Sauvegarde immédiate de la progression avant déconnexion
+        
         if (window.GameState && window.GameState.state && typeof StorageManager !== 'undefined' && typeof StorageManager.save === 'function') {
             const st = window.GameState.state;
             const progress = {
@@ -266,7 +262,6 @@ export function checkAuth() {
         const isLoginPage = window.location.pathname.endsWith('index.php') || window.location.pathname.endsWith('login.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
         const isDashboardPage = window.location.pathname.endsWith('dashboard.html') || window.location.pathname.endsWith('game.php');
 
-        // Si l'utilisateur a explicitement demandé la déconnexion :
         if (sessionStorage.getItem('decodex_logged_out') === 'true') {
             if (isLoginPage) {
                 return null;
@@ -306,7 +301,6 @@ export function checkAuth() {
                 }
             }
 
-            // Fallback session locale en mode autonome sans backend
             if (!user && localUser) {
                 user = localUser;
             }
@@ -336,7 +330,6 @@ export function getCurrentUser() {
     return auth.currentUser || getLocalUser();
 }
 
-// Page Initialization
 document.addEventListener('DOMContentLoaded', () => {
     const isLoginPage = window.location.pathname.endsWith('index.php') || window.location.pathname.endsWith('login.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
     const isDashboardPage = window.location.pathname.endsWith('dashboard.html') || window.location.pathname.endsWith('game.php');

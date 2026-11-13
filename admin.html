@@ -18,10 +18,10 @@
     </script>
 </head>
 <body>
-    <!-- Sidebar Backdrop for Mobile Drawer -->
+    
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="dashboard-layout">
-        <!-- Sidebar -->
+        
         <aside class="sidebar">
             <div class="sidebar-header-row">
                 <div class="sidebar-logo">
@@ -97,7 +97,6 @@
             </div>
         </aside>
 
-        <!-- Main Workspace -->
         <div class="workspace">
             <header class="navbar">
                 <div class="navbar-left">
@@ -140,7 +139,6 @@
                     </div>
                 </div>
 
-                <!-- Navigation Tabs -->
                 <div class="admin-nav-tabs">
                     <button class="admin-tab-btn active" data-tab="tab-click">
                         <span>⚡</span> Valeur du Clic & Moteur
@@ -153,7 +151,6 @@
                     </button>
                 </div>
 
-                <!-- TAB 1: VALEUR DU CLIC & MOTEUR -->
                 <div class="tab-pane active" id="tab-click">
                     <div class="admin-card">
                         <div class="admin-card-header">
@@ -217,7 +214,6 @@
                         </div>
                     </div>
 
-                    <!-- Sandbox Game Controls -->
                     <div class="admin-card">
                         <div class="admin-card-header">
                             <div>
@@ -227,7 +223,7 @@
                         </div>
 
                         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
-                            <div style="background:#fafafc; border:1px solid var(--border-color); border-radius:8px; padding:18px;">
+                            <div class="admin-subbox">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                                     <div style="font-weight:700; font-size:14px;">Compteur restant</div>
                                     <div class="current-counter-badge" id="current-counter-indicator">Actuel : <strong>999 999</strong> clics</div>
@@ -254,7 +250,7 @@
                                 </div>
                             </div>
 
-                            <div style="background:#fafafc; border:1px solid var(--border-color); border-radius:8px; padding:18px;">
+                            <div class="admin-subbox">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                                     <div style="font-weight:700; font-size:14px;">Gestion des Malus</div>
                                     <div class="current-counter-badge" id="current-malus-indicator">Malus : <strong>0</strong></div>
@@ -272,7 +268,7 @@
                                 </div>
                             </div>
 
-                            <div style="background:#fafafc; border:1px solid var(--border-color); border-radius:8px; padding:18px;">
+                            <div class="admin-subbox">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                                     <div style="font-weight:700; font-size:14px;">⚡ Événements & Animations Dynamiques (Debug)</div>
                                     <div class="current-counter-badge">Temps Réel</div>
@@ -293,7 +289,7 @@
                                 </div>
                             </div>
 
-                            <div style="background:#fafafc; border:1px solid var(--border-color); border-radius:8px; padding:18px;">
+                            <div class="admin-subbox">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                                     <div style="font-weight:700; font-size:14px;">🏆 Classement Général (Leaderboard)</div>
                                     <div class="current-counter-badge" id="leaderboard-count-badge">0 entrée (Vide)</div>
@@ -314,7 +310,6 @@
                     </div>
                 </div>
 
-                <!-- TAB 2: GESTION DES UTILISATEURS -->
                 <div class="tab-pane" id="tab-users">
                     <div class="admin-card">
                         <div class="admin-card-header">
@@ -342,14 +337,13 @@
                                     </tr>
                                 </thead>
                                 <tbody id="users-table-body">
-                                    <!-- Rendered dynamically -->
+                                    
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
 
-                <!-- TAB 3: GUIDE SECRET DES ACHIEVEMENTS -->
                 <div class="tab-pane" id="tab-achievements">
                     <div class="admin-card">
                         <div class="admin-card-header">
@@ -368,17 +362,16 @@
                         </div>
 
                         <div id="achievements-doc-list">
-                            <!-- Populated dynamically with full steps and debug buttons -->
+                            
                         </div>
                     </div>
 
-                    <!-- Endings Documentation Card -->
                     <div class="admin-card">
                         <div class="admin-card-header">
                             <h2>🎬 Guide des 4 Fins du Jeu</h2>
                         </div>
                         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px;">
-                            <div style="background:#fafafc;border:1px solid var(--border-color);border-radius:8px;padding:16px;">
+                            <div class="admin-subbox" style="padding:16px;">
                                 <div style="font-size:24px;margin-bottom:6px;">💥</div>
                                 <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Fin Classique (Système Détruit)</h4>
                                 <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
@@ -387,7 +380,7 @@
                                 </p>
                             </div>
 
-                            <div style="background:#fafafc;border:1px solid var(--border-color);border-radius:8px;padding:16px;">
+                            <div class="admin-subbox" style="padding:16px;">
                                 <div style="font-size:24px;margin-bottom:6px;">☠️</div>
                                 <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Bad Ending (Conseil de Discipline)</h4>
                                 <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
@@ -396,7 +389,7 @@
                                 </p>
                             </div>
 
-                            <div style="background:#fafafc;border:1px solid var(--border-color);border-radius:8px;padding:16px;">
+                            <div class="admin-subbox" style="padding:16px;">
                                 <div style="font-size:24px;margin-bottom:6px;">🧘</div>
                                 <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Fin Zen (Prendre son temps)</h4>
                                 <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
@@ -405,7 +398,7 @@
                                 </p>
                             </div>
 
-                            <div style="background:#fafafc;border:1px solid var(--border-color);border-radius:8px;padding:16px;">
+                            <div class="admin-subbox" style="padding:16px;">
                                 <div style="font-size:24px;margin-bottom:6px;">👑</div>
                                 <h4 style="margin:0 0 6px 0;font-size:15px;color:var(--text-dark);">Légende Decodex</h4>
                                 <p style="font-size:13px;color:var(--text-gray);margin:0;line-height:1.4;">
@@ -420,7 +413,6 @@
         </div>
     </div>
 
-    <!-- Modal Ajouter Utilisateur -->
     <div class="admin-modal-overlay hidden" id="modal-add-user">
         <div class="admin-modal-box">
             <h3>Ajouter un nouvel utilisateur</h3>
@@ -448,7 +440,6 @@
         </div>
     </div>
 
-    <!-- Modal Voir Classement Général -->
     <div class="admin-modal-overlay hidden" id="modal-view-leaderboard">
         <div class="admin-modal-box" style="max-width: 650px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
@@ -456,7 +447,7 @@
                 <span class="current-counter-badge" id="modal-lb-count">4 entrées</span>
             </div>
             <div id="modal-leaderboard-content" style="max-height: 400px; overflow-y: auto;">
-                <!-- Populated dynamically -->
+                
             </div>
             <div class="modal-actions" style="margin-top:16px;">
                 <button type="button" class="admin-btn btn-danger" id="btn-modal-reset-lb">
@@ -467,7 +458,6 @@
         </div>
     </div>
 
-    <!-- Toast Notifications -->
     <div id="toast-container"></div>
 
     <script src="js/api.js"></script>
@@ -580,7 +570,6 @@
             keys.add('decodex_game_progress');
             keys.add('decodex_remaining_clicks');
 
-            // 1. Tous les utilisateurs de UserManager (admin, najat, chaddouk, mathis, flavie...)
             try {
                 if (window.UserManager && typeof window.UserManager.getUsers === 'function') {
                     window.UserManager.getUsers().forEach(u => {
@@ -593,7 +582,6 @@
                 }
             } catch (e) {}
 
-            // 2. Profil utilisateur actuel dans sessionStorage
             try {
                 const user = JSON.parse(sessionStorage.getItem('decodex_user') || 'null');
                 if (user && user.email) {
@@ -603,7 +591,6 @@
                 }
             } catch (e) {}
 
-            // 3. Toutes les clés utilisateur existantes dans localStorage
             try {
                 for (let i = 0; i < localStorage.length; i++) {
                     const k = localStorage.key(i);
@@ -617,7 +604,7 @@
         }
 
         function getStoredProgress() {
-            // 1. Profil de l'utilisateur actuellement connecté (priorité absolue)
+            
             try {
                 const user = (window.UserManager && typeof window.UserManager.getCurrentUser === 'function')
                     ? window.UserManager.getCurrentUser()
@@ -639,7 +626,6 @@
                 }
             } catch (e) {}
 
-            // 2. Clé globale standard decodex_game_progress
             try {
                 const rawGlobal = localStorage.getItem('decodex_game_progress');
                 if (rawGlobal) {
@@ -651,7 +637,6 @@
                 }
             } catch (e) {}
 
-            // 3. Clé legacy brute
             const rawLegacy = localStorage.getItem('decodex_remaining_clicks');
             if (rawLegacy && !isNaN(parseInt(rawLegacy, 10))) {
                 return { counter: parseInt(rawLegacy, 10), totalClicks: 0, totalMalus: 0, achievements: {} };
@@ -670,7 +655,6 @@
             const serialized = JSON.stringify(progress);
             const counterStr = progress.counter.toString();
 
-            // 1. Sauvegarder sous toutes les clés utilisateur existantes ou potentielles
             const keys = getStorageKeys();
             keys.forEach(k => {
                 try {
@@ -682,13 +666,11 @@
                 } catch (e) {}
             });
 
-            // 2. Clés globales fondamentales
             try {
                 localStorage.setItem('decodex_game_progress', serialized);
                 localStorage.setItem('decodex_remaining_clicks', counterStr);
             } catch (e) {}
 
-            // 3. Profil connecté actif (sessionStorage & localStorage)
             try {
                 const u = (window.UserManager && typeof window.UserManager.getCurrentUser === 'function')
                     ? window.UserManager.getCurrentUser()
@@ -700,7 +682,6 @@
                 }
             } catch (e) {}
 
-            // 4. Tous les comptes utilisateurs enregistrés dans UserManager
             try {
                 if (window.UserManager && typeof window.UserManager.getUsers === 'function') {
                     window.UserManager.getUsers().forEach(user => {
@@ -719,7 +700,6 @@
                 }
             } catch (e) {}
 
-            // 5. Déclencher l'événement de stockage pour synchroniser instantanément les onglets ouverts
             try {
                 window.dispatchEvent(new StorageEvent('storage', {
                     key: 'decodex_game_progress',
@@ -731,7 +711,6 @@
                 }));
             } catch (e) {}
 
-            // 6. BroadcastChannel pour synchronisation immédiate inter-onglets (Dashboard <-> Admin)
             try {
                 if (typeof BroadcastChannel !== 'undefined') {
                     const bc = new BroadcastChannel('decodex_sync_channel');
@@ -740,7 +719,6 @@
                 }
             } catch (e) {}
 
-            // Sauvegarde API si disponible (Docker/PHP)
             if (window.DecodexApi && typeof window.DecodexApi.request === 'function') {
                 window.DecodexApi.request('save_progress.php', {
                     method: 'POST',
@@ -764,7 +742,6 @@
                 input.value = safeNum;
             }
 
-            // Met à jour la classe active sur les boutons presets
             document.querySelectorAll('.preset-counter-btn').forEach(btn => {
                 const btnVal = parseInt(btn.dataset.val, 10);
                 if (btnVal === safeNum) {
@@ -774,7 +751,6 @@
                 }
             });
 
-            // Met à jour l'indicateur visuel de phase et de fin
             const phaseEl = document.getElementById('counter-phase-indicator');
             if (phaseEl) {
                 if (safeNum >= 999999) {
@@ -843,7 +819,6 @@
                 return;
             }
 
-            // Remplir immédiatement la barre 'Compteur restant'
             const manualInput = document.getElementById('manual-counter-input');
             if (manualInput) {
                 manualInput.value = num;
@@ -868,18 +843,16 @@
                 } catch (e) {}
             }
 
-            // RÈGLE SOUVERAINE MELVIN : Gestion du palier Satan 666 666
             if (num >= 666666) {
                 progress.satanEventTriggered = false;
             } else {
-                progress.satanEventTriggered = true; // Déjà dépassé
+                progress.satanEventTriggered = true; 
             }
             saveStoredProgress(progress);
             updateCounterDisplay(num);
             showToast(`🎯 Compteur fixé à ${num.toLocaleString('fr-FR')} clics restants`);
         }
 
-        // Leaderboard Management
         const DEFAULT_LEADERBOARD_SCORES = [];
 
         function getStoredLeaderboard() {
@@ -965,7 +938,6 @@
         window.resetLeaderboardScores = resetLeaderboardScores;
         window.getStoredLeaderboard = getStoredLeaderboard;
 
-        // Export global garanti
         window.setQuickCounter = setQuickCounter;
         window.updateCounterDisplay = updateCounterDisplay;
 
@@ -1132,7 +1104,7 @@
             const hasAdminAuth = sessionStorage.getItem('decodex_admin_auth') === 'true' || localStorage.getItem('decodex_admin_auth') === 'true';
 
             if (!u && !hasAdminAuth) {
-                // Redirection vers la page de connexion dédiée aux administrateurs
+                
                 window.location.href = 'adminconnexion.html';
                 return;
             }
@@ -1164,7 +1136,7 @@
             syncCurrentUserDisplay();
             loadActiveClickStep();
             renderUsersTable();
-            // Chargement dynamique des utilisateurs depuis PostgreSQL
+            
             UserManager.fetchUsersFromServer().then(() => renderUsersTable());
             renderAchievementsDocs();
 
@@ -1173,7 +1145,6 @@
             updateMalusDisplay(currentProg.totalMalus || 0);
             updateLeaderboardBadge();
 
-            // Tabs navigation
             document.querySelectorAll('.admin-tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
@@ -1189,19 +1160,16 @@
                 });
             });
 
-            // Preset buttons
             document.querySelectorAll('.preset-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     setClickStep(btn.dataset.value);
                 });
             });
 
-            // Reset default step
             document.getElementById('btn-reset-default-step')?.addEventListener('click', () => {
                 setClickStep(1);
             });
 
-            // Custom step save
             document.getElementById('btn-save-custom-step')?.addEventListener('click', () => {
                 const input = document.getElementById('custom-step-input');
                 if (input && input.value) {
@@ -1210,7 +1178,6 @@
                 }
             });
 
-            // Preset counter buttons
             document.querySelectorAll('.preset-counter-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     e.preventDefault();
@@ -1219,7 +1186,6 @@
                 });
             });
 
-            // Manual counter
             const manualInput = document.getElementById('manual-counter-input');
             document.getElementById('btn-set-counter')?.addEventListener('click', () => {
                 if (!manualInput || manualInput.value === '') {
@@ -1241,7 +1207,6 @@
                 });
             }
 
-            // Reset Malus
             document.getElementById('btn-reset-malus')?.addEventListener('click', () => {
                 const progress = getStoredProgress();
                 progress.totalMalus = 0;
@@ -1250,7 +1215,6 @@
                 showToast('🧹 Malus remis à 0');
             });
 
-            // Trigger random malus
             document.getElementById('btn-trigger-malus')?.addEventListener('click', () => {
                 const progress = getStoredProgress();
                 progress.totalMalus = (progress.totalMalus || 0) + 1;
@@ -1259,7 +1223,6 @@
                 showToast(`💀 Malus ajouté (Total: ${progress.totalMalus})`);
             });
 
-            // Leaderboard management
             document.getElementById('btn-reset-leaderboard')?.addEventListener('click', () => {
                 resetLeaderboardScores();
             });
@@ -1282,7 +1245,6 @@
                 if (e.target === lbModal) lbModal.classList.add('hidden');
             });
 
-            // Unlock all achievements
             document.getElementById('btn-unlock-all-achievements')?.addEventListener('click', () => {
                 const progress = getStoredProgress();
                 progress.achievements = {};
@@ -1292,7 +1254,6 @@
                 showToast('👑 Tous les succès ont été débloqués !');
             });
 
-            // Lock all achievements
             document.getElementById('btn-lock-all-achievements')?.addEventListener('click', () => {
                 const progress = getStoredProgress();
                 progress.achievements = {};
@@ -1301,7 +1262,6 @@
                 showToast('🔒 Tous les succès ont été réinitialisés.');
             });
 
-            // Add user modal
             const modal = document.getElementById('modal-add-user');
             document.getElementById('btn-open-add-user')?.addEventListener('click', () => {
                 modal?.classList.remove('hidden');
@@ -1328,7 +1288,6 @@
                 }
             });
 
-            // Logout button
             const handleAdminLogout = async (e) => {
                 if (e) { e.preventDefault(); e.stopPropagation(); }
                 sessionStorage.setItem('decodex_logged_out', 'true');

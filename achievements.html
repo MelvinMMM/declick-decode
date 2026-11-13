@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="css/achievements.css">
 </head>
 <body>
-    <!-- Sidebar Backdrop for Mobile Drawer -->
+    
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="dashboard-layout">
         <aside class="sidebar">
@@ -384,7 +384,7 @@
                 if (isUnlocked) {
                     descriptionHtml = `<p>${ach.desc}</p>`;
                 } else if (isAdmin) {
-                    // Les administrateurs peuvent TOUJOURS accéder aux descriptions des trophées verrouillés
+                    
                     descriptionHtml = `
                         <div class="admin-unlocked-intel">
                             <span class="badge-admin-pill">🔓 ACCÈS ADMIN — CONDITIONS :</span>
@@ -393,7 +393,7 @@
                         </div>
                     `;
                 } else {
-                    // RÈGLE SOUVERAINE MELVIN : Anonymisation stricte pour les utilisateurs lambdas
+                    
                     if (ach.isSecret) titleText = 'Trophée Mystère';
                     descriptionHtml = `
                         <div class="locked-anonymized-desc">
@@ -436,7 +436,6 @@
                 });
             });
 
-            // Déconnexion avec sauvegarde de session
             document.getElementById('logout-btn')?.addEventListener('click', async (e) => {
                 e.preventDefault();
                 try {

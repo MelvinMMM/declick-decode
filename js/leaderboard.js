@@ -94,17 +94,16 @@ window.LeaderboardModule = (() => {
                 }
             }
         } catch (e) {
-            // Mode autonome / sans serveur distant
+            
         }
         return getLocalScores();
     }
 
     async function saveScore(scoreObj) {
-        // 1. Enregistrement local immédiat et garanti
+        
         const updatedScores = saveLocalScore(scoreObj);
         updateWidget(updatedScores);
 
-        // 2. Synchronisation inter-onglets temps réel
         try {
             if (typeof BroadcastChannel !== 'undefined') {
                 const bc = new BroadcastChannel('decodex_leaderboard_channel');
@@ -113,7 +112,6 @@ window.LeaderboardModule = (() => {
             }
         } catch (e) {}
 
-        // 3. Sauvegarde distante en tâche de fond si le serveur PHP Docker est actif
         try {
             if (window.DecodexApi && typeof window.DecodexApi.request === 'function') {
                 await window.DecodexApi.request('save_score.php', {
@@ -278,12 +276,10 @@ window.LeaderboardModule = (() => {
             rankingWidget.addEventListener('click', () => show());
         }
 
-        // Chargement immédiat du classement
         fetchScores().then(updateWidget).catch(() => {
             updateWidget(getLocalScores());
         });
 
-        // Écoute BroadcastChannel pour synchronisation multi-onglets
         if (typeof BroadcastChannel !== 'undefined') {
             try {
                 const bc = new BroadcastChannel('decodex_leaderboard_channel');

@@ -18,10 +18,10 @@
     </script>
 </head>
 <body>
-    <!-- Sidebar Backdrop for Mobile Drawer -->
+    
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="dashboard-layout">
-        <!-- Sidebar Navigation -->
+        
         <aside class="sidebar">
             <div class="sidebar-header-row">
                 <div class="sidebar-logo">
@@ -93,7 +93,6 @@
             </div>
         </aside>
 
-        <!-- Main Workspace -->
         <div class="workspace">
             <header class="navbar">
                 <div class="navbar-left">
@@ -124,7 +123,7 @@
             </header>
 
             <main class="settings-content">
-                <!-- Page Header -->
+                
                 <div class="settings-header">
                     <div class="settings-title-block">
                         <h1><span>⚙️</span> Paramètres & Trophées</h1>
@@ -140,7 +139,6 @@
                     </div>
                 </div>
 
-                <!-- Tabs Navigation -->
                 <div class="settings-tabs">
                     <button class="settings-tab-btn active" data-tab="tab-audio">
                         <span>🔊</span> Gestion du Son
@@ -153,10 +151,9 @@
                     </button>
                 </div>
 
-                <!-- TAB 1: GESTION DU SON -->
                 <div class="settings-tab-panel active" id="tab-audio">
                     <div class="audio-settings-grid">
-                        <!-- Card 1: Musique d'ambiance -->
+                        
                         <div class="setting-card">
                             <div>
                                 <div class="setting-card-header">
@@ -208,7 +205,6 @@
                             </div>
                         </div>
 
-                        <!-- Card 2: Bruitages & Effets Sonores (SFX) -->
                         <div class="setting-card">
                             <div>
                                 <div class="setting-card-header">
@@ -236,7 +232,6 @@
                                     <input type="range" min="0" max="100" value="70" class="range-slider" id="slider-sfx-volume">
                                 </div>
 
-                                <!-- Banc d'essai SFX -->
                                 <div class="sfx-soundboard">
                                     <div class="soundboard-title">Banc d'essai des bruitages (Tester en direct) :</div>
                                     <div class="sfx-btn-grid">
@@ -270,7 +265,6 @@
                             </div>
                         </div>
 
-                        <!-- Card 3: Thème Visuel de l'Interface (Dark / Light Mode) -->
                         <div class="setting-card">
                             <div>
                                 <div class="setting-card-header">
@@ -299,7 +293,6 @@
                         </div>
                     </div>
 
-                    <!-- Reset Bar -->
                     <div class="audio-reset-bar">
                         <span style="font-size:13px; color:#64748b;">Besoin de réinitialiser la configuration sonore ?</span>
                         <button type="button" class="btn-reset-audio" id="btn-reset-audio-defaults">
@@ -308,9 +301,8 @@
                     </div>
                 </div>
 
-                <!-- TAB 2: TROPHÉES DÉVERROUILLÉS -->
                 <div class="settings-tab-panel" id="tab-trophies">
-                    <!-- Progress Banner -->
+                    
                     <div class="trophies-progress-banner">
                         <div class="trophy-banner-top">
                             <span class="trophy-banner-title">🏆 Trophées & Hauts Faits Déverrouillés</span>
@@ -339,7 +331,6 @@
                         </div>
                     </div>
 
-                    <!-- Filter Pills -->
                     <div class="trophy-filters">
                         <button class="trophy-pill active" data-filter="unlocked">
                             🏆 Déverrouillés uniquement (<span id="count-unlocked">0</span>)
@@ -352,13 +343,11 @@
                         </button>
                     </div>
 
-                    <!-- Trophies Grid -->
                     <div class="trophies-cards-grid" id="trophies-cards-grid">
-                        <!-- Injecté dynamiquement par JavaScript -->
+                        
                     </div>
                 </div>
 
-                <!-- TAB 3: RACCOURCIS & AIDES -->
                 <div class="settings-tab-panel" id="tab-shortcuts">
                     <div class="shortcuts-table-card">
                         <h2 style="font-size:18px; font-weight:700; margin:0 0 16px 0;">⌨️ Raccourcis Clavier & Mécaniques de Jeu</h2>
@@ -389,7 +378,6 @@
                             </tbody>
                         </table>
 
-                        <!-- Mystère & Raccourcis cachés -->
                         <div class="secrets-hint-box" style="margin-top:20px; padding:16px 20px; border-radius:10px; background:rgba(108,99,255,0.06); border:1.5px dashed #6C63FF; display:flex; gap:14px; align-items:center;">
                             <span style="font-size:28px;">🤫</span>
                             <div>
@@ -403,13 +391,12 @@
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
     <div id="toast-container" style="position:fixed;bottom:24px;right:24px;z-index:99999;display:flex;flex-direction:column;gap:10px;pointer-events:none;"></div>
 
     <script src="js/users.js"></script>
     <script src="js/glitch.js"></script>
     <script>
-        // --- 1. Liste des Trophées et Métadonnées ---
+        
         const TROPHIES_CATALOG = [
             {
                 id: 'first_click',
@@ -504,7 +491,6 @@
             }
         ];
 
-        // Toast Helper
         function showToast(msg, duration = 2500) {
             const container = document.getElementById('toast-container');
             if (!container) return;
@@ -533,7 +519,6 @@
             return false;
         }
 
-        // --- 2. Synchronisation Utilisateur ---
         function syncUserDisplay() {
             let u = null;
             try {
@@ -567,7 +552,6 @@
             if (adminBtn) adminBtn.style.display = isAdmin ? 'inline-flex' : 'none';
         }
 
-        // --- 3. Gestion Audio Interactive ---
         function initAudioControls() {
             const toggleMusic = document.getElementById('toggle-music');
             const toggleSfx = document.getElementById('toggle-sfx');
@@ -579,7 +563,6 @@
             const sfxVolDisplay = document.getElementById('sfx-volume-display');
             const playbackStatus = document.getElementById('music-playback-status');
 
-            // Récupérer l'état actuel de GlitchAudio
             const audioSys = window.GlitchAudio;
             const settings = audioSys ? audioSys.getAudioSettings() : {
                 musicEnabled: localStorage.getItem('decodex_music_muted') !== 'true',
@@ -588,7 +571,6 @@
                 sfxVolume: parseFloat(localStorage.getItem('decodex_sfx_volume')) || 0.70
             };
 
-            // Initialiser les valeurs des contrôles
             if (toggleMusic) {
                 toggleMusic.checked = settings.musicEnabled;
                 if (musicStatusText) musicStatusText.textContent = settings.musicEnabled ? 'Active' : 'Coupée';
@@ -607,7 +589,6 @@
                 if (sfxVolDisplay) sfxVolDisplay.textContent = `${sliderSfx.value}%`;
             }
 
-            // Écouteur Toggle Musique
             toggleMusic?.addEventListener('change', () => {
                 const enabled = toggleMusic.checked;
                 if (audioSys) audioSys.setMusicEnabled(enabled);
@@ -617,7 +598,6 @@
                 showToast(enabled ? '🎵 Musique activée' : '🔇 Musique désactivée');
             });
 
-            // Écouteur Slider Volume Musique
             sliderMusic?.addEventListener('input', () => {
                 const vol = parseFloat(sliderMusic.value) / 100;
                 if (audioSys) audioSys.setMusicVolume(vol);
@@ -625,7 +605,6 @@
                 if (musicVolDisplay) musicVolDisplay.textContent = `${sliderMusic.value}%`;
             });
 
-            // Écouteur Toggle SFX
             toggleSfx?.addEventListener('change', () => {
                 const enabled = toggleSfx.checked;
                 if (audioSys) audioSys.setSfxEnabled(enabled);
@@ -634,7 +613,6 @@
                 showToast(enabled ? '⚡ Bruitages activés' : '🔕 Bruitages coupés');
             });
 
-            // Écouteur Slider Volume SFX
             sliderSfx?.addEventListener('input', () => {
                 const vol = parseFloat(sliderSfx.value) / 100;
                 if (audioSys) audioSys.setSfxVolume(vol);
@@ -642,7 +620,6 @@
                 if (sfxVolDisplay) sfxVolDisplay.textContent = `${sliderSfx.value}%`;
             });
 
-            // Boutons Lecture / Pause Musique
             document.getElementById('btn-play-music')?.addEventListener('click', () => {
                 if (audioSys) {
                     audioSys.setMusicEnabled(true);
@@ -662,13 +639,11 @@
                 }
             });
 
-            // Banc d'essai SFX : Écoute des boutons de test
             document.querySelectorAll('.sfx-test-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const soundType = btn.dataset.sound;
                     if (!audioSys) return;
 
-                    // Si l'audio était coupé, on force temporairement le test pour l'entendre
                     const wasMuted = audioSys.muted;
                     audioSys.muted = false;
 
@@ -702,7 +677,6 @@
                 });
             });
 
-            // Rétablir les paramètres audio par défaut
             document.getElementById('btn-reset-audio-defaults')?.addEventListener('click', () => {
                 if (audioSys) {
                     audioSys.setMusicEnabled(true);
@@ -729,11 +703,10 @@
             });
         }
 
-        // --- 4. Trophées Déverrouillés & Progression ---
         function loadTrophiesProgress(activeFilter = 'unlocked') {
             let progress = null;
             try {
-                // Chercher progression dans localStorage
+                
                 const keys = ['decodex_game_progress'];
                 const user = JSON.parse(sessionStorage.getItem('decodex_user') || 'null');
                 if (user && user.email) {
@@ -757,7 +730,6 @@
             const totalMalus = progress.totalMalus || 0;
             const counter = typeof progress.counter === 'number' ? progress.counter : 999999;
 
-            // Calcul du nombre de trophées débloqués
             let unlockedCount = 0;
             TROPHIES_CATALOG.forEach(t => {
                 if (achievements[t.id]) unlockedCount++;
@@ -765,7 +737,6 @@
             const totalTrophies = TROPHIES_CATALOG.length;
             const pct = Math.round((unlockedCount / totalTrophies) * 100);
 
-            // Mise à jour de la bannière
             const progressText = document.getElementById('trophy-progress-text');
             const progressBar = document.getElementById('trophy-progress-bar');
             const statClicks = document.getElementById('stat-total-clicks');
@@ -783,7 +754,6 @@
             if (countUnlocked) countUnlocked.textContent = unlockedCount.toString();
             if (countLocked) countLocked.textContent = (totalTrophies - unlockedCount).toString();
 
-            // Rangs de joueur
             if (statRank) {
                 if (unlockedCount >= 9) statRank.textContent = '👑 Grand Maître Décliqueur';
                 else if (unlockedCount >= 6) statRank.textContent = '⭐ Décliqueur Élite';
@@ -792,7 +762,6 @@
                 else statRank.textContent = 'Apprenti Décliqueur';
             }
 
-            // Génération de la grille de cartes
             const grid = document.getElementById('trophies-cards-grid');
             if (!grid) return;
             grid.innerHTML = '';
@@ -801,7 +770,7 @@
                 const isUnlocked = !!achievements[t.id];
                 if (activeFilter === 'unlocked') return isUnlocked;
                 if (activeFilter === 'locked') return !isUnlocked;
-                return true; // 'all'
+                return true; 
             });
 
             if (filteredTrophies.length === 0) {
@@ -834,7 +803,7 @@
                     descHtml = `<p class="trophy-card-desc">${t.desc}</p>`;
                     footerText = '⭐ Accomplissement validé';
                 } else if (isAdmin) {
-                    // Les administrateurs peuvent TOUJOURS accéder aux descriptions des trophées verrouillés
+                    
                     descHtml = `
                         <div class="admin-unlocked-intel" style="background:rgba(108,99,255,0.06); border:1px solid rgba(108,99,255,0.25); border-radius:8px; padding:10px 12px; margin:6px 0 12px 0;">
                             <span style="display:inline-block; font-size:10px; font-weight:700; color:#6C63FF; background:rgba(108,99,255,0.12); padding:2px 6px; border-radius:4px; margin-bottom:4px;">🔓 ACCÈS ADMIN — DESCRIPTION :</span>
@@ -843,7 +812,7 @@
                     `;
                     footerText = `🎯 Condition : ${t.howTo || t.desc}`;
                 } else {
-                    // RÈGLE SOUVERAINE MELVIN : Anonymisation stricte pour les utilisateurs lambdas
+                    
                     descHtml = `
                         <p class="trophy-card-desc locked-anonymized-desc">
                             🔒 <em>Description confidentielle. Seuls les administrateurs ont accès aux critères secrets de ce trophée. Accomplissez des exploits pour le débloquer !</em>
@@ -873,13 +842,11 @@
             });
         }
 
-        // --- 5. Tabs & Initialisation ---
         document.addEventListener('DOMContentLoaded', () => {
             syncUserDisplay();
             initAudioControls();
             loadTrophiesProgress('unlocked');
 
-            // Navigation par onglets
             document.querySelectorAll('.settings-tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.remove('active'));
@@ -889,7 +856,6 @@
                     const target = document.getElementById(btn.dataset.tab);
                     if (target) target.classList.add('active');
 
-                    // Si on bascule sur les trophées, rafraîchir la liste
                     if (btn.dataset.tab === 'tab-trophies') {
                         const activePill = document.querySelector('.trophy-pill.active');
                         loadTrophiesProgress(activePill ? activePill.dataset.filter : 'unlocked');
@@ -897,7 +863,6 @@
                 });
             });
 
-            // Filtres de trophées
             document.querySelectorAll('.trophy-pill').forEach(pill => {
                 pill.addEventListener('click', () => {
                     document.querySelectorAll('.trophy-pill').forEach(p => p.classList.remove('active'));
@@ -906,12 +871,10 @@
                 });
             });
 
-            // Bouton de déconnexion avec préservation de progression
             document.getElementById('logout-btn')?.addEventListener('click', async (e) => {
                 e.preventDefault();
                 showToast('💾 Progression sauvegardée ! Déconnexion...');
 
-                // Déconnexion API & Auth
                 try {
                     if (window.DecodexApi && typeof window.DecodexApi.request === 'function') {
                         await window.DecodexApi.request('logout.php', { method: 'POST', body: {} }).catch(() => {});

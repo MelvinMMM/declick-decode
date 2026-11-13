@@ -97,7 +97,7 @@ class StorageManager {
 
     static load() {
         try {
-            // 1. Clé spécifique à l'utilisateur connecté
+            
             const userKey = this.getStorageKey();
             const rawUser = localStorage.getItem(userKey);
             let userParsed = null;
@@ -107,7 +107,6 @@ class StorageManager {
                 } catch (e) {}
             }
 
-            // 2. Clé globale decodex_game_progress (mise à jour par le panneau admin)
             const rawGlobal = localStorage.getItem(this.STORAGE_KEY);
             let globalParsed = null;
             if (rawGlobal) {
@@ -116,10 +115,8 @@ class StorageManager {
                 } catch (e) {}
             }
 
-            // 3. Clé legacy decodex_remaining_clicks
             const rawLegacy = localStorage.getItem('decodex_remaining_clicks');
 
-            // Priorité : Si admin a fixé une valeur globale via les contrôles debug
             if (userParsed && typeof userParsed.counter === 'number') {
                 if (globalParsed && typeof globalParsed.counter === 'number') {
                     const globalTime = Number(globalParsed.updatedAt) || 0;
@@ -159,7 +156,7 @@ class StorageManager {
             if (payload.gameStartedAt === undefined && window.GameState && window.GameState.state) {
                 payload.gameStartedAt = window.GameState.state.gameStartedAt || null;
             }
-            // Sauvegarder sous la clé utilisateur spécifique
+            
             const userKey = this.getStorageKey();
             localStorage.setItem(userKey, JSON.stringify(payload));
             if (payload && typeof payload.counter === 'number') {
@@ -167,14 +164,12 @@ class StorageManager {
                 localStorage.setItem(uRemainingKey, payload.counter.toString());
             }
 
-            // Sauvegarder également sous la clé globale
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
-            // Sauvegarder la valeur brute directe
+            
             if (payload && typeof payload.counter === 'number') {
                 localStorage.setItem('decodex_remaining_clicks', payload.counter.toString());
             }
 
-            // Sauvegarder également l'état visuel des glitchs
             if (typeof window !== 'undefined') {
                 if (window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
                     window.GlitchDirector.saveGlitchState();
@@ -204,9 +199,7 @@ class StorageManager {
 
 class ChallengeFactory {
     static PROMPTS = [
-        // =========================================================================
-        // Pôle 1 : Vie scolaire & Assiduité étudiante (Phases 0 & 1)
-        // =========================================================================
+
         { text: 'présent', phases: [0, 1] },
         { text: 'justifié', phases: [0, 1] },
         { text: 'assiduité', phases: [0, 1] },
@@ -236,9 +229,6 @@ class ChallengeFactory {
         { text: 'badgeage étudiant confirmé', phases: [0, 1] },
         { text: 'certificat d\'inscription en règle', phases: [0, 1] },
 
-        // =========================================================================
-        // Pôle 2 : Bureaucratie académique & Contrôles inopinés (Phase 2)
-        // =========================================================================
         { text: 'contrôle inopiné', phases: [2] },
         { text: 'absence validée par la scolarité', phases: [2] },
         { text: 'je confirme ma présence', phases: [2] },
@@ -267,9 +257,6 @@ class ChallengeFactory {
         { text: 'quota d\'absences réajusté', phases: [2] },
         { text: 'pointage biométrique synchronisé', phases: [2] },
 
-        // =========================================================================
-        // Pôle 3 : Corruption avancée, Pression système & Sécurité (Phase 3)
-        // =========================================================================
         { text: 'je m\'engage à respecter le règlement intérieur', phases: [3] },
         { text: 'annulation immédiate du malus', phases: [3] },
         { text: 'tentative d\'accès non autorisée bloquée', phases: [3] },
@@ -297,9 +284,6 @@ class ChallengeFactory {
         { text: 'violation répétée du règlement', phases: [3] },
         { text: 'gel conservatoire de la bourse', phases: [3] },
 
-        // =========================================================================
-        // Pôle 4 : Chaos final & Climax satirique (Phase 4 & Endgame)
-        // =========================================================================
         { text: 'alerte intrusion critique niveau 4', phases: [4] },
         { text: 'le système reprend le contrôle', phases: [4] },
         { text: 'je jure ne pas pirater l\'intranet', phases: [4] },
@@ -337,9 +321,9 @@ class ChallengeFactory {
             .trim()
             .toLowerCase()
             .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '') // Supprime accents (é -> e, etc.)
-            .replace(/['’`\-]/g, ' ')        // Remplace apostrophes et tirets par un espace
-            .replace(/\s+/g, ' ');           // Normalise les espaces multiples
+            .replace(/[\u0300-\u036f]/g, '') 
+            .replace(/['’`\-]/g, ' ')        
+            .replace(/\s+/g, ' ');           
     }
 
     static matches(input, target) {
@@ -384,7 +368,7 @@ class InvertClicksMalus extends BaseMalusStrategy {
 
 class HideCounterMalus extends BaseMalusStrategy {
     execute(ctx) {
-        // Melvin : Le nombre de clics reste visible et n'est JAMAIS caché
+        
         ctx.state.counterVisible = true;
         NotificationFactory.showToast('🛡️ Intégrité préservée : le nombre de clics reste visible !');
         ctx.eventBus.emit(GameEvents.COUNTER_UPDATE, ctx.state);
@@ -496,16 +480,12 @@ class GamePhaseStateMachine {
     }
 
     calculatePhase(counter) {
-        // RÈGLE SOUVERAINE MELVIN :
-        // 1er clic (999 998) : 1er bug inaugural
-        // Clics 2 à 1000 : ZÉRO bug (calme absolu jusqu'à 998 998 clics restants)
-        // Clic 1001 (<= 998 998) : reprise des glitches par paliers courts
-        // Fin (< 1000 clics restants) : chaos final recouvrant l'interface
-        if (counter > 998998) return 0; // Période de calme post-1er clic
-        if (counter > 600000) return 1; // Paliers courts initiaux
-        if (counter > 200000) return 2; // Paliers intermédiaires
-        if (counter > 1000)   return 3; // Paliers avancés
-        return 4;                       // Phase 4: Chaos final (-1000 clics restants)
+
+        if (counter > 998998) return 0; 
+        if (counter > 600000) return 1; 
+        if (counter > 200000) return 2; 
+        if (counter > 1000)   return 3; 
+        return 4;                       
     }
 
     update(counter, onTransition) {
@@ -586,7 +566,7 @@ class GameEngine {
         this.MAX_COUNTER = 999999;
         this.SAVE_INTERVAL = 5000;
         this.AUTO_SPEED = 1000;
-        this.CLICK_COOLDOWN = 40; // Melvin: Réactivité maximale à 40 ms (jusqu'à 25 clics/seconde)
+        this.CLICK_COOLDOWN = 40; 
 
         const urlParams = new URLSearchParams(window.location.search);
         const storedStep = parseInt(localStorage.getItem('decodex_click_step'), 10);
@@ -640,11 +620,10 @@ class GameEngine {
             completed100kEvents:       [],
         };
 
-        // RÈGLE SOUVERAINE MELVIN : Coûts en points de la boutique clandestine "Mes documents"
         this.DEROGATION_COSTS = {
-            clicks: 10,  // "Signer la dérogation de présence" : 10 points
-            rift:   50,  // "Ouvrir une faille temporaire" : 50 points
-            clean:  100  // "Purger les logs" : 100 points
+            clicks: 10,  
+            rift:   50,  
+            clean:  100  
         };
 
         this.setupEventListeners();
@@ -707,7 +686,7 @@ class GameEngine {
         const parrainageIcon = document.getElementById('parrainage-icon');
 
         if (cardEl) {
-            // Melvin : Le nombre de clics reste visible et n'est JAMAIS masqué ni caché
+            
             this.state.counterVisible = true;
             const countStr = this.formatNumber(this.state.counter);
             cardEl.textContent = countStr;
@@ -715,7 +694,7 @@ class GameEngine {
             const isPlaying = this.state.firstClickDone || (this.state.counter < this.MAX_COUNTER);
 
             if (isPlaying) {
-                // Dès qu'on clique : on remplace l'argent par le nombre de clics restants (initialisé une seule fois pour éviter le reflow DOM)
+                
                 if (!this.state._uiInitializedPlaying) {
                     this.state._uiInitializedPlaying = true;
                     cardEl.classList.remove('hidden');
@@ -749,7 +728,6 @@ class GameEngine {
                     if (incidentBanner) incidentBanner.classList.remove('hidden');
                 }
 
-                // RÈGLE SOUVERAINE MELVIN : Chaos final à l'approche de la fin (-1000 clics restants)
                 if (this.state.counter <= 1000 && this.state.counter > 0 && !document.body.classList.contains('ending-active')) {
                     if (!document.body.classList.contains('endgame-chaos')) {
                         document.body.classList.add('endgame-chaos');
@@ -761,7 +739,7 @@ class GameEngine {
                 }
             } else {
                 this.state._uiInitializedPlaying = false;
-                // Avant le tout premier clic : l'argent (1 000,00 €)
+                
                 cardEl.classList.add('hidden');
                 cardEl.style.setProperty('display', 'none', 'important');
                 if (parrainageVal) {
@@ -817,7 +795,7 @@ class GameEngine {
     }
 
     doClick(e) {
-        if (this.state.keyboardModalOpen || this.state.counter <= 0 || this.state.minigameActive) return;
+        if (this.state.gameEnded || this.state.keyboardModalOpen || this.state.counter <= 0 || this.state.minigameActive) return;
 
         const now = Date.now();
         if (now - this.state.lastClickTime < (this.CLICK_COOLDOWN || 40)) return;
@@ -843,25 +821,20 @@ class GameEngine {
             const baseStep = (!isNaN(storedStep) && storedStep > 0) ? storedStep : this.CLICK_STEP;
             step = (e && e.shiftKey) ? Math.max(10000, baseStep) : baseStep;
         } else {
-            // RÈGLE SOUVERAINE MELVIN :
-            // Les modifications de pas en mode admin ne s'appliquent qu'à l'admin.
-            // Les étudiants ont toujours strictement 1 clic = 1 clic (sauf découverte easter egg Shift+Clic).
+
             step = (e && e.shiftKey) ? 10000 : 1;
         }
 
-        // RÈGLE MELVIN : Multiplicateur x5 pendant les Failles Temporaires !
         if (this.state.failleActive) {
             step = step * 5;
         }
 
-        // Mémorisation du compteur avant le clic pour le contrôle strict des paliers
         const prevCounter = this.state.counter;
 
         if (this.state.clicksInverted) {
             this.state.counter = Math.min(this.MAX_COUNTER, this.state.counter + step);
         } else {
-            // RÈGLE SOUVERAINE MELVIN : À 1 clic de la fin, un énorme message d'erreur catastrophique
-            // apparaît pour demander au joueur une dernière fois s'il est sûr de vouloir détruire le système.
+
             const targetCounter = this.state.counter - step;
             if (targetCounter <= 0 && !this.state.catastrophicConfirmed) {
                 this.state.counter = 1;
@@ -876,7 +849,6 @@ class GameEngine {
 
         this.state.totalClicks += step;
 
-        // RÈGLE SOUVERAINE MELVIN : Chaque 100 clics, le joueur gagne 1 point
         this.state.clicksTowardsPoint = (this.state.clicksTowardsPoint || 0) + step;
         const earnedPoints = Math.floor(this.state.clicksTowardsPoint / 100);
         if (earnedPoints > 0) {
@@ -885,7 +857,6 @@ class GameEngine {
             this.updateDerogationPointsUi();
         }
 
-        // Décrémentation des recharges de compétences de la boutique clandestine
         if (this.state.skillCooldowns) {
             if (this.state.skillCooldowns.clicks > 0) this.state.skillCooldowns.clicks = Math.max(0, this.state.skillCooldowns.clicks - step);
             if (this.state.skillCooldowns.rift > 0) this.state.skillCooldowns.rift = Math.max(0, this.state.skillCooldowns.rift - step);
@@ -914,13 +885,12 @@ class GameEngine {
     }
 
     triggerFirstClickGlitch() {
-        // 1. Secousse d'écran stylée (450ms)
+        
         document.body.classList.add('first-click-screen-shake');
         setTimeout(() => {
             document.body.classList.remove('first-click-screen-shake');
         }, 450);
 
-        // 2. Glitch visuel sur la carte Parrainage (qui prend la classe permanente)
         const cardParrainage = document.getElementById('card-parrainage');
         const parrainageVal = document.getElementById('parrainage-value');
 
@@ -931,7 +901,6 @@ class GameEngine {
             }, 550);
         }
 
-        // 3. Animation de transformation numérique de l'argent en compteur
         if (parrainageVal) {
             let ticks = 0;
             const glitchChars = '!@#$%^&*<>/?0123456789';
@@ -954,17 +923,14 @@ class GameEngine {
         this.state.gameStartedAt = Date.now();
         document.body.classList.add('game-started');
 
-        // 0. Déflagration sonore inaugurale (Sub-bass drop + tearing statique)
         if (window.GlitchAudio && typeof window.GlitchAudio.playFirstClickBurst === 'function') {
             window.GlitchAudio.playFirstClickBurst();
             window.GlitchAudio.startBgm();
             window.GlitchAudio.duckBgm(0.06, 1200);
         }
 
-        // 1. Déclencher le bug visuel inaugural
         this.triggerFirstClickGlitch();
 
-        // 2. Transformer le profil utilisateur en session corrompue (SEULEMENT pour les étudiants !)
         const userProfile = document.querySelector('.user-profile');
         const userName = document.getElementById('user-name');
         const userRole = document.getElementById('user-role');
@@ -977,18 +943,15 @@ class GameEngine {
         if (userRole && !isAdmin) userRole.textContent = 'ERR_0x9B1';
         if (userAvatar && !isAdmin) userAvatar.textContent = '💀';
 
-        // Le bouton de déconnexion reste toujours VISIBLE et ACTIF avec préservation de progression
         if (logoutBtn) {
             this.setupLogoutButton(logoutBtn);
         }
 
-        // 3. Afficher la bannière d'incident système permanente
         const incidentBanner = document.getElementById('system-incident-banner');
         if (incidentBanner) {
             incidentBanner.classList.remove('hidden');
         }
 
-        // 4. Déclencher immédiatement les premières corruptions de texte permanentes
         if (window.GlitchController && window.GlitchController.director && window.GlitchController.director.firstClickCorrupt) {
             window.GlitchController.director.firstClickCorrupt();
         }
@@ -1032,8 +995,6 @@ class GameEngine {
             return;
         }
 
-        // RÈGLE SOUVERAINE MELVIN : Quand il reste moins de 10 clics et qu'on attend 10 secondes (mode zen),
-        // un émoji énorme apparaît à l'écran en fondu d'ouverture avec des étoiles et poussières scintillantes.
         if (this.state.patientTimer) {
             clearTimeout(this.state.patientTimer);
             this.state.patientTimer = null;
@@ -1063,7 +1024,6 @@ class GameEngine {
         overlay.id = 'zen-mode-overlay';
         overlay.className = 'zen-mode-overlay';
 
-        // Particules de poussières scintillantes et étoiles
         let dustHtml = '';
         for (let i = 0; i < 24; i++) {
             const left = Math.round(Math.random() * 94 + 3);
@@ -1098,7 +1058,6 @@ class GameEngine {
 
         document.body.appendChild(overlay);
 
-        // RÈGLE SOUVERAINE MELVIN : Clic sur l'émoji géant pour débloquer l'autre fin (Fin Zen)
         const trigger = overlay.querySelector('#btn-zen-giant-emoji') || overlay.querySelector('.zen-giant-emoji');
         const triggerZenEnding = (e) => {
             if (e) {
@@ -1129,7 +1088,7 @@ class GameEngine {
     }
 
     scheduleChallengePrompt() {
-        // RÈGLE MELVIN : Aucun challenge n'apparaît basé sur le temps écoulé
+        
         this.state.clicksSinceLastChallenge = 0;
         this.state.nextChallengeThreshold = 50 + Math.floor(Math.random() * 40);
         if (this.state.keyboardNextIn) {
@@ -1140,7 +1099,7 @@ class GameEngine {
 
     checkChallengePromptTrigger() {
         if (this.state.keyboardModalOpen) return;
-        if (this.state.counter > 700000) return; // Aucun challenge au-dessus de 700 000 clics
+        if (this.state.counter > 700000) return; 
         if (this.state.counter <= 0) return;
 
         if (typeof this.state.clicksSinceLastChallenge !== 'number') {
@@ -1214,9 +1173,6 @@ class GameEngine {
         }, 1500);
     }
 
-    // =========================================================================
-    // 1. FAILLES TEMPORAIRES (AMBIANCE SOMBRE ET ROUGE - RÈGLE MELVIN)
-    // =========================================================================
     checkFailleTrigger() {
         if (this.state.failleActive || this.state.keyboardModalOpen || this.state.derogationModalOpen) return;
         if (this.state.counter <= 1000 || this.state.counter > 998998) return;
@@ -1235,7 +1191,6 @@ class GameEngine {
         this.state.failleActive = true;
         this.state.failleTimeRemaining = durationSeconds;
 
-        // Ambiance sombre et rouge (règle Melvin)
         document.body.classList.add('faille-temporaire-active');
 
         if (window.GlitchAudio && typeof window.GlitchAudio.playRiftOpenSound === 'function') {
@@ -1277,9 +1232,6 @@ class GameEngine {
         NotificationFactory.showToast('✨ Faille temporaire refermée. Surcharge terminée.');
     }
 
-    // =========================================================================
-    // 2. DÉROGATIONS CLANDESTINES // MES DOCUMENTS (MINI-BOUTIQUE DE COMPÉTENCES - RÈGLE MELVIN)
-    // =========================================================================
     checkDerogationTrigger() {
         if (this.state.derogationModalOpen || this.state.failleActive || this.state.keyboardModalOpen) return;
         if (this.state.counter <= 1000 || this.state.counter > 998998) return;
@@ -1298,13 +1250,11 @@ class GameEngine {
         const pts = this.state.derogationPoints || 0;
         const progress = this.state.clicksTowardsPoint || 0;
 
-        // Badge dans la navigation latérale "Mes documents"
         const navBadge = document.getElementById('nav-derogation-points');
         if (navBadge) {
             navBadge.textContent = `${pts} pt${pts > 1 ? 's' : ''}`;
         }
 
-        // Affichage dans le HUD de la modale clandestine
         const display = document.getElementById('derogation-points-display');
         if (display) {
             display.textContent = pts.toString();
@@ -1320,7 +1270,6 @@ class GameEngine {
             progressText.textContent = `${progress} / 100 clics (+1 pt)`;
         }
 
-        // Si la modale est ouverte, rafraîchir l'état des boutons
         if (this.state.derogationModalOpen) {
             this.updateDerogationBadges();
         }
@@ -1510,16 +1459,13 @@ class GameEngine {
         }
     }
 
-    // =========================================================================
-    // 2.5. ÉVÉNEMENT VISUEL PALIER 666 666 : SATAN & LES ENTRAILLES DES ENFERS (RÈGLE MELVIN)
-    // =========================================================================
     isSatanEventAlreadyTriggered() {
         if (this.state.counter > 666666) {
             this.state.satanEventTriggered = false;
             return false;
         }
         if (this.state.counter < 666666 && !this.state.satanEventTriggered) {
-            // RÈGLE SOUVERAINE MELVIN : Si le compteur est déjà sous 666 666, le palier est dépassé
+            
             this.state.satanEventTriggered = true;
         }
         return !!this.state.satanEventTriggered;
@@ -1529,8 +1475,7 @@ class GameEngine {
         if (this.isSatanEventAlreadyTriggered()) {
             return;
         }
-        // RÈGLE SOUVERAINE MELVIN : Le palier doit arriver STRICTEMENT au clic qui atteint 666 666.
-        // Pas si le stade a déjà été dépassé (counter < 666666 avant le clic).
+
         let reachedOnThisClick = false;
         if (typeof prevCounter === 'number' && typeof newCounter === 'number') {
             reachedOnThisClick = (prevCounter >= 666666 && newCounter <= 666666);
@@ -1565,8 +1510,6 @@ class GameEngine {
         const overlay = document.getElementById('satan-event-overlay');
         if (!overlay) return;
 
-        // RÈGLE SOUVERAINE MELVIN : Satan ne part pas tout seul. Le joueur doit cliquer plusieurs
-        // fois sur le bouton pour le faire disparaître avec une animation de style explosion.
         const TOTAL_HITS = 5;
         if (typeof this._satanHitsRemaining !== 'number') {
             this._satanHitsRemaining = TOTAL_HITS;
@@ -1578,17 +1521,15 @@ class GameEngine {
             this._satanHitsRemaining = 0;
         }
 
-        // Si des coups restent à porter : feedback de dégât et mise à jour du bouton
         if (this._satanHitsRemaining > 0) {
             if (window.GlitchAudio && typeof window.GlitchAudio.playSatanHitSound === 'function') {
                 window.GlitchAudio.playSatanHitSound();
             }
 
-            // Secousse violente d'impact sur l'avatar et le body
             const avatarWrap = overlay.querySelector('.satan-avatar-wrap');
             if (avatarWrap) {
                 avatarWrap.classList.remove('satan-hit');
-                void avatarWrap.offsetWidth; // Force reflow
+                void avatarWrap.offsetWidth; 
                 avatarWrap.classList.add('satan-hit');
                 setTimeout(() => avatarWrap.classList.remove('satan-hit'), 240);
             }
@@ -1602,13 +1543,9 @@ class GameEngine {
             return;
         }
 
-        // =====================================================================
-        // DERNIER COUP PORTÉ : EXPLOSION CATACLYSMIQUE DE SATAN (RÈGLE MELVIN)
-        // =====================================================================
         this._satanDismissInProgress = true;
         this.updateSatanDismissButtonText();
 
-        // 1. Détonation sonore cataclysmique
         if (window.GlitchAudio && typeof window.GlitchAudio.playSatanExplosionSound === 'function') {
             window.GlitchAudio.playSatanExplosionSound();
         }
@@ -1616,7 +1553,6 @@ class GameEngine {
         const chasmWrap = overlay.querySelector('.infernal-chasm-wrap');
         const satanStage = overlay.querySelector('.satan-stage');
 
-        // 2. Déclenchement de l'animation d'explosion sur Satan
         if (satanStage) {
             satanStage.classList.add('satan-exploding', 'satan-departing');
         }
@@ -1624,7 +1560,6 @@ class GameEngine {
             chasmWrap.classList.add('chasm-closing');
         }
 
-        // 3. Flash lumineux et onde de choc expansive
         const flash = document.createElement('div');
         flash.className = 'satan-explosion-flash';
         document.body.appendChild(flash);
@@ -1653,23 +1588,19 @@ class GameEngine {
         this._satanDismissInProgress = false;
         this._satanHitsRemaining = 5;
 
-        // 1. Phénomène Audio : Rire machiavélique de Satan et grondement tellurique
         if (window.GlitchAudio && typeof window.GlitchAudio.playSatanLaughSound === 'function') {
             window.GlitchAudio.playSatanLaughSound();
         }
 
-        // 2. Phénomène Visuel : Tremblement des entrailles infernales et aura de flammes
         document.body.classList.add('satan-event-active', 'hell-quake-shake');
         setTimeout(() => {
             document.body.classList.remove('hell-quake-shake');
         }, 1200);
 
-        // 3. Déverrouillage officiel du succès secret
         if (this.achievementManager) {
             this.achievementManager.unlock('satan_666');
         }
 
-        // 4. Affichage de l'overlay cinématique (Satan + entrailles des enfers)
         const overlay = document.getElementById('satan-event-overlay');
         const chasmWrap = overlay ? overlay.querySelector('.infernal-chasm-wrap') : null;
         const satanStage = overlay ? overlay.querySelector('.satan-stage') : null;
@@ -1688,8 +1619,6 @@ class GameEngine {
                 dismissBtn.onpointerdown = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
             }
 
-            // RÈGLE MELVIN : Satan ne part PAS tout seul. Le joueur doit obligatoirement cliquer
-            // plusieurs fois sur le bouton pour le frapper et le faire exploser.
             if (this._satanAutoDismissTimer) {
                 clearTimeout(this._satanAutoDismissTimer);
                 this._satanAutoDismissTimer = null;
@@ -1698,7 +1627,6 @@ class GameEngine {
             NotificationFactory.showToast('🔥 ⛧ Palier 666 666 : Les entrailles des enfers s\'ouvrent... Satan rit machiavéliquement ! ⛧', 4000);
         }
 
-        // Sauvegarde immédiate
         StorageManager.save({
             counter:                    this.state.counter,
             totalClicks:                this.state.totalClicks,
@@ -1712,12 +1640,8 @@ class GameEngine {
         });
     }
 
-    // =========================================================================
-    // 3. PHÉNOMÈNES AUDIOVISUELS À MI-PARCOURS (~500 000 CLICS - RÈGLE MELVIN)
-    // =========================================================================
     isMidwayAlreadyTriggered() {
-        // RÈGLE SOUVERAINE MELVIN : Le palier 500 000 doit arriver UNE FOIS PAR PARTIE DE JEU,
-        // et NON une seule fois par joueur. Ne JAMAIS bloquer selon les trophées débloqués du joueur.
+
         if (this.state.counter > 500000) {
             this.state.halfwayPhenomenonTriggered = false;
             return false;
@@ -1749,7 +1673,6 @@ class GameEngine {
         if (this.state.halfwayPhenomenonTriggered) return;
         this.state.halfwayPhenomenonTriggered = true;
 
-        // Phénomène Audio : son cinématique de mi-parcours + ducking musique
         if (window.GlitchAudio && typeof window.GlitchAudio.playMidwaySound === 'function') {
             window.GlitchAudio.playMidwaySound();
             if (typeof window.GlitchAudio.duckBgm === 'function') {
@@ -1757,16 +1680,13 @@ class GameEngine {
             }
         }
 
-        // Phénomène Visuel : flash d'inversion de réalité
         document.body.classList.add('reality-rift-flash');
         setTimeout(() => {
             document.body.classList.remove('reality-rift-flash');
         }, 1600);
 
-        // Déverrouillage officiel du trophée de mi-parcours (pour le profil du joueur)
         this.achievementManager.unlock('halfway');
 
-        // Bannière cinématique monumentale (apparaît STRICTEMENT UNE SEULE FOIS par partie de jeu)
         const banner = document.getElementById('midway-cinematic-banner');
         if (banner) {
             banner.classList.remove('hidden');
@@ -1783,7 +1703,6 @@ class GameEngine {
 
         NotificationFactory.showToast('⚡ PHÉNOMÈNE DE MI-PARCOURS : 50% du Décliqueur franchi !');
 
-        // Sauvegarde immédiate dans la session de jeu
         StorageManager.save({
             counter:                    this.state.counter,
             totalClicks:                this.state.totalClicks,
@@ -1795,9 +1714,6 @@ class GameEngine {
         });
     }
 
-    // =========================================================================
-    // 2.7. ÉVÉNEMENTS TOUS LES 100 000 CLICS (DÉFIS CODE JS/PHP & PLATEFORMER 2D - RÈGLE MELVIN)
-    // =========================================================================
     check100kEventsTrigger(prevCounter, newCounter) {
         if (this.state.minigameActive || this.state.keyboardModalOpen) return;
         const thresholds = [900000, 800000, 700000, 600000, 500000, 400000, 300000, 200000, 100000];
@@ -1812,7 +1728,7 @@ class GameEngine {
             }
 
             if (crossed && !completed.includes(th) && this.state.counter > 0) {
-                // Au palier 500k, si le cinematic de mi-parcours est déjà affiché, différer de quelques secondes
+                
                 if (th === 500000 && this.state.halfwayPhenomenonTriggered && document.getElementById('midway-cinematic-banner') && !document.getElementById('midway-cinematic-banner').classList.contains('hidden')) {
                     setTimeout(() => {
                         if (!this.state.completed100kEvents.includes(th)) {
@@ -1869,12 +1785,10 @@ class GameEngine {
         this.state.minigameActive = false;
         if (!this.state.completed100kEvents) this.state.completed100kEvents = [];
 
-        // RÈGLE SOUVERAINE MELVIN : Le joueur ne refait pas l'événement raté en revenant au palier
         if (!this.state.completed100kEvents.includes(threshold)) {
             this.state.completed100kEvents.push(threshold);
         }
 
-        // RÈGLE SOUVERAINE MELVIN : Ajoute un malus en cas d'échec : +1 000 clics au compteur
         this.state.counter = Math.min(this.MAX_COUNTER, this.state.counter + 1000);
         this.updateUiDisplays();
         this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
@@ -1963,7 +1877,6 @@ class GameEngine {
             document.body.appendChild(modal);
         }
 
-        // Mise à jour dynamique des textes si la modale était déjà présente dans le DOM
         const badge = document.getElementById('catastrophic-counter-badge');
         if (badge) badge.textContent = '1 DERNIER CLIC RESTANT';
         const modalText = modal.querySelector('.catastrophic-text');
@@ -1973,12 +1886,10 @@ class GameEngine {
         const confirmBtnEl = document.getElementById('btn-catastrophic-confirm');
         if (confirmBtnEl) confirmBtnEl.innerHTML = '<span>🔥</span> OUI, DÉTRUIRE LE SYSTÈME (CONSOMMER LE DERNIER CLIC)';
 
-        // Déclencher l'alarme catastrophique
         if (window.GlitchAudio && typeof window.GlitchAudio.playCatastrophicAlarm === 'function') {
             window.GlitchAudio.playCatastrophicAlarm();
         }
 
-        // Secousse d'écran catastrophique
         document.body.classList.add('catastrophic-active', 'catastrophic-shake-screen');
         setTimeout(() => {
             document.body.classList.remove('catastrophic-shake-screen');
@@ -1998,7 +1909,6 @@ class GameEngine {
                 this.state.catastrophicConfirmed = true;
                 this.state.catastrophicModalOpen = false;
 
-                // RÈGLE MELVIN : Cliquer sur "Oui, détruire le système" équivaut à 1 clic (passage de 1 à 0 clic restant)
                 this.state.counter = 0;
                 this.state.totalClicks += 1;
                 this.updateUiDisplays();
@@ -2031,6 +1941,8 @@ class GameEngine {
     }
 
     triggerEnding(type) {
+        this.state.gameEnded = true;
+        this.state.activeEndingType = type;
         if (this.state.keyboardNextIn) clearTimeout(this.state.keyboardNextIn);
         if (this.state.autoClickInterval) clearInterval(this.state.autoClickInterval);
         if (this.state.saveTimer) clearInterval(this.state.saveTimer);
@@ -2041,11 +1953,9 @@ class GameEngine {
         const secretBtn = document.getElementById('secret-btn');
         if (secretBtn) secretBtn.remove();
 
-        // Forcer le style d'interface détruite (phase-4) et le mode fin conforme RGAA
         document.body.classList.remove('phase-0', 'phase-1', 'phase-2', 'phase-3');
         document.body.classList.add('phase-4', 'ending-active');
 
-        // Musique de victoire (Fanfare) pour les victoires (classique, 2e fin, patient)
         if (type !== 'bad') {
             if (window.GlitchAudio && typeof window.GlitchAudio.playVictoryMusic === 'function') {
                 window.GlitchAudio.playVictoryMusic();
@@ -2056,7 +1966,6 @@ class GameEngine {
             }
         }
 
-        // RÈGLE SOUVERAINE MELVIN : Achievement "Destruction du Système" (active month) lors de la destruction (Fin Classique)
         if (type === 'classic') {
             this.achievementManager.unlock('system_destroyed');
         }
@@ -2074,7 +1983,6 @@ class GameEngine {
             achieved_at:     new Date().toISOString().split('T')[0]
         };
 
-        // RÈGLE SOUVERAINE MELVIN : Les stats de fin partent DIRECTEMENT dans le tableau de classement
         let updatedLeaderboardScores = [];
         try {
             const storageKey = 'decodex_leaderboard_scores';
@@ -2106,7 +2014,6 @@ class GameEngine {
             console.warn('Erreur sauvegarde locale inconditionnelle du score:', e);
         }
 
-        // Sanctuarisation visuelle du widget Classement Général (restaurer tout élément du widget masqué par les glitchs)
         try {
             document.querySelectorAll('.ranking-widget, .ranking-list, .ranking-item, .ranking-footer').forEach(el => {
                 el.style.opacity = '1';
@@ -2116,14 +2023,12 @@ class GameEngine {
             });
         } catch (e) {}
 
-        // Mise à jour visuelle immédiate du widget Classement Général dans le DOM
         if (window.LeaderboardModule && typeof window.LeaderboardModule.updateWidget === 'function') {
             try {
                 window.LeaderboardModule.updateWidget(updatedLeaderboardScores);
             } catch (e) {}
         }
 
-        // Synchronisation inter-onglets et sauvegarde distante
         if (window.LeaderboardModule && typeof window.LeaderboardModule.saveScore === 'function') {
             window.LeaderboardModule.saveScore(scoreEntry).then((scores) => {
                 if (scores && typeof window.LeaderboardModule.updateWidget === 'function') {
@@ -2170,8 +2075,8 @@ class GameEngine {
                 <button class="modal-btn btn-view-leaderboard" onclick="const es=document.getElementById('ending-screen'); if(es) es.classList.add('hidden'); if (window.LeaderboardModule && typeof window.LeaderboardModule.show === 'function') window.LeaderboardModule.show(() => { const es=document.getElementById('ending-screen'); if(es) es.classList.remove('hidden'); });" title="Ouvrir le tableau complet du classement général" style="background: rgba(99, 102, 241, 0.25); border-color: #6366f1; color: #c7d2fe;">
                     📊 Voir le Classement Général
                 </button>
-                <button class="modal-btn btn-view-ruins" onclick="GameState.viewRuins()" title="Fermer l'overlay pour admirer le site complètement détruit">
-                    👁️ Contempler l'interface détruite
+                <button class="modal-btn btn-view-ruins" onclick="GameState.viewRuins()" title="${type === 'patient' ? 'Contempler l\'interface en suspens' : 'Fermer l\'overlay pour admirer le site complètement détruit'}">
+                    👁️ ${type === 'patient' ? 'Contempler l\'interface' : 'Contempler l\'interface détruite'}
                 </button>
                 <button class="modal-btn btn-restart-game" onclick="GameState.restartGame()" title="Réinitialiser le compteur à 999 999 et recommencer une nouvelle partie">
                     🔄 Recommencer la partie
@@ -2185,7 +2090,10 @@ class GameEngine {
         const screen = document.getElementById('ending-screen');
         if (screen) screen.classList.add('hidden');
         document.body.classList.remove('ending-active');
-        NotificationFactory.showToast('👁️ Mode contemplation actif : admirez les ruines de l\'interface !', 3500);
+        document.body.classList.add('contemplation-active');
+        const isZen = (this.state.activeEndingType === 'patient');
+        const toastMsg = isZen ? '👁️ Mode contemplation actif : sérénité totale, clics suspendus !' : '👁️ Mode contemplation actif : admirez les ruines de l\'interface !';
+        NotificationFactory.showToast(toastMsg, 3500);
 
         let floating = document.getElementById('floating-ending-controls');
         if (!floating) {
@@ -2209,11 +2117,15 @@ class GameEngine {
         const screen = document.getElementById('ending-screen');
         if (screen) screen.classList.remove('hidden');
         document.body.classList.add('ending-active');
+        document.body.classList.remove('contemplation-active');
     }
 
     restartGame() {
         try {
-            // Arrêter toute musique de victoire ou son
+            this.state.gameEnded = false;
+            this.state.activeEndingType = null;
+            document.body.classList.remove('contemplation-active');
+            
             if (window.GlitchAudio) {
                 if (typeof window.GlitchAudio.stopVictoryMusic === 'function') {
                     window.GlitchAudio.stopVictoryMusic();
@@ -2223,11 +2135,9 @@ class GameEngine {
                 }
             }
 
-            // Réinitialiser les classes du body
             document.body.classList.remove('ending-active', 'game-started', 'endgame-chaos', 'faille-temporaire-active', 'autoclick-active', 'catastrophic-active', 'catastrophic-shake-screen', 'satan-event-active', 'hell-quake-shake', 'phase-1', 'phase-2', 'phase-3', 'phase-4');
             document.body.classList.add('phase-0');
 
-            // Cacher et retirer les modales de fin et alertes
             const endingScreen = document.getElementById('ending-screen');
             if (endingScreen) endingScreen.classList.add('hidden');
             const catastrophicModal = document.getElementById('catastrophic-error-modal');
@@ -2251,7 +2161,6 @@ class GameEngine {
             if (floating) floating.remove();
             this.removeZenOverlay();
 
-            // Nettoyer les éléments corrompus ou déplacés
             document.querySelectorAll('.permanently-corrupted').forEach(el => {
                 if (el.dataset.originalText) el.textContent = el.dataset.originalText;
                 el.classList.remove('permanently-corrupted');
@@ -2265,7 +2174,6 @@ class GameEngine {
                 el.classList.remove('svg-torn', 'svg-torn-heavy');
             });
 
-            // Réinitialiser entièrement l'état des glitchs sauvegardés
             if (typeof window !== 'undefined') {
                 if (window.GlitchDirector && typeof window.GlitchDirector.clearGlitchState === 'function') {
                     window.GlitchDirector.clearGlitchState(true);
@@ -2274,7 +2182,6 @@ class GameEngine {
                 }
             }
 
-            // Préserver les trophées débloqués mais réinitialiser entièrement la session de jeu
             const saved = StorageManager.load() || {};
             const resetData = {
                 counter:                    this.MAX_COUNTER,
@@ -2293,7 +2200,6 @@ class GameEngine {
                 _adminDebugSet:             true
             };
 
-            // Réinitialiser le solde et les drapeaux pour la nouvelle partie
             this.state.derogationPoints = 0;
             this.state.clicksTowardsPoint = 0;
             this.state.halfwayPhenomenonTriggered = false;
@@ -2302,10 +2208,8 @@ class GameEngine {
             this.state.minigameActive = false;
             this._midwayShownInDom = false;
 
-            // Sauvegarde synchrone
             StorageManager.save(resetData);
 
-            // Mettre à jour toutes les clés possibles dans localStorage
             const userKey = StorageManager.getStorageKey();
             const uRemKey = userKey.replace(StorageManager.STORAGE_KEY, 'decodex_remaining_clicks');
             try {
@@ -2323,7 +2227,6 @@ class GameEngine {
                 localStorage.removeItem(uMKey);
             } catch (e) {}
 
-            // Diffusion de réinitialisation inter-onglets
             if (typeof BroadcastChannel !== 'undefined') {
                 try {
                     const bc = new BroadcastChannel('decodex_sync_channel');
@@ -2335,7 +2238,6 @@ class GameEngine {
             console.error('Erreur lors du restart:', e);
         }
 
-        // Redirection propre vers dashboard.html sans paramètre URL
         window.location.href = 'dashboard.html';
     }
 
@@ -2375,9 +2277,6 @@ class GameEngine {
                 : (this.state.counter < this.MAX_COUNTER ? (this.state.gameStartedAt || Date.now()) : null);
             this.achievementManager.init(data.achievements || {});
 
-            // RÈGLE SOUVERAINE MELVIN : Le palier 500 000 doit arriver UNE FOIS PAR PARTIE DE JEU.
-            // Si le compteur de la partie est supérieur à 500 000, le palier est réarmé pour cette partie.
-            // Si le compteur est <= 500 000, on conserve l'état sauvegardé de la partie (évite de réafficher en revenant des paramètres).
             try {
                 localStorage.removeItem('decodex_midway_triggered');
                 const userKey = StorageManager.getStorageKey().replace(StorageManager.STORAGE_KEY, 'decodex_midway_triggered');
@@ -2393,8 +2292,7 @@ class GameEngine {
             if (this.state.counter > 666666) {
                 this.state.satanEventTriggered = false;
             } else if (this.state.counter < 666666) {
-                // RÈGLE SOUVERAINE MELVIN : Si le compteur sauvegardé est déjà sous 666 666, le palier est déjà dépassé.
-                // Ne jamais déclencher Satan à la connexion ou au premier clic.
+
                 this.state.satanEventTriggered = true;
             } else {
                 this.state.satanEventTriggered = (data.satanEventTriggered === true);
@@ -2441,7 +2339,6 @@ class GameEngine {
                 this.setupLogoutButton(logoutBtn);
             }
 
-            // Restauration synchrone de l'état exact des glitchs au retour sur la session
             if (typeof window !== 'undefined') {
                 if (window.GlitchDirector && typeof window.GlitchDirector.restoreGlitchState === 'function') {
                     window.GlitchDirector.restoreGlitchState();
@@ -2462,7 +2359,6 @@ class GameEngine {
             if (incidentBanner) incidentBanner.classList.add('hidden');
             this.syncUserInfo();
 
-            // Nettoyage complet des glitchs visuels lors d'un retour à Full
             document.querySelectorAll('.permanently-corrupted').forEach(el => {
                 if (el.dataset.originalText) el.textContent = el.dataset.originalText;
                 el.classList.remove('permanently-corrupted');
@@ -2476,7 +2372,6 @@ class GameEngine {
                 el.classList.remove('svg-torn', 'svg-torn-heavy');
             });
 
-            // Purge intégrale de l'état des glitchs persistés
             if (typeof window !== 'undefined') {
                 if (window.GlitchDirector && typeof window.GlitchDirector.clearGlitchState === 'function') {
                     window.GlitchDirector.clearGlitchState(true);
@@ -2561,6 +2456,9 @@ class GameEngine {
         let isKeyPressed = false;
 
         window.addEventListener('pointerdown', (e) => {
+            if (this.state.gameEnded) {
+                return;
+            }
             if (e.target.closest('#keyboard-modal') ||
                 e.target.closest('#leaderboard-modal') ||
                 e.target.closest('#absence-overlay') ||
@@ -2596,7 +2494,7 @@ class GameEngine {
         window.addEventListener('mouseup', () => { isPointerPressed = false; }, true);
 
         window.addEventListener('keydown', (e) => {
-            if (this.state.minigameActive) return;
+            if (this.state.gameEnded || this.state.minigameActive) return;
             if (e.code === 'Space' || e.key === ' ' || e.keyCode === 32) {
                 const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
                 if (tag !== 'input' && tag !== 'textarea') {
@@ -2650,7 +2548,6 @@ class GameEngine {
             e.preventDefault();
             e.stopPropagation();
 
-            // 1. Sauvegarde synchrone et immédiate de l'état exact de la progression du joueur
             const currentProgress = {
                 counter: this.state.counter,
                 totalClicks: this.state.totalClicks,
@@ -2671,12 +2568,10 @@ class GameEngine {
                 window.NotificationFactory.showToast('💾 Progression sauvegardée ! Déconnexion...');
             }
 
-            // 2. Déconnexion UserManager
             if (window.UserManager && typeof window.UserManager.logout === 'function') {
                 window.UserManager.logout();
             }
 
-            // 3. Déconnexion API & purge des identifiants (les données de progression restent en mémoire)
             if (window.DecodexSignOut) {
                 window.DecodexSignOut();
             } else {
@@ -2754,7 +2649,6 @@ class GameEngine {
                     if (leaderboardBtn) leaderboardBtn.style.display = 'none';
                 }
 
-                // Bouton de déconnexion actif pour TOUTES les sessions avec sauvegarde
                 this.setupLogoutButton(logoutBtn);
             } else {
                 const nameEl = document.getElementById('user-name');
@@ -2774,7 +2668,6 @@ class GameEngine {
         this.initKonami();
         this.initAutoClicker();
 
-        // RÈGLE SOUVERAINE MELVIN : BOUTON "MES DOCUMENTS" (DÉROGATIONS CLANDESTINES // MINI-BOUTIQUE)
         const navDocs = document.getElementById('nav-btn-documents');
         if (navDocs) {
             navDocs.addEventListener('click', (e) => {
@@ -2783,7 +2676,6 @@ class GameEngine {
             });
         }
 
-        // Synchronisation inter-onglets temps réel (Panneau Admin <-> Dashboard)
         window.addEventListener('storage', (e) => {
             if (e.key === 'decodex_game_progress' || e.key === 'decodex_remaining_clicks' || (e.key && e.key.startsWith('decodex_game_progress:'))) {
                 this.loadProgress();
