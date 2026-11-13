@@ -1046,6 +1046,144 @@
         </div>
     </div>
 
+    <div id="maze-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="maze-badge">
+        <div class="platformer-box maze-box">
+            <div class="platformer-header">
+                <div class="plat-header-left">
+                    <span class="plat-dot"></span>
+                    <span id="maze-badge" class="plat-badge">⚡ LABYRINTHE DU PARE-FEU</span>
+                </div>
+                <div class="plat-timer-wrap">
+                    <span class="plat-timer-label">TEMPS RESTANT :</span>
+                    <strong id="maze-timer-text" class="plat-timer-val">30.0s</strong>
+                </div>
+            </div>
+            <div class="plat-timer-track">
+                <div id="maze-timer-fill" class="plat-timer-bar"></div>
+            </div>
+            <div class="platformer-viewport">
+                <canvas id="maze-canvas" width="560" height="280"></canvas>
+            </div>
+            <div class="platformer-instructions desktop-only">
+                <span>Contrôles : <strong>Flèches</strong> ou <strong>ZQSD</strong> pour déplacer le paquet vert vers la sortie cyan</span>
+            </div>
+            <div class="maze-touch-controls">
+                <button type="button" class="plat-touch-btn" id="maze-btn-up" aria-label="Haut">▲</button>
+                <div class="plat-touch-row">
+                    <button type="button" class="plat-touch-btn" id="maze-btn-left" aria-label="Gauche">◀</button>
+                    <button type="button" class="plat-touch-btn" id="maze-btn-down" aria-label="Bas">▼</button>
+                    <button type="button" class="plat-touch-btn" id="maze-btn-right" aria-label="Droite">▶</button>
+                </div>
+            </div>
+            <div class="platformer-actions">
+                <button type="button" id="btn-abandon-maze" class="btn-challenge-abandon">
+                    <span>🏳️</span> Abandonner le labyrinthe (+1 000 clics de malus)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="captcha-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="captcha-badge">
+        <div class="platformer-box captcha-box">
+            <div class="platformer-header">
+                <div class="plat-header-left">
+                    <span class="plat-dot"></span>
+                    <span id="captcha-badge" class="plat-badge">🤖 VÉRIFICATION D'HUMANITÉ .DECODEX</span>
+                </div>
+                <div class="plat-timer-wrap">
+                    <span class="plat-timer-label">TEMPS RESTANT :</span>
+                    <strong id="captcha-timer-text" class="plat-timer-val">20.0s</strong>
+                </div>
+            </div>
+            <div class="plat-timer-track">
+                <div id="captcha-timer-fill" class="plat-timer-bar"></div>
+            </div>
+            <div class="captcha-body">
+                <p id="captcha-instruction" class="captcha-instruction">Sélectionnez toutes les tuiles contenant un serveur sain avant corruption du flux.</p>
+                <div id="captcha-grid" class="captcha-grid"></div>
+                <div id="captcha-feedback" class="captcha-feedback hidden"></div>
+            </div>
+            <div class="captcha-actions">
+                <button type="button" id="btn-abandon-captcha" class="btn-challenge-abandon">
+                    <span>🏳️</span> Abandonner (+1 000 clics de malus)
+                </button>
+                <button type="button" id="btn-submit-captcha" class="btn-challenge-submit">
+                    <span>⚡</span> Valider la vérification
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="simon-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="simon-badge">
+        <div class="platformer-box simon-box">
+            <div class="platformer-header">
+                <div class="plat-header-left">
+                    <span class="plat-dot"></span>
+                    <span id="simon-badge" class="plat-badge">🧠 MÉMOIRE DU KERNEL (SÉQUENCEUR)</span>
+                </div>
+                <div class="simon-step-wrap">
+                    <span class="plat-timer-label">PROGRESSION :</span>
+                    <strong id="simon-step-text" class="plat-timer-val">0 / 3</strong>
+                </div>
+            </div>
+            <div class="simon-body">
+                <div id="simon-status" class="simon-status">OBSERVEZ LA SÉQUENCE LUMINEUSE...</div>
+                <div class="simon-pads-grid">
+                    <button type="button" class="simon-pad pad-cyan" data-pad="0" id="simon-pad-0">
+                        <span class="simon-pad-label">CANAL A</span>
+                    </button>
+                    <button type="button" class="simon-pad pad-green" data-pad="1" id="simon-pad-1">
+                        <span class="simon-pad-label">CANAL B</span>
+                    </button>
+                    <button type="button" class="simon-pad pad-yellow" data-pad="2" id="simon-pad-2">
+                        <span class="simon-pad-label">CANAL C</span>
+                    </button>
+                    <button type="button" class="simon-pad pad-magenta" data-pad="3" id="simon-pad-3">
+                        <span class="simon-pad-label">CANAL D</span>
+                    </button>
+                </div>
+            </div>
+            <div class="platformer-actions">
+                <button type="button" id="btn-abandon-simon" class="btn-challenge-abandon">
+                    <span>🏳️</span> Abandonner la séquence (+1 000 clics de malus)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="minesweeper-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="minesweeper-badge">
+        <div class="platformer-box minesweeper-box">
+            <div class="platformer-header">
+                <div class="plat-header-left">
+                    <span class="plat-dot"></span>
+                    <span id="minesweeper-badge" class="plat-badge">💣 DÉMINEUR EXPRESS (NETSWEEPER)</span>
+                </div>
+                <div class="minesweeper-stats-wrap">
+                    <span class="mine-count-pill">💣 <span id="minesweeper-mines-left">03</span></span>
+                    <span class="plat-timer-wrap">⏱️ <strong id="minesweeper-timer-text" class="plat-timer-val">30.0s</strong></span>
+                </div>
+            </div>
+            <div class="plat-timer-track">
+                <div id="minesweeper-timer-fill" class="plat-timer-bar"></div>
+            </div>
+            <div class="minesweeper-controls-bar">
+                <button type="button" id="minesweeper-mode-toggle" class="btn-mode-toggle">
+                    <span id="mode-toggle-icon">🔍</span> Mode : <strong id="mode-toggle-label">Révéler</strong>
+                </button>
+                <span class="minesweeper-hint">Clic gauche = Révéler • Clic droit = Drapeau</span>
+            </div>
+            <div class="minesweeper-viewport">
+                <div id="minesweeper-grid" class="minesweeper-grid"></div>
+            </div>
+            <div class="platformer-actions">
+                <button type="button" id="btn-abandon-minesweeper" class="btn-challenge-abandon">
+                    <span>🏳️</span> Abandonner le déminage (+1 000 clics de malus)
+                </button>
+            </div>
+        </div>
+    </div>
+
+
     <div id="toast-container"></div>
 
     <script src="js/api.js"></script>

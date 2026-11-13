@@ -332,6 +332,7 @@
             this.onTick = options.onTick || (() => {});
 
             this.threshold = options.threshold || 900000;
+            this.difficulty = options.difficulty || (this.threshold <= 300000 ? 'hard' : (this.threshold <= 600000 ? 'medium' : 'easy'));
             this.timeRemaining = 30.0;
             this.isRunning = false;
             this.animFrame = null;
@@ -363,8 +364,8 @@
             const w = this.canvas ? this.canvas.width : 560;
             const h = this.canvas ? this.canvas.height : 280;
 
-            const isHard = this.threshold <= 300000;
-            const isMedium = this.threshold <= 600000 && !isHard;
+            const isHard = (this.difficulty === 'hard') || (this.threshold <= 300000);
+            const isMedium = (this.difficulty === 'medium') || (this.threshold <= 600000 && !isHard);
 
             if (isHard) {
                 
@@ -767,143 +768,952 @@
         }
     }
 
+    
+    // =========================================================================
+    // MINI-JEU 2 : LABYRINTHE DU PARE-FEU 2D (MAZE HACKER)
+    // =========================================================================
+    class MazeGame {
+        constructor(canvas, options = {}) {
+            this.canvas = canvas;
+            this.ctx = (canvas && typeof canvas.getContext === 'function') ? canvas.getContext('2d') : null;
+            this.difficulty = options.difficulty || 'medium';
+            this.onWin = options.onWin || (() => {});
+            this.onLose = options.onLose || (() => {});
+            this.onTick = options.onTick || (() => {});
+
+            this.isRunning = false;
+            this.animFrame = null;
+            this.lastFrameTime = 0;
+            this.timeRemaining = 30.0;
+
+            this.initGrid();
+        }
+
+        initGrid() {
+            if (this.difficulty === 'easy') {
+                this.cols = 9; this.rows = 5;
+                this.timeRemaining = 30.0;
+                this.hasTracker = false;
+                this.firewalls = [];
+            } else if (this.difficulty === 'hard') {
+                this.cols = 17; this.rows = 9;
+                this.timeRemaining = 20.0;
+                this.hasTracker = true;
+                this.firewalls = [
+                    { col: 8, row: 4, open: false, timer: 0, interval: 1.5 }
+                ];
+            } else {
+                // Medium
+                this.cols = 13; this.rows = 7;
+                this.timeRemaining = 25.0;
+                this.hasTracker = false;
+                this.firewalls = [
+                    { col: 6, row: 3, open: false, timer: 0, interval: 1.8 }
+                ];
+            }
+
+            this.cellW = this.canvas ? this.canvas.width / this.cols : 40;
+            this.cellH = this.canvas ? this.canvas.height / this.rows : 40;
+
+            this.grid = [];
+            for (let r = 0; r < this.rows; r++) {
+                this.grid[r] = [];
+                for (let c = 0; c < this.cols; c++) {
+                    if (r === 0 || r === this.rows - 1 || c === 0 || c === this.cols - 1) {
+                        this.grid[r][c] = 1;
+                    } else if (r % 2 === 0 && c % 2 === 0) {
+                        this.grid[r][c] = 1;
+                    } else {
+                        this.grid[r][c] = 0;
+                    }
+                }
+            }
+
+            this.player = { col: 1, row: 1 };
+            this.exit = { col: this.cols - 2, row: this.rows - 2 };
+            this.grid[this.exit.row][this.exit.col] = 0;
+
+            if (this.hasTracker) {
+                this.tracker = { col: this.cols - 2, row: 1, dir: 1, moveTimer: 0 };
+            } else {
+                this.tracker = null;
+            }
+        }
+
+        start() {
+            if (this.isRunning) return;
+            this.isRunning = true;
+            this.lastFrameTime = performance.now();
+            this.initGrid();
+            this.bindControls();
+            this.loop();
+        }
+
+        stop() {
+            this.isRunning = false;
+            if (this.animFrame) {
+                cancelAnimationFrame(this.animFrame);
+                this.animFrame = null;
+            }
+            this.unbindControls();
+        }
+
+        bindControls() {
+            this._onKeyDown = (e) => {
+                if (!this.isRunning) return;
+                const k = e.key ? e.key.toLowerCase() : '';
+                if (k === 'arrowup' || k === 'z' || k === 'w') { this.movePlayer(0, -1); e.preventDefault(); }
+                if (k === 'arrowdown' || k === 's') { this.movePlayer(0, 1); e.preventDefault(); }
+                if (k === 'arrowleft' || k === 'q' || k === 'a') { this.movePlayer(-1, 0); e.preventDefault(); }
+                if (k === 'arrowright' || k === 'd') { this.movePlayer(1, 0); e.preventDefault(); }
+            };
+            if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+                window.addEventListener('keydown', this._onKeyDown);
+            }
+
+            const bindBtn = (id, dc, dr) => {
+                if (typeof document === 'undefined') return;
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.onclick = (e) => { e.preventDefault(); this.movePlayer(dc, dr); };
+                }
+            };
+            bindBtn('maze-btn-up', 0, -1);
+            bindBtn('maze-btn-down', 0, 1);
+            bindBtn('maze-btn-left', -1, 0);
+            bindBtn('maze-btn-right', 1, 0);
+        }
+
+        unbindControls() {
+            if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function' && this._onKeyDown) {
+                window.removeEventListener('keydown', this._onKeyDown);
+            }
+        }
+
+        movePlayer(dc, dr) {
+            const nc = this.player.col + dc;
+            const nr = this.player.row + dr;
+
+            if (nc >= 0 && nc < this.cols && nr >= 0 && nr < this.rows) {
+                if (this.grid[nr][nc] === 0) {
+                    const fw = this.firewalls.find(f => f.col === nc && f.row === nr);
+                    if (fw && !fw.open) return;
+
+                    this.player.col = nc;
+                    this.player.row = nr;
+
+                    if (this.player.col === this.exit.col && this.player.row === this.exit.row) {
+                        this.stop();
+                        this.onWin();
+                    }
+                }
+            }
+        }
+
+        update(dt) {
+            this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+            this.onTick(this.timeRemaining);
+
+            if (this.timeRemaining <= 0) {
+                this.stop();
+                this.onLose('timeout');
+                return;
+            }
+
+            for (const fw of this.firewalls) {
+                fw.timer += dt;
+                if (fw.timer >= fw.interval) {
+                    fw.timer = 0;
+                    fw.open = !fw.open;
+                }
+            }
+
+            if (this.tracker) {
+                this.tracker.moveTimer += dt;
+                if (this.tracker.moveTimer >= 0.4) {
+                    this.tracker.moveTimer = 0;
+                    const nextC = this.tracker.col + this.tracker.dir;
+                    if (nextC > 0 && nextC < this.cols - 1 && this.grid[this.tracker.row][nextC] === 0) {
+                        this.tracker.col = nextC;
+                    } else {
+                        this.tracker.dir = -this.tracker.dir;
+                    }
+                }
+                if (this.tracker.col === this.player.col && this.tracker.row === this.player.row) {
+                    this.player.col = 1;
+                    this.player.row = 1;
+                }
+            }
+        }
+
+        render() {
+            const ctx = this.ctx;
+            if (!ctx || !this.canvas) return;
+
+            ctx.fillStyle = '#05080c';
+            ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+            const cw = this.cellW;
+            const ch = this.cellH;
+
+            for (let r = 0; r < this.rows; r++) {
+                for (let c = 0; c < this.cols; c++) {
+                    if (this.grid[r][c] === 1) {
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillRect(c * cw, r * ch, cw, ch);
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
+                        ctx.strokeRect(c * cw, r * ch, cw, ch);
+                    }
+                }
+            }
+
+            for (const fw of this.firewalls) {
+                ctx.fillStyle = fw.open ? 'rgba(0, 255, 135, 0.3)' : 'rgba(239, 68, 68, 0.8)';
+                ctx.fillRect(fw.col * cw, fw.row * ch, cw, ch);
+            }
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(this.exit.col * cw + 4, this.exit.row * ch + 4, cw - 8, ch - 8);
+
+            if (this.tracker) {
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(this.tracker.col * cw + cw / 2, this.tracker.row * ch + ch / 2, Math.min(cw, ch) / 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#00ff87';
+            ctx.fillRect(this.player.col * cw + 3, this.player.row * ch + 3, cw - 6, ch - 6);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(this.player.col * cw + cw / 2 - 2, this.player.row * ch + ch / 2 - 2, 4, 4);
+        }
+
+        loop() {
+            if (!this.isRunning) return;
+            const now = performance.now();
+            const dt = Math.min((now - this.lastFrameTime) / 1000, 0.1);
+            this.lastFrameTime = now;
+
+            this.update(dt);
+            this.render();
+
+            this.animFrame = requestAnimationFrame(() => this.loop());
+        }
+    }
+
+    // =========================================================================
+    // MINI-JEU 3 : FAUX CAPTCHA CORROMPU (DÉTECTION D'HUMANITÉ)
+    // =========================================================================
+    class CaptchaGame {
+        constructor(options = {}) {
+            this.difficulty = options.difficulty || 'medium';
+            this.onWin = options.onWin || (() => {});
+            this.onLose = options.onLose || (() => {});
+            this.onTick = options.onTick || (() => {});
+
+            this.isRunning = false;
+            this.timer = null;
+            this.swapTimer = null;
+            this.selectedIndices = new Set();
+            this.targetIndices = [];
+            this.cards = [];
+
+            if (this.difficulty === 'easy') {
+                this.timeRemaining = 20.0;
+                this.totalCards = 6;
+                this.targetCount = 3;
+            } else if (this.difficulty === 'hard') {
+                this.timeRemaining = 12.0;
+                this.totalCards = 9;
+                this.targetCount = 5;
+            } else {
+                this.timeRemaining = 15.0;
+                this.totalCards = 9;
+                this.targetCount = 4;
+            }
+        }
+
+        start() {
+            this.isRunning = true;
+            this.selectedIndices.clear();
+
+            if (this.difficulty === 'easy') {
+                this.timeRemaining = 20.0;
+                this.totalCards = 6;
+                this.targetCount = 3;
+            } else if (this.difficulty === 'hard') {
+                this.timeRemaining = 12.0;
+                this.totalCards = 9;
+                this.targetCount = 5;
+            } else {
+                this.timeRemaining = 15.0;
+                this.totalCards = 9;
+                this.targetCount = 4;
+            }
+
+            this.generateCards();
+            this.renderGrid();
+
+            const startTime = performance.now();
+            this.timer = setInterval(() => {
+                const elapsed = (performance.now() - startTime) / 1000;
+                const remaining = Math.max(0, this.timeRemaining - elapsed);
+                this.onTick(remaining, this.timeRemaining);
+
+                if (remaining <= 0) {
+                    this.stop();
+                    this.onLose('timeout');
+                }
+            }, 100);
+
+            if (this.difficulty !== 'easy') {
+                const swapInterval = this.difficulty === 'hard' ? 2500 : 3500;
+                this.swapTimer = setInterval(() => {
+                    this.glitchSwap();
+                }, swapInterval);
+            }
+        }
+
+        stop() {
+            this.isRunning = false;
+            if (this.timer) { clearInterval(this.timer); this.timer = null; }
+            if (this.swapTimer) { clearInterval(this.swapTimer); this.swapTimer = null; }
+        }
+
+        generateCards() {
+            this.cards = [];
+            this.targetIndices = [];
+
+            const targetsPool = [
+                { icon: '🛡️', label: 'Serveur Sain' },
+                { icon: '🔒', label: 'Certificat SSL' },
+                { icon: '⚡', label: 'Portail Décode' },
+                { icon: '💾', label: 'Base PostgreSQL' },
+                { icon: '🟢', label: 'Cluster Actif' }
+            ];
+
+            const decoysPool = [
+                { icon: '👾', label: 'Bug Kernel' },
+                { icon: '💀', label: 'Trojan Cheval' },
+                { icon: '⚠️', label: 'Brèche 404' },
+                { icon: '☣️', label: 'Surcharge RAM' },
+                { icon: '🔥', label: 'Feu Incontrôlé' }
+            ];
+
+            for (let i = 0; i < this.targetCount; i++) {
+                const item = targetsPool[i % targetsPool.length];
+                this.cards.push({ isTarget: true, icon: item.icon, label: item.label });
+            }
+
+            const decoyCount = this.totalCards - this.targetCount;
+            for (let i = 0; i < decoyCount; i++) {
+                const item = decoysPool[i % decoysPool.length];
+                this.cards.push({ isTarget: false, icon: item.icon, label: item.label });
+            }
+
+            for (let i = this.cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
+            }
+
+            this.cards.forEach((c, idx) => {
+                if (c.isTarget) this.targetIndices.push(idx);
+            });
+        }
+
+        renderGrid() {
+            if (typeof document === 'undefined') return;
+            const gridEl = document.getElementById('captcha-grid');
+            const instructionEl = document.getElementById('captcha-instruction');
+            if (!gridEl) return;
+
+            gridEl.innerHTML = '';
+            gridEl.style.gridTemplateColumns = 'repeat(3, 1fr)';
+
+            if (instructionEl) {
+                instructionEl.textContent = `Sélectionnez les ${this.targetCount} tuiles contenant un composant système SAIN (🛡️, 🔒, ⚡).`;
+            }
+
+            this.cards.forEach((c, idx) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'captcha-card' + (this.selectedIndices.has(idx) ? ' selected' : '');
+                cardEl.dataset.index = idx;
+                cardEl.innerHTML = `<span class="captcha-icon">${c.icon}</span><span class="captcha-label">${c.label}</span>`;
+
+                cardEl.onclick = () => {
+                    if (!this.isRunning) return;
+                    if (this.selectedIndices.has(idx)) {
+                        this.selectedIndices.delete(idx);
+                        cardEl.classList.remove('selected');
+                    } else {
+                        this.selectedIndices.add(idx);
+                        cardEl.classList.add('selected');
+                    }
+                };
+                gridEl.appendChild(cardEl);
+            });
+        }
+
+        glitchSwap() {
+            if (!this.isRunning || this.cards.length < 2) return;
+            const i = Math.floor(Math.random() * this.cards.length);
+            let j = Math.floor(Math.random() * this.cards.length);
+            while (j === i) j = Math.floor(Math.random() * this.cards.length);
+
+            [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
+
+            this.targetIndices = [];
+            this.cards.forEach((c, idx) => {
+                if (c.isTarget) this.targetIndices.push(idx);
+            });
+
+            this.selectedIndices.clear();
+            this.renderGrid();
+
+            if (typeof document !== 'undefined') {
+                const gridEl = document.getElementById('captcha-grid');
+                if (gridEl) {
+                    gridEl.classList.add('catastrophic-shake-screen');
+                    setTimeout(() => gridEl.classList.remove('catastrophic-shake-screen'), 300);
+                }
+            }
+        }
+
+        validate() {
+            if (!this.isRunning) return;
+
+            const selectedArr = Array.from(this.selectedIndices);
+            const allTargetsSelected = this.targetIndices.every(idx => this.selectedIndices.has(idx));
+            const noDecoysSelected = selectedArr.every(idx => this.cards[idx] && this.cards[idx].isTarget);
+
+            if (allTargetsSelected && noDecoysSelected && selectedArr.length === this.targetCount) {
+                this.stop();
+                this.onWin();
+            } else {
+                if (typeof document !== 'undefined') {
+                    const feedback = document.getElementById('captcha-feedback');
+                    if (feedback) {
+                        feedback.textContent = '❌ Échec : Tuiles incorrectes. Identifiez tous les composants sains.';
+                        feedback.className = 'captcha-feedback error';
+                        feedback.classList.remove('hidden');
+                        setTimeout(() => feedback.classList.add('hidden'), 2500);
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // MINI-JEU 4 : LA MÉMOIRE DU KERNEL (SIMON SÉQUENTIEL AUDIO / VISUEL)
+    // =========================================================================
+    class KernelMemoryGame {
+        constructor(options = {}) {
+            this.difficulty = options.difficulty || 'medium';
+            this.onWin = options.onWin || (() => {});
+            this.onLose = options.onLose || (() => {});
+            this.onStep = options.onStep || (() => {});
+
+            this.sequence = [];
+            this.playerIndex = 0;
+            this.isPlayingDemo = false;
+            this.isRunning = false;
+
+            if (this.difficulty === 'easy') {
+                this.sequenceLength = 3;
+                this.demoTempo = 550;
+            } else if (this.difficulty === 'hard') {
+                this.sequenceLength = 7;
+                this.demoTempo = 320;
+            } else {
+                this.sequenceLength = 5;
+                this.demoTempo = 420;
+            }
+
+            this.notes = [261.63, 329.63, 392.00, 523.25];
+            this.audioCtx = null;
+        }
+
+        initAudio() {
+            try {
+                if (!this.audioCtx && typeof window !== 'undefined') {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) this.audioCtx = new AudioContextClass();
+                }
+            } catch (e) {}
+        }
+
+        playTone(padIndex, duration = 0.25) {
+            this.initAudio();
+            if (!this.audioCtx) return;
+
+            try {
+                if (typeof window !== 'undefined' && window.GlitchAudio && typeof window.GlitchAudio.isMuted === 'function' && window.GlitchAudio.isMuted()) {
+                    return;
+                }
+                const osc = this.audioCtx.createOscillator();
+                const gain = this.audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(this.notes[padIndex] || 440, this.audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.18, this.audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(this.audioCtx.destination);
+
+                osc.start();
+                osc.stop(this.audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        start() {
+            this.isRunning = true;
+            this.playerIndex = 0;
+
+            if (this.difficulty === 'easy') {
+                this.sequenceLength = 3;
+                this.demoTempo = 550;
+            } else if (this.difficulty === 'hard') {
+                this.sequenceLength = 7;
+                this.demoTempo = 320;
+            } else {
+                this.sequenceLength = 5;
+                this.demoTempo = 420;
+            }
+
+            this.sequence = [];
+            for (let i = 0; i < this.sequenceLength; i++) {
+                this.sequence.push(Math.floor(Math.random() * 4));
+            }
+
+            this.bindEvents();
+            this.playDemoSequence();
+        }
+
+        stop() {
+            this.isRunning = false;
+            this.unbindEvents();
+        }
+
+        bindEvents() {
+            if (typeof document === 'undefined') return;
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`simon-pad-${i}`);
+                if (btn) {
+                    btn.onclick = () => this.handlePadPress(i);
+                }
+            }
+
+            this._onKeyDown = (e) => {
+                if (!this.isRunning || this.isPlayingDemo) return;
+                const k = e.key;
+                if (k === '1' || k === 'a' || k === 'q') this.handlePadPress(0);
+                if (k === '2' || k === 'z' || k === 'w') this.handlePadPress(1);
+                if (k === '3' || k === 'e') this.handlePadPress(2);
+                if (k === '4' || k === 'r') this.handlePadPress(3);
+            };
+            if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+                window.addEventListener('keydown', this._onKeyDown);
+            }
+        }
+
+        unbindEvents() {
+            if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function' && this._onKeyDown) {
+                window.removeEventListener('keydown', this._onKeyDown);
+            }
+        }
+
+        playDemoSequence() {
+            this.isPlayingDemo = true;
+            this.playerIndex = 0;
+
+            if (typeof document !== 'undefined') {
+                const statusEl = document.getElementById('simon-status');
+                const stepEl = document.getElementById('simon-step-text');
+                if (statusEl) statusEl.textContent = 'OBSERVEZ LA SÉQUENCE DU KERNEL...';
+                if (stepEl) stepEl.textContent = `0 / ${this.sequenceLength}`;
+            }
+
+            let i = 0;
+            const interval = setInterval(() => {
+                if (!this.isRunning) { clearInterval(interval); return; }
+                if (i >= this.sequence.length) {
+                    clearInterval(interval);
+                    this.isPlayingDemo = false;
+                    if (typeof document !== 'undefined') {
+                        const statusEl = document.getElementById('simon-status');
+                        if (statusEl) statusEl.textContent = 'À VOUS DE JOUER ! REPRODUISEZ LA SÉQUENCE :';
+                    }
+                    return;
+                }
+                const pad = this.sequence[i];
+                this.flashPad(pad);
+                this.playTone(pad, 0.22);
+                i++;
+            }, this.demoTempo);
+        }
+
+        flashPad(padIndex) {
+            if (typeof document === 'undefined') return;
+            const btn = document.getElementById(`simon-pad-${padIndex}`);
+            if (btn) {
+                btn.classList.add('active');
+                setTimeout(() => btn.classList.remove('active'), 250);
+            }
+        }
+
+        handlePadPress(padIndex) {
+            if (!this.isRunning || this.isPlayingDemo) return;
+
+            this.flashPad(padIndex);
+            this.playTone(padIndex, 0.2);
+
+            if (padIndex === this.sequence[this.playerIndex]) {
+                this.playerIndex++;
+                if (typeof document !== 'undefined') {
+                    const stepEl = document.getElementById('simon-step-text');
+                    if (stepEl) stepEl.textContent = `${this.playerIndex} / ${this.sequenceLength}`;
+                }
+
+                if (this.playerIndex >= this.sequenceLength) {
+                    this.stop();
+                    this.onWin();
+                }
+            } else {
+                if (typeof document !== 'undefined') {
+                    const statusEl = document.getElementById('simon-status');
+                    if (statusEl) statusEl.textContent = '❌ ERREUR DE SÉQUENCE ! RÉESSAYEZ...';
+                }
+                this.playTone(0, 0.5);
+
+                setTimeout(() => {
+                    if (this.isRunning) this.playDemoSequence();
+                }, 800);
+            }
+        }
+    }
+
+    // =========================================================================
+    // MINI-JEU 5 : LE DÉMINEUR EXPRESS (NETSWEEPER)
+    // =========================================================================
+    class MinesweeperGame {
+        constructor(options = {}) {
+            this.difficulty = options.difficulty || 'medium';
+            this.onWin = options.onWin || (() => {});
+            this.onLose = options.onLose || (() => {});
+            this.onTick = options.onTick || (() => {});
+
+            this.isRunning = false;
+            this.timer = null;
+            this.flagMode = false;
+            this.firstClick = true;
+
+            this.initGrid();
+        }
+
+        initGrid() {
+            if (this.difficulty === 'easy') {
+                this.size = 5; this.mineCount = 3; this.timeRemaining = 30.0;
+            } else if (this.difficulty === 'hard') {
+                this.size = 6; this.mineCount = 9; this.timeRemaining = 20.0;
+            } else {
+                this.size = 6; this.mineCount = 6; this.timeRemaining = 25.0;
+            }
+
+            this.flagsLeft = this.mineCount;
+            this.board = [];
+            for (let r = 0; r < this.size; r++) {
+                this.board[r] = [];
+                for (let c = 0; c < this.size; c++) {
+                    this.board[r][c] = {
+                        mine: false,
+                        revealed: false,
+                        flagged: false,
+                        neighborMines: 0
+                    };
+                }
+            }
+        }
+
+        placeMines(exemptR, exemptC) {
+            let placed = 0;
+            while (placed < this.mineCount) {
+                const r = Math.floor(Math.random() * this.size);
+                const c = Math.floor(Math.random() * this.size);
+                if ((r === exemptR && c === exemptC) || this.board[r][c].mine) continue;
+                this.board[r][c].mine = true;
+                placed++;
+            }
+
+            for (let r = 0; r < this.size; r++) {
+                for (let c = 0; c < this.size; c++) {
+                    if (this.board[r][c].mine) continue;
+                    let count = 0;
+                    for (let dr = -1; dr <= 1; dr++) {
+                        for (let dc = -1; dc <= 1; dc++) {
+                            const nr = r + dr, nc = c + dc;
+                            if (nr >= 0 && nr < this.size && nc >= 0 && nc < this.size) {
+                                if (this.board[nr][nc].mine) count++;
+                            }
+                        }
+                    }
+                    this.board[r][c].neighborMines = count;
+                }
+            }
+        }
+
+        start() {
+            this.isRunning = true;
+            this.firstClick = true;
+            this.initGrid();
+            this.renderGrid();
+            this.bindEvents();
+
+            const startTime = performance.now();
+            this.timer = setInterval(() => {
+                const elapsed = (performance.now() - startTime) / 1000;
+                const remaining = Math.max(0, this.timeRemaining - elapsed);
+                this.onTick(remaining, this.timeRemaining);
+
+                if (remaining <= 0) {
+                    this.stop();
+                    this.onLose('timeout');
+                }
+            }, 100);
+        }
+
+        stop() {
+            this.isRunning = false;
+            if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        }
+
+        bindEvents() {
+            if (typeof document === 'undefined') return;
+            const toggleBtn = document.getElementById('minesweeper-mode-toggle');
+            if (toggleBtn) {
+                toggleBtn.onclick = () => {
+                    this.flagMode = !this.flagMode;
+                    toggleBtn.classList.toggle('flag-mode', this.flagMode);
+                    const iconEl = document.getElementById('mode-toggle-icon');
+                    const labelEl = document.getElementById('mode-toggle-label');
+                    if (iconEl) iconEl.textContent = this.flagMode ? '🚩' : '🔍';
+                    if (labelEl) labelEl.textContent = this.flagMode ? 'Drapeau' : 'Révéler';
+                };
+            }
+        }
+
+        renderGrid() {
+            if (typeof document === 'undefined') return;
+            const gridEl = document.getElementById('minesweeper-grid');
+            const minesLeftEl = document.getElementById('minesweeper-mines-left');
+            if (!gridEl) return;
+
+            gridEl.innerHTML = '';
+            gridEl.style.gridTemplateColumns = `repeat(${this.size}, 1fr)`;
+            if (minesLeftEl) minesLeftEl.textContent = String(this.flagsLeft).padStart(2, '0');
+
+            for (let r = 0; r < this.size; r++) {
+                for (let c = 0; c < this.size; c++) {
+                    const cell = this.board[r][c];
+                    const cellEl = document.createElement('div');
+                    cellEl.className = 'minesweeper-cell';
+                    if (cell.revealed) {
+                        cellEl.classList.add('revealed', `val-${cell.neighborMines}`);
+                        cellEl.textContent = cell.neighborMines > 0 ? cell.neighborMines : '';
+                    } else if (cell.flagged) {
+                        cellEl.classList.add('flagged');
+                        cellEl.textContent = '🚩';
+                    }
+
+                    cellEl.onclick = (e) => {
+                        e.preventDefault();
+                        if (!this.isRunning) return;
+                        if (this.flagMode) {
+                            this.toggleFlag(r, c);
+                        } else {
+                            this.revealCell(r, c);
+                        }
+                    };
+
+                    cellEl.oncontextmenu = (e) => {
+                        e.preventDefault();
+                        if (!this.isRunning) return;
+                        this.toggleFlag(r, c);
+                    };
+
+                    gridEl.appendChild(cellEl);
+                }
+            }
+        }
+
+        toggleFlag(r, c) {
+            const cell = this.board[r][c];
+            if (cell.revealed) return;
+            cell.flagged = !cell.flagged;
+            this.flagsLeft += cell.flagged ? -1 : 1;
+            this.renderGrid();
+        }
+
+        revealCell(r, c) {
+            const cell = this.board[r][c];
+            if (cell.revealed || cell.flagged) return;
+
+            if (this.firstClick) {
+                this.firstClick = false;
+                this.placeMines(r, c);
+            }
+
+            cell.revealed = true;
+
+            if (cell.mine) {
+                this.revealAllMines();
+                setTimeout(() => {
+                    this.stop();
+                    this.onLose('exploded');
+                }, 800);
+                return;
+            }
+
+            if (cell.neighborMines === 0) {
+                for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                        const nr = r + dr, nc = c + dc;
+                        if (nr >= 0 && nr < this.size && nc >= 0 && nc < this.size) {
+                            if (!this.board[nr][nc].revealed) {
+                                this.revealCell(nr, nc);
+                            }
+                        }
+                    }
+                }
+            }
+
+            this.renderGrid();
+            this.checkWinCondition();
+        }
+
+        revealAllMines() {
+            if (typeof document === 'undefined') return;
+            const gridEl = document.getElementById('minesweeper-grid');
+            if (!gridEl) return;
+            const cells = gridEl.querySelectorAll('.minesweeper-cell');
+
+            for (let r = 0; r < this.size; r++) {
+                for (let c = 0; c < this.size; c++) {
+                    if (this.board[r][c].mine) {
+                        const idx = r * this.size + c;
+                        if (cells[idx]) {
+                            cells[idx].classList.add('mine');
+                            cells[idx].textContent = '💣';
+                        }
+                    }
+                }
+            }
+        }
+
+        checkWinCondition() {
+            let revealedCount = 0;
+            for (let r = 0; r < this.size; r++) {
+                for (let c = 0; c < this.size; c++) {
+                    if (this.board[r][c].revealed) revealedCount++;
+                }
+            }
+            const totalSafe = (this.size * this.size) - this.mineCount;
+            if (revealedCount >= totalSafe) {
+                this.stop();
+                this.onWin();
+            }
+        }
+    }
+
+    // =========================================================================
+    // DIRECTEUR GLOBAL DES 5 MINI-JEUX (MINIGAME DIRECTOR)
+    // =========================================================================
     class MinigameDirector {
         constructor() {
-            this.activeModal = null;
             this.currentThreshold = null;
-            this.currentLanguage = 'js'; 
+            this.currentDifficulty = 'medium';
+            this.activeModal = null;
+            this.lastGameType = null;
+
             this.platformerInstance = null;
+            this.mazeInstance = null;
+            this.captchaInstance = null;
+            this.simonInstance = null;
+            this.minesweeperInstance = null;
         }
 
         init() {
-            this.setupDOMElements();
+            this.bindGlobalActionButtons();
         }
 
-        setupDOMElements() {
+        bindGlobalActionButtons() {
             if (typeof document === 'undefined') return;
+            const bindBtn = (id, fn) => {
+                const el = document.getElementById(id);
+                if (el) el.onclick = fn;
+            };
 
-            const tabJs = document.getElementById('tab-code-js');
-            const tabPhp = document.getElementById('tab-code-php');
-            if (tabJs && tabPhp) {
-                tabJs.onclick = () => this.switchLanguage('js');
-                tabPhp.onclick = () => this.switchLanguage('php');
-            }
-
-            const btnRun = document.getElementById('btn-run-code-challenge');
-            if (btnRun) {
-                btnRun.onclick = () => this.executeCodeSubmission();
-            }
-
-            const btnAbandonCode = document.getElementById('btn-abandon-code-challenge');
-            if (btnAbandonCode) {
-                btnAbandonCode.onclick = () => this.abandonChallenge('code');
-            }
-
-            const btnAbandonPlatformer = document.getElementById('btn-abandon-platformer');
-            if (btnAbandonPlatformer) {
-                btnAbandonPlatformer.onclick = () => this.abandonChallenge('platformer');
-            }
-
-            const btnLeft = document.getElementById('plat-touch-left');
-            const btnRight = document.getElementById('plat-touch-right');
-            const btnJump = document.getElementById('plat-touch-jump');
-
-            if (btnLeft && btnRight && btnJump) {
-                const bindTouch = (el, key) => {
-                    const press = (e) => {
-                        e.preventDefault();
-                        if (this.platformerInstance) this.platformerInstance.keys[key] = true;
-                    };
-                    const release = (e) => {
-                        e.preventDefault();
-                        if (this.platformerInstance) this.platformerInstance.keys[key] = false;
-                    };
-                    el.addEventListener('touchstart', press, { passive: false });
-                    el.addEventListener('touchend', release, { passive: false });
-                    el.addEventListener('mousedown', press);
-                    el.addEventListener('mouseup', release);
-                };
-                bindTouch(btnLeft, 'left');
-                bindTouch(btnRight, 'right');
-                bindTouch(btnJump, 'up');
-            }
+            bindBtn('btn-abandon-platformer', () => this.abandonChallenge('platformer'));
+            bindBtn('btn-abandon-maze', () => this.abandonChallenge('maze'));
+            bindBtn('btn-abandon-captcha', () => this.abandonChallenge('captcha'));
+            bindBtn('btn-submit-captcha', () => {
+                if (this.captchaInstance) this.captchaInstance.validate();
+            });
+            bindBtn('btn-abandon-simon', () => this.abandonChallenge('simon'));
+            bindBtn('btn-abandon-minesweeper', () => this.abandonChallenge('minesweeper'));
+            bindBtn('btn-abandon-code-challenge', () => this.abandonChallenge('code'));
         }
 
-        switchLanguage(lang) {
-            this.currentLanguage = lang;
-            const tabJs = document.getElementById('tab-code-js');
-            const tabPhp = document.getElementById('tab-code-php');
-            const editor = document.getElementById('code-challenge-editor');
-
-            if (tabJs) tabJs.classList.toggle('active', lang === 'js');
-            if (tabPhp) tabPhp.classList.toggle('active', lang === 'php');
-
-            if (editor) {
-                editor.placeholder = '';
+        getDifficulty(counter) {
+            if (typeof counter !== 'number') {
+                counter = 999999;
+                if (typeof window !== 'undefined' && window.GameState && window.GameState.state && typeof window.GameState.state.counter === 'number') {
+                    counter = window.GameState.state.counter;
+                } else if (typeof localStorage !== 'undefined') {
+                    const raw = localStorage.getItem('decodex_remaining_clicks');
+                    if (raw) counter = parseInt(raw, 10);
+                }
             }
 
-            const langBadge = document.getElementById('code-lang-indicator');
-            if (langBadge) {
-                langBadge.textContent = lang === 'js' ? 'JAVASCRIPT ES6' : 'PHP 8.2';
-            }
+            // Règle Melvin :
+            // Facile : 999 999 à 700 000 clics
+            // Moyen  : 699 999 à 400 000 clics
+            // Difficile : < 400 000 clics
+            if (counter >= 700000) return 'easy';
+            if (counter >= 400000) return 'medium';
+            return 'hard';
         }
 
         triggerEvent(threshold, forceType = null) {
             this.currentThreshold = threshold;
-            const ch = CHALLENGES_100K[threshold];
-            if (!ch) return;
+            this.currentDifficulty = this.getDifficulty();
 
-            let eventType = forceType;
-            if (!eventType) {
-                eventType = Math.random() < 0.70 ? 'code' : 'platformer';
-            }
+            const availableGames = ['platformer', 'maze', 'captcha', 'simon', 'minesweeper'];
+            let candidates = availableGames.filter(g => g !== this.lastGameType);
+            if (candidates.length === 0) candidates = availableGames;
 
-            if (window.GameState && window.GameState.state) {
+            const chosenType = forceType || candidates[Math.floor(Math.random() * candidates.length)];
+            this.lastGameType = chosenType;
+
+            if (typeof window !== 'undefined' && window.GameState && window.GameState.state) {
                 window.GameState.state.minigameActive = true;
             }
 
-            if (eventType === 'code') {
-                this.openCodeChallengeModal(threshold);
-            } else {
-                this.openPlatformerModal(threshold);
+            if (chosenType === 'platformer') {
+                this.openPlatformerModal(threshold, this.currentDifficulty);
+            } else if (chosenType === 'maze') {
+                this.openMazeModal(threshold, this.currentDifficulty);
+            } else if (chosenType === 'captcha') {
+                this.openCaptchaModal(threshold, this.currentDifficulty);
+            } else if (chosenType === 'simon') {
+                this.openSimonModal(threshold, this.currentDifficulty);
+            } else if (chosenType === 'minesweeper') {
+                this.openMinesweeperModal(threshold, this.currentDifficulty);
             }
         }
 
-        openCodeChallengeModal(threshold) {
-            const ch = CHALLENGES_100K[threshold];
-            if (!ch) return;
-
-            const modal = document.getElementById('code-challenge-modal');
-            if (!modal) return;
-
-            this.activeModal = 'code';
-
-            const badgeEl = document.getElementById('code-challenge-badge');
-            const titleEl = document.getElementById('code-challenge-title');
-            const descEl = document.getElementById('code-challenge-desc');
-            const pointsEl = document.getElementById('code-challenge-points');
-            const consoleEl = document.getElementById('code-challenge-console');
-            const editor = document.getElementById('code-challenge-editor');
-
-            if (badgeEl) badgeEl.textContent = ch.badge;
-            if (titleEl) titleEl.textContent = `${ch.title} (${ch.level})`;
-            if (descEl) descEl.innerHTML = ch.desc;
-            if (pointsEl) pointsEl.textContent = `+${ch.points} PTS`;
-            if (consoleEl) {
-                consoleEl.textContent = 'En attente d\'exécution... Écris ta fonction puis clique sur "Exécuter & Valider".';
-                consoleEl.className = 'code-console-output waiting';
-            }
-
-            if (editor) {
-                editor.value = '';
-                editor.placeholder = '';
-            }
-
-            this.switchLanguage(this.currentLanguage || 'js');
-            modal.classList.remove('hidden');
-        }
-
-        openPlatformerModal(threshold) {
+        openPlatformerModal(threshold, difficulty) {
+            if (typeof document === 'undefined') return;
             const modal = document.getElementById('platformer-modal');
             const canvas = document.getElementById('platformer-canvas');
             if (!modal || !canvas) return;
@@ -911,108 +1721,178 @@
             this.activeModal = 'platformer';
             modal.classList.remove('hidden');
 
+            const diffLabel = difficulty === 'easy' ? 'FACILE' : (difficulty === 'hard' ? 'DIFFICILE' : 'MOYEN');
             const badgeEl = document.getElementById('platformer-badge');
-            if (badgeEl) badgeEl.textContent = `⚡ PALIER ${threshold.toLocaleString('fr-FR')} CLICS : ÉVASION DU KERNEL`;
+            if (badgeEl) badgeEl.textContent = `⚡ PALIER ${threshold.toLocaleString('fr-FR')} CLICS : ÉVASION DU KERNEL (${diffLabel})`;
 
-            if (this.platformerInstance) {
-                this.platformerInstance.stop();
-            }
+            if (this.platformerInstance) this.platformerInstance.stop();
 
             this.platformerInstance = new PlatformerGame(canvas, {
                 threshold: threshold,
-                onWin: () => {
-                    this.onPlatformerSuccess();
-                },
-                onLose: (reason) => {
-                    this.onPlatformerFailure(reason);
-                },
+                difficulty: difficulty,
+                onWin: () => this.onGameSuccess(threshold, 25),
+                onLose: (reason) => this.onGameFailure(threshold, reason),
                 onTick: (remaining) => {
                     const timerEl = document.getElementById('platformer-timer-text');
                     const fillEl = document.getElementById('platformer-timer-fill');
                     if (timerEl) timerEl.textContent = `${remaining.toFixed(1)}s`;
-                    if (fillEl) fillEl.style.width = `${(remaining / 30.0) * 100}%`;
+                    const maxTime = difficulty === 'easy' ? 30.0 : (difficulty === 'hard' ? 20.0 : 25.0);
+                    if (fillEl) fillEl.style.width = `${(remaining / maxTime) * 100}%`;
                 }
             });
-
             this.platformerInstance.start();
         }
 
-        executeCodeSubmission() {
-            const ch = CHALLENGES_100K[this.currentThreshold];
-            const editor = document.getElementById('code-challenge-editor');
-            const consoleEl = document.getElementById('code-challenge-console');
-            if (!ch || !editor || !consoleEl) return;
+        openMazeModal(threshold, difficulty) {
+            if (typeof document === 'undefined') return;
+            const modal = document.getElementById('maze-modal');
+            const canvas = document.getElementById('maze-canvas');
+            if (!modal || !canvas) return;
 
-            const rawCode = editor.value || '';
-            const code = rawCode.trim();
-            if (!code) {
-                consoleEl.textContent = '❌ La zone de saisie est vide. Écris ta fonction avant de valider.';
-                consoleEl.className = 'code-console-output error';
-                return;
-            }
+            this.activeModal = 'maze';
+            modal.classList.remove('hidden');
 
-            const lang = this.currentLanguage;
-            const spec = lang === 'js' ? ch.js : ch.php;
+            const diffLabel = difficulty === 'easy' ? 'FACILE' : (difficulty === 'hard' ? 'DIFFICILE' : 'MOYEN');
+            const badgeEl = document.getElementById('maze-badge');
+            if (badgeEl) badgeEl.textContent = `⚡ PALIER ${threshold.toLocaleString('fr-FR')} CLICS : LABYRINTHE PARE-FEU (${diffLabel})`;
 
-            let result;
-            if (lang === 'js') {
-                result = evaluateJsCode(code, spec.fnName, spec.tests);
-            } else {
-                result = evaluatePhpCode(code, spec.fnName, spec.tests);
-            }
+            if (this.mazeInstance) this.mazeInstance.stop();
 
-            if (result.success) {
-                consoleEl.textContent = result.message;
-                consoleEl.className = 'code-console-output success';
-                setTimeout(() => {
-                    this.closeModal();
-                    if (window.GameState && typeof window.GameState.handle100kEventSuccess === 'function') {
-                        window.GameState.handle100kEventSuccess(this.currentThreshold, ch.points);
-                    }
-                }, 1200);
-            } else {
-                consoleEl.textContent = `❌ ${result.error}`;
-                consoleEl.className = 'code-console-output error';
-            }
+            this.mazeInstance = new MazeGame(canvas, {
+                difficulty: difficulty,
+                onWin: () => this.onGameSuccess(threshold, 20),
+                onLose: (reason) => this.onGameFailure(threshold, reason),
+                onTick: (remaining) => {
+                    const timerEl = document.getElementById('maze-timer-text');
+                    const fillEl = document.getElementById('maze-timer-fill');
+                    if (timerEl) timerEl.textContent = `${remaining.toFixed(1)}s`;
+                    const maxTime = difficulty === 'easy' ? 30.0 : (difficulty === 'hard' ? 20.0 : 25.0);
+                    if (fillEl) fillEl.style.width = `${(remaining / maxTime) * 100}%`;
+                }
+            });
+            this.mazeInstance.start();
         }
 
-        onPlatformerSuccess() {
-            setTimeout(() => {
-                this.closeModal();
-                if (window.GameState && typeof window.GameState.handle100kEventSuccess === 'function') {
-                    window.GameState.handle100kEventSuccess(this.currentThreshold, 25);
+        openCaptchaModal(threshold, difficulty) {
+            if (typeof document === 'undefined') return;
+            const modal = document.getElementById('captcha-modal');
+            if (!modal) return;
+
+            this.activeModal = 'captcha';
+            modal.classList.remove('hidden');
+
+            const diffLabel = difficulty === 'easy' ? 'FACILE' : (difficulty === 'hard' ? 'DIFFICILE' : 'MOYEN');
+            const badgeEl = document.getElementById('captcha-badge');
+            if (badgeEl) badgeEl.textContent = `🤖 PALIER ${threshold.toLocaleString('fr-FR')} CLICS : CAPTCHA DÉVIANT (${diffLabel})`;
+
+            if (this.captchaInstance) this.captchaInstance.stop();
+
+            this.captchaInstance = new CaptchaGame({
+                difficulty: difficulty,
+                onWin: () => this.onGameSuccess(threshold, 15),
+                onLose: (reason) => this.onGameFailure(threshold, reason),
+                onTick: (remaining, maxTime) => {
+                    const timerEl = document.getElementById('captcha-timer-text');
+                    const fillEl = document.getElementById('captcha-timer-fill');
+                    if (timerEl) timerEl.textContent = `${remaining.toFixed(1)}s`;
+                    if (fillEl) fillEl.style.width = `${(remaining / maxTime) * 100}%`;
                 }
-            }, 500);
+            });
+            this.captchaInstance.start();
         }
 
-        onPlatformerFailure(reason) {
+        openSimonModal(threshold, difficulty) {
+            if (typeof document === 'undefined') return;
+            const modal = document.getElementById('simon-modal');
+            if (!modal) return;
+
+            this.activeModal = 'simon';
+            modal.classList.remove('hidden');
+
+            const diffLabel = difficulty === 'easy' ? 'FACILE' : (difficulty === 'hard' ? 'DIFFICILE' : 'MOYEN');
+            const badgeEl = document.getElementById('simon-badge');
+            if (badgeEl) badgeEl.textContent = `🧠 PALIER ${threshold.toLocaleString('fr-FR')} CLICS : MÉMOIRE KERNEL (${diffLabel})`;
+
+            if (this.simonInstance) this.simonInstance.stop();
+
+            this.simonInstance = new KernelMemoryGame({
+                difficulty: difficulty,
+                onWin: () => this.onGameSuccess(threshold, 20),
+                onLose: (reason) => this.onGameFailure(threshold, reason)
+            });
+            this.simonInstance.start();
+        }
+
+        openMinesweeperModal(threshold, difficulty) {
+            if (typeof document === 'undefined') return;
+            const modal = document.getElementById('minesweeper-modal');
+            if (!modal) return;
+
+            this.activeModal = 'minesweeper';
+            modal.classList.remove('hidden');
+
+            const diffLabel = difficulty === 'easy' ? 'FACILE' : (difficulty === 'hard' ? 'DIFFICILE' : 'MOYEN');
+            const badgeEl = document.getElementById('minesweeper-badge');
+            if (badgeEl) badgeEl.textContent = `💣 PALIER ${threshold.toLocaleString('fr-FR')} CLICS : DÉMINEUR EXPRESS (${diffLabel})`;
+
+            if (this.minesweeperInstance) this.minesweeperInstance.stop();
+
+            this.minesweeperInstance = new MinesweeperGame({
+                difficulty: difficulty,
+                onWin: () => this.onGameSuccess(threshold, 25),
+                onLose: (reason) => this.onGameFailure(threshold, reason),
+                onTick: (remaining, maxTime) => {
+                    const timerEl = document.getElementById('minesweeper-timer-text');
+                    const fillEl = document.getElementById('minesweeper-timer-fill');
+                    if (timerEl) timerEl.textContent = `${remaining.toFixed(1)}s`;
+                    if (fillEl) fillEl.style.width = `${(remaining / maxTime) * 100}%`;
+                }
+            });
+            this.minesweeperInstance.start();
+        }
+
+        onGameSuccess(threshold, points = 20) {
             setTimeout(() => {
                 this.closeModal();
-                if (window.GameState && typeof window.GameState.handle100kEventFailure === 'function') {
-                    window.GameState.handle100kEventFailure(this.currentThreshold, reason);
+                if (typeof window !== 'undefined' && window.GameState && typeof window.GameState.handle100kEventSuccess === 'function') {
+                    window.GameState.handle100kEventSuccess(threshold, points);
                 }
-            }, 600);
+            }, 450);
+        }
+
+        onGameFailure(threshold, reason) {
+            setTimeout(() => {
+                this.closeModal();
+                if (typeof window !== 'undefined' && window.GameState && typeof window.GameState.handle100kEventFailure === 'function') {
+                    window.GameState.handle100kEventFailure(threshold, reason);
+                }
+            }, 550);
         }
 
         abandonChallenge(type) {
             this.closeModal();
-            if (window.GameState && typeof window.GameState.handle100kEventFailure === 'function') {
+            if (typeof window !== 'undefined' && window.GameState && typeof window.GameState.handle100kEventFailure === 'function') {
                 window.GameState.handle100kEventFailure(this.currentThreshold, 'abandon');
             }
         }
 
         closeModal() {
-            if (this.platformerInstance) {
-                this.platformerInstance.stop();
-                this.platformerInstance = null;
+            if (this.platformerInstance) { this.platformerInstance.stop(); this.platformerInstance = null; }
+            if (this.mazeInstance) { this.mazeInstance.stop(); this.mazeInstance = null; }
+            if (this.captchaInstance) { this.captchaInstance.stop(); this.captchaInstance = null; }
+            if (this.simonInstance) { this.simonInstance.stop(); this.simonInstance = null; }
+            if (this.minesweeperInstance) { this.minesweeperInstance.stop(); this.minesweeperInstance = null; }
+
+            if (typeof document !== 'undefined') {
+                const modals = ['code-challenge-modal', 'platformer-modal', 'maze-modal', 'captcha-modal', 'simon-modal', 'minesweeper-modal'];
+                modals.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
             }
-            const modalCode = document.getElementById('code-challenge-modal');
-            const modalPlat = document.getElementById('platformer-modal');
-            if (modalCode) modalCode.classList.add('hidden');
-            if (modalPlat) modalPlat.classList.add('hidden');
 
             this.activeModal = null;
-            if (window.GameState && window.GameState.state) {
+            if (typeof window !== 'undefined' && window.GameState && window.GameState.state) {
                 window.GameState.state.minigameActive = false;
             }
         }
@@ -1025,6 +1905,10 @@
     global.evaluateJsCode = evaluateJsCode;
     global.evaluatePhpCode = evaluatePhpCode;
     global.PlatformerGame = PlatformerGame;
+    global.MazeGame = MazeGame;
+    global.CaptchaGame = CaptchaGame;
+    global.KernelMemoryGame = KernelMemoryGame;
+    global.MinesweeperGame = MinesweeperGame;
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = {
@@ -1032,7 +1916,11 @@
             CHALLENGES_100K,
             evaluateJsCode,
             evaluatePhpCode,
-            PlatformerGame
+            PlatformerGame,
+            MazeGame,
+            CaptchaGame,
+            KernelMemoryGame,
+            MinesweeperGame
         };
     }
 
@@ -1043,4 +1931,3 @@
     }
 
 })(typeof window !== 'undefined' ? window : global);
-

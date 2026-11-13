@@ -759,3 +759,18 @@ body.dark-theme .counter-phase-banner.phase-danger {
         min-width: 500px;
     }
 }
+
+.sidebar-logo-img {
+    height: 28px;
+    width: auto;
+    max-width: 140px;
+    display: block;
+}
+
+[data-theme="dark"] .sidebar-logo img,
+body.dark-theme .sidebar-logo img,
+[data-theme="dark"] .sidebar-logo-img,
+body.dark-theme .sidebar-logo-img {
+    filter: brightness(0) invert(1) !important;
+    opacity: 0.95;
+}

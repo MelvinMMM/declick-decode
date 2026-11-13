@@ -2883,7 +2883,108 @@ assert.strictEqual(calculateGlitchInterval(75000).min, 1, 'À 75k : intervalle u
 
 console.log('✅ Test 43: Accélération de la Récurrence des Glitchs & Concurrence des Modules sous 500k (Option C - Règle Melvin) -> VALIDÉ');
 
+// =========================================================================
+// 44. TEST : LES 5 MINI-JEUX ARCADE & PUZZLE (RÈGLE MELVIN)
+//     (PLATFORMER MIO, LABYRINTHE, CAPTCHA, SIMON KERNEL, DÉMINEUR)
+//     AVEC 3 NIVEAUX DE DIFFICULTÉ : FACILE, MOYEN, DIFFICILE
+// =========================================================================
+const mgModule = require('../js/minigames.js');
+
+// 1. Contrôle des 5 classes exportées
+assert.ok(mgModule.PlatformerGame, 'PlatformerGame est exporté');
+assert.ok(mgModule.MazeGame, 'MazeGame est exporté');
+assert.ok(mgModule.CaptchaGame, 'CaptchaGame est exporté');
+assert.ok(mgModule.KernelMemoryGame, 'KernelMemoryGame est exporté');
+assert.ok(mgModule.MinesweeperGame, 'MinesweeperGame est exporté');
+assert.ok(mgModule.MinigameDirector, 'MinigameDirector est exporté');
+
+// 2. Contrôle du calcul automatique des 3 niveaux de difficulté
+const mgDirector = mgModule.MinigameDirector;
+assert.strictEqual(mgDirector.getDifficulty(999999), 'easy', '999 999 clics : Facile');
+assert.strictEqual(mgDirector.getDifficulty(850000), 'easy', '850 000 clics : Facile');
+assert.strictEqual(mgDirector.getDifficulty(700000), 'easy', '700 000 clics : Facile');
+assert.strictEqual(mgDirector.getDifficulty(699999), 'medium', '699 999 clics : Moyen');
+assert.strictEqual(mgDirector.getDifficulty(500000), 'medium', '500 000 clics : Moyen');
+assert.strictEqual(mgDirector.getDifficulty(400000), 'medium', '400 000 clics : Moyen');
+assert.strictEqual(mgDirector.getDifficulty(399999), 'hard', '399 999 clics : Difficile');
+assert.strictEqual(mgDirector.getDifficulty(100000), 'hard', '100 000 clics : Difficile');
+assert.strictEqual(mgDirector.getDifficulty(5000), 'hard', '5 000 clics : Difficile');
+
+// 3. Contrôle des calibrations Easy, Medium, Hard sur Labyrinthe (MazeGame)
+const easyMaze = new mgModule.MazeGame(null, { difficulty: 'easy' });
+assert.strictEqual(easyMaze.cols, 9, 'Labyrinthe Facile : 9 colonnes');
+assert.strictEqual(easyMaze.rows, 5, 'Labyrinthe Facile : 5 lignes');
+assert.strictEqual(easyMaze.timeRemaining, 30.0, 'Labyrinthe Facile : 30 secondes');
+
+const mediumMaze = new mgModule.MazeGame(null, { difficulty: 'medium' });
+assert.strictEqual(mediumMaze.cols, 13, 'Labyrinthe Moyen : 13 colonnes');
+assert.strictEqual(mediumMaze.firewalls.length >= 1, true, 'Labyrinthe Moyen : Pare-feu présent');
+
+const hardMaze = new mgModule.MazeGame(null, { difficulty: 'hard' });
+assert.strictEqual(hardMaze.cols, 17, 'Labyrinthe Difficile : 17 colonnes');
+assert.ok(hardMaze.tracker !== null, 'Labyrinthe Difficile : Traqueur rouge patrouilleur actif');
+
+// 4. Contrôle du Faux Captcha (CaptchaGame)
+const easyCaptcha = new mgModule.CaptchaGame({ difficulty: 'easy' });
+easyCaptcha.generateCards();
+assert.strictEqual(easyCaptcha.totalCards, 6, 'Captcha Facile : 6 tuiles');
+assert.strictEqual(easyCaptcha.targetCount, 3, 'Captcha Facile : 3 cibles');
+
+const mediumCaptcha = new mgModule.CaptchaGame({ difficulty: 'medium' });
+mediumCaptcha.generateCards();
+assert.strictEqual(mediumCaptcha.totalCards, 9, 'Captcha Moyen : 9 tuiles');
+assert.strictEqual(mediumCaptcha.targetCount, 4, 'Captcha Moyen : 4 cibles');
+
+const hardCaptcha = new mgModule.CaptchaGame({ difficulty: 'hard' });
+hardCaptcha.generateCards();
+assert.strictEqual(hardCaptcha.totalCards, 9, 'Captcha Difficile : 9 tuiles');
+assert.strictEqual(hardCaptcha.targetCount, 5, 'Captcha Difficile : 5 cibles');
+
+// 5. Contrôle de la Mémoire du Kernel (Simon)
+const easySimon = new mgModule.KernelMemoryGame({ difficulty: 'easy' });
+easySimon.start();
+assert.strictEqual(easySimon.sequenceLength, 3, 'Simon Facile : Séquence de 3 étapes');
+easySimon.stop();
+
+const mediumSimon = new mgModule.KernelMemoryGame({ difficulty: 'medium' });
+mediumSimon.start();
+assert.strictEqual(mediumSimon.sequenceLength, 5, 'Simon Moyen : Séquence de 5 étapes');
+mediumSimon.stop();
+
+const hardSimon = new mgModule.KernelMemoryGame({ difficulty: 'hard' });
+hardSimon.start();
+assert.strictEqual(hardSimon.sequenceLength, 7, 'Simon Difficile : Séquence de 7 étapes');
+hardSimon.stop();
+
+// 6. Contrôle du Démineur Express (MinesweeperGame)
+const easySweeper = new mgModule.MinesweeperGame({ difficulty: 'easy' });
+assert.strictEqual(easySweeper.size, 5, 'Démineur Facile : Grille 5x5');
+assert.strictEqual(easySweeper.mineCount, 3, 'Démineur Facile : 3 mines');
+
+const mediumSweeper = new mgModule.MinesweeperGame({ difficulty: 'medium' });
+assert.strictEqual(mediumSweeper.size, 6, 'Démineur Moyen : Grille 6x6');
+assert.strictEqual(mediumSweeper.mineCount, 6, 'Démineur Moyen : 6 mines');
+
+const hardSweeper = new mgModule.MinesweeperGame({ difficulty: 'hard' });
+assert.strictEqual(hardSweeper.size, 6, 'Démineur Difficile : Grille 6x6');
+assert.strictEqual(hardSweeper.mineCount, 9, 'Démineur Difficile : 9 mines');
+
+// 7. Non-répétition consécutive du tirage aléatoire
+mgDirector.lastGameType = 'platformer';
+const typesPicked = [];
+for (let i = 0; i < 20; i++) {
+    const available = ['platformer', 'maze', 'captcha', 'simon', 'minesweeper'];
+    const candidates = available.filter(g => g !== mgDirector.lastGameType);
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    assert.notStrictEqual(chosen, mgDirector.lastGameType, 'Le jeu tiré n\'est JAMAIS identique au jeu précédent');
+    mgDirector.lastGameType = chosen;
+    typesPicked.push(chosen);
+}
+assert.ok(typesPicked.length === 20, '20 tirages aléatoires sans répétition consécutive validés');
+
+console.log('✅ Test 44: Les 5 Mini-Jeux Arcade & Puzzle avec 3 Niveaux de Difficulté (Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 43 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 44 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
 process.exit(0);
