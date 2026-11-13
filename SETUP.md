@@ -3,6 +3,7 @@
 ## Prérequis
 
 - Un navigateur web moderne (Chrome, Firefox, Edge)
+- Docker Desktop avec Docker Compose
 - Un compte Google avec le domaine `@ecole-decode.fr`
 - Un projet Firebase (gratuit)
 
@@ -64,35 +65,36 @@ const firebaseConfig = {
 };
 ```
 
-## Étape 6 : Lancer le serveur local
+## Étape 6 : Configurer l'environnement et lancer le site
 
-L'application utilise des modules ES6, il faut donc un serveur HTTP local.
+À la racine du projet, copiez `.env.example` en `.env`, puis renseignez `FIREBASE_API_KEY` et `FIREBASE_PROJECT_ID` avec les valeurs de `js/firebase-config.js`. Le fichier `.env` est ignoré par Git.
 
-### Option A : Avec Python (déjà installé sur la plupart des systèmes)
+Depuis la racine du projet, démarrez le serveur PHP et la base PostgreSQL :
+
 ```bash
-cd Projet
-python -m http.server 8080
+docker compose up --build
 ```
 
-### Option B : Avec Node.js
+Ouvrez ensuite `http://localhost:8080/` (ou `index.php`). Les comptes et scores sont stockés dans PostgreSQL; le volume Docker `postgres_data` les conserve après l'arrêt des conteneurs.
+
+Pour arrêter les services, utilisez `Ctrl+C`, puis :
+
 ```bash
-npx serve .
+docker compose down
 ```
 
-### Option C : Avec l'extension VS Code "Live Server"
-- Installez l'extension "Live Server"
-- Clic droit sur `login.html` > "Open with Live Server"
+Ne passez pas `-v` à `down`, sauf si vous souhaitez effacer les données de la base locale.
 
 ## Étape 7 : Tester
 
-1. Ouvrez `http://localhost:8080/login.html` dans votre navigateur
+1. Ouvrez `http://localhost:8080/` dans votre navigateur
 2. Cliquez sur **"Se connecter via Google"**
-3. Connectez-vous avec un compte `@ecole-decode.fr`
-4. Vous serez redirigé vers le dashboard
+3. Connectez-vous avec votre compte Google
+4. Vous serez redirigé vers le jeu / dashboard
 
 ## ⚠️ Notes importantes
 
-- **Domaine restreint** : Seuls les comptes `@ecole-decode.fr` peuvent se connecter
+- **Connexion Google** : Connectez-vous avec votre compte Google
 - **Première connexion** : Si vous n'avez pas encore de compte Firebase Auth avec cet email, il sera créé automatiquement via Google Sign-In
 - **Connexion email/mot de passe** : Pour utiliser cette méthode, activez aussi le provider "Email/Password" dans Firebase Authentication
 
@@ -100,14 +102,15 @@ npx serve .
 
 ```
 Projet/
-├── login.html          # Page de connexion
-├── dashboard.html      # Tableau de bord (après connexion)
-├── css/
-│   ├── style.css       # Styles communs + login
-│   └── dashboard.css   # Styles du dashboard
-├── js/
-│   ├── firebase-config.js  # Configuration Firebase (à éditer)
-│   └── auth.js             # Module d'authentification
+├── index.php           # Page d'authentification principale
+├── game.php            # Plateau de jeu / Dashboard
+├── dashboard.html      # Tableau de bord
+├── api/                # Endpoints API PHP (PostgreSQL / Firebase)
+├── config/             # Configurations Base de données & Session
+├── sql/                # Schémas & Migrations SQL
+├── css/                # Feuilles de styles
+├── js/                 # Logique applicative & Glitch Engine
+├── assets/             # Assets statiques du jeu
 ├── SETUP.md            # Ce fichier
 └── README.md           # Description du projet
 ```

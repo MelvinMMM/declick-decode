@@ -16,19 +16,22 @@ Interface web reproduisant le design de l'intranet .decodex, avec authentificati
 
 ## 🚀 Démarrage rapide
 
-1. Configurez Firebase en suivant le guide [SETUP.md](SETUP.md)
-2. Renseignez vos clés dans `js/firebase-config.js`
-3. Lancez un serveur local :
+1. Copiez `.env.example` en `.env` et renseignez `FIREBASE_API_KEY` et `FIREBASE_PROJECT_ID` depuis `js/firebase-config.js`
+2. Depuis la racine du projet, démarrez le site et PostgreSQL :
    ```bash
-   python -m http.server 8080
+   docker compose up --build
    ```
-4. Ouvrez `http://localhost:8080/login.html`
+3. Ouvrez `http://localhost:8080/` (ou `http://localhost:8080/index.php`)
+
+Les comptes et les scores sont enregistrés dans PostgreSQL. Le volume Docker conserve les données entre les redémarrages.
+
+Pour arrêter les services, utilisez `Ctrl+C`, puis `docker compose down`. N'utilisez pas `down -v` sauf si vous souhaitez supprimer définitivement la base locale.
 
 ## 🛠️ Technologies
 
 - HTML5 / CSS3 / JavaScript (ES Modules)
 - Firebase Authentication (Google Sign-In)
-- Aucun framework ni build tool requis
+- PHP, Docker Compose et PostgreSQL pour les comptes et scores
 
 ## 📝 Projet académique
 

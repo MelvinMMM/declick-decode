@@ -1,7 +1,129 @@
-## 02/10/2026
-Pour le design --> Claude Design
-Pour le code --> Claude Code, Gemini et GPT
+# Journal de Prompts — Projet .decodex (Décliqueur)
 
-![[Pasted image 20261002175030.png]]
+> **Projet fil rouge · 3A DW : Coder à l'ère de l'IA**  
+> **Auteurs :** Binôme projet (Melvin & binôme)  
+> **Livrable officiel (Section 6.3 du CDC) :** Traçabilité critique de l'usage de l'intelligence artificielle, analyse des échecs et arbitrages de conception, et recueil de 5 prompts réutilisables paramétrés.
+> 
+> *Historique initial : Travail entamé le 02/10/2026. Outils mobilisés : Claude Code, Gemini 1.5/2.0 Pro, GPT-4o, Suno pour les maquettes audio. [Archive Drive des esquisses initiales](https://drive.google.com/drive/folders/1WAfuMSQSLGPTZRQ_6omjmYFI0jafCaW9?usp=drive_link).*
 
-Voir le [drive](https://drive.google.com/drive/folders/1WAfuMSQSLGPTZRQ_6omjmYFI0jafCaW9?usp=drive_link).
+---
+
+## 🧭 Philosophie & Méthode de Conduite de l'IA
+
+Conformément à la charte du cours (*« Vous pouvez tout déléguer, sauf la responsabilité »*), l'IA n'a pas été utilisée comme un générateur aveugle, mais comme un collaborateur technique supervisé. Chaque sortie a été confrontée à des critères stricts :
+1. **Zéro boîte noire :** Chaque fonction intégrée est comprise et justifiable ligne par ligne.
+2. **Revue adverse systématique :** Détection précoce du « mur de complexité » en séparant la conception, l'implémentation et la recette.
+3. **Valorisation de l'échec :** Un échec analysé, documenté et corrigé constitue le cœur de la démarche d'ingénierie de prompt.
+
+---
+
+## 📑 Registre Critique des Prompts Significatifs
+
+| # | Intention | Prompt (résumé) | Verdict | Ce que j'ai corrigé et pourquoi (Jugement & Arbitrage) |
+|---|-----------|-----------------|---------|-------------------------------------------------------|
+| **01** | **Cadrage initial du camouflage intranet** | *« Agis comme dev front senior. Reproduis l'intranet scolaire .Decode (.decodex) avec sidebar, header, cartes de notes, retards et malus. »* | **Insuffisant** | **Échec :** L'IA a généré un dashboard générique avec des classes CSS Bootstrap sans l'identité visuelle de l'école. **Correction :** Fourniture des SVG officiels, de la charte de couleurs (#00A859, violet, fond sombre) et découpage en composants sémantiques. |
+| **02** | **Mécanique du clicker inversé (999 999 ➔ 0)** | *« Implémente le moteur de clic JavaScript qui décrémente le compteur de 999 999 à 0 avec détection du premier clic. »* | **Correct mais naïf** | **Échec partiel :** Aucun garde-fou contre le spam par auto-clicker. Le DOM re-rendait à chaque événement sans limitation, gelant le navigateur à 40 clics/s. **Correction :** Ajout d'un cooldown matériel de 40 ms et d'un tampon (batching) synchrone. |
+| **03** | **Effets de corruption & Moteur de glitchs** | *« Crée 4 phases de corruption visuelle CSS/JS qui dégradent l'interface progressivement à mesure que le compteur descend. »* | **Échec critique (Performance)** | **Échec :** L'accumulation de filtres CSS lourds (`filter: blur()`, `hue-rotate()`) et de micro-mutations DOM a fait chuter le framerate sous les 15 FPS. **Correction :** Mise en veille canvas, throttling de `saveGlitchState`, plafonnement strict du nombre d'éléments corrompus par phase (ex: P1 = 4 éléments max). |
+| **04** | **Sanctuarisation de la lisibilité des contrôles vitaux** | *« Fais en sorte que les glitchs n'empêchent pas le joueur de continuer à jouer ou de quitter. »* | **Insuffisant** | **Échec :** L'IA appliquait des sélecteurs génériques (`* { animation: shake }`) qui cachaient le compteur de clics et le bouton de déconnexion sous des overlays invisibles. **Correction :** Sanctuarisation CSS explicite avec sélecteurs d'exclusion `:not(#clicks-count):not(#logout-btn)` et isolation des z-index. |
+| **05** | **Implémentation sonore : Audio externe vs Web Audio** | *« Ajoute des bruitages de clics, d'alerte et de glitch avec des fichiers audio mp3. »* | **Échec (Réseau & Latence)** | **Échec :** En local ou sur machine vierge, les fichiers MP3 distants provoquaient des erreurs 404, des blocages CORS et un décalage audio insupportable sur les clics rapides. **Correction :** Remplacement par un synthétiseur procédural Web Audio API pur (`GlitchAudioSynthesizer`) générant les fréquences et bruits blancs par oscillateurs sans aucune requête externe. |
+| **06** | **Événement scénarisé du palier 666 666 (Satan)** | *« Au clic 666 666, fais apparaître un boss Satan terrifiant avec du son et un rire machiavélique. »* | **Rejeté (Ergonomie)** | **Échec :** L'IA a fait disparaître Satan automatiquement au bout de 3 secondes sans aucune action du joueur, réduisant l'impact à une bête notification. **Correction :** Refonte avec avatar SVG viscéral animé, bannissement interactif obligeant le joueur à cliquer 6 fois consécutives, et animation d'explosion cataclysmique. |
+| **07** | **Mini-jeux de hacking du palier 100k (JS / PHP)** | *« Crée une épreuve de code tous les 100 000 clics où le joueur doit réparer une fonction JS ou PHP. »* | **Insuffisant (Triche)** | **Échec :** Le modèle a pré-rempli la fonction correcte directement dans la zone de texte de l'éditeur, annulant tout défi intellectuel ! **Correction :** Suppression totale du code de complétion, ajout d'une consigne claire avec signature vide, et attribution d'un malus de +1 000 clics en cas d'abandon ou d'échec. |
+| **08** | **Mini-jeu de plateforme 2D (Évasion Kernel)** | *« Conçois un mini-jeu 2D canvas de plateforme avec obstacles lasers rouges et plateformes qui s'effondrent. »* | **Échec (Game Design)** | **Échec :** Les lasers rouges bougeaient horizontalement et barraient le saut sans timing possible ; les plateformes orange disparaissaient définitivement au premier passage, rendant le jeu mathématiquement impossible à finir. **Correction :** Mouvement vertical haut/bas des lasers rouges et ajout d'un timer de réapparition automatique (1,4s) pour les plateformes orange. |
+| **09** | **Condition secrète de la Fin Zen (< 10 clics)** | *« Ajoute une fin alternative secrète si le joueur attend 10 secondes lorsqu'il reste moins de 10 clics. »* | **Échec (Détection d'inactivité)** | **Échec :** Le timer de 10 secondes se déclenchait immédiatement dès que le compteur passait à 9, même si le joueur continuait de cliquer frénétiquement. **Correction :** Réarmement systématique du timer d'inactivité à chaque clic : les 10 secondes doivent être absolument paisibles et ininterrompues pour faire apparaître l'émoji géant en fondu d'ouverture. |
+| **10** | **Authentification Firebase Google & Résilience PHP** | *« Configure la connexion Google via Firebase Auth et synchronise avec PostgreSQL via sync_user.php. »* | **Échec bloquant (Déploiement)** | **Échec :** L'IA a configuré `hd: 'ecole-decode.fr'`, rejetant tous les comptes Google de test personnels ; le bouton était hardcodé `disabled` en PHP, et l'absence de variables d'environnement dans Apache renvoyait une erreur HTTP 503. **Correction :** Levée des restrictions de domaine, fallback local transparent si le serveur PostgreSQL est éteint, et définition de clés de repli fiables. |
+| **11** | **Restructuration d'architecture racine (Suppression de `decliqueur/`)** | *« Supprime le sous-dossier decliqueur et mets tout le code directement à la racine du projet. »* | **Correct après ajustement** | **Échec partiel :** Les requêtes `fetch('/decliqueur/api/...')` ont échoué en 404 sur les endpoints déplacés. **Correction :** Mise à jour de `API_BASE` vers `/api` et mise en place de règles de réécriture transparentes dans `.htaccess` pour assurer une rétrocompatibilité totale. |
+
+---
+
+## 🛠️ Recueil des 5 Prompts Réutilisables, Propres et Paramétrés
+
+Voici les cinq gabarits de prompts formalisés à l'issue du projet, conçus pour être réutilisables sur n'importe quelle application web critique.
+
+---
+
+### Prompt 1 · Génération d'une API REST sécurisée avec validation serveur stricte
+```markdown
+Agis comme un architecte logiciel expert en sécurité applicative et backend [LANGAGE_OU_FRAMEWORK: ex: PHP 8.2 PDO / PostgreSQL].
+
+Rédige l'endpoint d'API pour l'entité suivante :
+- Entité : [NOM_ENTITE: ex: scores / users]
+- Action : [ACTION: ex: save_score / register]
+- Entrées attendues : [LISTE_CHAMPS: ex: total_clicks (int), time_seconds (int), csrf_token (string)]
+
+Contraintes non négociables :
+1. Validation stricte du type et des bornes de chaque paramètre d'entrée côté serveur (ne jamais faire confiance au client).
+2. Requêtes SQL préparées obligatoires pour écarter toute injection SQL.
+3. Vérification de l'authentification et de la validité du token CSRF en amont de tout traitement.
+4. Réponse JSON normalisée avec code HTTP adapté (200, 400, 401, 403, 409, 500).
+5. Zéro secret ou mot de passe en clair dans les logs ou retours d'erreurs.
+```
+
+---
+
+### Prompt 2 · Composant UI résilient avec sanctuarisation de lisibilité
+```markdown
+Agis comme un ingénieur frontend senior expert en CSS et accessibilité DOM.
+
+Conçois le composant suivant :
+- Rôle du composant : [NOM_COMPOSANT: ex: Affichage du compteur de clics / Menu critique]
+- Sélecteur principal : [ID_OU_CLASSE: ex: #clicks-count]
+- Contexte d'exécution hostile : [NATURE_DES_PERTURBATIONS: ex: animations de tremblement, inversion de couleurs, chaos DOM]
+
+Exigences :
+1. Le composant doit rester parfaitement lisible, centré et interactif quel que soit l'état visuel du reste de la page.
+2. Utilise une stratégie d'isolation (z-index explicite, exclusion ciblée via :not(), transform-origin stable).
+3. Prévois un état de repli (fallback) si les polices personnalisées ou animations CSS sont désactivées.
+4. Aucun texte découpé ou tronqué sur petit écran ou lors d'un zoom navigateur.
+```
+
+---
+
+### Prompt 3 · Synthétiseur audio procédural temps réel Web Audio API
+```markdown
+Agis comme un spécialiste audio Web Audio API JavaScript sans bibliothèque externe.
+
+Crée une méthode de synthèse procédurale pour produire le son suivant :
+- Type de son : [TYPE_SON: ex: Clic mécanique / Glitch numérique / Rire grave / Alarme]
+- Durée souhaitée : [DUREE: ex: 80 ms / 400 ms]
+- Paramètres physiques : [FREQUENCE_DEPART, FREQUENCE_FIN, TYPE_ONDE: ex: 120Hz vers 40Hz, sawtooth + white noise]
+
+Contraintes :
+1. Zéro dépendance externe (aucun fichier MP3 ou WAV requis sur le disque).
+2. Reprise transparente de l'AudioContext suspendu lors du premier geste utilisateur.
+3. Déconnexion et nettoyage propre des nœuds audio (OscillatorNode, GainNode) après émission pour éviter les fuites mémoire.
+4. Prise en compte immédiate d'un flag d'atténuation globale (mute).
+```
+
+---
+
+### Prompt 4 · Audit de code adverse et détection des cas limites
+```markdown
+Agis comme un auditeur de code impartial et impitoyable. Tu n'as pas participé à l'écriture de ce code.
+Analyse le fichier suivant sans complaisance :
+[COLLER_LE_CODE]
+
+Réponds sous forme de constats hiérarchisés par gravité :
+1. CRITIQUE (Sécurité / Blocage) : Failles potentielles (injection, XSS, boucle infinie, état non géré).
+2. MAJEUR (Robustesse) : Cas d'erreur non interceptés (réseau coupé, entrée vide, timeout, type inattendu).
+3. MINEUR (Maintenabilité) : Code dupliqué, dépendance fragile, incohérence de nommage.
+
+Pour chaque point soulevé, fournis la correction minimale exacte sans modifier le reste de l'architecture.
+```
+
+---
+
+### Prompt 5 · Élaboration de scénario de test unitaire avant implémentation (TDD)
+```markdown
+Agis comme un responsable de l'assurance qualité logicielle (QA Lead).
+
+Pour la fonctionnalité suivante :
+- Fonctionnalité : [DESCRIPTION_FONCTIONNELLE: ex: Mini-jeu de plateforme 2D avec barres rouges mouvantes et évasion]
+- Entrées possibles : [TOUCHES_CLAVIER, CLICS, TIMEOUT, PERTE_DE_VIE]
+
+Rédige les 3 cas de test automatisables indispensables :
+1. Le cas nominal : Déroulement idéal jusqu'au succès.
+2. Le cas limite : Comportement à la dernière seconde, au bord d'un obstacle ou lors d'appuis simultanés.
+3. Le cas d'erreur / échec : Application propre du malus sans effet de bord sur le reste de la session.
+
+Format attendu : assertions strictes en JavaScript (assert.strictEqual / assert.ok).
+```
