@@ -202,3 +202,4 @@ if ($method === 'DELETE' || ($method === 'POST' && $action === 'delete')) {
 }
 
 sendJson(405, ['success' => false, 'message' => 'Méthode HTTP non autorisée']);
+
