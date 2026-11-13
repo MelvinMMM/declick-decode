@@ -195,6 +195,7 @@ class UserManager {
                 counter: 999999,
                 totalClicks: 0,
                 totalMalus: 0,
+                halfwayPhenomenonTriggered: false,
                 achievements: {}
             };
             const userKey = encodeURIComponent(email.toLowerCase());
@@ -202,6 +203,8 @@ class UserManager {
             localStorage.removeItem(`decodex_remaining_clicks:${userKey}`);
             localStorage.removeItem(`decodex_glitch_state:${userKey}`);
             localStorage.removeItem('decodex_glitch_state');
+            localStorage.removeItem(`decodex_midway_triggered:${userKey}`);
+            localStorage.removeItem('decodex_midway_triggered');
             return true;
         } catch (error) {
             console.error('Échec de la réinitialisation de la progression:', error);

@@ -811,6 +811,25 @@
             const progress = getStoredProgress();
             progress.counter = num;
             progress.firstClickDone = (num < 999999);
+            if (num >= 999999) {
+                progress.halfwayPhenomenonTriggered = false;
+                try {
+                    localStorage.removeItem('decodex_midway_triggered');
+                    const user = UserManager.getCurrentUser();
+                    if (user && user.email) {
+                        localStorage.removeItem(`decodex_midway_triggered:${encodeURIComponent(user.email.toLowerCase())}`);
+                    }
+                } catch (e) {}
+            } else if (num < 500000) {
+                progress.halfwayPhenomenonTriggered = true;
+                try {
+                    localStorage.setItem('decodex_midway_triggered', 'true');
+                    const user = UserManager.getCurrentUser();
+                    if (user && user.email) {
+                        localStorage.setItem(`decodex_midway_triggered:${encodeURIComponent(user.email.toLowerCase())}`, 'true');
+                    }
+                } catch (e) {}
+            }
             saveStoredProgress(progress);
             updateCounterDisplay(num);
             showToast(`🎯 Compteur fixé à ${num.toLocaleString('fr-FR')} clics restants`);

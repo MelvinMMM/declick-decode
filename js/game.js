@@ -1218,15 +1218,48 @@ class GameEngine {
     // =========================================================================
     // 3. PHÉNOMÈNES AUDIOVISUELS À MI-PARCOURS (~500 000 CLICS - RÈGLE MELVIN)
     // =========================================================================
+    isMidwayAlreadyTriggered() {
+        if (this.state.halfwayPhenomenonTriggered) return true;
+        if (this.achievementManager && this.achievementManager.isUnlocked('halfway')) return true;
+        try {
+            if (typeof localStorage !== 'undefined') {
+                const userKey = StorageManager.getStorageKey().replace(StorageManager.STORAGE_KEY, 'decodex_midway_triggered');
+                if (localStorage.getItem(userKey) === 'true' || localStorage.getItem('decodex_midway_triggered') === 'true') {
+                    return true;
+                }
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    markMidwayTriggered() {
+        this.state.halfwayPhenomenonTriggered = true;
+        this._midwayShownInDom = true;
+        try {
+            if (typeof localStorage !== 'undefined') {
+                const userKey = StorageManager.getStorageKey().replace(StorageManager.STORAGE_KEY, 'decodex_midway_triggered');
+                localStorage.setItem(userKey, 'true');
+                localStorage.setItem('decodex_midway_triggered', 'true');
+            }
+        } catch (e) {}
+    }
+
     checkMidwayPhenomenonTrigger() {
-        if (this.state.halfwayPhenomenonTriggered) return;
-        if (this.state.counter <= 500000 && this.state.counter > 0) {
+        if (this.isMidwayAlreadyTriggered()) {
             this.state.halfwayPhenomenonTriggered = true;
+            return;
+        }
+        if (this.state.counter <= 500000 && this.state.counter > 0) {
+            this.markMidwayTriggered();
             this.triggerMidwayPhenomenon();
         }
     }
 
     triggerMidwayPhenomenon() {
+        if (this._midwayShownInDom) return;
+        this._midwayShownInDom = true;
+        this.markMidwayTriggered();
+
         // Phénomène Audio : son cinématique de mi-parcours + ducking musique
         if (window.GlitchAudio && typeof window.GlitchAudio.playMidwaySound === 'function') {
             window.GlitchAudio.playMidwaySound();
@@ -1244,7 +1277,7 @@ class GameEngine {
         // Déverrouillage officiel du trophée de mi-parcours
         this.achievementManager.unlock('halfway');
 
-        // Bannière cinématique monumentale
+        // Bannière cinématique monumentale (apparaît STRICTEMENT UNE SEULE FOIS lors d'une partie)
         const banner = document.getElementById('midway-cinematic-banner');
         if (banner) {
             banner.classList.remove('hidden');
@@ -1540,16 +1573,21 @@ class GameEngine {
             // Préserver les trophées débloqués mais réinitialiser entièrement la session de jeu
             const saved = StorageManager.load() || {};
             const resetData = {
-                counter:        this.MAX_COUNTER,
-                totalClicks:    0,
-                totalMalus:     0,
-                firstClickDone: false,
-                gameStartedAt:  null,
-                phase:          0,
-                achievements:   saved.achievements || {},
-                updatedAt:      Date.now(),
-                _adminDebugSet: true
+                counter:                    this.MAX_COUNTER,
+                totalClicks:                0,
+                totalMalus:                 0,
+                firstClickDone:             false,
+                gameStartedAt:              null,
+                phase:                      0,
+                halfwayPhenomenonTriggered: false,
+                achievements:               saved.achievements || {},
+                updatedAt:                  Date.now(),
+                _adminDebugSet:             true
             };
+
+            // Réinitialiser le drapeau de mi-parcours pour la nouvelle partie
+            this.state.halfwayPhenomenonTriggered = false;
+            this._midwayShownInDom = false;
 
             // Sauvegarde synchrone
             StorageManager.save(resetData);
@@ -1567,6 +1605,9 @@ class GameEngine {
                 localStorage.removeItem('decodex_glitch_state');
                 const uGKey = userKey.replace(StorageManager.STORAGE_KEY, 'decodex_glitch_state');
                 localStorage.removeItem(uGKey);
+                localStorage.removeItem('decodex_midway_triggered');
+                const uMKey = userKey.replace(StorageManager.STORAGE_KEY, 'decodex_midway_triggered');
+                localStorage.removeItem(uMKey);
             } catch (e) {}
 
             // Diffusion de réinitialisation inter-onglets
@@ -1589,11 +1630,12 @@ class GameEngine {
         if (this.saveInterval) clearInterval(this.saveInterval);
         this.saveInterval = setInterval(() => {
             StorageManager.save({
-                counter:       this.state.counter,
-                totalClicks:   this.state.totalClicks,
-                totalMalus:    this.state.totalMalus,
-                gameStartedAt: this.state.gameStartedAt,
-                achievements:  this.achievementManager.serialize()
+                counter:                    this.state.counter,
+                totalClicks:                this.state.totalClicks,
+                totalMalus:                 this.state.totalMalus,
+                gameStartedAt:              this.state.gameStartedAt,
+                halfwayPhenomenonTriggered: !!this.state.halfwayPhenomenonTriggered,
+                achievements:               this.achievementManager.serialize()
             });
         }, this.SAVE_INTERVAL);
     }
@@ -1608,6 +1650,11 @@ class GameEngine {
                 ? data.gameStartedAt
                 : (this.state.counter < this.MAX_COUNTER ? (this.state.gameStartedAt || Date.now()) : null);
             this.achievementManager.init(data.achievements || {});
+            this.state.halfwayPhenomenonTriggered = (data.halfwayPhenomenonTriggered === true)
+                || this.isMidwayAlreadyTriggered();
+            if (this.state.halfwayPhenomenonTriggered) {
+                this._midwayShownInDom = true;
+            }
         } else {
             this.state.totalMalus    = 0;
             this.state.gameStartedAt = null;
@@ -1707,7 +1754,9 @@ class GameEngine {
                 } else if (debugTrigger === 'derogation') {
                     setTimeout(() => this.showDerogationModal(), 600);
                 } else if (debugTrigger === 'midway') {
-                    setTimeout(() => this.triggerMidwayPhenomenon(), 600);
+                    if (!this.state.halfwayPhenomenonTriggered && !this.isMidwayAlreadyTriggered()) {
+                        setTimeout(() => this.triggerMidwayPhenomenon(), 600);
+                    }
                 }
             }
         } catch (e) {}

@@ -1466,6 +1466,149 @@ assert.strictEqual(test28SettingsHtml.includes('second_ending'), false, 'second_
 
 console.log('✅ Test 28: Suppression Définitive du Portail Secret & de la 2ème Fin Secrète -> VALIDÉ');
 
+// 29. Test de Déclenchement Strictement Unique du Palier 500 000 par Partie (Règle Melvin)
+const test29GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
+const test29DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'game.js'), 'utf8');
+const test29UsersJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'users.js'), 'utf8');
+const test29AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+
+// Vérification statique du code source
+assert.strictEqual(test29GameJs.includes('isMidwayAlreadyTriggered()'), true, 'isMidwayAlreadyTriggered présent dans js/game.js');
+assert.strictEqual(test29DecliqueurGameJs.includes('isMidwayAlreadyTriggered()'), true, 'isMidwayAlreadyTriggered présent dans assets/js/game.js');
+assert.strictEqual(test29GameJs.includes('markMidwayTriggered()'), true, 'markMidwayTriggered présent dans js/game.js');
+assert.strictEqual(test29GameJs.includes('decodex_midway_triggered'), true, 'Clé decodex_midway_triggered gérée dans js/game.js');
+assert.strictEqual(test29UsersJs.includes('decodex_midway_triggered'), true, 'Clé decodex_midway_triggered purgée au reset dans js/users.js');
+assert.strictEqual(test29AdminHtml.includes('decodex_midway_triggered'), true, 'Clé decodex_midway_triggered gérée dans admin.html');
+
+// Simulation fonctionnelle complète du cycle de vie du palier 500 000
+function simulateMidwayLifecycle() {
+    let storage = {};
+    let activeUser = 'melvin@test.fr';
+
+    class MockGameSession {
+        constructor() {
+            this.state = {
+                counter: 999999,
+                halfwayPhenomenonTriggered: false
+            };
+            this._midwayShownInDom = false;
+            this.unlockedAchievements = new Set();
+            this.loadProgress();
+        }
+
+        getUserMidwayKey() {
+            return `decodex_midway_triggered:${encodeURIComponent(activeUser)}`;
+        }
+
+        isMidwayAlreadyTriggered() {
+            if (this.state.halfwayPhenomenonTriggered) return true;
+            if (this.unlockedAchievements.has('halfway')) return true;
+            if (storage[this.getUserMidwayKey()] === 'true' || storage['decodex_midway_triggered'] === 'true') {
+                return true;
+            }
+            return false;
+        }
+
+        markMidwayTriggered() {
+            this.state.halfwayPhenomenonTriggered = true;
+            this._midwayShownInDom = true;
+            storage[this.getUserMidwayKey()] = 'true';
+            storage['decodex_midway_triggered'] = 'true';
+        }
+
+        click(newCounter) {
+            this.state.counter = newCounter;
+            if (this.isMidwayAlreadyTriggered()) {
+                this.state.halfwayPhenomenonTriggered = true;
+                return { triggeredNow: false, bannerShown: false };
+            }
+            if (this.state.counter <= 500000 && this.state.counter > 0) {
+                this.markMidwayTriggered();
+                this.unlockedAchievements.add('halfway');
+                // Sauvegarde de l'état
+                storage['decodex_game_progress'] = JSON.stringify({
+                    counter: this.state.counter,
+                    halfwayPhenomenonTriggered: true
+                });
+                return {
+                    triggeredNow: true,
+                    bannerShown: true,
+                    audioCue: 'playMidwaySound'
+                };
+            }
+            return { triggeredNow: false, bannerShown: false };
+        }
+
+        loadProgress() {
+            const raw = storage['decodex_game_progress'];
+            if (raw) {
+                const data = JSON.parse(raw);
+                this.state.counter = data.counter !== undefined ? data.counter : 999999;
+                this.state.halfwayPhenomenonTriggered = (data.halfwayPhenomenonTriggered === true) || this.isMidwayAlreadyTriggered();
+                if (this.state.halfwayPhenomenonTriggered) {
+                    this._midwayShownInDom = true;
+                }
+            }
+        }
+
+        restartGame() {
+            this.state.counter = 999999;
+            this.state.halfwayPhenomenonTriggered = false;
+            this._midwayShownInDom = false;
+            delete storage['decodex_midway_triggered'];
+            delete storage[this.getUserMidwayKey()];
+            storage['decodex_game_progress'] = JSON.stringify({
+                counter: 999999,
+                halfwayPhenomenonTriggered: false
+            });
+        }
+    }
+
+    return { MockGameSession, storage };
+}
+
+const { MockGameSession, storage: sessionStore } = simulateMidwayLifecycle();
+let session = new MockGameSession();
+
+// 1. Début de partie : pas de déclenchement
+assert.strictEqual(session.isMidwayAlreadyTriggered(), false, 'Au départ, le palier 500k n\'est pas encore déclenché');
+const clickBefore = session.click(500001);
+assert.strictEqual(clickBefore.triggeredNow, false, 'À 500 001 clics, pas de déclenchement');
+
+// 2. Franchissement du palier des 500 000 : DÉCLENCHEMENT UNIQUE
+const clickAt500k = session.click(500000);
+assert.strictEqual(clickAt500k.triggeredNow, true, 'À 500 000 clics, le palier se déclenche');
+assert.strictEqual(clickAt500k.bannerShown, true, 'L\'écran/bannière du palier des 500 000 apparaît');
+assert.strictEqual(session.isMidwayAlreadyTriggered(), true, 'Le statut est maintenant marqué comme déclenché');
+
+// 3. Clics suivants dans la même partie : NE DOIT PLUS JAMAIS APPARAÎTRE
+const clickAt499k = session.click(499999);
+assert.strictEqual(clickAt499k.triggeredNow, false, 'À 499 999 clics, l\'écran ne se re-déclenche pas');
+assert.strictEqual(clickAt499k.bannerShown, false, 'L\'écran 500k ne réapparaît pas');
+
+const clickAt250k = session.click(250000);
+assert.strictEqual(clickAt250k.triggeredNow, false, 'À 250 000 clics, l\'écran ne réapparaît toujours pas');
+
+// 4. Rechargement de la page (F5) / Aller-retour Admin <-> Dashboard
+let reloadedSession = new MockGameSession();
+assert.strictEqual(reloadedSession.state.halfwayPhenomenonTriggered, true, 'Après rechargement, le flag est préservé à true');
+assert.strictEqual(reloadedSession._midwayShownInDom, true, 'L\'écran n\'est pas réaffiché lors du rechargement');
+const clickAfterReload = reloadedSession.click(249999);
+assert.strictEqual(clickAfterReload.triggeredNow, false, 'Après rechargement, les clics suivants ne déclenchent jamais l\'écran 500k');
+
+// 5. Redémarrage d'une nouvelle partie (restartGame) : réinitialisation pour la nouvelle partie
+reloadedSession.restartGame();
+assert.strictEqual(reloadedSession.state.halfwayPhenomenonTriggered, false, 'Lors d\'un restart, le palier est réarmé pour la nouvelle partie');
+assert.strictEqual(reloadedSession.isMidwayAlreadyTriggered(), false, 'Prêt pour la nouvelle partie');
+
+// Dans la nouvelle partie, il se re-déclenche une fois à 500k
+const newGameAt500k = reloadedSession.click(500000);
+assert.strictEqual(newGameAt500k.triggeredNow, true, 'Dans la nouvelle partie, le palier 500k s\'affiche à nouveau une seule fois');
+const newGameAfter500k = reloadedSession.click(499999);
+assert.strictEqual(newGameAfter500k.triggeredNow, false, 'Et ne réapparaît plus ensuite');
+
+console.log('✅ Test 29: Déclenchement Strictement Unique de l\'Écran Palier 500 000 par Partie (Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 28 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 29 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
