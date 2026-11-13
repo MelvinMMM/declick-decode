@@ -666,8 +666,9 @@ body.ending-active .svg-torn-heavy {
     filter: none !important;
 }
 
-/* État muet pour le bouton musique */
-.music-muted {
+/* État muet pour le bouton musique / son général */
+.music-muted,
+.sound-muted {
     opacity: 0.55 !important;
     filter: grayscale(1) !important;
 }

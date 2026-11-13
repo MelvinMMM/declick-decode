@@ -504,11 +504,24 @@ class GlitchAudioSynthesizer {
         this.bgmVolume = 0.35;
         this.hasInteracted = false;
         this.victoryAudio = null;
+        this.masterMuted = false;
 
         try {
             if (typeof localStorage !== 'undefined') {
-                this.muted = localStorage.getItem('decodex_audio_muted') === 'true';
-                this.bgmMuted = localStorage.getItem('decodex_music_muted') === 'true';
+                const masterSoundMuted = localStorage.getItem('decodex_sound_muted');
+                const musicMuted = localStorage.getItem('decodex_music_muted');
+                const audioMuted = localStorage.getItem('decodex_audio_muted');
+
+                if (masterSoundMuted !== null) {
+                    this.masterMuted = masterSoundMuted === 'true';
+                    this.bgmMuted = this.masterMuted || (musicMuted === 'true');
+                    this.muted = this.masterMuted || (audioMuted === 'true');
+                } else {
+                    this.bgmMuted = musicMuted === 'true';
+                    this.muted = audioMuted === 'true';
+                    this.masterMuted = this.bgmMuted && this.muted;
+                }
+
                 const storedMusicVol = parseFloat(localStorage.getItem('decodex_music_volume'));
                 if (!isNaN(storedMusicVol) && storedMusicVol >= 0 && storedMusicVol <= 1) {
                     this.bgmVolume = storedMusicVol;
@@ -523,6 +536,16 @@ class GlitchAudioSynthesizer {
         this.initOnUserGesture();
         this.initBgm();
         this.initVictoryAudio();
+    }
+
+    isMuted() {
+        return this.masterMuted || (this.bgmMuted && this.muted);
+    }
+
+    isAudioActive() {
+        if (this.masterMuted || this.muted) return false;
+        const ctx = this.ensureContext();
+        return ctx && ctx.state === 'running';
     }
 
     setMusicVolume(vol) {
@@ -546,9 +569,26 @@ class GlitchAudioSynthesizer {
         if (this.bgmMuted) {
             this.pauseBgm();
         } else {
-            this.startBgm();
+            this.masterMuted = false;
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('decodex_sound_muted', 'false');
+                }
+            } catch (e) {}
+            if (this.hasInteracted) {
+                this.startBgm();
+            }
+        }
+        if (this.bgmMuted && this.muted) {
+            this.masterMuted = true;
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('decodex_sound_muted', 'true');
+                }
+            } catch (e) {}
         }
         this.updateBgmUi();
+        this.syncSettingsUi();
     }
 
     setSfxVolume(vol) {
@@ -568,13 +608,34 @@ class GlitchAudioSynthesizer {
                 localStorage.setItem('decodex_audio_muted', this.muted ? 'true' : 'false');
             }
         } catch (e) {}
+        if (enabled) {
+            this.masterMuted = false;
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('decodex_sound_muted', 'false');
+                }
+            } catch (e) {}
+            if (this.ctx && this.ctx.state === 'suspended' && !this.masterMuted) {
+                this.ctx.resume().catch(() => {});
+            }
+        } else if (this.bgmMuted) {
+            this.masterMuted = true;
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('decodex_sound_muted', 'true');
+                }
+            } catch (e) {}
+        }
+        this.updateBgmUi();
+        this.syncSettingsUi();
     }
 
     getAudioSettings() {
         return {
-            musicEnabled: !this.bgmMuted,
+            masterMuted: this.masterMuted,
+            musicEnabled: !this.bgmMuted && !this.masterMuted,
             musicVolume: this.bgmVolume,
-            sfxEnabled: !this.muted,
+            sfxEnabled: !this.muted && !this.masterMuted,
             sfxVolume: this.sfxVolume
         };
     }
@@ -708,6 +769,9 @@ class GlitchAudioSynthesizer {
         // Stopper la boucle cyberpunk
         this.pauseBgm();
 
+        // Si le son est coupé (général, musique ou bruitages), aucun son ne doit retentir
+        if (this.masterMuted || this.bgmMuted || this.muted) return;
+
         const vol = Math.max(0.2, this.bgmVolume || 0.4);
         if (this.victoryAudio) {
             try {
@@ -736,7 +800,7 @@ class GlitchAudioSynthesizer {
 
     resetBgm() {
         this.stopVictoryMusic();
-        if (this.bgmAudio && !this.bgmMuted) {
+        if (this.bgmAudio && !this.bgmMuted && !this.masterMuted) {
             this.bgmAudio.volume = this.bgmVolume;
             this.startBgm();
         }
@@ -747,7 +811,7 @@ class GlitchAudioSynthesizer {
         const unlock = () => {
             this.hasInteracted = true;
             this.ensureContext();
-            if (!this.bgmMuted && !this.bgmPlaying) {
+            if (!this.bgmMuted && !this.bgmPlaying && !this.masterMuted) {
                 this.startBgm();
             }
             ['click', 'keydown', 'touchstart', 'pointerdown'].forEach((ev) => {
@@ -760,7 +824,7 @@ class GlitchAudioSynthesizer {
     }
 
     startBgm() {
-        if (!this.bgmAudio || this.bgmMuted) return;
+        if (!this.bgmAudio || this.bgmMuted || this.masterMuted) return;
         const playPromise = this.bgmAudio.play();
         if (playPromise !== undefined) {
             playPromise.then(() => {
@@ -779,29 +843,63 @@ class GlitchAudioSynthesizer {
         this.updateBgmUi();
     }
 
-    toggleMusic() {
-        this.bgmMuted = !this.bgmMuted;
+    // =========================================================================
+    // CONTRÔLE GLOBAL DU SON DU JEU (RÈGLE MELVIN : COUPER TOUS LES SONS)
+    // =========================================================================
+    toggleSound() {
+        // Si le son est actif (musique ou effets), on coupe TOUS les sons du jeu
+        const isCurrentlyActive = !this.masterMuted && (!this.bgmMuted || !this.muted);
+        if (isCurrentlyActive) {
+            this.masterMuted = true;
+            this.bgmMuted = true;
+            this.muted = true;
+            this.pauseBgm();
+            this.stopVictoryMusic();
+            if (this.ctx && this.ctx.state === 'running') {
+                this.ctx.suspend().catch(() => {});
+            }
+        } else {
+            // Réactivation complète de tous les sons
+            this.masterMuted = false;
+            this.bgmMuted = false;
+            this.muted = false;
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+            }
+            if (this.hasInteracted) {
+                this.startBgm();
+            }
+        }
+
         try {
             if (typeof localStorage !== 'undefined') {
-                localStorage.setItem('decodex_music_muted', this.bgmMuted ? 'true' : 'false');
+                const val = this.masterMuted ? 'true' : 'false';
+                localStorage.setItem('decodex_sound_muted', val);
+                localStorage.setItem('decodex_music_muted', val);
+                localStorage.setItem('decodex_audio_muted', val);
             }
         } catch (e) {}
 
-        if (this.bgmMuted) {
-            this.pauseBgm();
-        } else {
-            this.startBgm();
-        }
         this.updateBgmUi();
-        return !this.bgmMuted;
+        this.syncSettingsUi();
+        return !this.masterMuted;
+    }
+
+    // Alias rétro-compatible : toggleMusic contrôle désormais le son général du jeu
+    toggleMusic() {
+        return this.toggleSound();
+    }
+
+    toggleMute() {
+        return this.toggleSound();
     }
 
     duckBgm(tempVolume = 0.08, durationMs = 1200) {
-        if (!this.bgmAudio || this.bgmMuted) return;
+        if (!this.bgmAudio || this.bgmMuted || this.masterMuted) return;
         const originalVol = this.bgmVolume;
         this.bgmAudio.volume = tempVolume;
         setTimeout(() => {
-            if (this.bgmAudio && !this.bgmMuted) {
+            if (this.bgmAudio && !this.bgmMuted && !this.masterMuted) {
                 this.bgmAudio.volume = originalVol;
             }
         }, durationMs);
@@ -810,15 +908,18 @@ class GlitchAudioSynthesizer {
     updateBgmUi() {
         if (typeof document === 'undefined') return;
         const btns = document.querySelectorAll('#btn-music-toggle, .btn-music-toggle');
+        const soundMuted = this.masterMuted || (this.bgmMuted && this.muted);
         btns.forEach((btn) => {
-            if (this.bgmMuted || !this.bgmPlaying) {
+            if (soundMuted) {
                 btn.innerHTML = '🔇';
-                btn.setAttribute('title', 'Activer la musique (Touche M)');
-                btn.classList.add('music-muted');
+                btn.setAttribute('title', 'Activer le son du jeu (Touche M)');
+                btn.setAttribute('aria-label', 'Activer le son du jeu (Touche M)');
+                btn.classList.add('music-muted', 'sound-muted');
             } else {
                 btn.innerHTML = '🔊';
-                btn.setAttribute('title', 'Couper la musique (Touche M)');
-                btn.classList.remove('music-muted');
+                btn.setAttribute('title', 'Couper le son du jeu (Touche M)');
+                btn.setAttribute('aria-label', 'Couper le son du jeu (Touche M)');
+                btn.classList.remove('music-muted', 'sound-muted');
             }
         });
     }
@@ -831,26 +932,16 @@ class GlitchAudioSynthesizer {
                 this.ctx = new AudioCtx();
             }
         }
-        if (this.ctx && this.ctx.state === 'suspended') {
+        if (this.ctx && this.ctx.state === 'suspended' && !this.masterMuted && !this.muted) {
             this.ctx.resume().catch(() => {});
         }
         return this.ctx;
     }
 
     isAudioActive() {
-        if (this.muted) return false;
+        if (this.masterMuted || this.muted) return false;
         const ctx = this.ensureContext();
         return ctx && ctx.state === 'running';
-    }
-
-    toggleMute() {
-        this.muted = !this.muted;
-        try {
-            if (typeof localStorage !== 'undefined') {
-                localStorage.setItem('decodex_audio_muted', this.muted ? 'true' : 'false');
-            }
-        } catch (e) {}
-        return this.muted;
     }
 
     // 1. Clic digital mécanique et snappy
@@ -2349,28 +2440,38 @@ if (typeof document !== 'undefined') {
         }
     });
 
-    // Clic sur le bouton de bascule musique
+    // Clic sur le bouton de bascule son (Coupe ou réactive TOUS les sons du jeu)
     document.addEventListener('click', (e) => {
         const toggleBtn = e.target.closest('#btn-music-toggle, .btn-music-toggle');
         if (toggleBtn) {
             e.preventDefault();
             e.stopPropagation();
-            if (window.GlitchAudio && typeof window.GlitchAudio.toggleMusic === 'function') {
+            if (window.GlitchAudio && typeof window.GlitchAudio.toggleSound === 'function') {
+                const active = window.GlitchAudio.toggleSound();
+                if (window.NotificationFactory && typeof window.NotificationFactory.showToast === 'function') {
+                    window.NotificationFactory.showToast(active ? '🔊 Son réactivé' : '🔇 Tous les sons sont coupés');
+                }
+            } else if (window.GlitchAudio && typeof window.GlitchAudio.toggleMusic === 'function') {
                 const active = window.GlitchAudio.toggleMusic();
                 if (window.NotificationFactory && typeof window.NotificationFactory.showToast === 'function') {
-                    window.NotificationFactory.showToast(active ? '🔊 Musique activée' : '🔇 Musique désactivée');
+                    window.NotificationFactory.showToast(active ? '🔊 Son réactivé' : '🔇 Tous les sons sont coupés');
                 }
             }
         }
     });
 
-    // Raccourci clavier 'M' pour couper/activer la musique
+    // Raccourci clavier 'M' pour couper/activer TOUS les sons du jeu
     document.addEventListener('keydown', (e) => {
         if ((e.key === 'm' || e.key === 'M') && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
-            if (window.GlitchAudio && typeof window.GlitchAudio.toggleMusic === 'function') {
+            if (window.GlitchAudio && typeof window.GlitchAudio.toggleSound === 'function') {
+                const active = window.GlitchAudio.toggleSound();
+                if (window.NotificationFactory && typeof window.NotificationFactory.showToast === 'function') {
+                    window.NotificationFactory.showToast(active ? '🔊 Son réactivé' : '🔇 Tous les sons sont coupés');
+                }
+            } else if (window.GlitchAudio && typeof window.GlitchAudio.toggleMusic === 'function') {
                 const active = window.GlitchAudio.toggleMusic();
                 if (window.NotificationFactory && typeof window.NotificationFactory.showToast === 'function') {
-                    window.NotificationFactory.showToast(active ? '🔊 Musique activée' : '🔇 Musique désactivée');
+                    window.NotificationFactory.showToast(active ? '🔊 Son réactivé' : '🔇 Tous les sons sont coupés');
                 }
             }
         }

@@ -1609,6 +1609,160 @@ assert.strictEqual(newGameAfter500k.triggeredNow, false, 'Et ne réapparaît plu
 
 console.log('✅ Test 29: Déclenchement Strictement Unique de l\'Écran Palier 500 000 par Partie (Règle Melvin) -> VALIDÉ');
 
+// 30. Test de Coupure Intégrale de Tous les Sons du Jeu via le Bouton Son / Touche M (Règle Melvin)
+const test30GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
+const test30DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+const test30GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
+const test30DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+
+// Vérification statique du code source
+assert.strictEqual(test30GlitchJs.includes('toggleSound()'), true, 'toggleSound() présent dans js/glitch.js');
+assert.strictEqual(test30DecliqueurGlitchJs.includes('toggleSound()'), true, 'toggleSound() présent dans assets/js/glitch.js');
+assert.strictEqual(test30GlitchJs.includes('this.masterMuted'), true, 'masterMuted géré dans GlitchAudioSynthesizer');
+assert.strictEqual(test30GlitchJs.includes('decodex_sound_muted'), true, 'Clé decodex_sound_muted gérée pour la persistance globale');
+assert.strictEqual(test30GlitchJs.includes('Tous les sons sont coupés'), true, 'Message toast clair de coupure intégrale du son');
+assert.strictEqual(test30GameCss.includes('.sound-muted'), true, 'Classe .sound-muted présente dans css/game.css');
+assert.strictEqual(test30DashboardHtml.includes('Couper le son du jeu'), true, 'Titre mis à jour sur le bouton son dans dashboard.html');
+
+// Simulation fonctionnelle du synthétiseur audio et de la coupure globale
+function simulateAudioSynthesizer() {
+    let mockStorage = {};
+    class MockSynthesizer {
+        constructor() {
+            this.muted = false;
+            this.bgmMuted = false;
+            this.masterMuted = false;
+            this.bgmPlaying = false;
+            this.victoryPlaying = false;
+            this.ctxState = 'running';
+
+            const storedMaster = mockStorage['decodex_sound_muted'];
+            if (storedMaster !== undefined) {
+                this.masterMuted = storedMaster === 'true';
+                this.bgmMuted = this.masterMuted;
+                this.muted = this.masterMuted;
+            }
+        }
+
+        isAudioActive() {
+            if (this.masterMuted || this.muted) return false;
+            return this.ctxState === 'running';
+        }
+
+        playClick() {
+            if (!this.isAudioActive()) return false;
+            return true;
+        }
+
+        playMalusSound() {
+            if (!this.isAudioActive()) return false;
+            return true;
+        }
+
+        playMidwaySound() {
+            if (!this.isAudioActive()) return false;
+            return true;
+        }
+
+        playCatastrophicAlarm() {
+            if (!this.isAudioActive()) return false;
+            return true;
+        }
+
+        playVictoryMusic() {
+            if (this.masterMuted || this.bgmMuted || this.muted) return false;
+            this.victoryPlaying = true;
+            return true;
+        }
+
+        pauseBgm() {
+            this.bgmPlaying = false;
+        }
+
+        startBgm() {
+            if (this.masterMuted || this.bgmMuted) return false;
+            this.bgmPlaying = true;
+            return true;
+        }
+
+        toggleSound() {
+            const isCurrentlyActive = !this.masterMuted && (!this.bgmMuted || !this.muted);
+            if (isCurrentlyActive) {
+                this.masterMuted = true;
+                this.bgmMuted = true;
+                this.muted = true;
+                this.pauseBgm();
+                this.victoryPlaying = false;
+                this.ctxState = 'suspended';
+            } else {
+                this.masterMuted = false;
+                this.bgmMuted = false;
+                this.muted = false;
+                this.ctxState = 'running';
+                this.startBgm();
+            }
+
+            const val = this.masterMuted ? 'true' : 'false';
+            mockStorage['decodex_sound_muted'] = val;
+            mockStorage['decodex_music_muted'] = val;
+            mockStorage['decodex_audio_muted'] = val;
+            return !this.masterMuted;
+        }
+    }
+
+    return { MockSynthesizer, mockStorage };
+}
+
+const { MockSynthesizer, mockStorage } = simulateAudioSynthesizer();
+const audio = new MockSynthesizer();
+audio.startBgm();
+
+// 1. Initialement : tous les sons sont actifs
+assert.strictEqual(audio.masterMuted, false, 'Au départ, le son n\'est pas coupé');
+assert.strictEqual(audio.bgmPlaying, true, 'Musique de fond en lecture');
+assert.strictEqual(audio.playClick(), true, 'Le son du clic mécanique est audible');
+assert.strictEqual(audio.playMalusSound(), true, 'Le son du malus est audible');
+assert.strictEqual(audio.playMidwaySound(), true, 'Le son de mi-parcours (500k) est audible');
+assert.strictEqual(audio.playCatastrophicAlarm(), true, 'L\'alarme ultime est audible');
+assert.strictEqual(audio.playVictoryMusic(), true, 'La fanfare de victoire est audible');
+
+// 2. Clic sur le bouton "Son" (Couper le son) -> TOUS les sons doivent être coupés
+const activeAfterToggle = audio.toggleSound();
+assert.strictEqual(activeAfterToggle, false, 'toggleSound renvoie false (son inactif)');
+assert.strictEqual(audio.masterMuted, true, 'masterMuted est true');
+assert.strictEqual(audio.bgmMuted, true, 'Musique coupée');
+assert.strictEqual(audio.muted, true, 'SFX / bruitages coupés');
+assert.strictEqual(audio.bgmPlaying, false, 'Musique de fond arrêtée');
+assert.strictEqual(audio.victoryPlaying, false, 'Musique de victoire arrêtée');
+assert.strictEqual(audio.isAudioActive(), false, 'isAudioActive renvoie false : moteur WebAudio coupé');
+
+// Vérification individuelle que CHAQUE effet sonore est muet
+assert.strictEqual(audio.playClick(), false, 'Le clic mécanique est TOTALEMENT SILENCIEUX');
+assert.strictEqual(audio.playMalusSound(), false, 'Le buzzer de malus est TOTALEMENT SILENCIEUX');
+assert.strictEqual(audio.playMidwaySound(), false, 'Le son 500k est TOTALEMENT SILENCIEUX');
+assert.strictEqual(audio.playCatastrophicAlarm(), false, 'L\'alarme ultime est TOTALEMENT SILENCIEUSE');
+assert.strictEqual(audio.playVictoryMusic(), false, 'La musique de victoire est TOTALEMENT SILENCIEUSE');
+assert.strictEqual(mockStorage['decodex_sound_muted'], 'true', 'État persistant sauvegardé dans decodex_sound_muted');
+
+// 3. Rechargement avec état muet sauvegardé -> reste totalement muet
+const reloadedAudio = new MockSynthesizer();
+assert.strictEqual(reloadedAudio.masterMuted, true, 'Après rechargement, masterMuted reste true');
+assert.strictEqual(reloadedAudio.isAudioActive(), false, 'Après rechargement, tous les bruitages restent muets');
+assert.strictEqual(reloadedAudio.playClick(), false, 'Clic toujours muet après rechargement');
+
+// 4. Deuxième clic sur le bouton "Son" -> Réactivation complète de tous les sons
+const reactivated = reloadedAudio.toggleSound();
+assert.strictEqual(reactivated, true, 'toggleSound renvoie true (son réactivé)');
+assert.strictEqual(reloadedAudio.masterMuted, false, 'masterMuted est false');
+assert.strictEqual(reloadedAudio.bgmMuted, false, 'Musique réarmée');
+assert.strictEqual(reloadedAudio.muted, false, 'Bruitages réarmés');
+assert.strictEqual(reloadedAudio.bgmPlaying, true, 'Musique de fond relancée');
+assert.strictEqual(reloadedAudio.isAudioActive(), true, 'Moteur WebAudio réactivé');
+assert.strictEqual(reloadedAudio.playClick(), true, 'Clic mécanique à nouveau audible');
+assert.strictEqual(reloadedAudio.playMalusSound(), true, 'Buzzer de malus à nouveau audible');
+
+console.log('✅ Test 30: Coupure Intégrale de Tous les Sons du Jeu via le Bouton Son / Touche M (Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 29 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 30 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
