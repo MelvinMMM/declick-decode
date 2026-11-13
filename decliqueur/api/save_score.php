@@ -20,7 +20,8 @@ if (empty($_SESSION['user_id'])) {
 
 $input = json_decode(file_get_contents('php://input'), true);
 
-if (!validateCsrfToken($input['csrf_token'] ?? '')) {
+$isAdmin = (($_SESSION['role'] ?? '') === 'admin');
+if (!$isAdmin && !validateCsrfToken($input['csrf_token'] ?? '')) {
     http_response_code(403);
     echo json_encode(['success' => false]);
     exit;

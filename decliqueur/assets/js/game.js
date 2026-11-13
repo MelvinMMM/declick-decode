@@ -535,14 +535,15 @@ class GamePhaseStateMachine {
 
 class AchievementManager {
     static DEFINITIONS = {
-        first_click:     { icon: '🖱️',  title: 'Premier clic' },
-        speed_demon:     { icon: '⚡',   title: '10 clics en 5 secondes' },
-        halfway:         { icon: '🔥',   title: 'Mi-chemin' },
-        konami:          { icon: '🎮',   title: 'Code Konami' },
-        patient:         { icon: '🧘',   title: 'Zen' },
-        auto_clicker:    { icon: '🤖',   title: 'Robot' },
-        malus_collector: { icon: '💀',   title: 'Collectionneur de malus' },
-        ten_k:           { icon: '🏆',   title: '10 000 clics' },
+        first_click:      { icon: '🖱️',  title: 'Premier clic' },
+        speed_demon:      { icon: '⚡',   title: '10 clics en 5 secondes' },
+        halfway:          { icon: '🔥',   title: 'Mi-chemin' },
+        konami:           { icon: '🎮',   title: 'Code Konami' },
+        patient:          { icon: '🧘',   title: 'Zen' },
+        auto_clicker:     { icon: '🤖',   title: 'Robot' },
+        malus_collector:  { icon: '💀',   title: 'Collectionneur de malus' },
+        ten_k:            { icon: '🏆',   title: '10 000 clics' },
+        system_destroyed: { icon: '💥',   title: 'Destruction du Système', desc: 'Annihiler entièrement l\'intranet .decodex (Fin Classique)' }
     };
 
     constructor(eventBus) {
@@ -664,14 +665,29 @@ class GameEngine {
 
     getUserName() {
         try {
-            const raw = sessionStorage.getItem('decodex_user');
+            const raw = sessionStorage.getItem('decodex_user') || localStorage.getItem('decodex_user');
             if (raw) {
                 const u = JSON.parse(raw);
-                if (u && (u.displayName || u.email)) return u.displayName || u.email.split('@')[0];
+                if (u && (u.displayName || u.name || u.email)) {
+                    return u.displayName || u.name || u.email.split('@')[0];
+                }
             }
         } catch (e) {}
-        const nameEl = document.getElementById('user-name');
-        return nameEl && nameEl.textContent.trim() ? nameEl.textContent.trim() : 'Étudiant .Decode';
+        if (typeof window !== 'undefined' && window.UserManager && typeof window.UserManager.getCurrentUser === 'function') {
+            try {
+                const u = window.UserManager.getCurrentUser();
+                if (u && (u.displayName || u.name || u.email)) {
+                    return u.displayName || u.name || u.email.split('@')[0];
+                }
+            } catch (e) {}
+        }
+        if (typeof document !== 'undefined') {
+            const nameEl = document.getElementById('user-name');
+            if (nameEl && nameEl.textContent.trim()) {
+                return nameEl.textContent.trim();
+            }
+        }
+        return 'Melvin';
     }
 
     formatNumber(n) {
@@ -1637,6 +1653,11 @@ class GameEngine {
             }
         }
 
+        // RÈGLE SOUVERAINE MELVIN : Achievement "Destruction du Système" (active month) lors de la destruction (Fin Classique)
+        if (type === 'classic') {
+            this.achievementManager.unlock('system_destroyed');
+        }
+
         const elapsed = this.state.gameStartedAt ? Math.max(1, Math.floor((Date.now() - this.state.gameStartedAt) / 1000)) : 1;
         const composite = Math.round((elapsed * 0.4) + (this.state.totalClicks * 0.3) + (this.state.totalMalus * 100));
 
@@ -1650,6 +1671,56 @@ class GameEngine {
             achieved_at:     new Date().toISOString().split('T')[0]
         };
 
+        // RÈGLE SOUVERAINE MELVIN : Les stats de fin partent DIRECTEMENT dans le tableau de classement
+        let updatedLeaderboardScores = [];
+        try {
+            const storageKey = 'decodex_leaderboard_scores';
+            let localScores = [];
+            try {
+                const raw = localStorage.getItem(storageKey);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) localScores = parsed;
+                }
+            } catch (e) {}
+
+            const existingIdx = localScores.findIndex(s => s.username && s.username.toLowerCase() === scoreEntry.username.toLowerCase());
+            if (existingIdx !== -1) {
+                localScores[existingIdx] = { ...localScores[existingIdx], ...scoreEntry };
+            } else {
+                localScores.push(scoreEntry);
+            }
+
+            localScores.sort((a, b) => {
+                const sA = (typeof a.composite_score === 'number' && !isNaN(a.composite_score)) ? a.composite_score : ((a.time_seconds || 0) + (a.total_clicks || 0));
+                const sB = (typeof b.composite_score === 'number' && !isNaN(b.composite_score)) ? b.composite_score : ((b.time_seconds || 0) + (b.total_clicks || 0));
+                return sA - sB;
+            });
+
+            localStorage.setItem(storageKey, JSON.stringify(localScores));
+            updatedLeaderboardScores = localScores;
+        } catch (e) {
+            console.warn('Erreur sauvegarde locale inconditionnelle du score:', e);
+        }
+
+        // Sanctuarisation visuelle du widget Classement Général (restaurer tout élément du widget masqué par les glitchs)
+        try {
+            document.querySelectorAll('.ranking-widget, .ranking-list, .ranking-item, .ranking-footer').forEach(el => {
+                el.style.opacity = '1';
+                el.style.visibility = 'visible';
+                el.style.display = '';
+                delete el.dataset.vanished;
+            });
+        } catch (e) {}
+
+        // Mise à jour visuelle immédiate du widget Classement Général dans le DOM
+        if (window.LeaderboardModule && typeof window.LeaderboardModule.updateWidget === 'function') {
+            try {
+                window.LeaderboardModule.updateWidget(updatedLeaderboardScores);
+            } catch (e) {}
+        }
+
+        // Synchronisation inter-onglets et sauvegarde distante
         if (window.LeaderboardModule && typeof window.LeaderboardModule.saveScore === 'function') {
             window.LeaderboardModule.saveScore(scoreEntry).then((scores) => {
                 if (scores && typeof window.LeaderboardModule.updateWidget === 'function') {
@@ -1670,6 +1741,9 @@ class GameEngine {
         const mins = Math.floor(elapsed / 60);
         const secs = elapsed % 60;
 
+        const userRankIdx = updatedLeaderboardScores.findIndex(s => s.username && s.username.toLowerCase() === scoreEntry.username.toLowerCase());
+        const rankDisplay = userRankIdx !== -1 ? `#${userRankIdx + 1}` : '#1';
+
         content.innerHTML = `
             <div class="ending-badge-top">🏆 PARTIE TERMINÉE &bull; VICTOIRE</div>
             <div class="ending-emoji" style="font-size:72px;margin-bottom:14px;">${config.emoji}</div>
@@ -1681,7 +1755,18 @@ class GameEngine {
                 <div class="ending-stat"><div class="stat-n">${this.state.totalMalus}</div><div class="stat-l">Malus</div></div>
                 <div class="ending-stat"><div class="stat-n">${composite.toLocaleString('fr-FR')}</div><div class="stat-l">Score</div></div>
             </div>
+            <div class="ending-leaderboard-banner" style="margin: 16px 0; padding: 12px 16px; background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.35); border-radius: 8px; text-align: center;">
+                <div style="font-size: 14px; font-weight: 700; color: #a5b4fc; margin-bottom: 4px;">
+                    🏆 PERFORMANCE ENREGISTRÉE DIRECTEMENT AU CLASSEMENT GÉNÉRAL
+                </div>
+                <div style="font-size: 13px; color: #cbd5e1;">
+                    Votre rang : <strong style="color: #f59e0b; font-size: 15px;">${rankDisplay}</strong> &bull; Score : <strong>${composite.toLocaleString('fr-FR')} pts</strong> (${this.formatNumber(this.state.totalClicks)} clics &bull; ${mins}m ${secs}s &bull; ${this.state.totalMalus} malus)
+                </div>
+            </div>
             <div class="ending-actions-row">
+                <button class="modal-btn btn-view-leaderboard" onclick="if (window.LeaderboardModule && typeof window.LeaderboardModule.show === 'function') window.LeaderboardModule.show();" title="Ouvrir le tableau complet du classement général" style="background: rgba(99, 102, 241, 0.25); border-color: #6366f1; color: #c7d2fe;">
+                    📊 Voir le Classement Général
+                </button>
                 <button class="modal-btn btn-view-ruins" onclick="GameState.viewRuins()" title="Fermer l'overlay pour admirer le site complètement détruit">
                     👁️ Contempler l'interface détruite
                 </button>

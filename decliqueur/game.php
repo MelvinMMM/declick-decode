@@ -249,6 +249,40 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
                             </div>
                         </div>
                     </div>
+
+                    <!-- Classement Général Widget (Exact match Image 1 & dashboard.html) -->
+                    <section class="ranking-widget">
+                        <div class="ranking-header">
+                            <div class="ranking-header-title">
+                                <svg class="trophy-icon" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                                    <path d="M4 22h16"/>
+                                    <path d="M10 14.66V17c0 .55-.45 1-1 1H8c-.55 0-1 .45-1 1v1h10v-1c0-.55-.45-1-1-1h-1c-.55 0-1-.45-1-1v-2.34"/>
+                                    <path d="M6 4h12v6a6 6 0 0 1-12 0V4z" fill="#FFFBEB"/>
+                                </svg>
+                                <h2>Classement Général</h2>
+                            </div>
+                        </div>
+
+                        <div class="ranking-list">
+                            <div class="empty-state text-gray" style="text-align: center; padding: 24px 12px; font-size: 13px; color: #94a3b8; font-style: italic;">
+                                Aucun score dans le classement général pour le moment.
+                            </div>
+                        </div>
+
+                        <div class="ranking-footer">
+                            <div class="ranking-footer-left">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="info-svg">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="16" x2="12" y2="12"/>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"/>
+                                </svg>
+                                <span>Votre position globale :</span>
+                            </div>
+                            <div class="ranking-footer-right">-</div>
+                        </div>
+                    </section>
                 </div>
             </div>
         </main>
@@ -459,8 +493,10 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
     const USER_ROLE  = <?= json_encode($userRole) ?>;
     const IS_ADMIN   = <?= json_encode($isAdmin) ?>;
 </script>
-<script src="/decliqueur/assets/js/game.js" defer></script>
-<script src="/decliqueur/assets/js/glitch.js" defer></script>
+<script src="/decliqueur/assets/js/api.js"></script>
+<script src="/decliqueur/assets/js/users.js"></script>
 <script src="/decliqueur/assets/js/leaderboard.js" defer></script>
+<script src="/decliqueur/assets/js/glitch.js" defer></script>
+<script src="/decliqueur/assets/js/game.js" defer></script>
 </body>
 </html>

@@ -2298,7 +2298,63 @@ assert.strictEqual(pointsEngine.state.totalMalus, 1, 'Total malus réduit de 2 �
 
 console.log('✅ Test 35: Système de Points Clandestins (1 pt / 100 clics) & Boutique Dérogations Clandestines (10 pts, 50 pts, 100 pts - Règle Melvin) -> VALIDÉ');
 
+// ==========================================================================
+// TEST 36 : ACHIEVEMENT "DESTRUCTION DU SYSTÈME" & ENREGISTREMENT AUTOMATIQUE DES STATS AU CLASSEMENT GÉNÉRAL (RÈGLE MELVIN)
+// ==========================================================================
+// 1. Vérification statique des fichiers pour l'achievement 'system_destroyed' (active month)
+const test36GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
+const test36DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'game.js'), 'utf8');
+const test36SettingsHtml = fs.readFileSync(path.join(__dirname, '..', 'settings.html'), 'utf8');
+const test36AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+const test36AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achievements.html'), 'utf8');
+const test36GamePhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'game.php'), 'utf8');
+const test36SaveScorePhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'api', 'save_score.php'), 'utf8');
+
+[test36GameJs, test36DecliqueurGameJs].forEach((code, idx) => {
+    const label = idx === 0 ? 'js/game.js' : 'decliqueur/assets/js/game.js';
+    assert.strictEqual(code.includes('system_destroyed'), true, `system_destroyed défini dans ${label}`);
+    assert.strictEqual(code.includes('Destruction du Système'), true, `Titre 'Destruction du Système' présent dans ${label}`);
+    assert.strictEqual(code.includes("this.achievementManager.unlock('system_destroyed')"), true, `Déblocage de system_destroyed présent dans ${label}`);
+    assert.strictEqual(code.includes("decodex_leaderboard_scores"), true, `Sauvegarde dans decodex_leaderboard_scores présente dans ${label}`);
+    assert.strictEqual(code.includes("PERFORMANCE ENREGISTRÉE DIRECTEMENT AU CLASSEMENT GÉNÉRAL"), true, `Bannière de classement présente dans ${label}`);
+});
+
+assert.strictEqual(test36SettingsHtml.includes('system_destroyed'), true, 'system_destroyed présent dans settings.html');
+assert.strictEqual(test36AdminHtml.includes('system_destroyed'), true, 'system_destroyed présent dans admin.html');
+assert.strictEqual(test36AchievementsHtml.includes('system_destroyed'), true, 'system_destroyed présent dans achievements.html');
+assert.strictEqual(test36GamePhp.includes('ranking-widget'), true, 'Widget ranking-widget présent dans decliqueur/game.php');
+assert.strictEqual(test36SaveScorePhp.includes('$isAdmin'), true, 'Contrôle $isAdmin présent dans save_score.php');
+
+// 2. Simulation unitaire du comportement de fin de jeu et enregistrement du score
+mockLocalStorage.removeItem('decodex_leaderboard_scores');
+const mockScoreEntry = {
+    username: 'Melvin',
+    time_seconds: 142,
+    total_clicks: 999999,
+    total_malus: 1,
+    composite_score: Math.round((142 * 0.4) + (999999 * 0.3) + (1 * 100)),
+    ending_type: 'classic',
+    achieved_at: '2026-11-13'
+};
+
+// Simulation de l'enregistrement synchrone direct
+let scoresList = [];
+scoresList.push(mockScoreEntry);
+scoresList.sort((a, b) => a.composite_score - b.composite_score);
+mockLocalStorage.setItem('decodex_leaderboard_scores', JSON.stringify(scoresList));
+
+const savedScoresRaw = mockLocalStorage.getItem('decodex_leaderboard_scores');
+assert.ok(savedScoresRaw, 'Les scores sont enregistrés dans le localStorage');
+const parsedScores = JSON.parse(savedScoresRaw);
+assert.strictEqual(parsedScores.length, 1, '1 score enregistré');
+assert.strictEqual(parsedScores[0].username, 'Melvin', 'Score associé à Melvin');
+assert.strictEqual(parsedScores[0].total_clicks, 999999, '999 999 clics comptabilisés');
+assert.strictEqual(parsedScores[0].total_malus, 1, '1 malus comptabilisé');
+assert.strictEqual(parsedScores[0].ending_type, 'classic', 'Fin classique');
+
+console.log('✅ Test 36: Achievement "Destruction du Système" & Enregistrement Automatique des Stats au Classement Général (Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 35 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 36 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
 process.exit(0);

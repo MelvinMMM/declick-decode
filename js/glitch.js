@@ -294,7 +294,7 @@ class ElementVanishingEffect extends BaseGlitchEffect {
         let chosen = target;
         if (!chosen) {
             const rawCandidates = document.querySelectorAll(
-                '.rendu-card, .schedule-block, .ranking-item, .stat-card, .nav-item:not(.active)'
+                '.rendu-card, .schedule-block, .stat-card, .nav-item:not(.active)'
             );
             const candidates = Array.from(rawCandidates).filter(el => !isProtectedElement(el));
             const visible = candidates.filter(
@@ -2367,7 +2367,7 @@ class GlitchDirector {
             const needed = minVanished - curVanished;
             for (let i = 0; i < needed; i++) {
                 const rawCandidates = document.querySelectorAll(
-                    '.rendu-card:not([data-vanished="true"]), .schedule-block:not([data-vanished="true"]), .ranking-item:not([data-vanished="true"]), .stat-card:not([data-vanished="true"]), .nav-item:not(.active):not([data-vanished="true"])'
+                    '.rendu-card:not([data-vanished="true"]), .schedule-block:not([data-vanished="true"]), .stat-card:not([data-vanished="true"]), .nav-item:not(.active):not([data-vanished="true"])'
                 );
                 const validTargets = Array.from(rawCandidates).filter(el => !isProtectedElement(el) && el.dataset.vanished !== 'true');
                 if (validTargets.length === 0) break;
