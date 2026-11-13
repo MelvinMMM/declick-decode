@@ -216,7 +216,7 @@
                                     <button type="button" class="admin-btn" id="btn-set-counter">Fixer</button>
                                 </div>
                                 <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
-                                    <button type="button" class="action-btn-sm preset-counter-btn" data-val="666666" id="btn-preset-666k" style="color:#ef4444;border-color:rgba(239,68,68,0.35);">⛧ Satan (666k)</button>
+                                    <button type="button" class="action-btn-sm preset-counter-btn" data-val="666667" id="btn-preset-666k" style="color:#ef4444;border-color:rgba(239,68,68,0.35);" title="Fixer à 666 667 (le prochain clic déclenche Satan au palier 666 666)">⛧ Satan (666k)</button>
                                     <button type="button" class="action-btn-sm preset-counter-btn" data-val="500000" id="btn-preset-500k">Mi-chemin (500k)</button>
                                     <button type="button" class="action-btn-sm preset-counter-btn" data-val="10" id="btn-preset-10">Seuil Fin (10)</button>
                                     <button type="button" class="action-btn-sm preset-counter-btn" data-val="1" id="btn-preset-1">Dernier clic (1)</button>
@@ -842,6 +842,13 @@
                 try {
                     localStorage.removeItem('decodex_midway_triggered');
                 } catch (e) {}
+            }
+
+            // RÈGLE SOUVERAINE MELVIN : Gestion du palier Satan 666 666
+            if (num >= 666666) {
+                progress.satanEventTriggered = false;
+            } else {
+                progress.satanEventTriggered = true; // Déjà dépassé
             }
             saveStoredProgress(progress);
             updateCounterDisplay(num);

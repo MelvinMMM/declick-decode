@@ -2375,6 +2375,7 @@ const test37AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achie
     const label = idx === 0 ? 'js/game.js' : 'decliqueur/assets/js/game.js';
     assert.strictEqual(code.includes('checkSatanEventTrigger'), true, `checkSatanEventTrigger présent dans ${label}`);
     assert.strictEqual(code.includes('triggerSatanEvent'), true, `triggerSatanEvent présent dans ${label}`);
+    assert.strictEqual(code.includes('dismissSatan'), true, `dismissSatan présent dans ${label}`);
     assert.strictEqual(code.includes('isSatanEventAlreadyTriggered'), true, `isSatanEventAlreadyTriggered présent dans ${label}`);
     assert.strictEqual(code.includes('satanEventTriggered'), true, `satanEventTriggered présent dans ${label}`);
     assert.strictEqual(code.includes('playSatanLaughSound'), true, `Appel playSatanLaughSound présent dans ${label}`);
@@ -2392,7 +2393,9 @@ const test37AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achie
 [test37GameCss, test37DecliqueurGameCss].forEach((code, idx) => {
     const label = idx === 0 ? 'css/game.css' : 'decliqueur/assets/css/game.css';
     assert.strictEqual(code.includes('.satan-overlay'), true, `.satan-overlay présent dans ${label}`);
+    assert.strictEqual(code.includes('.satan-overlay.hidden'), true, `.satan-overlay.hidden présent dans ${label}`);
     assert.strictEqual(code.includes('.satan-stage'), true, `.satan-stage présent dans ${label}`);
+    assert.strictEqual(code.includes('.satan-banish-btn'), true, `.satan-banish-btn présent dans ${label}`);
     assert.strictEqual(code.includes('.infernal-chasm-wrap'), true, `.infernal-chasm-wrap présent dans ${label}`);
     assert.strictEqual(code.includes('.satan-departing'), true, `.satan-departing présent dans ${label}`);
     assert.strictEqual(code.includes('body.satan-event-active'), true, `body.satan-event-active présent dans ${label}`);
@@ -2403,6 +2406,8 @@ const test37AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achie
 [test37DashboardHtml, test37GamePhp].forEach((code, idx) => {
     const label = idx === 0 ? 'dashboard.html' : 'decliqueur/game.php';
     assert.strictEqual(code.includes('id="satan-event-overlay"'), true, `satan-event-overlay présent dans ${label}`);
+    assert.strictEqual(code.includes('id="btn-satan-dismiss"'), true, `btn-satan-dismiss présent dans ${label}`);
+    assert.strictEqual(code.includes('dismissSatan'), true, `Gestionnaire dismissSatan présent sur le bouton dans ${label}`);
     assert.strictEqual(code.includes('class="satan-svg"'), true, `satan-svg présent dans ${label}`);
     assert.strictEqual(code.includes('MOUAHAHAHAHAHA'), true, `Rire machiavélique présent dans ${label}`);
     assert.strictEqual(code.includes('666 666 CLICS RESTANTS'), true, `Compteur 666 666 présent dans ${label}`);
@@ -2414,12 +2419,13 @@ assert.strictEqual(test37AdminHtml.includes('satan_666'), true, 'Succès satan_6
 assert.strictEqual(test37SettingsHtml.includes('satan_666'), true, 'Succès satan_666 présent dans settings.html');
 assert.strictEqual(test37AchievementsHtml.includes('satan_666'), true, 'Succès satan_666 présent dans achievements.html');
 
-// 2. Test unitaire dynamique : Déclenchement au palier 666 666, non-répétition et réarmement
+// 2. Test unitaire dynamique : Déclenchement STRICTEMENT au palier 666 666, non-répétition, exclusion si déjà dépassé et dismiss
 class MockSatanGameEngine {
     constructor() {
         this.counter = 999999;
         this.satanEventTriggered = false;
         this.eventCount = 0;
+        this.isDismissed = false;
     }
 
     isSatanEventAlreadyTriggered() {
@@ -2427,56 +2433,81 @@ class MockSatanGameEngine {
             this.satanEventTriggered = false;
             return false;
         }
+        if (this.counter < 666666 && !this.satanEventTriggered) {
+            this.satanEventTriggered = true;
+        }
         return !!this.satanEventTriggered;
     }
 
-    checkSatanEventTrigger() {
+    checkSatanEventTrigger(prevCounter, newCounter) {
         if (this.isSatanEventAlreadyTriggered()) return;
-        if (this.counter <= 666666 && this.counter > 0) {
+        let reachedOnThisClick = false;
+        if (typeof prevCounter === 'number' && typeof newCounter === 'number') {
+            reachedOnThisClick = (prevCounter >= 666666 && newCounter <= 666666);
+        } else {
+            reachedOnThisClick = (this.counter === 666666);
+        }
+        if (reachedOnThisClick && this.counter > 0) {
             this.triggerSatanEvent();
         }
+    }
+
+    dismissSatan() {
+        this.isDismissed = true;
     }
 
     triggerSatanEvent() {
         if (this.satanEventTriggered) return;
         this.satanEventTriggered = true;
         this.eventCount++;
+        this.isDismissed = false;
     }
 }
 
 const satanEngine = new MockSatanGameEngine();
 
-// A. Au-dessus de 666 666 : aucun déclenchement
+// A. Compteur au-dessus de 666 666 : aucun déclenchement
 satanEngine.counter = 700000;
-satanEngine.checkSatanEventTrigger();
+satanEngine.checkSatanEventTrigger(700001, 700000);
 assert.strictEqual(satanEngine.satanEventTriggered, false, 'Non déclenché à 700 000 clics');
 assert.strictEqual(satanEngine.eventCount, 0, 'Compteur d\'événements à 0');
 
 satanEngine.counter = 666667;
-satanEngine.checkSatanEventTrigger();
+satanEngine.checkSatanEventTrigger(666668, 666667);
 assert.strictEqual(satanEngine.satanEventTriggered, false, 'Non déclenché à 666 667 clics');
 
-// B. Franchissement exact du palier 666 666 : déclenchement immédiat
+// B. RÈGLE MELVIN : Si le joueur est DÉJÀ en-dessous de 666 666 (ex: 500 000 ou reprise de partie)
+// Le stade est DÉJÀ dépassé -> ZÉRO déclenchement !
+const engineBelow = new MockSatanGameEngine();
+engineBelow.counter = 500000;
+engineBelow.checkSatanEventTrigger(500001, 500000);
+assert.strictEqual(engineBelow.eventCount, 0, 'Ne se déclenche JAMAIS si le compteur est déjà sous 666 666 (stade dépassé)');
+
+// C. Franchissement exact du palier 666 666 par un clic : déclenchement immédiat
 satanEngine.counter = 666666;
-satanEngine.checkSatanEventTrigger();
-assert.strictEqual(satanEngine.satanEventTriggered, true, 'Déclenché au palier 666 666');
+satanEngine.checkSatanEventTrigger(666667, 666666);
+assert.strictEqual(satanEngine.satanEventTriggered, true, 'Déclenché au clic exact qui atteint 666 666');
 assert.strictEqual(satanEngine.eventCount, 1, 'Événement Satan exécuté exactement 1 fois');
 
-// C. Clics subséquents sous le palier (ex: 666 665, 500 000) : pas de double déclenchement
+// D. Test du bouton de bannissement (dismissSatan)
+satanEngine.dismissSatan();
+assert.strictEqual(satanEngine.isDismissed, true, 'Le bouton permet bien à Satan de se retirer dans l\'abîme');
+
+// E. Clics subséquents sous le palier (ex: 666 665, 500 000) : pas de double déclenchement
 satanEngine.counter = 666665;
-satanEngine.checkSatanEventTrigger();
+satanEngine.checkSatanEventTrigger(666666, 666665);
 assert.strictEqual(satanEngine.eventCount, 1, 'Pas de ré-exécution sous 666 666 (1 fois par partie)');
 
 satanEngine.counter = 600000;
-satanEngine.checkSatanEventTrigger();
+satanEngine.checkSatanEventTrigger(600001, 600000);
 assert.strictEqual(satanEngine.eventCount, 1, 'Toujours 1 seul déclenchement');
 
-// D. Nouvelle partie / Réinitialisation au-dessus de 666 666 (ex: 999 999) : réarmement
+// F. Nouvelle partie / Réinitialisation au-dessus de 666 666 (ex: 999 999) : réarmement
 satanEngine.counter = 999999;
 assert.strictEqual(satanEngine.isSatanEventAlreadyTriggered(), false, 'Réarmé lorsque le compteur repasse au-dessus de 666 666');
 
 satanEngine.counter = 666666;
-satanEngine.checkSatanEventTrigger();
+satanEngine.checkSatanEventTrigger(666667, 666666);
 assert.strictEqual(satanEngine.eventCount, 2, 'Déclenché à nouveau dans la nouvelle partie');
 
 console.log('✅ Test 37: Événement Visuel du Palier 666 666 (Satan & Entrailles des Enfers - Règle Melvin) -> VALIDÉ');

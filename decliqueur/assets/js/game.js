@@ -844,6 +844,9 @@ class GameEngine {
             step = step * 5;
         }
 
+        // Mémorisation du compteur avant le clic pour le contrôle strict des paliers
+        const prevCounter = this.state.counter;
+
         if (this.state.clicksInverted) {
             this.state.counter = Math.min(this.MAX_COUNTER, this.state.counter + step);
         } else {
@@ -891,7 +894,7 @@ class GameEngine {
         this.checkChallengePromptTrigger();
         this.checkFailleTrigger();
         this.checkDerogationTrigger();
-        this.checkSatanEventTrigger();
+        this.checkSatanEventTrigger(prevCounter, this.state.counter);
         this.checkMidwayPhenomenonTrigger();
 
         if (this.state.counter <= 0) {
@@ -1428,21 +1431,66 @@ class GameEngine {
             this.state.satanEventTriggered = false;
             return false;
         }
+        if (this.state.counter < 666666 && !this.state.satanEventTriggered) {
+            // RÈGLE SOUVERAINE MELVIN : Si le compteur est déjà sous 666 666, le palier est dépassé
+            this.state.satanEventTriggered = true;
+        }
         return !!this.state.satanEventTriggered;
     }
 
-    checkSatanEventTrigger() {
+    checkSatanEventTrigger(prevCounter, newCounter) {
         if (this.isSatanEventAlreadyTriggered()) {
             return;
         }
-        if (this.state.counter <= 666666 && this.state.counter > 0) {
+        // RÈGLE SOUVERAINE MELVIN : Le palier doit arriver STRICTEMENT au clic qui atteint 666 666.
+        // Pas si le stade a déjà été dépassé (counter < 666666 avant le clic).
+        let reachedOnThisClick = false;
+        if (typeof prevCounter === 'number' && typeof newCounter === 'number') {
+            reachedOnThisClick = (prevCounter >= 666666 && newCounter <= 666666);
+        } else {
+            reachedOnThisClick = (this.state.counter === 666666);
+        }
+        if (reachedOnThisClick && this.state.counter > 0) {
             this.triggerSatanEvent();
         }
     }
 
+    dismissSatan(e) {
+        if (e) {
+            if (typeof e.preventDefault === 'function') e.preventDefault();
+            if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        }
+        if (this._satanAutoDismissTimer) {
+            clearTimeout(this._satanAutoDismissTimer);
+            this._satanAutoDismissTimer = null;
+        }
+        const overlay = document.getElementById('satan-event-overlay');
+        if (!overlay) return;
+
+        if (this._satanDismissInProgress) return;
+        this._satanDismissInProgress = true;
+
+        const chasmWrap = overlay.querySelector('.infernal-chasm-wrap');
+        const satanStage = overlay.querySelector('.satan-stage');
+
+        if (satanStage) satanStage.classList.add('satan-departing');
+        if (chasmWrap) chasmWrap.classList.add('chasm-closing');
+
+        setTimeout(() => {
+            overlay.classList.add('hidden');
+            overlay.style.display = 'none';
+            document.body.classList.remove('satan-event-active');
+            this._satanDismissInProgress = false;
+            this._satanActiveInDom = false;
+            NotificationFactory.showToast('🔥 Palier 666 666 : Satan s\'est volatilisé dans un vortex de soufre... Les enfers se referment !', 4000);
+        }, 850);
+    }
+
     triggerSatanEvent() {
-        if (this.state.satanEventTriggered) return;
+        if (this.state.satanEventTriggered && this._satanActiveInDom) return;
         this.state.satanEventTriggered = true;
+        this._satanActiveInDom = true;
+        this._satanDismissInProgress = false;
 
         // 1. Phénomène Audio : Rire machiavélique de Satan et grondement tellurique
         if (window.GlitchAudio && typeof window.GlitchAudio.playSatanLaughSound === 'function') {
@@ -1470,39 +1518,24 @@ class GameEngine {
             if (chasmWrap) chasmWrap.classList.remove('chasm-closing');
             if (satanStage) satanStage.classList.remove('satan-departing');
             overlay.classList.remove('hidden');
-
-            let dismissed = false;
-            const departSatan = () => {
-                if (dismissed) return;
-                dismissed = true;
-
-                // Satan s'embrase et se volatilise dans l'abîme (puis part)
-                if (satanStage) satanStage.classList.add('satan-departing');
-                if (chasmWrap) chasmWrap.classList.add('chasm-closing');
-
-                setTimeout(() => {
-                    overlay.classList.add('hidden');
-                    document.body.classList.remove('satan-event-active');
-                    NotificationFactory.showToast('🔥 Palier 666 666 : Satan s\'est volatilisé dans un vortex de soufre... Les enfers se referment !', 4000);
-                }, 1100);
-            };
+            overlay.style.display = 'flex';
 
             if (dismissBtn) {
-                dismissBtn.onclick = (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    departSatan();
-                };
+                dismissBtn.onclick = (e) => this.dismissSatan(e);
+                dismissBtn.onpointerdown = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
             }
 
             overlay.onclick = (e) => {
                 if (e.target === overlay || (e.target.classList && e.target.classList.contains('satan-backdrop'))) {
-                    departSatan();
+                    this.dismissSatan(e);
                 }
             };
 
             // RÈGLE MELVIN : Satan apparaît, rit, fait ouvrir les enfers, puis part automatiquement
-            setTimeout(departSatan, 5200);
+            if (this._satanAutoDismissTimer) clearTimeout(this._satanAutoDismissTimer);
+            this._satanAutoDismissTimer = setTimeout(() => {
+                this.dismissSatan();
+            }, 5200);
         } else {
             NotificationFactory.showToast('🔥 ⛧ Palier 666 666 : Les entrailles des enfers s\'ouvrent... Satan rit machiavéliquement ! ⛧', 4000);
         }
@@ -1934,10 +1967,19 @@ class GameEngine {
             const catastrophicModal = document.getElementById('catastrophic-error-modal');
             if (catastrophicModal) catastrophicModal.classList.add('hidden');
             const satanOverlay = document.getElementById('satan-event-overlay');
-            if (satanOverlay) satanOverlay.classList.add('hidden');
+            if (satanOverlay) {
+                satanOverlay.classList.add('hidden');
+                satanOverlay.style.display = 'none';
+            }
             this.state.catastrophicConfirmed = false;
             this.state.catastrophicModalOpen = false;
             this.state.satanEventTriggered = false;
+            this._satanActiveInDom = false;
+            this._satanDismissInProgress = false;
+            if (this._satanAutoDismissTimer) {
+                clearTimeout(this._satanAutoDismissTimer);
+                this._satanAutoDismissTimer = null;
+            }
             const floating = document.getElementById('floating-ending-controls');
             if (floating) floating.remove();
 
@@ -2077,6 +2119,10 @@ class GameEngine {
 
             if (this.state.counter > 666666) {
                 this.state.satanEventTriggered = false;
+            } else if (this.state.counter < 666666) {
+                // RÈGLE SOUVERAINE MELVIN : Si le compteur sauvegardé est déjà sous 666 666, le palier est déjà dépassé.
+                // Ne jamais déclencher Satan à la connexion ou au premier clic.
+                this.state.satanEventTriggered = true;
             } else {
                 this.state.satanEventTriggered = (data.satanEventTriggered === true);
             }
@@ -2251,7 +2297,11 @@ class GameEngine {
                 e.target.closest('.ranking-widget') ||
                 e.target.closest('#btn-leaderboard-nav') ||
                 e.target.closest('#logout-btn') ||
-                e.target.closest('#catastrophic-error-modal')) {
+                e.target.closest('#catastrophic-error-modal') ||
+                e.target.closest('#satan-event-overlay') ||
+                e.target.closest('#btn-satan-dismiss') ||
+                e.target.closest('#midway-cinematic-banner') ||
+                e.target.closest('#derogation-modal')) {
                 return;
             }
             if (isPointerPressed) return;
@@ -2489,6 +2539,7 @@ const GameState = {
     restartGame:  () => engineInstance.restartGame(),
     triggerEnding:(t) => engineInstance.triggerEnding(t),
     triggerSatanEvent: () => engineInstance.triggerSatanEvent(),
+    dismissSatan: (e) => engineInstance.dismissSatan(e),
     showDerogationModal: (spontaneous) => engineInstance.showDerogationModal(spontaneous),
     state:        engineInstance.state,
     eventBus:     engineInstance.eventBus,

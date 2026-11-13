@@ -422,7 +422,7 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
 </div>
 
 <!-- Événement Visuel Palier 666 666 : Apparition de Satan & Entrailles des Enfers (Règle Melvin) -->
-<div id="satan-event-overlay" class="satan-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="satan-title">
+<div id="satan-event-overlay" class="satan-overlay hidden" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="satan-title">
     <div class="satan-backdrop"></div>
     
     <!-- Fissure centrale & entrailles des enfers (Lave, magma et chaînes infernales) -->
@@ -493,7 +493,7 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
             <div class="satan-sub-stat">
                 <span>SEUIL DE LA GÉHENNE FRANCHI</span> &bull; <strong>666 666 CLICS RESTANTS</strong>
             </div>
-            <button type="button" class="satan-banish-btn" id="btn-satan-dismiss" title="Bannir Satan et refermer les entrailles des enfers">
+            <button type="button" class="satan-banish-btn" id="btn-satan-dismiss" onclick="if (window.GameState && typeof window.GameState.dismissSatan === 'function') { window.GameState.dismissSatan(event); } else { const o = document.getElementById('satan-event-overlay'); if (o) { o.classList.add('hidden'); o.style.display = 'none'; document.body.classList.remove('satan-event-active'); } }" onpointerdown="event.stopPropagation();" title="Bannir Satan et refermer les entrailles des enfers">
                 <span>🔥</span> LAISSER SATAN SE RETIRER DANS L'ABÎME
             </button>
         </div>

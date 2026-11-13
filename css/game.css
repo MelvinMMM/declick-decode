@@ -3373,11 +3373,19 @@ body[class*="endgame-tier-"] .btn-settings-header {
     width: 100vw !important;
     height: 100vh !important;
     z-index: 9999998 !important;
-    display: flex !important;
+    display: flex;
     align-items: center !important;
     justify-content: center !important;
     overflow: hidden !important;
     animation: satanOverlayFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.satan-overlay.hidden,
+#satan-event-overlay.hidden {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    opacity: 0 !important;
 }
 
 @keyframes satanOverlayFadeIn {
@@ -3663,6 +3671,8 @@ body.hell-quake-shake {
 }
 
 .satan-banish-btn {
+    position: relative !important;
+    z-index: 50 !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3672,7 +3682,10 @@ body.hell-quake-shake {
     color: #fff;
     padding: 12px 26px;
     border-radius: 10px;
-    cursor: pointer;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
     font-size: 13.5px;
     font-weight: 800;
     letter-spacing: 0.8px;
@@ -3684,6 +3697,15 @@ body.hell-quake-shake {
     background: linear-gradient(135deg, #991b1b, #dc2626);
     transform: translateY(-2px);
     box-shadow: 0 10px 30px rgba(239, 68, 68, 0.7);
+}
+
+.satan-banish-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+}
+
+.satan-banish-btn * {
+    pointer-events: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
