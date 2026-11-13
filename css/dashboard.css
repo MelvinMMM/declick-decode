@@ -1132,10 +1132,48 @@ body.sidebar-open .sidebar-backdrop {
     align-items: center;
     justify-content: center;
     border-radius: 6px;
-    transition: background 0.15s;
+    transition: background 0.15s, color 0.15s;
+    width: 34px;
+    height: 34px;
 }
 .nav-icon-btn:hover {
     background: var(--slate-100);
+    color: var(--primary);
+}
+
+.header-icon-svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+    transition: stroke 0.15s ease, color 0.15s ease;
+}
+
+.search-icon-svg {
+    width: 15px;
+    height: 15px;
+    stroke: var(--slate-400);
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+[data-theme="dark"] .btn-theme-toggle .header-icon-svg,
+body.dark-theme .btn-theme-toggle .header-icon-svg {
+    color: #F59E0B;
+}
+
+.btn-theme-toggle:hover .header-icon-svg {
+    color: #F59E0B;
 }
 
 .btn-logout-hidden {

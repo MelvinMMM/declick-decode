@@ -208,12 +208,12 @@
                             <line x1="9" y1="3" x2="9" y2="21"></line>
                         </svg>
                     </button>
-                    <span class="breadcrumb desktop-only">🏠 &gt;</span>
+                    <span class="breadcrumb desktop-only"><svg class="header-icon-svg" style="width:16px;height:16px;vertical-align:-2px;margin-right:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg> &gt;</span>
                 </div>
                 <div class="navbar-right">
                     
                     <div class="search-bar">
-                        <span class="search-icon">🔍</span>
+                        <span class="search-icon"><svg class="search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
                         <input type="text" placeholder="Rechercher..." readonly class="search-input">
                         <kbd class="search-kbd">Ctrl K</kbd>
                     </div>
@@ -227,10 +227,10 @@
 
                     <div class="year-badge-nav">2026-2027</div>
 
-                    <button class="nav-icon-btn btn-theme-toggle" id="btn-theme-toggle" title="Basculer en mode sombre/clair" aria-label="Basculer en mode sombre/clair" type="button">🌙</button>
-                    <button class="nav-icon-btn btn-music-toggle desktop-only" id="btn-music-toggle" title="Couper le son du jeu (Touche M)" aria-label="Couper le son du jeu (Touche M)" type="button">🔊</button>
-                    <a href="settings.html" class="nav-icon-btn desktop-only" title="Paramètres du jeu (Son & Trophées)" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">⚙️</a>
-                    <a href="achievements.html" class="nav-icon-btn desktop-only" title="Succès & Trophées" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">🏆</a>
+                    <button class="nav-icon-btn btn-theme-toggle" id="btn-theme-toggle" title="Basculer en mode sombre/clair" aria-label="Basculer en mode sombre/clair" type="button"><svg class="header-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+                    <button class="nav-icon-btn btn-music-toggle desktop-only" id="btn-music-toggle" title="Couper le son du jeu (Touche M)" aria-label="Couper le son du jeu (Touche M)" type="button"><svg class="header-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg></button>
+                    <a href="settings.html" class="nav-icon-btn desktop-only" title="Paramètres du jeu (Son & Trophées)" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;"><svg class="header-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></a>
+                    <a href="achievements.html" class="nav-icon-btn desktop-only" title="Succès & Trophées" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;"><svg class="header-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.45 1-1 1H8c-.55 0-1 .45-1 1v1h10v-1c0-.55-.45-1-1-1h-1c-.55 0-1-.45-1-1v-2.34"></path><path d="M6 4h12v6a6 6 0 0 1-12 0V4z"></path></svg></a>
                     
                     <div class="notification-bell-wrap">
                         <button class="mobile-bell-btn" title="Notifications" type="button" aria-label="Notifications">
@@ -250,7 +250,7 @@
                             <div class="user-name" id="user-name">Najat Ahriche</div>
                             <div class="user-role" id="user-role">Étudiant</div>
                         </div>
-                        <button id="logout-btn" class="btn-logout-session" title="Se déconnecter de sa session (progression sauvegardée)"><span>🚪</span> Déconnexion</button>
+                        <button id="logout-btn" class="btn-logout-session" title="Se déconnecter de sa session (progression sauvegardée)"><svg class="header-icon-svg" style="width:15px;height:15px;vertical-align:-2px;margin-right:6px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg> Déconnexion</button>
                     </div>
                 </div>
             </header>

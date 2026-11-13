@@ -1059,14 +1059,18 @@ class GlitchAudioSynthesizer {
         if (typeof document === 'undefined') return;
         const btns = document.querySelectorAll('#btn-music-toggle, .btn-music-toggle');
         const soundMuted = this.masterMuted || (this.bgmMuted && this.muted);
+        const volumeOnSvg = '<svg class="header-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
+        const volumeOffSvg = '<svg class="header-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+
         btns.forEach((btn) => {
+            const isSidebar = btn.classList.contains('sidebar-action-btn');
             if (soundMuted) {
-                btn.innerHTML = '🔇';
+                btn.innerHTML = isSidebar ? (volumeOffSvg + ' <span>Muet</span>') : volumeOffSvg;
                 btn.setAttribute('title', 'Activer le son du jeu (Touche M)');
                 btn.setAttribute('aria-label', 'Activer le son du jeu (Touche M)');
                 btn.classList.add('music-muted', 'sound-muted');
             } else {
-                btn.innerHTML = '🔊';
+                btn.innerHTML = isSidebar ? (volumeOnSvg + ' <span>Son</span>') : volumeOnSvg;
                 btn.setAttribute('title', 'Couper le son du jeu (Touche M)');
                 btn.setAttribute('aria-label', 'Couper le son du jeu (Touche M)');
                 btn.classList.remove('music-muted', 'sound-muted');

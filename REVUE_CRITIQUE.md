@@ -188,6 +188,7 @@ L'application applique une stricte séparation des privilèges basée sur les se
 | **Thème Sombre & Design System Modulaire** | Palette Obsidian `#0B0F19`, variables CSS `:root`, zéro clignotement (`anti-flicker`), bascule `ThemeManager` et logo SVG blanc. | ✅ 100 % |
 | **Portail Utilisateurs Dédié (English)** | [users.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/users.html) avec KPI, recherche, statuts actif/banni, modales d'édition et suppression sécurisée. | ✅ 100 % |
 | **Accessibilité & Ergonomie Mobile (Boutique & Classement)** | Contraste WCAG AAA sur le classement (texte noir `#0f172a` sur fond or/jaune) et modale de dérogations clandestines adaptée aux écrans tactiles (< 640px) sans débordement horizontal. | ✅ 100 % |
+| **Harmonisation Vectorielle des Icônes (SVG Lucide / Feather)** | Remplacement complet des emojis système par la collection vectorielle unifiée (header & sidebar sur toutes les pages). | ✅ 100 % |
 
 ### 6.2 Hors-Périmètre Explicitement Respecté
 Conformément à la règle de coupe (*« Le périmètre est votre principal outil de pilotage »*), les fonctionnalités suivantes ont été **volontairement exclues** et aucune trace de code inachevé ou de composant fantôme n'a été laissée dans le projet :
