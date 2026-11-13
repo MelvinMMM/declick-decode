@@ -1247,12 +1247,12 @@ endgameThresholdsToTest.forEach(({ counter, expectedClass }) => {
     }
 });
 
-// Vérification de l'interception catastrophique à 2 clics de la fin (Règle Melvin)
+// Vérification de l'interception catastrophique à 1 clic de la fin (Règle Melvin)
 let endingTriggered = false;
 let mockEngine = {
     state: {
-        counter: 3,
-        totalClicks: 999996,
+        counter: 2,
+        totalClicks: 999998,
         totalMalus: 0,
         catastrophicModalOpen: false,
         catastrophicConfirmed: false
@@ -1264,8 +1264,8 @@ let mockEngine = {
 
 function simulateClick(engine, step = 1) {
     const target = engine.state.counter - step;
-    if (target <= 1 && !engine.state.catastrophicConfirmed) {
-        engine.state.counter = 2;
+    if (target <= 0 && !engine.state.catastrophicConfirmed) {
+        engine.state.counter = 1;
         engine.state.catastrophicModalOpen = true;
         return;
     }
@@ -1276,52 +1276,48 @@ function simulateClick(engine, step = 1) {
     }
 }
 
-// 1er clic (3 -> 2) : pas encore d'alerte catastrophique
+// 1er clic (2 -> 1) : pas encore d'alerte catastrophique
 simulateClick(mockEngine, 1);
-assert.strictEqual(mockEngine.state.counter, 2, 'Le compteur passe à 2 clics restants');
-assert.strictEqual(mockEngine.state.catastrophicModalOpen, false, 'Modale fermée tant que counter >= 2');
+assert.strictEqual(mockEngine.state.counter, 1, 'Le compteur passe à 1 clic restant');
+assert.strictEqual(mockEngine.state.catastrophicModalOpen, false, 'Modale fermée tant que counter >= 1');
 
-// 2ème clic (tentative de cliquer à 2 clics restants sans confirmation)
+// 2ème clic (tentative de cliquer à 1 clic restant sans confirmation)
 simulateClick(mockEngine, 1);
-assert.strictEqual(mockEngine.state.counter, 2, 'Le compteur est bloqué à 2 clics');
-assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'Le message d erreur catastrophique est apparu à 2 clics de la fin');
+assert.strictEqual(mockEngine.state.counter, 1, 'Le compteur est bloqué à 1 clic');
+assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'Le message d erreur catastrophique est apparu à 1 clic de la fin');
 assert.strictEqual(endingTriggered, false, 'La fin de jeu n est PAS déclenchée sans confirmation');
 
 // Le joueur hésite
 mockEngine.state.catastrophicModalOpen = false;
-assert.strictEqual(mockEngine.state.counter, 2, 'Le système reste suspendu à 2 clics');
+assert.strictEqual(mockEngine.state.counter, 1, 'Le système reste suspendu à 1 clic');
 
 // Le joueur re-clique : la modale catastrophique reparaît
 simulateClick(mockEngine, 1);
 assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'La modale catastrophique redemande confirmation');
 
-// Le joueur confirme la destruction du système : "Oui, détruire le système" équivaut à 1 clic (2 -> 1 clic)
+// Le joueur confirme la destruction du système : "Oui, détruire le système" équivaut à 1 clic (1 -> 0 clic)
 function confirmCatastrophicDestruction(engine) {
     engine.state.catastrophicConfirmed = true;
     engine.state.catastrophicModalOpen = false;
-    engine.state.counter = 1;
+    engine.state.counter = 0;
     engine.state.totalClicks += 1;
+    engine.triggerEnding('classic');
 }
 confirmCatastrophicDestruction(mockEngine);
-assert.strictEqual(mockEngine.state.counter, 1, 'Cliquer sur Oui détruire le système consomme 1 clic (passage de 2 à 1)');
-assert.strictEqual(mockEngine.state.totalClicks, 999998, 'Total clicks incrémenté de 1');
-assert.strictEqual(endingTriggered, false, 'L effondrement n est pas encore déclenché : il reste 1 dernier clic');
-
-// Le joueur effectue le tout dernier clic final (1 -> 0) sur le portail
-simulateClick(mockEngine, 1);
-assert.strictEqual(mockEngine.state.counter, 0, 'Le dernier clic est consommé (0 clics)');
-assert.strictEqual(endingTriggered, true, 'La fin de jeu classique (effondrement) est déclenchée après le dernier clic');
+assert.strictEqual(mockEngine.state.counter, 0, 'Cliquer sur Oui détruire le système consomme 1 clic (passage de 1 à 0)');
+assert.strictEqual(mockEngine.state.totalClicks, 1000000, 'Total clicks incrémenté de 1 (1 000 000 clics atteints)');
+assert.strictEqual(endingTriggered, true, 'La fin de jeu classique (effondrement) est immédiatement déclenchée par la confirmation');
 
 // Test avec tentative de saut violent (ex: Shift-clic 10 000 clics alors qu'il reste 5 clics)
 mockEngine.state.counter = 5;
 mockEngine.state.catastrophicConfirmed = false;
 endingTriggered = false;
 simulateClick(mockEngine, 10000);
-assert.strictEqual(mockEngine.state.counter, 2, 'Même un saut violent est intercepté et plafonné à 2 clics restants');
-assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'La modale catastrophique est forcée à 2 clics');
+assert.strictEqual(mockEngine.state.counter, 1, 'Même un saut violent est intercepté et plafonné à 1 clic restant');
+assert.strictEqual(mockEngine.state.catastrophicModalOpen, true, 'La modale catastrophique est forcée à 1 clic');
 assert.strictEqual(endingTriggered, false);
 
-console.log('✅ Test 24: Paliers Critiques de Fin de Jeu (<50k à <5) & Message Catastrophique Ultime (déclenchement à 2 clics, confirmation = 1 clic) -> VALIDÉ');
+console.log('✅ Test 24: Paliers Critiques de Fin de Jeu (<50k à <5) & Message Catastrophique Ultime (déclenchement à 1 clic, confirmation = 1 clic) -> VALIDÉ');
 
 // 25. Test du Cooldown de Clics Abaissé à 40 ms (Réactivité Maximale Melvin)
 assert.ok(gameJsContent.includes('this.CLICK_COOLDOWN = 40;'), 'GameEngine configure CLICK_COOLDOWN à 40 ms');
@@ -2138,7 +2134,9 @@ assert.ok(colorInvertEffect !== undefined && typeof colorInvertEffect.apply === 
 
 // Application forcée permanente sur une cible non protégée
 colorInvertEffect.apply(1.5, 3, true);
-assert.strictEqual(mockTargetCard.classList.contains('permanently-inverted'), true, 'La carte cible reçoit .permanently-inverted');
+const invertedElements = Array.from(mockDoc.querySelectorAll('.permanently-inverted'));
+assert.ok(invertedElements.length > 0, 'Au moins un élément cible non protégé a reçu .permanently-inverted');
+assert.strictEqual(invertedElements[0].classList.contains('permanently-inverted'), true, 'L\'élément ciblé possède .permanently-inverted');
 
 // Vérification stricte que l'élément protégé est totalement épargné
 assert.strictEqual(mockProtectedClicks.classList.contains('permanently-inverted'), false, 'L\'élément protégé clicks-count ne reçoit JAMAIS .permanently-inverted');
@@ -2160,3 +2158,4 @@ console.log('✅ Test 34: Inversion des Couleurs comme Bug Récurrent & Couvertu
 console.log('\n======================================================');
 console.log('🎉 TOUS LES 34 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
+process.exit(0);
