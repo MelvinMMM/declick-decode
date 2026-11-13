@@ -316,78 +316,139 @@
                             </div>
                         </div>
 
-                        <!-- Prochains rendus -->
+                        <!-- Prochains rendus (Conforme Image Maquette) -->
                         <section class="content-section">
-                            <div class="section-header">
-                                <h2>🕒 Prochains rendus <span class="badge-blue">5</span></h2>
+                            <div class="section-header flex-between" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                                <h2 style="margin:0; font-size:18px; font-weight:700; display:flex; align-items:center; gap:8px;">
+                                    <span style="color:#6366f1;">🕒</span> Prochains rendus
+                                </h2>
+                                <span class="badge-pill" style="background:#eef2ff; color:#6366f1; font-weight:700; font-size:13px; padding:3px 10px; border-radius:999px;">6</span>
                             </div>
                             <div class="rendus-list">
                                 <!-- Rendu 1 -->
                                 <div class="rendu-card">
-                                    <div class="rendu-info">
-                                        <div class="rendu-tags">
-                                            <span class="tag tag-amber">TP</span>
-                                            <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    <div class="rendu-tags">
+                                        <span class="tag tag-amber">TP</span>
+                                        <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    </div>
+                                    <div class="rendu-main-row">
+                                        <div class="rendu-text-wrap">
+                                            <div class="rendu-title">Contrôle 1 - DM controllers</div>
+                                            <div class="rendu-subtitle">Back-End : Programmation Orientée Objet (PHP Avancé)</div>
                                         </div>
-                                        <div class="rendu-title">Appel d'offres et choix du prestataire</div>
-                                        <div class="rendu-subtitle">Audit de projet, Rédaction de cahier des charges et Appel d'offre</div>
+                                        <div class="rendu-meta-right">
+                                            <div class="rendu-datetime">
+                                                <div class="rendu-date">22 nov.</div>
+                                                <div class="rendu-time">23:59</div>
+                                            </div>
+                                            <div class="rendu-chevron">&gt;</div>
+                                        </div>
                                     </div>
-                                    <div class="rendu-datetime">
-                                        <div class="rendu-date text-red">05 nov.</div>
-                                        <div class="rendu-time">19:00</div>
-                                    </div>
-                                    <div class="rendu-chevron">&gt;</div>
                                 </div>
 
                                 <!-- Rendu 2 -->
                                 <div class="rendu-card">
-                                    <div class="rendu-info">
-                                        <div class="rendu-tags">
-                                            <span class="tag tag-amber">TP</span>
-                                            <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    <div class="rendu-tags">
+                                        <span class="tag tag-lavender">TEST DE CONNAISSANCES</span>
+                                        <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    </div>
+                                    <div class="rendu-main-row">
+                                        <div class="rendu-text-wrap">
+                                            <div class="rendu-title">QCM</div>
+                                            <div class="rendu-subtitle">Conteneurisation (Docker)</div>
                                         </div>
-                                        <div class="rendu-title">Contrôle 1 - DM controllers</div>
-                                        <div class="rendu-subtitle">Back-End : Programmation Orientée Objet (PHP Avancé)</div>
+                                        <div class="rendu-meta-right">
+                                            <div class="rendu-datetime">
+                                                <div class="rendu-date">02 déc.</div>
+                                                <div class="rendu-time">01:00</div>
+                                            </div>
+                                            <div class="rendu-chevron">&gt;</div>
+                                        </div>
                                     </div>
-                                    <div class="rendu-datetime">
-                                        <div class="rendu-date">22 nov.</div>
-                                        <div class="rendu-time">23:59</div>
-                                    </div>
-                                    <div class="rendu-chevron">&gt;</div>
                                 </div>
 
                                 <!-- Rendu 3 -->
                                 <div class="rendu-card">
-                                    <div class="rendu-info">
-                                        <div class="rendu-tags">
-                                            <span class="tag tag-lavender">TEST DE CONNAISSANCES</span>
-                                            <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    <div class="rendu-tags">
+                                        <span class="tag tag-amber">TP</span>
+                                        <span class="tag tag-pink">PARTIEL</span>
+                                    </div>
+                                    <div class="rendu-main-row">
+                                        <div class="rendu-text-wrap">
+                                            <div class="rendu-title">Vibe Coding to the max</div>
+                                            <div class="rendu-subtitle">Coder à l'ère de l'IA : Ingénierie Prompt & IA pour les développeurs</div>
                                         </div>
-                                        <div class="rendu-title">QCM</div>
-                                        <div class="rendu-subtitle">Conteneurisation (Docker)</div>
+                                        <div class="rendu-meta-right">
+                                            <div class="rendu-datetime">
+                                                <div class="rendu-date">02 déc.</div>
+                                                <div class="rendu-time">23:42</div>
+                                            </div>
+                                            <div class="rendu-chevron">&gt;</div>
+                                        </div>
                                     </div>
-                                    <div class="rendu-datetime">
-                                        <div class="rendu-date">02 déc.</div>
-                                        <div class="rendu-time">01:00</div>
-                                    </div>
-                                    <div class="rendu-chevron">&gt;</div>
                                 </div>
 
                                 <!-- Rendu 4 -->
                                 <div class="rendu-card">
-                                    <div class="rendu-info">
-                                        <div class="rendu-tags">
-                                            <span class="tag tag-amber">TP</span>
-                                            <span class="tag tag-pink">PARTIEL</span>
+                                    <div class="rendu-tags">
+                                        <span class="tag tag-purple">PROJET</span>
+                                        <span class="tag tag-pink">PARTIEL</span>
+                                    </div>
+                                    <div class="rendu-main-row">
+                                        <div class="rendu-text-wrap">
+                                            <div class="rendu-title">TP final</div>
+                                            <div class="rendu-subtitle">Conteneurisation (Docker)</div>
                                         </div>
-                                        <div class="rendu-title">Vibe Coding to the max</div>
-                                        <div class="rendu-subtitle">Coder à l'ère de l'IA : Ingénierie Prompt & IA pour les développeurs</div>
+                                        <div class="rendu-meta-right">
+                                            <div class="rendu-datetime">
+                                                <div class="rendu-date">09 déc.</div>
+                                                <div class="rendu-time">12:53</div>
+                                            </div>
+                                            <div class="rendu-chevron">&gt;</div>
+                                        </div>
                                     </div>
-                                    <div class="rendu-datetime">
-                                        <div class="rendu-date">02 déc.</div>
-                                        <div class="rendu-time">23:42</div>
+                                </div>
+
+                                <!-- Rendu 5 -->
+                                <div class="rendu-card">
+                                    <div class="rendu-tags">
+                                        <span class="tag tag-purple">PROJET</span>
+                                        <span class="tag tag-pink">PARTIEL</span>
                                     </div>
-                                    <div class="rendu-chevron">&gt;</div>
+                                    <div class="rendu-main-row">
+                                        <div class="rendu-text-wrap">
+                                            <div class="rendu-title">Rendu projet final Git</div>
+                                            <div class="rendu-subtitle">Conteneurisation (Docker)</div>
+                                        </div>
+                                        <div class="rendu-meta-right">
+                                            <div class="rendu-datetime">
+                                                <div class="rendu-date">19 janv.</div>
+                                                <div class="rendu-time">23:41</div>
+                                            </div>
+                                            <div class="rendu-chevron">&gt;</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Rendu 6 -->
+                                <div class="rendu-card">
+                                    <div class="rendu-tags">
+                                        <span class="tag tag-amber">TP</span>
+                                        <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    </div>
+                                    <div class="rendu-main-row">
+                                        <div class="rendu-text-wrap">
+                                            <div class="rendu-title">Appel d'offres et choix du prestataire</div>
+                                            <div class="rendu-subtitle">Audit de projet, Rédaction de cahier des charges et Appel d'offre</div>
+                                        </div>
+                                        <div class="rendu-meta-right">
+                                            <div class="rendu-datetime">
+                                                <div class="rendu-date text-red">05 nov.</div>
+                                                <div class="rendu-time">19:00</div>
+                                            </div>
+                                            <div class="rendu-chevron">&gt;</div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </section>

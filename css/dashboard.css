@@ -1075,6 +1075,27 @@ body.sidebar-open .sidebar-backdrop {
     display: flex;
     flex-direction: column;
     gap: 16px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.rendus-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.rendus-list::-webkit-scrollbar-track {
+    background: #f8fafc;
+    border-radius: 999px;
+}
+
+.rendus-list::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 999px;
+}
+
+.rendus-list::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
 }
 
 .rendu-card {
