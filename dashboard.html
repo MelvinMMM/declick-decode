@@ -11,11 +11,16 @@
 <body>
     <!-- Overlay Rouge Intégral Plein Écran (< 1000 clics - Règle Melvin) -->
     <div id="endgame-fullscreen-red-overlay" class="endgame-fullscreen-red-overlay" aria-hidden="true"></div>
+    <!-- Sidebar Backdrop for Mobile Drawer -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="dashboard-layout">
         <!-- Sidebar -->
         <aside class="sidebar">
-            <div class="sidebar-logo">
-                <img src="img/decode-logo.svg" alt=".decodex" class="sidebar-logo-img">
+            <div class="sidebar-header-row">
+                <div class="sidebar-logo">
+                    <img src="img/decode-logo.svg" alt=".decodex" class="sidebar-logo-img">
+                </div>
+                <button class="sidebar-close-btn" id="btn-sidebar-close" aria-label="Fermer le menu" type="button">&times;</button>
             </div>
 
             <!-- Year Dropdown Pill -->
@@ -181,6 +186,18 @@
             <div class="sidebar-watermark">
                 <img src="img/logo.svg" alt="" class="watermark-img">
             </div>
+
+            <!-- Sidebar Mobile User Profile Footer -->
+            <div class="sidebar-mobile-user">
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name" id="sidebar-user-name">Najat Ahriche</div>
+                    <div class="sidebar-user-role" id="sidebar-user-role">Étudiant</div>
+                </div>
+                <div class="sidebar-user-actions">
+                    <button class="sidebar-action-btn btn-music-toggle" id="btn-sidebar-music" title="Couper le son" type="button">🔊 Son</button>
+                    <button id="sidebar-logout-btn" class="sidebar-logout-btn" title="Se déconnecter" type="button">🚪 Déconnexion</button>
+                </div>
+            </div>
         </aside>
 
         <!-- Main Workspace -->
@@ -188,31 +205,62 @@
             <!-- Navbar -->
             <header class="navbar">
                 <div class="navbar-left">
-                    <span class="breadcrumb">🏠 &gt;</span>
+                    <button class="mobile-sidebar-toggle" id="btn-sidebar-toggle" aria-label="Ouvrir le menu" type="button">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2.5"></rect>
+                            <line x1="9" y1="3" x2="9" y2="21"></line>
+                        </svg>
+                    </button>
+                    <span class="breadcrumb desktop-only">🏠 &gt;</span>
                 </div>
                 <div class="navbar-right">
-                    <!-- Search bar -->
+                    <!-- Search bar (desktop) -->
                     <div class="search-bar">
                         <span class="search-icon">🔍</span>
                         <input type="text" placeholder="Rechercher..." readonly class="search-input">
                         <kbd class="search-kbd">Ctrl K</kbd>
                     </div>
 
-                    <!-- Year pill -->
+                    <!-- Search icon button (mobile, matching screenshot) -->
+                    <button class="mobile-icon-btn mobile-search-btn" id="btn-mobile-search" title="Rechercher" aria-label="Rechercher" type="button">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+
+                    <!-- Year pill (shared desktop & mobile) -->
                     <div class="year-badge-nav">2026-2027</div>
 
-                    <!-- Action icons -->
-                    <button class="nav-icon-btn btn-music-toggle" id="btn-music-toggle" title="Couper le son du jeu (Touche M)" aria-label="Couper le son du jeu (Touche M)" type="button">🔊</button>
-                    <a href="settings.html" class="nav-icon-btn" title="Paramètres du jeu (Son & Trophées)" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">⚙️</a>
-                    <a href="achievements.html" class="nav-icon-btn" title="Succès & Trophées" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">🏆</a>
-                    <button class="nav-icon-btn" title="Notifications" type="button">🔔</button>
+                    <!-- Sparkles AI icon button (mobile, matching screenshot) -->
+                    <button class="mobile-icon-btn mobile-sparkle-btn" id="btn-mobile-sparkle" title="Assistant IA .decodex" aria-label="Assistant IA" type="button">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Action icons (desktop) -->
+                    <button class="nav-icon-btn btn-music-toggle desktop-only" id="btn-music-toggle" title="Couper le son du jeu (Touche M)" aria-label="Couper le son du jeu (Touche M)" type="button">🔊</button>
+                    <a href="settings.html" class="nav-icon-btn desktop-only" title="Paramètres du jeu (Son & Trophées)" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">⚙️</a>
+                    <a href="achievements.html" class="nav-icon-btn desktop-only" title="Succès & Trophées" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">🏆</a>
+                    
+                    <!-- Notification Bell with badge "1" (matching screenshot) -->
+                    <div class="notification-bell-wrap">
+                        <button class="nav-icon-btn mobile-bell-btn" title="Notifications" aria-label="Notifications" type="button">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                        </button>
+                        <span class="mobile-bell-badge">1</span>
+                    </div>
 
                     <!-- Discreet Admin and Leaderboard triggers -->
-                    <a href="admin.html" class="btn-logout" id="admin-header-btn" title="Panneau d'administration" style="display:none;text-decoration:none;font-size:13px;font-weight:600;align-items:center;padding:5px 10px;border-radius:6px;background:rgba(108,99,255,0.1);color:#6C63FF;">⚙️ Admin</a>
-                    <button id="btn-leaderboard-nav" class="btn-logout" title="Classement" style="display:none;" onclick="window.LeaderboardModule && window.LeaderboardModule.show()">🏆</button>
+                    <a href="admin.html" class="btn-logout desktop-only" id="admin-header-btn" title="Panneau d'administration" style="display:none;text-decoration:none;font-size:13px;font-weight:600;align-items:center;padding:5px 10px;border-radius:6px;background:rgba(108,99,255,0.1);color:#6C63FF;">⚙️ Admin</a>
+                    <button id="btn-leaderboard-nav" class="btn-logout desktop-only" title="Classement" style="display:none;" onclick="window.LeaderboardModule && window.LeaderboardModule.show()">🏆</button>
 
-                    <!-- User info -->
-                    <div class="user-profile-header">
+                    <!-- User info (desktop) -->
+                    <div class="user-profile-header desktop-only">
                         <div class="user-info" id="user-info">
                             <div class="user-name" id="user-name">Najat Ahriche</div>
                             <div class="user-role" id="user-role">Étudiant</div>
@@ -276,84 +324,107 @@
                             </div>
                         </div>
 
-                        <!-- Prochains rendus -->
-                        <section class="content-section">
-                            <div class="section-header">
-                                <h2>🕒 Prochains rendus <span class="badge-blue">5</span></h2>
+                        <!-- Prochains rendus (Exact match image mobile) -->
+                        <section class="content-section rendus-section">
+                            <div class="section-header rendus-header">
+                                <div class="rendus-header-left">
+                                    <svg class="rendus-clock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                    </svg>
+                                    <h2>Prochains rendus</h2>
+                                </div>
+                                <span class="badge-blue badge-pill">6</span>
                             </div>
                             <div class="rendus-list">
-                                <!-- Rendu 1 -->
+                                <!-- Rendu 1 (Contrôle 1 - DM controllers, premier visible dans l'image mobile) -->
                                 <div class="rendu-card">
-                                    <div class="rendu-info">
-                                        <div class="rendu-tags">
-                                            <span class="tag tag-amber">TP</span>
-                                            <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    <div class="rendu-tags">
+                                        <span class="tag tag-amber">TP</span>
+                                        <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    </div>
+                                    <div class="rendu-main-row">
+                                        <div class="rendu-text-wrap">
+                                            <div class="rendu-title">Contrôle 1 - DM controllers</div>
+                                            <div class="rendu-subtitle">Back-End : Programmation Orientée Objet (PHP Avancé)</div>
                                         </div>
-                                        <div class="rendu-title">Appel d'offres et choix du prestataire</div>
-                                        <div class="rendu-subtitle">Audit de projet, Rédaction de cahier des charges et Appel d'offre</div>
+                                        <div class="rendu-meta-right">
+                                            <div class="rendu-datetime">
+                                                <div class="rendu-date">22 nov.</div>
+                                                <div class="rendu-time">23:59</div>
+                                            </div>
+                                            <div class="rendu-chevron">&gt;</div>
+                                        </div>
                                     </div>
-                                    <div class="rendu-datetime">
-                                        <div class="rendu-date text-red">05 nov.</div>
-                                        <div class="rendu-time">19:00</div>
-                                    </div>
-                                    <div class="rendu-chevron">&gt;</div>
                                 </div>
 
-                                <!-- Rendu 2 -->
+                                <!-- Rendu 2 (QCM Conteneurisation) -->
                                 <div class="rendu-card">
-                                    <div class="rendu-info">
-                                        <div class="rendu-tags">
-                                            <span class="tag tag-amber">TP</span>
-                                            <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    <div class="rendu-tags">
+                                        <span class="tag tag-lavender">TEST DE CONNAISSANCES</span>
+                                        <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    </div>
+                                    <div class="rendu-main-row">
+                                        <div class="rendu-text-wrap">
+                                            <div class="rendu-title">QCM</div>
+                                            <div class="rendu-subtitle">Conteneurisation (Docker)</div>
                                         </div>
-                                        <div class="rendu-title">Contrôle 1 - DM controllers</div>
-                                        <div class="rendu-subtitle">Back-End : Programmation Orientée Objet (PHP Avancé)</div>
+                                        <div class="rendu-meta-right">
+                                            <div class="rendu-datetime">
+                                                <div class="rendu-date">02 déc.</div>
+                                                <div class="rendu-time">01:00</div>
+                                            </div>
+                                            <div class="rendu-chevron">&gt;</div>
+                                        </div>
                                     </div>
-                                    <div class="rendu-datetime">
-                                        <div class="rendu-date">22 nov.</div>
-                                        <div class="rendu-time">23:59</div>
-                                    </div>
-                                    <div class="rendu-chevron">&gt;</div>
                                 </div>
 
-                                <!-- Rendu 3 -->
+                                <!-- Rendu 3 (Vibe Coding) -->
                                 <div class="rendu-card">
-                                    <div class="rendu-info">
-                                        <div class="rendu-tags">
-                                            <span class="tag tag-lavender">TEST DE CONNAISSANCES</span>
-                                            <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    <div class="rendu-tags">
+                                        <span class="tag tag-amber">TP</span>
+                                        <span class="tag tag-pink">PARTIEL</span>
+                                    </div>
+                                    <div class="rendu-main-row">
+                                        <div class="rendu-text-wrap">
+                                            <div class="rendu-title">Vibe Coding to the max</div>
+                                            <div class="rendu-subtitle">Coder à l'ère de l'IA : Ingénierie Prompt &amp; IA pour les développeurs</div>
                                         </div>
-                                        <div class="rendu-title">QCM</div>
-                                        <div class="rendu-subtitle">Conteneurisation (Docker)</div>
+                                        <div class="rendu-meta-right">
+                                            <div class="rendu-datetime">
+                                                <div class="rendu-date">02 déc.</div>
+                                                <div class="rendu-time">23:42</div>
+                                            </div>
+                                            <div class="rendu-chevron">&gt;</div>
+                                        </div>
                                     </div>
-                                    <div class="rendu-datetime">
-                                        <div class="rendu-date">02 déc.</div>
-                                        <div class="rendu-time">01:00</div>
-                                    </div>
-                                    <div class="rendu-chevron">&gt;</div>
                                 </div>
 
-                                <!-- Rendu 4 -->
+                                <!-- Rendu 4 (Appel d'offres) -->
                                 <div class="rendu-card">
-                                    <div class="rendu-info">
-                                        <div class="rendu-tags">
-                                            <span class="tag tag-amber">TP</span>
-                                            <span class="tag tag-pink">PARTIEL</span>
+                                    <div class="rendu-tags">
+                                        <span class="tag tag-amber">TP</span>
+                                        <span class="tag tag-cyan">CONTRÔLE CONTINU</span>
+                                    </div>
+                                    <div class="rendu-main-row">
+                                        <div class="rendu-text-wrap">
+                                            <div class="rendu-title">Appel d'offres et choix du prestataire</div>
+                                            <div class="rendu-subtitle">Audit de projet, Rédaction de cahier des charges et Appel d'offre</div>
                                         </div>
-                                        <div class="rendu-title">Vibe Coding to the max</div>
-                                        <div class="rendu-subtitle">Coder à l'ère de l'IA : Ingénierie Prompt & IA pour les développeurs</div>
+                                        <div class="rendu-meta-right">
+                                            <div class="rendu-datetime">
+                                                <div class="rendu-date text-red">05 nov.</div>
+                                                <div class="rendu-time">19:00</div>
+                                            </div>
+                                            <div class="rendu-chevron">&gt;</div>
+                                        </div>
                                     </div>
-                                    <div class="rendu-datetime">
-                                        <div class="rendu-date">02 déc.</div>
-                                        <div class="rendu-time">23:42</div>
-                                    </div>
-                                    <div class="rendu-chevron">&gt;</div>
                                 </div>
                             </div>
                         </section>
 
                         <!-- Notes publiées -->
-                        <section class="content-section">
+                        <section class="content-section notes-section">
                             <div class="section-header">
                                 <h2>📊 Notes publiées ces 30 derniers jours</h2>
                             </div>
@@ -377,47 +448,60 @@
 
                     <!-- Right Column: Mini-Calendar & Emploi du Temps + Classement Général Widget -->
                     <div class="calendar-column">
-                        <!-- Mini-Calendar -->
+                        <!-- Mini-Calendar (Exact match image mobile) -->
                         <section class="calendar-widget">
                             <div class="calendar-header">
-                                <h3 class="calendar-month-title">Novembre 2026</h3>
+                                <div class="calendar-header-titles">
+                                    <h3 class="calendar-month-title">Novembre 2026</h3>
+                                    <span class="calendar-subtitle">du 9 novembre au 14 novembre</span>
+                                </div>
                                 <div class="calendar-arrows">
-                                    <button class="cal-nav-btn" aria-label="Mois précédent">&lt;</button>
-                                    <button class="cal-nav-btn" aria-label="Mois suivant">&gt;</button>
+                                    <button class="cal-nav-btn" aria-label="Semaine précédente">&lt;</button>
+                                    <button class="cal-nav-btn" aria-label="Semaine suivante">&gt;</button>
                                 </div>
                             </div>
 
-                            <!-- Weekday Row -->
+                            <!-- Weekday Row (du 9 au 14 novembre 2026, vendredi 13 actif) -->
                             <div class="calendar-week-row">
-                                <div class="cal-day-col">
+                                <div class="cal-day-col" data-day="9">
                                     <span class="cal-day-name">lun.</span>
-                                    <span class="cal-day-num">2</span>
+                                    <span class="cal-day-num">9</span>
                                 </div>
-                                <div class="cal-day-col">
+                                <div class="cal-day-col" data-day="10">
                                     <span class="cal-day-name">mar.</span>
-                                    <span class="cal-day-num">3</span>
+                                    <span class="cal-day-num">10</span>
                                 </div>
-                                <div class="cal-day-col active-today">
+                                <div class="cal-day-col" data-day="11">
                                     <span class="cal-day-name">mer.</span>
-                                    <span class="cal-day-num today-circle">4</span>
+                                    <span class="cal-day-num">11</span>
                                 </div>
-                                <div class="cal-day-col">
+                                <div class="cal-day-col" data-day="12">
                                     <span class="cal-day-name">jeu.</span>
-                                    <span class="cal-day-num">5</span>
+                                    <span class="cal-day-num">12</span>
                                 </div>
-                                <div class="cal-day-col">
+                                <div class="cal-day-col active-today" data-day="13">
                                     <span class="cal-day-name">ven.</span>
-                                    <span class="cal-day-num">6</span>
+                                    <span class="cal-day-num today-circle">13</span>
                                 </div>
-                                <div class="cal-day-col">
+                                <div class="cal-day-col" data-day="14">
                                     <span class="cal-day-name">sam.</span>
-                                    <span class="cal-day-num">7</span>
+                                    <span class="cal-day-num">14</span>
                                 </div>
                             </div>
 
-                            <!-- Schedule for Today -->
-                            <div class="schedule-section">
-                                <!-- Course 1 -->
+                            <!-- Empty Day Container with dashed border (Exact match image mobile) -->
+                            <div class="calendar-empty-box" id="calendar-empty-box">
+                                <svg class="calendar-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="18" rx="2.5"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                    <line x1="4" y1="20" x2="20" y2="4"></line>
+                                </svg>
+                            </div>
+
+                            <!-- Schedule for Days with courses (shown when Wednesday 11 is clicked) -->
+                            <div class="schedule-section hidden" id="calendar-schedule-section">
                                 <div class="schedule-block">
                                     <div class="schedule-time">9H00 - 12H45</div>
                                     <div class="schedule-card">
@@ -427,8 +511,6 @@
                                         <div class="schedule-room"><span class="pin-icon">📍</span> Salle 4</div>
                                     </div>
                                 </div>
-
-                                <!-- Course 2 -->
                                 <div class="schedule-block">
                                     <div class="schedule-time">13H45 - 17H30</div>
                                     <div class="schedule-card">
@@ -1003,6 +1085,7 @@
 
     <script src="js/api.js"></script>
     <script src="js/users.js"></script>
+    <script src="js/sidebar.js" defer></script>
     <script src="js/leaderboard.js" defer></script>
     <script src="js/glitch.js" defer></script>
     <script src="js/minigames.js" defer></script>
