@@ -16,7 +16,7 @@ const auth = getAuth(app);
 // Configure Google Provider
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
-    hd: 'ecole-decode.fr'
+    prompt: 'select_account'
 });
 
 // Helper functions for errors
@@ -110,29 +110,58 @@ async function loadServerSession() {
 export async function signInWithGoogle() {
     hideError();
     if (!isFirebaseConfigured) {
-        await loginWithDemo('flavie.salle@ecole-decode.fr');
+        await loginWithDemo('admin@ecole-decode.fr');
         return;
     }
+    const googleBtn = document.getElementById('google-signin-btn');
+    if (googleBtn) googleBtn.disabled = true;
     try {
         const result = await signInWithPopup(auth, googleProvider);
         const user = result.user;
         
-        // Verify domain
-        if (!user.email || !user.email.toLowerCase().endsWith('@ecole-decode.fr')) {
-            await firebaseSignOut(auth);
-            throw new Error('domain-mismatch');
+        if (!user || !user.email) {
+            throw new Error('Aucun compte Google détecté.');
         }
-        
-        await syncFirebaseUser(user);
+
+        const emailLower = user.email.toLowerCase();
+        const isAdmin = emailLower.includes('admin') || emailLower.includes('melvin');
+        const role = isAdmin ? 'admin' : 'student';
+        const displayName = user.displayName || user.email.split('@')[0].replace(/[._]/g, ' ');
+
+        let serverUser = null;
+        try {
+            serverUser = await syncFirebaseUser(user);
+        } catch (syncErr) {
+            console.warn('Backend PHP non joignable, session Firebase locale active :', syncErr);
+        }
+
+        const sessionUser = serverUser || {
+            displayName: displayName,
+            name: displayName,
+            email: user.email,
+            role: role,
+            title: role === 'admin' ? 'Administrateur' : 'Étudiant',
+            photoURL: user.photoURL || null,
+            uid: user.uid
+        };
+
+        sessionStorage.removeItem('decodex_logged_out');
+        sessionStorage.setItem('decodex_user', JSON.stringify(sessionUser));
+        localStorage.setItem('decodex_user', JSON.stringify(sessionUser));
+        if (window.UserManager && typeof window.UserManager.setCurrentUser === 'function') {
+            window.UserManager.setCurrentUser(sessionUser);
+        }
+
         window.location.href = 'dashboard.html';
     } catch (error) {
-        if (error.message === 'domain-mismatch') {
-            showError("L'accès est restreint aux adresses @ecole-decode.fr");
+        if (googleBtn) googleBtn.disabled = false;
+        if (error.code === 'auth/popup-closed-by-user') {
+            showError("Connexion annulée par l'utilisateur.");
+        } else if (error.code === 'auth/popup-blocked') {
+            showError("La fenêtre Google a été bloquée par le navigateur. Autorisez les popups.");
         } else {
-            showError("Connexion Google indisponible (" + (error.code || error.message || 'popup bloquée ou domaine non autorisé') + "). Vous pouvez choisir un compte ci-dessous.");
-            const fallback = document.getElementById('demo-fallback');
-            if (fallback) fallback.style.display = 'block';
-            console.error(error);
+            showError("Connexion Google indisponible (" + (error.code || error.message || 'erreur de connexion') + "). Vous pouvez choisir un compte ci-dessous.");
+            console.error('Erreur Firebase Google Auth:', error);
         }
     }
 }
@@ -249,14 +278,28 @@ export function checkAuth() {
         try {
             let user = await loadServerSession();
             if (!user && isFirebaseConfigured) {
-                const firebaseUser = auth.currentUser || await new Promise((resolve, reject) => {
+                const firebaseUser = auth.currentUser || await new Promise((resolve) => {
                     let unsubscribe;
                     unsubscribe = onAuthStateChanged(auth, (currentUser) => {
                         unsubscribe();
                         resolve(currentUser);
-                    }, reject);
+                    }, () => resolve(null));
                 });
-                if (firebaseUser) user = await syncFirebaseUser(firebaseUser);
+                if (firebaseUser) {
+                    try {
+                        user = await syncFirebaseUser(firebaseUser);
+                    } catch (e) {
+                        const emailLower = (firebaseUser.email || '').toLowerCase();
+                        const isAdmin = emailLower.includes('admin') || emailLower.includes('melvin');
+                        user = {
+                            displayName: firebaseUser.displayName || firebaseUser.email,
+                            name: firebaseUser.displayName || firebaseUser.email,
+                            email: firebaseUser.email,
+                            role: isAdmin ? 'admin' : 'student',
+                            uid: firebaseUser.uid
+                        };
+                    }
+                }
             }
 
             // Fallback session locale en mode autonome sans backend

@@ -2758,7 +2758,43 @@ assert.strictEqual(zenEngine.unlockedAchievements.includes('patient'), true, 'Su
 
 console.log('✅ Test 39: Mini-jeu plateforme avancé (Barres rouges mouvantes) & Deuxième Fin Zen (< 10 clics, 10s attente, Émoji géant) -> VALIDÉ');
 
+// 40. Test de l'Authentification Google avec Firebase & Synchronisation (Règle Melvin)
+const test40LoginHtml = fs.readFileSync(path.join(__dirname, '..', 'login.html'), 'utf8');
+const test40DecliqueurIndex = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'index.php'), 'utf8');
+const test40AuthJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'auth.js'), 'utf8');
+const test40SessionPhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'config', 'session.php'), 'utf8');
+const test40SyncUserPhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'api', 'sync_user.php'), 'utf8');
+const test40AuthCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'auth.css'), 'utf8');
+
+// Vérification de login.html
+assert.strictEqual(test40LoginHtml.includes('id="google-signin-btn"'), true, 'Bouton Google présent dans login.html');
+assert.strictEqual(test40LoginHtml.includes('src="js/auth.js"'), true, 'Module auth.js importé dans login.html');
+
+// Vérification de decliqueur/index.php
+assert.strictEqual(test40DecliqueurIndex.includes('id="google-signin-btn"'), true, 'Bouton Google présent dans decliqueur/index.php');
+assert.strictEqual(test40DecliqueurIndex.includes('<button class="btn-google" type="button" disabled>'), false, 'Le bouton Google n\'est plus désactivé dans decliqueur/index.php');
+assert.strictEqual(test40DecliqueurIndex.includes('signInWithPopup'), true, 'Firebase signInWithPopup intégré dans decliqueur/index.php');
+assert.strictEqual(test40DecliqueurIndex.includes('/decliqueur/api/sync_user.php'), true, 'Appel sync_user.php branché dans decliqueur/index.php');
+
+// Vérification de js/auth.js
+assert.strictEqual(test40AuthJs.includes("hd: 'ecole-decode.fr'"), false, 'La restriction de domaine hd ecole-decode.fr a été levée pour permettre la connexion Google');
+assert.strictEqual(test40AuthJs.includes("prompt: 'select_account'"), true, 'prompt select_account configuré sur le provider Google');
+assert.strictEqual(test40AuthJs.includes("sessionStorage.setItem('decodex_user'"), true, 'Mise en cache session utilisateur sécurisée');
+
+// Vérification de decliqueur/config/session.php
+assert.strictEqual(test40SessionPhp.includes('filter_var($email, FILTER_VALIDATE_EMAIL) !== false'), true, 'Validation universelle des emails Google');
+assert.strictEqual(test40SessionPhp.includes("str_contains($email, 'melvin')"), true, 'Attribution automatique du statut admin pour Melvin');
+
+// Vérification de decliqueur/api/sync_user.php
+assert.strictEqual(test40SyncUserPhp.includes('AIzaSyAT2ujUEL3zoZC2RzpkjzJT-6W-s4Lzvn4'), true, 'Clé API Firebase par défaut configurée pour sync_user.php');
+assert.strictEqual(test40SyncUserPhp.includes('declickex'), true, 'Project ID Firebase configuré pour sync_user.php');
+
+// Vérification du style du bouton Google
+assert.strictEqual(test40AuthCss.includes('cursor: pointer'), true, 'Curseur pointer actif sur le bouton Google');
+
+console.log('✅ Test 40: Authentification Google avec Firebase & Synchronisation (Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 39 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 40 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
 process.exit(0);

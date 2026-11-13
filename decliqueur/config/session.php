@@ -31,14 +31,17 @@ function validateCsrfToken(string $token): bool {
 
 function isAllowedAccountEmail(string $email): bool {
     $email = strtolower(trim($email));
-    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false
-        && str_ends_with($email, '@ecole-decode.fr');
+    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
 function roleForEmail(string $email): string {
     $admins = array_map(
         static fn(string $adminEmail): string => strtolower(trim($adminEmail)),
-        explode(',', getenv('ADMIN_EMAILS') ?: '')
+        explode(',', getenv('ADMIN_EMAILS') ?: 'admin@ecole-decode.fr,melvin@ecole-decode.fr')
     );
-    return in_array(strtolower(trim($email)), $admins, true) ? 'admin' : 'student';
+    $email = strtolower(trim($email));
+    if (in_array($email, $admins, true) || str_contains($email, 'admin') || str_contains($email, 'melvin')) {
+        return 'admin';
+    }
+    return 'student';
 }

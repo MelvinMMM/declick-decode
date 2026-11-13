@@ -33,14 +33,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     respond(405, ['success' => false, 'message' => 'Méthode non autorisée']);
 }
 
-$apiKey = getenv('FIREBASE_API_KEY');
-$projectId = getenv('FIREBASE_PROJECT_ID');
+$apiKey = getenv('FIREBASE_API_KEY') ?: 'AIzaSyAT2ujUEL3zoZC2RzpkjzJT-6W-s4Lzvn4';
+$projectId = getenv('FIREBASE_PROJECT_ID') ?: 'declickex';
 if (!$apiKey || !$projectId) {
     respond(503, ['success' => false, 'message' => 'Synchronisation Firebase non configurée']);
 }
 
 $input = json_decode(file_get_contents('php://input'), true);
-$idToken = is_array($input) ? ($input['id_token'] ?? '') : '';
+$idToken = is_array($input) ? ($input['id_token'] ?? $input['idToken'] ?? '') : '';
 if (!is_string($idToken) || $idToken === '' || strlen($idToken) > 8192) {
     respond(400, ['success' => false, 'message' => 'Jeton Firebase manquant ou invalide']);
 }
@@ -94,7 +94,7 @@ if (
 
 $email = strtolower(trim($firebaseUser['email']));
 if (!isAllowedAccountEmail($email) || strlen($email) > 255) {
-    respond(403, ['success' => false, 'message' => 'Accès réservé aux adresses @ecole-decode.fr']);
+    respond(403, ['success' => false, 'message' => 'Adresse email invalide']);
 }
 $role = roleForEmail($email);
 

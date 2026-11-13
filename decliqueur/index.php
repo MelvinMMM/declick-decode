@@ -52,7 +52,7 @@ $csrfToken = generateCsrfToken();
                     <div id="auth-error" class="auth-error hidden"></div>
 
                     <div id="step-email">
-                        <button class="btn-google" type="button" disabled>
+                        <button class="btn-google" id="google-signin-btn" type="button">
                             <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                             Se connecter via Google
                         </button>
@@ -89,5 +89,77 @@ $csrfToken = generateCsrfToken();
         const CSRF_TOKEN = <?= json_encode($csrfToken) ?>;
     </script>
     <script src="/decliqueur/assets/js/auth.js"></script>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+        import { getAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAT2ujUEL3zoZC2RzpkjzJT-6W-s4Lzvn4",
+            authDomain: "declickex.firebaseapp.com",
+            projectId: "declickex",
+            storageBucket: "declickex.firebasestorage.app",
+            messagingSenderId: "1012852395563",
+            appId: "1:1012852395563:web:6da564a863de084fede46e",
+            measurementId: "G-RLJPBMMZ6M"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+        const googleBtn = document.getElementById('google-signin-btn');
+        const authError = document.getElementById('auth-error');
+
+        function showGoogleError(msg) {
+            if (authError) {
+                authError.textContent = msg;
+                authError.classList.remove('hidden');
+            } else {
+                alert(msg);
+            }
+        }
+
+        if (googleBtn) {
+            googleBtn.disabled = false;
+            googleBtn.addEventListener('click', async () => {
+                if (authError) authError.classList.add('hidden');
+                googleBtn.disabled = true;
+                const originalHtml = googleBtn.innerHTML;
+                googleBtn.innerHTML = 'Connexion en cours...';
+
+                try {
+                    const result = await signInWithPopup(auth, googleProvider);
+                    const user = result.user;
+                    const idToken = await user.getIdToken();
+
+                    const res = await fetch('/decliqueur/api/sync_user.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id_token: idToken, idToken: idToken, csrf_token: CSRF_TOKEN })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        window.location.href = '/decliqueur/game.php';
+                    } else {
+                        showGoogleError(data.message || 'Erreur lors de la synchronisation du compte.');
+                        googleBtn.disabled = false;
+                        googleBtn.innerHTML = originalHtml;
+                    }
+                } catch (error) {
+                    googleBtn.disabled = false;
+                    googleBtn.innerHTML = originalHtml;
+                    if (error.code === 'auth/popup-closed-by-user') {
+                        showGoogleError("Connexion annulée par l'utilisateur.");
+                    } else if (error.code === 'auth/popup-blocked') {
+                        showGoogleError("La fenêtre Google a été bloquée par le navigateur. Autorisez les popups.");
+                    } else {
+                        showGoogleError("Erreur Google Sign-In : " + (error.message || error.code || 'Inconnue'));
+                    }
+                    console.error('Google Sign-in Error:', error);
+                }
+            });
+        }
+    </script>
 </body>
 </html>
