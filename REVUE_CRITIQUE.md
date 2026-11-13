@@ -187,6 +187,7 @@ L'application applique une stricte séparation des privilèges basée sur les se
 | **Deux Fins Distinctes & Mode Contemplation** | Fin Destructrice (clics frénétiques à 0) vs Fin Zen (patience 10s sous les 10 clics). Verrouillage absolu des clics en mode contemplation. | ✅ 100 % |
 | **Thème Sombre & Design System Modulaire** | Palette Obsidian `#0B0F19`, variables CSS `:root`, zéro clignotement (`anti-flicker`), bascule `ThemeManager` et logo SVG blanc. | ✅ 100 % |
 | **Portail Utilisateurs Dédié (English)** | [users.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/users.html) avec KPI, recherche, statuts actif/banni, modales d'édition et suppression sécurisée. | ✅ 100 % |
+| **Accessibilité & Ergonomie Mobile (Boutique & Classement)** | Contraste WCAG AAA sur le classement (texte noir `#0f172a` sur fond or/jaune) et modale de dérogations clandestines adaptée aux écrans tactiles (< 640px) sans débordement horizontal. | ✅ 100 % |
 
 ### 6.2 Hors-Périmètre Explicitement Respecté
 Conformément à la règle de coupe (*« Le périmètre est votre principal outil de pilotage »*), les fonctionnalités suivantes ont été **volontairement exclues** et aucune trace de code inachevé ou de composant fantôme n'a été laissée dans le projet :
