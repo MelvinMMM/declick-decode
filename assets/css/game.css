@@ -2539,7 +2539,7 @@ body.hell-quake-shake {
     top: 0; bottom: 0;
     width: 50vw;
     background: #0f0203;
-    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .infernal-chasm-cleft.left {
@@ -2632,44 +2632,37 @@ body.hell-quake-shake {
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Animation d'Explosion Cataclysmique de Satan (Règle Melvin) */
+/* Animation d'Explosion Cataclysmique de Satan (Règle Melvin) - 60 FPS Ultra-Fluide */
 .satan-stage.satan-exploding,
 .satan-stage.satan-departing {
-    animation: satanCataclysmicExplosion 1.05s cubic-bezier(0.12, 0.8, 0.32, 1) forwards !important;
+    will-change: transform, opacity;
+    animation: satanCataclysmicExplosion 0.48s cubic-bezier(0.18, 0.88, 0.25, 1) forwards !important;
 }
 
 @keyframes satanCataclysmicExplosion {
     0% {
         transform: scale(1);
-        filter: brightness(1) saturate(1);
+        opacity: 1;
+        filter: brightness(1);
     }
-    15% {
-        transform: scale(1.15) rotate(-3deg);
-        filter: brightness(2.8) saturate(3) drop-shadow(0 0 50px #ff0022);
+    18% {
+        transform: scale(1.18) rotate(-3deg);
+        filter: brightness(2.6);
     }
-    30% {
-        transform: scale(1.32) rotate(4deg);
-        filter: brightness(5) drop-shadow(0 0 80px #ff3b00) drop-shadow(0 0 120px #fff);
+    40% {
+        transform: scale(1.42) rotate(3deg);
+        filter: brightness(4.8);
+        opacity: 1;
     }
-    45% {
-        transform: scale(1.6);
-        opacity: 0.95;
-        filter: brightness(8) contrast(2) drop-shadow(0 0 160px #ffea00);
-    }
-    60% {
-        transform: scale(2.0) translateY(-10px);
-        opacity: 0.8;
-        filter: blur(8px) brightness(10);
-    }
-    85% {
-        transform: scale(2.6) translateY(-30px);
-        opacity: 0.35;
-        filter: blur(25px) brightness(12);
+    70% {
+        transform: scale(1.75) translateY(-15px);
+        filter: brightness(7.5);
+        opacity: 0.6;
     }
     100% {
-        transform: scale(3.4) translateY(-50px);
+        transform: scale(2.3) translateY(-30px);
         opacity: 0;
-        filter: blur(45px) brightness(15);
+        filter: brightness(10);
     }
 }
 
@@ -2685,8 +2678,8 @@ body.hell-quake-shake {
     pointer-events: none;
     z-index: 99;
     border: 6px solid #ffea00;
-    box-shadow: 0 0 40px #ff3300, inset 0 0 40px #ff0022;
-    animation: shockwaveExpand 0.9s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+    box-shadow: 0 0 30px #ff3300, inset 0 0 30px #ff0022;
+    animation: shockwaveExpand 0.48s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
 }
 
 @keyframes shockwaveExpand {
@@ -2694,15 +2687,15 @@ body.hell-quake-shake {
         width: 10px;
         height: 10px;
         opacity: 1;
-        border-width: 14px;
+        border-width: 12px;
     }
     50% {
-        opacity: 0.9;
-        border-width: 8px;
+        opacity: 0.85;
+        border-width: 6px;
     }
     100% {
-        width: 1300px;
-        height: 1300px;
+        width: 800px;
+        height: 800px;
         opacity: 0;
         border-width: 1px;
     }
@@ -2715,7 +2708,7 @@ body.hell-quake-shake {
     background: radial-gradient(circle at 50% 50%, #ffffff 0%, #ffaa00 35%, #ff0022 75%, rgba(20, 0, 4, 0.95) 100%);
     z-index: 9999999;
     pointer-events: none;
-    animation: flashBurst 0.95s ease-out forwards;
+    animation: flashBurst 0.48s ease-out forwards;
 }
 
 @keyframes flashBurst {

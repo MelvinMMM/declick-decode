@@ -1643,7 +1643,7 @@ class GameEngine {
             this._satanActiveInDom = false;
             this._satanHitsRemaining = TOTAL_HITS;
             NotificationFactory.showToast('💥 Cataclysme au palier 666 666 : Satan a été pulvérisé dans une explosion cataclysmique ! Les enfers se referment.', 4500);
-        }, 980);
+        }, 500);
     }
 
     triggerSatanEvent() {
