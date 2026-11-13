@@ -2539,7 +2539,7 @@ body.hell-quake-shake {
     top: 0; bottom: 0;
     width: 50vw;
     background: #0f0203;
-    transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .infernal-chasm-cleft.left {
@@ -2636,7 +2636,7 @@ body.hell-quake-shake {
 .satan-stage.satan-exploding,
 .satan-stage.satan-departing {
     will-change: transform, opacity;
-    animation: satanCataclysmicExplosion 0.48s cubic-bezier(0.18, 0.88, 0.25, 1) forwards !important;
+    animation: satanCataclysmicExplosion 0.35s cubic-bezier(0.18, 0.88, 0.25, 1) forwards !important;
 }
 
 @keyframes satanCataclysmicExplosion {
@@ -2679,7 +2679,7 @@ body.hell-quake-shake {
     z-index: 99;
     border: 6px solid #ffea00;
     box-shadow: 0 0 30px #ff3300, inset 0 0 30px #ff0022;
-    animation: shockwaveExpand 0.48s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+    animation: shockwaveExpand 0.35s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
 }
 
 @keyframes shockwaveExpand {
@@ -2708,7 +2708,7 @@ body.hell-quake-shake {
     background: radial-gradient(circle at 50% 50%, #ffffff 0%, #ffaa00 35%, #ff0022 75%, rgba(20, 0, 4, 0.95) 100%);
     z-index: 9999999;
     pointer-events: none;
-    animation: flashBurst 0.48s ease-out forwards;
+    animation: flashBurst 0.35s ease-out forwards;
 }
 
 @keyframes flashBurst {
