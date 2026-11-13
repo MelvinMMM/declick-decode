@@ -3,6 +3,7 @@
 ## Prérequis
 
 - Un navigateur web moderne (Chrome, Firefox, Edge)
+- Docker Desktop avec Docker Compose
 - Un compte Google avec le domaine `@ecole-decode.fr`
 - Un projet Firebase (gratuit)
 
@@ -64,24 +65,25 @@ const firebaseConfig = {
 };
 ```
 
-## Étape 6 : Lancer le serveur local
+## Étape 6 : Configurer l'environnement et lancer le site
 
-L'application utilise des modules ES6, il faut donc un serveur HTTP local.
+À la racine du projet, copiez `.env.example` en `.env`, puis renseignez `FIREBASE_API_KEY` et `FIREBASE_PROJECT_ID` avec les valeurs de `js/firebase-config.js`. Le fichier `.env` est ignoré par Git.
 
-### Option A : Avec Python (déjà installé sur la plupart des systèmes)
+Depuis la racine du projet, démarrez le serveur PHP et la base PostgreSQL :
+
 ```bash
-cd Projet
-python -m http.server 8080
+docker compose -f decliqueur/docker-compose.yml up --build
 ```
 
-### Option B : Avec Node.js
+Ouvrez ensuite `http://localhost:8080/login.html`. Les comptes et scores sont stockés dans PostgreSQL; le volume Docker `postgres_data` les conserve après l'arrêt des conteneurs.
+
+Pour arrêter les services, utilisez `Ctrl+C`, puis :
+
 ```bash
-npx serve .
+docker compose -f decliqueur/docker-compose.yml down
 ```
 
-### Option C : Avec l'extension VS Code "Live Server"
-- Installez l'extension "Live Server"
-- Clic droit sur `login.html` > "Open with Live Server"
+Ne passez pas `-v` à `down`, sauf si vous souhaitez effacer les données de la base locale.
 
 ## Étape 7 : Tester
 

@@ -553,3 +553,133 @@
     gap: 10px;
     margin-top: 24px;
 }
+
+/* --- Badges d'état temps réel pour Compteur et Malus --- */
+.current-counter-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    background: rgba(108, 99, 255, 0.1);
+    color: #5A52E0;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+
+.current-counter-badge strong {
+    color: #1e1b4b;
+    font-weight: 700;
+}
+
+.current-counter-badge.badge-pop {
+    transform: scale(1.12);
+    background: rgba(16, 185, 129, 0.2);
+    color: #059669;
+}
+
+.preset-counter-btn {
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.preset-counter-btn:active {
+    transform: scale(0.94);
+}
+
+.preset-counter-btn.active {
+    background: #6C63FF !important;
+    color: #ffffff !important;
+    border-color: #6C63FF !important;
+    box-shadow: 0 2px 8px rgba(108, 99, 255, 0.35);
+}
+
+/* --- Bannière de statut de phase en temps réel --- */
+.counter-phase-banner {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.45;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    animation: fadeInBanner 0.25s ease;
+}
+
+@keyframes fadeInBanner {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.counter-phase-banner.phase-clean {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.counter-phase-banner.phase-warning {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.counter-phase-banner.phase-danger {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.counter-phase-banner.phase-secret {
+    background: #f5f3ff;
+    color: #5b21b6;
+    border: 1px solid #ddd6fe;
+    box-shadow: 0 0 12px rgba(108, 99, 255, 0.2);
+}
+
+.counter-phase-banner.phase-critical {
+    background: #450a0a;
+    color: #fecaca;
+    border: 1px solid #dc2626;
+    box-shadow: 0 0 12px rgba(220, 38, 38, 0.4);
+}
+
+/* --- Toast Notifications (Admin) --- */
+#toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.toast {
+    background: #1e1b4b;
+    color: #ffffff;
+    border: 1.5px solid #6366f1;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    animation: adminToastIn 0.25s ease, adminToastOut 0.3s ease 2.7s forwards;
+    pointer-events: none;
+    max-width: 420px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@keyframes adminToastIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes adminToastOut {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(-10px) scale(0.95); }
+}

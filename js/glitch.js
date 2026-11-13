@@ -1,5 +1,60 @@
 'use strict';
 
+// RÈGLE SOUVERAINE MELVIN : LES 4 ÉLÉMENTS DOIVENT RESTER STRICTEMENT LISIBLES ET PROTÉGÉS :
+// 1. Le nombre de clics restants
+// 2. Le bouton de déconnexion
+// 3. Le bouton de son / musique
+// 4. Le bouton des paramètres du jeu
+function isProtectedElement(el) {
+    if (!el || !((typeof Element !== 'undefined' && el instanceof Element) || (typeof el === 'object' && el.nodeType === 1))) return false;
+    const protectedSelector = [
+        '#clicks-count',
+        '#counter-value',
+        '#card-parrainage',
+        '.parrainage-card',
+        '.parrainage-amount-wrap',
+        '.clicks-card',
+        '.stat-card-clicks',
+        '#card-clicks-remaining',
+        '#logout-btn',
+        '.btn-logout-session',
+        '#btn-logout',
+        '#btn-admin-direct-logout',
+        '.btn-logout',
+        '#btn-music-toggle',
+        '.btn-music-toggle',
+        '#audio-toggle-btn',
+        'a[href="settings.html"]',
+        'a[href*="settings"]',
+        '#btn-settings',
+        '.btn-settings-header',
+        '#nav-settings-btn',
+        '.nav-settings-item'
+    ].join(', ');
+
+    try {
+        if (el.matches && el.matches(protectedSelector)) return true;
+        if (el.closest && el.closest(protectedSelector)) return true;
+    } catch (e) {}
+
+    // Sécurités de secours additionnelles (IDs, classes, liens)
+    if (el.id && ['clicks-count', 'counter-value', 'card-parrainage', 'card-clicks-remaining', 'logout-btn', 'btn-logout', 'btn-admin-direct-logout', 'btn-music-toggle', 'audio-toggle-btn', 'btn-settings', 'nav-settings-btn'].includes(el.id)) {
+        return true;
+    }
+    if (el.getAttribute && el.getAttribute('href') && el.getAttribute('href').includes('settings')) {
+        return true;
+    }
+    if (el.classList && typeof el.classList.contains === 'function') {
+        const protectedClasses = ['parrainage-card', 'parrainage-amount-wrap', 'clicks-card', 'stat-card-clicks', 'btn-logout-session', 'btn-logout', 'btn-music-toggle', 'btn-settings-header', 'nav-settings-item'];
+        if (protectedClasses.some(c => el.classList.contains(c))) return true;
+    }
+    return false;
+}
+
+if (typeof window !== 'undefined') {
+    window.isProtectedElement = isProtectedElement;
+}
+
 class BaseGlitchEffect {
     apply() {
         throw new Error('apply() must be implemented');
@@ -16,7 +71,45 @@ class TextScrambleEffect extends BaseGlitchEffect {
         return this.chars[Math.floor(Math.random() * this.chars.length)];
     }
 
+    generateCorruptedText(originalText) {
+        const glitchMap = {
+            'a': ['4', '@', 'ä'],
+            'e': ['3', '€', 'ë'],
+            'i': ['1', '!', '|'],
+            'o': ['0', 'ø', 'ö'],
+            'u': ['v', 'µ', 'ü'],
+            's': ['5', '$', '§'],
+            't': ['7', '+'],
+            'l': ['1', '|'],
+            'c': ['(', '<'],
+            'r': ['Я', 'г'],
+            'n': ['и', 'п']
+        };
+        const symbols = ['▓', '░', '!', '#', '?', 'X', '_', '§'];
+
+        return originalText.split('').map((char) => {
+            if (char === ' ') return ' ';
+            const lower = char.toLowerCase();
+            if (Math.random() < 0.38) {
+                if (glitchMap[lower]) {
+                    const choices = glitchMap[lower];
+                    return choices[Math.floor(Math.random() * choices.length)];
+                }
+                return symbols[Math.floor(Math.random() * symbols.length)];
+            }
+            return char;
+        }).join('');
+    }
+
     scramble(element, originalText) {
+        if (!element || isProtectedElement(element) || element.dataset.isScrambling === 'true') return;
+        element.dataset.isScrambling = 'true';
+
+        // Jouer le son de glitch textuel synchronisé
+        if (typeof window !== 'undefined' && window.GlitchAudio && typeof window.GlitchAudio.playTextGlitchSound === 'function') {
+            window.GlitchAudio.playTextGlitchSound();
+        }
+
         let iterations = 0;
         const interval = setInterval(() => {
             element.textContent = originalText
@@ -28,54 +121,128 @@ class TextScrambleEffect extends BaseGlitchEffect {
                 .join('');
             if (iterations >= originalText.length) {
                 clearInterval(interval);
-                element.textContent = originalText;
+                // Melvin : Le bug RESTE permanent et ne disparaît JAMAIS
+                const corruptedText = this.generateCorruptedText(originalText);
+                element.textContent = corruptedText;
+                element.classList.add('permanently-corrupted');
+                element.dataset.isCorrupted = 'true';
+                element.dataset.isScrambling = 'false';
+                if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
+                    window.GlitchDirector.saveGlitchState();
+                }
             }
-            iterations += 0.5;
+            iterations += 0.7;
         }, 30);
     }
 
-    apply() {
-        const targets = document.querySelectorAll(
-            '.nav-section-title, .stat-label, .rendu-title, .ranking-name, .section-header h2, .sidebar-logo, [data-glitch]'
+    apply(phase = 1, intensity = 1.0, maxCap = null) {
+        // Plafonnement strict du nombre d'éléments corrompus selon palier court ou phase
+        const corruptedCount = document.querySelectorAll('.permanently-corrupted').length;
+        let maxAllowed = maxCap || 4;
+        if (!maxCap) {
+            if (phase === 2) maxAllowed = 8;
+            else if (phase === 3) maxAllowed = 16;
+            else if (phase >= 4) maxAllowed = 999;
+        }
+
+        if (corruptedCount >= maxAllowed) return;
+
+        // Cible prioritairement les textes encore intègres NON protégés
+        const rawUncorrupted = document.querySelectorAll(
+            '.nav-section-title:not(.permanently-corrupted), ' +
+            '.stat-label:not(.permanently-corrupted), ' +
+            '.rendu-title:not(.permanently-corrupted), ' +
+            '.ranking-name:not(.permanently-corrupted), ' +
+            '.section-header h2:not(.permanently-corrupted), ' +
+            '.nav-item:not(.active):not(.permanently-corrupted), ' +
+            '[data-glitch]:not(.permanently-corrupted), ' +
+            '.ranking-item .ranking-name:not(.permanently-corrupted)'
         );
-        if (!targets.length) return;
-        const target = targets[Math.floor(Math.random() * targets.length)];
-        const original = target.dataset.originalText || target.textContent;
+        const uncorrupted = Array.from(rawUncorrupted).filter(el => !isProtectedElement(el));
+
+        let target;
+        if (uncorrupted.length > 0) {
+            target = uncorrupted[Math.floor(Math.random() * uncorrupted.length)];
+        } else {
+            const rawAll = document.querySelectorAll('.nav-section-title, .stat-label, .rendu-title, .ranking-name, .section-header h2, .nav-item');
+            const allTargets = Array.from(rawAll).filter(el => !isProtectedElement(el));
+            if (!allTargets.length) return;
+            target = allTargets[Math.floor(Math.random() * allTargets.length)];
+        }
+
+        if (!target || isProtectedElement(target)) return;
+        const original = target.dataset.originalText || target.textContent.trim();
+        if (!original) return;
         target.dataset.originalText = original;
         this.scramble(target, original);
     }
 }
 
 class ElementDisplaceEffect extends BaseGlitchEffect {
-    apply() {
-        const elements = document.querySelectorAll('.stat-card, .content-section, .calendar-widget, .ranking-widget, .nav-item');
-        elements.forEach(el => {
-            if (Math.random() < 0.45) {
-                const rx = (Math.random() - 0.5) * 26;
-                const ry = (Math.random() - 0.5) * 26;
-                const rot = (Math.random() - 0.5) * 8;
-                el.style.transform = `translate(${rx}px, ${ry}px) rotate(${rot}deg)`;
-                el.style.transition = 'transform 0.3s ease';
-            }
-        });
+    apply(intensity = 1, phase = 1, maxShiftLimit = null) {
+        const rawElements = document.querySelectorAll('.stat-card, .content-section, .calendar-widget, .ranking-widget, .nav-item');
+        const elements = Array.from(rawElements).filter(el => !isProtectedElement(el));
+        if (!elements.length) return;
+
+        // Déplacement progressif plafonné selon le palier court ou la phase
+        let maxShift = maxShiftLimit || 4;
+        let maxRot = 2;
+        if (!maxShiftLimit) {
+            if (phase === 2) { maxShift = 8; maxRot = 4; }
+            else if (phase === 3) { maxShift = 15; maxRot = 6; }
+            else if (phase >= 4) { maxShift = 25; maxRot = 8; }
+        }
+
+        const el = elements[Math.floor(Math.random() * elements.length)];
+        if (!el || isProtectedElement(el)) return;
+        const currentX = parseFloat(el.dataset.shiftX || 0);
+        const currentY = parseFloat(el.dataset.shiftY || 0);
+        const currentRot = parseFloat(el.dataset.shiftRot || 0);
+
+        const deltaX = (Math.random() - 0.5) * 4 * intensity;
+        const deltaY = (Math.random() - 0.5) * 4 * intensity;
+        const deltaRot = (Math.random() - 0.5) * 2 * intensity;
+
+        const newX = Math.max(-maxShift, Math.min(maxShift, currentX + deltaX));
+        const newY = Math.max(-maxShift, Math.min(maxShift, currentY + deltaY));
+        const newRot = Math.max(-maxRot, Math.min(maxRot, currentRot + deltaRot));
+
+        el.dataset.shiftX = newX.toFixed(1);
+        el.dataset.shiftY = newY.toFixed(1);
+        el.dataset.shiftRot = newRot.toFixed(1);
+
+        el.style.transform = `translate(${newX.toFixed(1)}px, ${newY.toFixed(1)}px) rotate(${newRot.toFixed(1)}deg)`;
+        el.style.transition = 'transform 0.4s ease';
+        el.classList.add('permanently-displaced');
+        if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
+            window.GlitchDirector.saveGlitchState();
+        }
     }
 }
 
 class ElementVanishingEffect extends BaseGlitchEffect {
-    apply() {
-        const candidates = document.querySelectorAll(
-            '.rendu-card, .schedule-block, .ranking-item, .stat-card:not(.clicks-card):not(.parrainage-card), .nav-item:not(.active)'
+    apply(phase = 1) {
+        if (phase < 3) return; // Aucun élément ne disparaît en début de partie !
+        const rawCandidates = document.querySelectorAll(
+            '.rendu-card, .schedule-block, .ranking-item, .stat-card, .nav-item:not(.active)'
         );
-        const visible = Array.from(candidates).filter(
-            el => el.style.visibility !== 'hidden' && el.style.display !== 'none'
+        const candidates = Array.from(rawCandidates).filter(el => !isProtectedElement(el));
+        const visible = candidates.filter(
+            el => el.style.visibility !== 'hidden' && el.style.display !== 'none' && !el.dataset.vanished
         );
         if (visible.length > 2) {
             const chosen = visible[Math.floor(Math.random() * visible.length)];
+            if (!chosen || isProtectedElement(chosen)) return;
+            chosen.dataset.vanished = 'true';
             chosen.style.transition = 'opacity 0.5s, transform 0.5s';
             chosen.style.opacity = '0';
             chosen.style.transform = 'translateY(15px) scale(0.95)';
             setTimeout(() => {
                 chosen.style.visibility = 'hidden';
+                chosen.style.display = 'none';
+                if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
+                    window.GlitchDirector.saveGlitchState();
+                }
             }, 500);
         }
     }
@@ -116,20 +283,26 @@ class CanvasNoiseEffect extends BaseGlitchEffect {
             const h = this.canvas.height;
             this.ctx.clearRect(0, 0, w, h);
 
+            // Neutralisation stricte de l'effet stroboscopique sur l'écran de fin (RGAA 10.12)
+            if (document.body.classList.contains('ending-active')) {
+                this.animFrame = requestAnimationFrame(renderNoise);
+                return;
+            }
+
             if (document.body.classList.contains('phase-3') || document.body.classList.contains('phase-4')) {
-                const lines = document.body.classList.contains('phase-4') ? 35 : 8;
+                const lines = document.body.classList.contains('phase-4') ? 18 : 6;
                 for (let i = 0; i < lines; i++) {
                     const y = Math.random() * h;
-                    const lh = Math.random() * 8 + 2;
-                    this.ctx.fillStyle = `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.random() * 0.25})`;
+                    const lh = Math.random() * 6 + 2;
+                    this.ctx.fillStyle = `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.random() * 0.18})`;
                     this.ctx.fillRect(0, y, w, lh);
                 }
 
                 if (document.body.classList.contains('phase-4')) {
-                    const imgData = this.ctx.createImageData(w, 20);
+                    const imgData = this.ctx.createImageData(w, 14);
                     const buffer = new Uint32Array(imgData.data.buffer);
                     for (let j = 0; j < buffer.length; j++) {
-                        if (Math.random() < 0.08) buffer[j] = 0xffffffff;
+                        if (Math.random() < 0.05) buffer[j] = 0xffffffff;
                     }
                     this.ctx.putImageData(imgData, 0, Math.floor(Math.random() * h));
                 }
@@ -144,6 +317,875 @@ class CanvasNoiseEffect extends BaseGlitchEffect {
     }
 }
 
+class SvgTearGlitchEffect extends BaseGlitchEffect {
+    constructor() {
+        super();
+        this.svgInjected = false;
+        this.turb1 = null;
+        this.turb2 = null;
+        this.isRippling = false;
+    }
+
+    injectSvgDefs() {
+        if (typeof document === 'undefined') return;
+        if (this.svgInjected || document.getElementById('decodex-svg-glitch-defs')) {
+            this.svgInjected = true;
+            this.turb1 = document.getElementById('svg-glitch-turb-1');
+            this.turb2 = document.getElementById('svg-glitch-turb-2');
+            return;
+        }
+
+        const svgNamespace = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNamespace, 'svg');
+        svg.id = 'decodex-svg-glitch-defs';
+        svg.setAttribute('aria-hidden', 'true');
+        svg.style.cssText = 'position: absolute; width: 0; height: 0; pointer-events: none; overflow: hidden;';
+
+        svg.innerHTML = `
+            <defs>
+                <filter id="svg-tear-filter" x="-20%" y="-20%" width="140%" height="140%">
+                    <feTurbulence id="svg-glitch-turb-1" type="fractalNoise" baseFrequency="0.04 0.95" numOctaves="2" result="noise" />
+                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
+                </filter>
+                <filter id="svg-tear-heavy" x="-30%" y="-30%" width="160%" height="160%">
+                    <feTurbulence id="svg-glitch-turb-2" type="turbulence" baseFrequency="0.08 0.03" numOctaves="3" result="noise" />
+                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="36" xChannelSelector="R" yChannelSelector="B" />
+                </filter>
+            </defs>
+        `;
+
+        document.body.appendChild(svg);
+        this.svgInjected = true;
+        this.turb1 = document.getElementById('svg-glitch-turb-1');
+        this.turb2 = document.getElementById('svg-glitch-turb-2');
+    }
+
+    rippleTurbulence(durationMs = 350) {
+        this.injectSvgDefs();
+        if (!this.turb1 || this.isRippling || typeof requestAnimationFrame === 'undefined') return;
+        this.isRippling = true;
+        const start = performance.now();
+
+        const animate = (time) => {
+            const elapsed = time - start;
+            if (elapsed > durationMs) {
+                if (this.turb1) this.turb1.setAttribute('baseFrequency', '0.04 0.95');
+                this.isRippling = false;
+                return;
+            }
+            const freqY = (0.7 + Math.random() * 0.5).toFixed(2);
+            const freqX = (0.02 + Math.random() * 0.08).toFixed(2);
+            if (this.turb1) this.turb1.setAttribute('baseFrequency', `${freqX} ${freqY}`);
+            requestAnimationFrame(animate);
+        };
+        requestAnimationFrame(animate);
+    }
+
+    apply(intensity = 1) {
+        if (typeof document === 'undefined') return;
+        if (document.body.classList.contains('ending-active')) return;
+
+        this.injectSvgDefs();
+
+        const rawCandidates = document.querySelectorAll(
+            '.stat-card, .rendu-card, .ranking-widget, .calendar-widget, .nav-item, .section-header, .sidebar-logo'
+        );
+        const candidates = Array.from(rawCandidates).filter(el => !isProtectedElement(el));
+        if (!candidates.length) return;
+
+        const target = candidates[Math.floor(Math.random() * candidates.length)];
+        if (!target || isProtectedElement(target)) return;
+
+        const isHeavy = intensity > 1.4 || Math.random() < 0.25;
+        const className = isHeavy ? 'svg-torn-heavy' : 'svg-torn';
+
+        target.classList.add(className);
+        this.rippleTurbulence(Math.min(600, 260 * intensity));
+
+        // Jouer le son de glitch image/visuel en même temps
+        if (typeof window !== 'undefined' && window.GlitchAudio && typeof window.GlitchAudio.playImageGlitchSound === 'function') {
+            window.GlitchAudio.playImageGlitchSound();
+        }
+
+        // Déchirure temporaire (70%) ou permanente (30%)
+        const permanentGlitch = Math.random() < 0.30;
+        if (!permanentGlitch) {
+            setTimeout(() => {
+                target.classList.remove(className);
+            }, Math.min(1000, Math.floor(250 + Math.random() * 350 * intensity)));
+        } else {
+            if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
+                window.GlitchDirector.saveGlitchState();
+            }
+        }
+    }
+}
+
+class ImageGlitchEffect extends BaseGlitchEffect {
+    apply(intensity = 1) {
+        if (typeof document === 'undefined') return;
+        if (document.body.classList.contains('ending-active')) return;
+
+        const rawTargets = document.querySelectorAll(
+            '.sidebar-logo-img, .sidebar-brand img, .brand-logo img, img, svg, .user-avatar, .watermark-img, .sidebar-logo'
+        );
+        const imageTargets = Array.from(rawTargets).filter(el => !isProtectedElement(el));
+        if (!imageTargets.length) return;
+
+        const target = imageTargets[Math.floor(Math.random() * imageTargets.length)];
+        if (!target || isProtectedElement(target)) return;
+
+        target.classList.add('image-glitching');
+
+        // Jouer le son de glitch image/visuel synchronisé
+        if (typeof window !== 'undefined' && window.GlitchAudio && typeof window.GlitchAudio.playImageGlitchSound === 'function') {
+            window.GlitchAudio.playImageGlitchSound();
+        }
+
+        const duration = Math.min(650, Math.floor(180 + Math.random() * 260 * intensity));
+        setTimeout(() => {
+            target.classList.remove('image-glitching');
+        }, duration);
+    }
+}
+
+class GlitchAudioSynthesizer {
+    constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.sfxVolume = 0.7;
+        this.bgmAudio = null;
+        this.bgmMuted = false;
+        this.bgmPlaying = false;
+        this.bgmVolume = 0.35;
+        this.hasInteracted = false;
+        this.victoryAudio = null;
+
+        try {
+            if (typeof localStorage !== 'undefined') {
+                this.muted = localStorage.getItem('decodex_audio_muted') === 'true';
+                this.bgmMuted = localStorage.getItem('decodex_music_muted') === 'true';
+                const storedMusicVol = parseFloat(localStorage.getItem('decodex_music_volume'));
+                if (!isNaN(storedMusicVol) && storedMusicVol >= 0 && storedMusicVol <= 1) {
+                    this.bgmVolume = storedMusicVol;
+                }
+                const storedSfxVol = parseFloat(localStorage.getItem('decodex_sfx_volume'));
+                if (!isNaN(storedSfxVol) && storedSfxVol >= 0 && storedSfxVol <= 1) {
+                    this.sfxVolume = storedSfxVol;
+                }
+            }
+        } catch (e) {}
+
+        this.initOnUserGesture();
+        this.initBgm();
+        this.initVictoryAudio();
+    }
+
+    setMusicVolume(vol) {
+        const v = Math.max(0, Math.min(1, parseFloat(vol)));
+        this.bgmVolume = v;
+        if (this.bgmAudio) this.bgmAudio.volume = v;
+        try {
+            if (typeof localStorage !== 'undefined') {
+                localStorage.setItem('decodex_music_volume', v.toString());
+            }
+        } catch (e) {}
+    }
+
+    setMusicEnabled(enabled) {
+        this.bgmMuted = !enabled;
+        try {
+            if (typeof localStorage !== 'undefined') {
+                localStorage.setItem('decodex_music_muted', this.bgmMuted ? 'true' : 'false');
+            }
+        } catch (e) {}
+        if (this.bgmMuted) {
+            this.pauseBgm();
+        } else {
+            this.startBgm();
+        }
+        this.updateBgmUi();
+    }
+
+    setSfxVolume(vol) {
+        const v = Math.max(0, Math.min(1, parseFloat(vol)));
+        this.sfxVolume = v;
+        try {
+            if (typeof localStorage !== 'undefined') {
+                localStorage.setItem('decodex_sfx_volume', v.toString());
+            }
+        } catch (e) {}
+    }
+
+    setSfxEnabled(enabled) {
+        this.muted = !enabled;
+        try {
+            if (typeof localStorage !== 'undefined') {
+                localStorage.setItem('decodex_audio_muted', this.muted ? 'true' : 'false');
+            }
+        } catch (e) {}
+    }
+
+    getAudioSettings() {
+        return {
+            musicEnabled: !this.bgmMuted,
+            musicVolume: this.bgmVolume,
+            sfxEnabled: !this.muted,
+            sfxVolume: this.sfxVolume
+        };
+    }
+
+    playDimensionalTearSound() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.3);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.6);
+            const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
+            gain.gain.setValueAtTime(0.15 * scale, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.7);
+            this.playStaticBurst(0.25, 0.12 * scale);
+        } catch (e) {}
+    }
+
+    initBgm() {
+        if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+
+        const candidates = [
+            'music/white_noise_loop.mp3',
+            'music/White Noise Loop.mp3',
+            'music/White%20Noise%20Loop.mp3',
+            '/decliqueur/music/white_noise_loop.mp3',
+            '/decliqueur/music/White Noise Loop.mp3',
+            '/decliqueur/assets/music/white_noise_loop.mp3',
+            '/decliqueur/assets/music/White Noise Loop.mp3',
+            'decliqueur/music/white_noise_loop.mp3',
+            'decliqueur/music/White Noise Loop.mp3',
+            '../music/white_noise_loop.mp3'
+        ];
+
+        let index = 0;
+        const tryNext = () => {
+            if (index >= candidates.length) return;
+            const src = candidates[index++];
+            const audio = new Audio();
+            audio.loop = true;
+            audio.volume = this.bgmVolume;
+            audio.preload = 'auto';
+
+            const onCanPlay = () => {
+                this.bgmAudio = audio;
+                cleanup();
+                this.updateBgmUi();
+                if (this.hasInteracted && !this.bgmMuted && !this.bgmPlaying) {
+                    this.startBgm();
+                }
+            };
+
+            const onError = () => {
+                cleanup();
+                tryNext();
+            };
+
+            const cleanup = () => {
+                audio.removeEventListener('canplay', onCanPlay);
+                audio.removeEventListener('canplaythrough', onCanPlay);
+                audio.removeEventListener('error', onError);
+            };
+
+            audio.addEventListener('canplay', onCanPlay, { once: true });
+            audio.addEventListener('canplaythrough', onCanPlay, { once: true });
+            audio.addEventListener('error', onError, { once: true });
+            audio.src = src;
+        };
+
+        tryNext();
+    }
+
+    initVictoryAudio() {
+        if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+
+        const candidates = [
+            'music/triumph_fanfare.mp3',
+            'music/Triumph Fanfare.mp3',
+            'music/Triumph%20Fanfare.mp3',
+            '/decliqueur/music/triumph_fanfare.mp3',
+            '/decliqueur/music/Triumph Fanfare.mp3',
+            '/decliqueur/assets/music/triumph_fanfare.mp3',
+            '/decliqueur/assets/music/Triumph Fanfare.mp3',
+            'decliqueur/music/triumph_fanfare.mp3',
+            'decliqueur/music/Triumph Fanfare.mp3',
+            '../music/triumph_fanfare.mp3'
+        ];
+
+        let index = 0;
+        const tryNext = () => {
+            if (index >= candidates.length) return;
+            const src = candidates[index++];
+            const audio = new Audio();
+            audio.loop = false;
+            audio.volume = Math.max(0.2, this.bgmVolume || 0.4);
+            audio.preload = 'auto';
+
+            const onCanPlay = () => {
+                this.victoryAudio = audio;
+                cleanup();
+            };
+
+            const onError = () => {
+                cleanup();
+                tryNext();
+            };
+
+            const cleanup = () => {
+                audio.removeEventListener('canplay', onCanPlay);
+                audio.removeEventListener('canplaythrough', onCanPlay);
+                audio.removeEventListener('error', onError);
+            };
+
+            audio.addEventListener('canplay', onCanPlay, { once: true });
+            audio.addEventListener('canplaythrough', onCanPlay, { once: true });
+            audio.addEventListener('error', onError, { once: true });
+            audio.src = src;
+        };
+
+        tryNext();
+    }
+
+    playVictoryMusic() {
+        // Stopper la boucle cyberpunk
+        this.pauseBgm();
+
+        const vol = Math.max(0.2, this.bgmVolume || 0.4);
+        if (this.victoryAudio) {
+            try {
+                this.victoryAudio.currentTime = 0;
+                this.victoryAudio.volume = vol;
+                const p = this.victoryAudio.play();
+                if (p !== undefined) p.catch(() => {});
+            } catch (e) {}
+        } else {
+            try {
+                const aud = new Audio('music/triumph_fanfare.mp3');
+                aud.volume = vol;
+                aud.play().catch(() => {});
+            } catch (e) {}
+        }
+    }
+
+    stopVictoryMusic() {
+        if (this.victoryAudio) {
+            try {
+                this.victoryAudio.pause();
+                this.victoryAudio.currentTime = 0;
+            } catch (e) {}
+        }
+    }
+
+    resetBgm() {
+        this.stopVictoryMusic();
+        if (this.bgmAudio && !this.bgmMuted) {
+            this.bgmAudio.volume = this.bgmVolume;
+            this.startBgm();
+        }
+    }
+
+    initOnUserGesture() {
+        if (typeof document === 'undefined') return;
+        const unlock = () => {
+            this.hasInteracted = true;
+            this.ensureContext();
+            if (!this.bgmMuted && !this.bgmPlaying) {
+                this.startBgm();
+            }
+            ['click', 'keydown', 'touchstart', 'pointerdown'].forEach((ev) => {
+                document.removeEventListener(ev, unlock);
+            });
+        };
+        ['click', 'keydown', 'touchstart', 'pointerdown'].forEach((ev) => {
+            document.addEventListener(ev, unlock, { once: true, passive: true });
+        });
+    }
+
+    startBgm() {
+        if (!this.bgmAudio || this.bgmMuted) return;
+        const playPromise = this.bgmAudio.play();
+        if (playPromise !== undefined) {
+            playPromise.then(() => {
+                this.bgmPlaying = true;
+                this.updateBgmUi();
+            }).catch(() => {
+                // Autoplay bloqué jusqu'au prochain clic utilisateur
+            });
+        }
+    }
+
+    pauseBgm() {
+        if (!this.bgmAudio) return;
+        this.bgmAudio.pause();
+        this.bgmPlaying = false;
+        this.updateBgmUi();
+    }
+
+    toggleMusic() {
+        this.bgmMuted = !this.bgmMuted;
+        try {
+            if (typeof localStorage !== 'undefined') {
+                localStorage.setItem('decodex_music_muted', this.bgmMuted ? 'true' : 'false');
+            }
+        } catch (e) {}
+
+        if (this.bgmMuted) {
+            this.pauseBgm();
+        } else {
+            this.startBgm();
+        }
+        this.updateBgmUi();
+        return !this.bgmMuted;
+    }
+
+    duckBgm(tempVolume = 0.08, durationMs = 1200) {
+        if (!this.bgmAudio || this.bgmMuted) return;
+        const originalVol = this.bgmVolume;
+        this.bgmAudio.volume = tempVolume;
+        setTimeout(() => {
+            if (this.bgmAudio && !this.bgmMuted) {
+                this.bgmAudio.volume = originalVol;
+            }
+        }, durationMs);
+    }
+
+    updateBgmUi() {
+        if (typeof document === 'undefined') return;
+        const btns = document.querySelectorAll('#btn-music-toggle, .btn-music-toggle');
+        btns.forEach((btn) => {
+            if (this.bgmMuted || !this.bgmPlaying) {
+                btn.innerHTML = '🔇';
+                btn.setAttribute('title', 'Activer la musique (Touche M)');
+                btn.classList.add('music-muted');
+            } else {
+                btn.innerHTML = '🔊';
+                btn.setAttribute('title', 'Couper la musique (Touche M)');
+                btn.classList.remove('music-muted');
+            }
+        });
+    }
+
+    ensureContext() {
+        if (typeof window === 'undefined') return null;
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                this.ctx = new AudioCtx();
+            }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+    }
+
+    isAudioActive() {
+        if (this.muted) return false;
+        const ctx = this.ensureContext();
+        return ctx && ctx.state === 'running';
+    }
+
+    toggleMute() {
+        this.muted = !this.muted;
+        try {
+            if (typeof localStorage !== 'undefined') {
+                localStorage.setItem('decodex_audio_muted', this.muted ? 'true' : 'false');
+            }
+        } catch (e) {}
+        return this.muted;
+    }
+
+    // 1. Clic digital mécanique et snappy
+    playClick() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'triangle';
+            const baseFreq = 480 + (Math.random() - 0.5) * 80;
+            osc.frequency.setValueAtTime(baseFreq, now);
+            osc.frequency.exponentialRampToValueAtTime(70, now + 0.035);
+
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.038);
+        } catch (e) {}
+    }
+
+    // 2. Grésillement de friture statique type radio/télé cathodique
+    playStaticBurst(duration = 0.16, volume = 0.09) {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * (1 - (i / bufferSize) * 0.4);
+            }
+
+            const noiseSource = this.ctx.createBufferSource();
+            noiseSource.buffer = buffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1800 + Math.random() * 800, now);
+            filter.Q.setValueAtTime(1.8, now);
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            noiseSource.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            noiseSource.start(now);
+            noiseSource.stop(now + duration);
+        } catch (e) {}
+    }
+
+    // 3. Bleeps & chirps d'erreur numérique aléatoires
+    playGlitchTone(duration = 0.08) {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = Math.random() < 0.5 ? 'square' : 'sawtooth';
+            const freqs = [330, 440, 587, 659, 880, 1174, 1320];
+            const chosenFreq = freqs[Math.floor(Math.random() * freqs.length)];
+            osc.frequency.setValueAtTime(chosenFreq, now);
+            osc.frequency.setValueAtTime(chosenFreq * 1.5, now + duration * 0.4);
+
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration);
+        } catch (e) {}
+    }
+
+    // 4. L'impact inaugural du 1er clic : Explosion sonore mémorable
+    playFirstClickBurst() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+
+            // Couche A : Sub-bass drop lourd (effondrement système)
+            const subOsc = this.ctx.createOscillator();
+            const subGain = this.ctx.createGain();
+            subOsc.type = 'sine';
+            subOsc.frequency.setValueAtTime(180, now);
+            subOsc.frequency.exponentialRampToValueAtTime(32, now + 0.45);
+
+            subGain.gain.setValueAtTime(0.25, now);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+            subOsc.connect(subGain);
+            subGain.connect(this.ctx.destination);
+            subOsc.start(now);
+            subOsc.stop(now + 0.48);
+
+            // Couche B : Tearing / Friture électrique
+            this.playStaticBurst(0.32, 0.16);
+
+            // Couche C : Bip de défaillance descendante en cascade
+            [0.06, 0.14, 0.22].forEach((offset, idx) => {
+                const chirpOsc = this.ctx.createOscillator();
+                const chirpGain = this.ctx.createGain();
+                chirpOsc.type = 'sawtooth';
+                const f = [880, 520, 260][idx];
+                chirpOsc.frequency.setValueAtTime(f, now + offset);
+                chirpGain.gain.setValueAtTime(0.08, now + offset);
+                chirpGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.07);
+
+                chirpOsc.connect(chirpGain);
+                chirpGain.connect(this.ctx.destination);
+                chirpOsc.start(now + offset);
+                chirpOsc.stop(now + offset + 0.08);
+            });
+        } catch (e) {}
+    }
+
+    // 5. Signal d'alerte / Buzzer strident lors d'un malus
+    playMalusSound() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc2.type = 'square';
+            osc1.frequency.setValueAtTime(140, now);
+            osc2.frequency.setValueAtTime(147, now);
+
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + 0.3);
+            osc2.stop(now + 0.3);
+        } catch (e) {}
+    }
+
+    // 6. Drone de transition de phase
+    playPhaseShiftSound(phase) {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sine';
+            const base = 120 - Math.min(phase * 15, 60);
+            osc.frequency.setValueAtTime(base, now);
+            osc.frequency.linearRampToValueAtTime(base * 1.5, now + 0.3);
+            osc.frequency.linearRampToValueAtTime(base * 0.7, now + 0.6);
+
+            gain.gain.setValueAtTime(0.01, now);
+            gain.gain.linearRampToValueAtTime(0.11, now + 0.2);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.68);
+            this.playStaticBurst(0.24, 0.09);
+        } catch (e) {}
+    }
+
+    // 7. Son de glitch textuel : micro-rafale de cliquetis numériques de caractères corrompus
+    playTextGlitchSound() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            if (this.lastTextGlitchTime && now - this.lastTextGlitchTime < 0.10) return;
+            this.lastTextGlitchTime = now;
+
+            const freqs = [1050, 840, 1420, 680];
+            const burstCount = 3;
+
+            for (let i = 0; i < burstCount; i++) {
+                const startTime = now + (i * 0.022);
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = i % 2 === 0 ? 'square' : 'sawtooth';
+                const f = freqs[Math.floor(Math.random() * freqs.length)] * (1 + (Math.random() - 0.5) * 0.3);
+                osc.frequency.setValueAtTime(f, startTime);
+                osc.frequency.exponentialRampToValueAtTime(f * 0.6, startTime + 0.02);
+
+                gain.gain.setValueAtTime(0.065, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.02);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(startTime);
+                osc.stop(startTime + 0.025);
+            }
+        } catch (e) {}
+    }
+
+    // 8. Son de glitch image : déchirure CRT, déphasage RGB et zap électrostatique
+    playImageGlitchSound() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            if (this.lastImageGlitchTime && now - this.lastImageGlitchTime < 0.12) return;
+            this.lastImageGlitchTime = now;
+
+            const duration = 0.09;
+            const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+            }
+
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(2600, now);
+            filter.frequency.exponentialRampToValueAtTime(600, now + duration);
+            filter.Q.setValueAtTime(3.2, now);
+
+            const noiseGain = this.ctx.createGain();
+            noiseGain.gain.setValueAtTime(0.12, now);
+            noiseGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            noise.connect(filter);
+            filter.connect(noiseGain);
+            noiseGain.connect(this.ctx.destination);
+
+            noise.start(now);
+            noise.stop(now + duration);
+
+            const osc = this.ctx.createOscillator();
+            const oscGain = this.ctx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(750, now);
+            osc.frequency.exponentialRampToValueAtTime(120, now + 0.07);
+
+            oscGain.gain.setValueAtTime(0.07, now);
+            oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+            osc.connect(oscGain);
+            oscGain.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.075);
+        } catch (e) {}
+    }
+
+    // 9. Son d'Ouverture de Faille Temporaire (Brèche sombre et rouge)
+    playRiftOpenSound() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const sub = this.ctx.createOscillator();
+            const subGain = this.ctx.createGain();
+            sub.type = 'sawtooth';
+            sub.frequency.setValueAtTime(110, now);
+            sub.frequency.exponentialRampToValueAtTime(38, now + 0.6);
+
+            const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
+            subGain.gain.setValueAtTime(0.22 * scale, now);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+            sub.connect(subGain);
+            subGain.connect(this.ctx.destination);
+            sub.start(now);
+            sub.stop(now + 0.68);
+
+            this.playStaticBurst(0.35, 0.14 * scale);
+
+            // Bip d'alarme de brèche
+            const alarmOsc = this.ctx.createOscillator();
+            const alarmGain = this.ctx.createGain();
+            alarmOsc.type = 'square';
+            alarmOsc.frequency.setValueAtTime(880, now + 0.05);
+            alarmOsc.frequency.setValueAtTime(660, now + 0.18);
+            alarmOsc.frequency.setValueAtTime(440, now + 0.32);
+            alarmGain.gain.setValueAtTime(0.08 * scale, now + 0.05);
+            alarmGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+            alarmOsc.connect(alarmGain);
+            alarmGain.connect(this.ctx.destination);
+            alarmOsc.start(now + 0.05);
+            alarmOsc.stop(now + 0.48);
+        } catch (e) {}
+    }
+
+    // 10. Son de Phénomène Audiovisuel à Mi-Parcours (500 000 clics)
+    playMidwaySound() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
+
+            // Grand impact sub-bass de scission
+            const sub = this.ctx.createOscillator();
+            const subGain = this.ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(160, now);
+            sub.frequency.exponentialRampToValueAtTime(26, now + 1.1);
+            subGain.gain.setValueAtTime(0.35 * scale, now);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+
+            sub.connect(subGain);
+            subGain.connect(this.ctx.destination);
+            sub.start(now);
+            sub.stop(now + 1.2);
+
+            // Accord dissonant ascendant / descendant
+            [220, 293, 370, 440].forEach((f, idx) => {
+                const chordOsc = this.ctx.createOscillator();
+                const chordGain = this.ctx.createGain();
+                chordOsc.type = 'sawtooth';
+                chordOsc.frequency.setValueAtTime(f, now + idx * 0.08);
+                chordOsc.frequency.linearRampToValueAtTime(f * 1.5, now + 0.6);
+                chordGain.gain.setValueAtTime(0.06 * scale, now + idx * 0.08);
+                chordGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+                chordOsc.connect(chordGain);
+                chordGain.connect(this.ctx.destination);
+                chordOsc.start(now + idx * 0.08);
+                chordOsc.stop(now + 0.95);
+            });
+
+            this.playStaticBurst(0.5, 0.16 * scale);
+        } catch (e) {}
+    }
+
+    // 11. Son d'Interception de Dérogation Clandestine (Télex crypté)
+    playClandestineSound() {
+        if (!this.isAudioActive()) return;
+        try {
+            const now = this.ctx.currentTime;
+            const scale = (this.sfxVolume !== undefined ? this.sfxVolume : 0.7);
+            const notes = [960, 1200, 1440, 1800, 1080];
+            notes.forEach((freq, idx) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+                gain.gain.setValueAtTime(0.08 * scale, now + idx * 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.035);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + idx * 0.04);
+                osc.stop(now + idx * 0.04 + 0.04);
+            });
+        } catch (e) {}
+    }
+}
+
+const glitchAudioInstance = new GlitchAudioSynthesizer();
+if (typeof window !== 'undefined') {
+    window.GlitchAudio = glitchAudioInstance;
+}
+
 class GlitchDirector {
     constructor() {
         this.effects = {
@@ -151,9 +1193,20 @@ class GlitchDirector {
             displace: new ElementDisplaceEffect(),
             vanishing: new ElementVanishingEffect(),
             noise: new CanvasNoiseEffect(),
+            svgTear: new SvgTearGlitchEffect(),
+            imageGlitch: new ImageGlitchEffect(),
         };
         this.phase = 0;
         this.loopTimer = null;
+        this.clicksSinceLastGlitch = 0;
+        this.nextGlitchThreshold = 150 + Math.floor(Math.random() * 80);
+    }
+
+    getEffectivePhase() {
+        for (let i = 4; i >= 0; i--) {
+            if (document.body.classList.contains('phase-' + i)) return i;
+        }
+        return this.phase;
     }
 
     setPhase(phase) {
@@ -163,30 +1216,550 @@ class GlitchDirector {
         }
     }
 
-    tick() {
-        if (this.phase === 1) {
-            if (Math.random() < 0.35) this.effects.scramble.apply();
-        } else if (this.phase === 2) {
-            if (Math.random() < 0.6) this.effects.scramble.apply();
-            if (Math.random() < 0.2) this.effects.vanishing.apply();
-        } else if (this.phase === 3) {
-            if (Math.random() < 0.8) this.effects.scramble.apply();
-            if (Math.random() < 0.35) this.effects.vanishing.apply();
-            if (Math.random() < 0.45) this.effects.displace.apply();
-        } else if (this.phase >= 4) {
-            this.effects.scramble.apply();
-            if (Math.random() < 0.5) this.effects.vanishing.apply();
-            this.effects.displace.apply();
+    isGameActive() {
+        if (document.body.classList.contains('game-started')) return true;
+        if (window.GameState && window.GameState.state && window.GameState.state.firstClickDone) return true;
+        return false;
+    }
+
+    firstClickCorrupt() {
+        // Au tout premier clic : un bug visuel inaugural significatif
+        // 1. Scramble de 1 ou 2 éléments visibles pour marquer le coup (non protégés)
+        const primeTargets = Array.from(document.querySelectorAll(
+            '.rendu-title:not(.permanently-corrupted), .stat-label:not(.permanently-corrupted)'
+        )).filter(el => !isProtectedElement(el));
+
+        const count = Math.min(primeTargets.length, 2);
+        for (let i = 0; i < count; i++) {
+            const el = primeTargets[i];
+            if (isProtectedElement(el)) continue;
+            const original = el.dataset.originalText || el.textContent.trim();
+            if (original) {
+                el.dataset.originalText = original;
+                this.effects.scramble.scramble(el, original);
+            }
+        }
+        // 2. Décale 1 bloc de manière permanente (non protégé)
+        this.effects.displace.apply(1.0, 1, 4);
+        // 3. Glitch visuel d'image avec son immédiat (non protégé)
+        this.effects.imageGlitch.apply(1.2);
+        // Sauvegarde immédiate de l'état des glitchs inauguraux
+        this.saveGlitchState();
+    }
+
+    onUserClick(step = 1) {
+        if (typeof document === 'undefined') return;
+        if (document.body.classList.contains('ending-active')) return;
+        if (!this.isGameActive()) return;
+
+        // Récupérer le compteur restant actuel et le cumul de clics
+        let currentCounter = 999999;
+        let totalClicks = 0;
+        if (window.GameState && window.GameState.state) {
+            if (typeof window.GameState.state.counter === 'number') {
+                currentCounter = window.GameState.state.counter;
+            }
+            if (typeof window.GameState.state.totalClicks === 'number') {
+                totalClicks = window.GameState.state.totalClicks;
+            }
+        } else {
+            const raw = localStorage.getItem('decodex_remaining_clicks');
+            if (raw) currentCounter = parseInt(raw, 10);
+            const rawClicks = localStorage.getItem('decodex_total_clicks');
+            if (rawClicks) totalClicks = parseInt(rawClicks, 10);
+        }
+
+        if (!totalClicks && typeof currentCounter === 'number') {
+            totalClicks = Math.max(0, 999999 - currentCounter);
+        }
+
+        // --- RÈGLE SOUVERAINE MELVIN : ---
+        // 1. Le premier clic crée bien un premier bug (firstClickCorrupt).
+        // 2. Après, les 1000 prochains clics ne font STRICTEMENT RIEN (calme plat absolu).
+        //    (Total de clics <= 1000 et compteur > 1000)
+        if (totalClicks <= 1000 && currentCounter > 1000) {
+            return;
+        }
+
+        // --- 3. CHAOS FINAL (-1000 clics, soit currentCounter <= 1000) ---
+        // Lorsque l'on approche de la fin (-1000 clics), les glitchs doivent recouvrir
+        // l'interface de manière extrêmement chaotique.
+        // Seuls quatre éléments doivent rester lisibles: le nombre de clics restants
+        // et les boutons de déconnexion, de son, et des paramètres du jeu.
+        const isEndgame = currentCounter <= 1000 && currentCounter > 0;
+        if (isEndgame) {
+            document.body.classList.add('endgame-chaos');
+            document.body.classList.add('phase-4');
+            this.setPhase(4);
+
+            const numStep = (typeof step === 'number' && step > 0) ? Math.min(step, 40) : 1;
+            this.clicksSinceLastGlitch += numStep;
+
+            // Tempête chaotique à cadence ultra rapprochée (tous les 1 à 3 clics)
+            if (this.clicksSinceLastGlitch >= 2) {
+                this.clicksSinceLastGlitch = 0;
+                this.effects.scramble.apply(4, 2.5, 999);
+                this.effects.displace.apply(2.5, 4, 30);
+                this.effects.svgTear.apply(2.5);
+                this.effects.imageGlitch.apply(2.5);
+                if (Math.random() < 0.35) this.effects.vanishing.apply(4);
+                this.saveGlitchState();
+            }
+            return;
+        } else {
+            document.body.classList.remove('endgame-chaos');
+        }
+
+        // --- 4. À PARTIR DU 1001ème CLIC : LES GLITCHS RECOMMENCENT PAR PALIERS COURTS ---
+        // Les glitchs augmentent en nombre et en intensité avec les clics, par paliers courts.
+        const numStep = (typeof step === 'number' && step > 0) ? Math.min(step, 40) : 1;
+        this.clicksSinceLastGlitch += numStep;
+
+        const progress = Math.max(totalClicks, 999999 - currentCounter);
+        let tier = 1;
+        let intervalMin = 40;
+        let intervalRange = 30;
+        let intensity = 1.0;
+        let maxScramble = 5;
+        let maxShift = 4;
+        let phaseLevel = 1;
+
+        if (progress <= 3000) {
+            // Palier 1 (1 001 à 3 000 clics) : Intervalle 40-70 clics, intensité 1.0
+            tier = 1;
+            intervalMin = 40; intervalRange = 30; intensity = 1.0; maxScramble = 5; maxShift = 4; phaseLevel = 1;
+        } else if (progress <= 10000) {
+            // Palier 2 (3 001 à 10 000 clics) : Intervalle 35-60 clics, intensité 1.15
+            tier = 2;
+            intervalMin = 35; intervalRange = 25; intensity = 1.15; maxScramble = 8; maxShift = 6; phaseLevel = 1;
+        } else if (progress <= 30000) {
+            // Palier 3 (10 001 à 30 000 clics) : Intervalle 30-50 clics, intensité 1.3
+            tier = 3;
+            intervalMin = 30; intervalRange = 20; intensity = 1.3; maxScramble = 12; maxShift = 8; phaseLevel = 2;
+        } else if (progress <= 75000) {
+            // Palier 4 (30 001 à 75 000 clics) : Intervalle 25-45 clics, intensité 1.45
+            tier = 4;
+            intervalMin = 25; intervalRange = 20; intensity = 1.45; maxScramble = 16; maxShift = 10; phaseLevel = 2;
+        } else if (progress <= 150000) {
+            // Palier 5 (75 001 à 150 000 clics) : Intervalle 20-35 clics, intensité 1.6
+            tier = 5;
+            intervalMin = 20; intervalRange = 15; intensity = 1.6; maxScramble = 22; maxShift = 13; phaseLevel = 2;
+        } else if (progress <= 300000) {
+            // Palier 6 (150 001 à 300 000 clics) : Intervalle 16-30 clics, intensité 1.8
+            tier = 6;
+            intervalMin = 16; intervalRange = 14; intensity = 1.8; maxScramble = 30; maxShift = 16; phaseLevel = 3;
+        } else if (progress <= 600000) {
+            // Palier 7 (300 001 à 600 000 clics) : Intervalle 12-24 clics, intensité 2.0
+            tier = 7;
+            intervalMin = 12; intervalRange = 12; intensity = 2.0; maxScramble = 42; maxShift = 20; phaseLevel = 3;
+        } else {
+            // Palier 8 (600 001 clics jusqu'à 1000 restants) : Intervalle 8-16 clics, intensité 2.3
+            tier = 8;
+            intervalMin = 8; intervalRange = 8; intensity = 2.3; maxScramble = 60; maxShift = 25; phaseLevel = 4;
+        }
+
+        // Reprise immédiate au 1001ème clic ou déclenchement au seuil
+        const isExactlyResumptionClick = (totalClicks === 1001);
+        if (!isExactlyResumptionClick && this.clicksSinceLastGlitch < this.nextGlitchThreshold) {
+            return;
+        }
+
+        this.clicksSinceLastGlitch = 0;
+        this.nextGlitchThreshold = intervalMin + Math.floor(Math.random() * intervalRange);
+
+        // Application des effets selon le palier court (tous les effets respectent les 4 éléments protégés)
+        this.effects.scramble.apply(phaseLevel, intensity, maxScramble);
+        if (tier >= 1) {
+            this.effects.displace.apply(intensity, phaseLevel, maxShift);
+        }
+        if (tier >= 2 && Math.random() < (0.2 + tier * 0.06)) {
+            this.effects.imageGlitch.apply(intensity);
+        }
+        if (tier >= 3 && Math.random() < (0.15 + tier * 0.07)) {
+            this.effects.svgTear.apply(intensity);
+        }
+        if (tier >= 5 && Math.random() < (0.1 + tier * 0.04)) {
+            this.effects.vanishing.apply(phaseLevel);
+        }
+
+        // Sauvegarde immédiate de l'état des glitchs après application de chaque palier
+        this.saveGlitchState();
+    }
+
+    getStorageKey() {
+        try {
+            if (typeof sessionStorage !== 'undefined' && typeof localStorage !== 'undefined') {
+                const raw = sessionStorage.getItem('decodex_user') || localStorage.getItem('decodex_user');
+                if (raw) {
+                    const user = JSON.parse(raw);
+                    if (user && user.email) {
+                        return `decodex_glitch_state:${encodeURIComponent(user.email.toLowerCase())}`;
+                    }
+                }
+            }
+            if (typeof window !== 'undefined' && window.UserManager && typeof window.UserManager.getCurrentUser === 'function') {
+                const u = window.UserManager.getCurrentUser();
+                if (u && u.email) {
+                    return `decodex_glitch_state:${encodeURIComponent(u.email.toLowerCase())}`;
+                }
+            }
+        } catch (e) {}
+        return 'decodex_glitch_state';
+    }
+
+    getElementSelector(el) {
+        if (!el || !((typeof Element !== 'undefined' && el instanceof Element) || (typeof el === 'object' && el.nodeType === 1))) return null;
+        if (el.id) {
+            return '#' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(el.id) : el.id);
+        }
+        if (typeof document !== 'undefined' && el === document.body) return 'body';
+
+        const href = (el.getAttribute && typeof el.getAttribute === 'function') ? el.getAttribute('href') : null;
+        if (href && href !== '#' && !href.startsWith('javascript:')) {
+            const sel = `${el.tagName.toLowerCase()}[href="${href}"]`;
+            if (typeof document !== 'undefined' && document.querySelectorAll(sel).length === 1) return sel;
+        }
+
+        const path = [];
+        let curr = el;
+        while (curr && curr.nodeType === 1 && (typeof document === 'undefined' || (curr !== document.body && curr !== document.documentElement))) {
+            if (curr.id) {
+                path.unshift('#' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(curr.id) : curr.id));
+                break;
+            }
+            let tag = curr.tagName.toLowerCase();
+            const parent = curr.parentElement;
+            if (parent && parent.children) {
+                const siblings = Array.from(parent.children).filter(c => c.tagName && c.tagName.toLowerCase() === tag);
+                if (siblings.length > 1) {
+                    const index = siblings.indexOf(curr) + 1;
+                    tag += `:nth-of-type(${index})`;
+                }
+            }
+            path.unshift(tag);
+            curr = parent;
+        }
+        return path.join(' > ');
+    }
+
+    saveGlitchState() {
+        if (typeof document === 'undefined' || typeof localStorage === 'undefined') return;
+
+        try {
+            // Ne pas sauvegarder si l'écran de fin est actif ou si le jeu est remis à zéro (Phase 0 / 999 999 clics intacts)
+            let isCleanState = false;
+            if (window.GameState && window.GameState.state) {
+                if (window.GameState.state.counter >= 999999 && !window.GameState.state.firstClickDone) {
+                    isCleanState = true;
+                }
+            } else {
+                const rem = localStorage.getItem('decodex_remaining_clicks');
+                if (rem && parseInt(rem, 10) >= 999999) {
+                    const prog = localStorage.getItem('decodex_game_progress');
+                    if (!prog || !JSON.parse(prog).firstClickDone) {
+                        isCleanState = true;
+                    }
+                }
+            }
+
+            if (isCleanState) {
+                this.clearGlitchState(false);
+                return;
+            }
+
+            const corruptedElements = [];
+            const rawCorrupted = document.querySelectorAll('.permanently-corrupted, [data-is-corrupted="true"]');
+            rawCorrupted.forEach(el => {
+                if (isProtectedElement(el)) return;
+                const sel = this.getElementSelector(el);
+                if (!sel) return;
+                corruptedElements.push({
+                    selector: sel,
+                    originalText: el.dataset.originalText || '',
+                    corruptedText: el.textContent || ''
+                });
+            });
+
+            const displacedElements = [];
+            const rawDisplaced = document.querySelectorAll('.permanently-displaced');
+            rawDisplaced.forEach(el => {
+                if (isProtectedElement(el)) return;
+                const sel = this.getElementSelector(el);
+                if (!sel) return;
+                displacedElements.push({
+                    selector: sel,
+                    shiftX: el.dataset.shiftX || '0',
+                    shiftY: el.dataset.shiftY || '0',
+                    shiftRot: el.dataset.shiftRot || '0',
+                    transform: el.style.transform || ''
+                });
+            });
+
+            const vanishedElements = [];
+            const rawVanished = document.querySelectorAll('[data-vanished="true"]');
+            rawVanished.forEach(el => {
+                if (isProtectedElement(el)) return;
+                const sel = this.getElementSelector(el);
+                if (!sel) return;
+                vanishedElements.push({
+                    selector: sel
+                });
+            });
+
+            const svgTornElements = [];
+            const rawTorn = document.querySelectorAll('.svg-torn, .svg-torn-heavy');
+            rawTorn.forEach(el => {
+                if (isProtectedElement(el)) return;
+                const sel = this.getElementSelector(el);
+                if (!sel) return;
+                svgTornElements.push({
+                    selector: sel,
+                    tornClass: el.classList.contains('svg-torn-heavy') ? 'svg-torn-heavy' : 'svg-torn'
+                });
+            });
+
+            const state = {
+                version: 1,
+                savedAt: Date.now(),
+                phase: this.getEffectivePhase(),
+                endgameChaos: document.body.classList.contains('endgame-chaos'),
+                ambientRift: document.body.classList.contains('ambient-dark-red-rift'),
+                clicksSinceLastGlitch: this.clicksSinceLastGlitch,
+                nextGlitchThreshold: this.nextGlitchThreshold,
+                corruptedElements,
+                displacedElements,
+                vanishedElements,
+                svgTornElements
+            };
+
+            const serialized = JSON.stringify(state);
+            const userKey = this.getStorageKey();
+            localStorage.setItem(userKey, serialized);
+            localStorage.setItem('decodex_glitch_state', serialized);
+        } catch (e) {
+            console.warn('[GlitchDirector] Échec de la sauvegarde de l’état des glitchs:', e);
         }
     }
 
+    restoreGlitchState() {
+        if (typeof document === 'undefined' || typeof localStorage === 'undefined') return false;
+
+        try {
+            // Vérifier si le jeu a déjà démarré
+            let counter = 999999;
+            let firstClickDone = false;
+            if (window.GameState && window.GameState.state) {
+                counter = window.GameState.state.counter;
+                firstClickDone = !!window.GameState.state.firstClickDone;
+            } else {
+                const rem = localStorage.getItem('decodex_remaining_clicks');
+                if (rem && !isNaN(parseInt(rem, 10))) counter = parseInt(rem, 10);
+                const prog = localStorage.getItem('decodex_game_progress');
+                if (prog) {
+                    try {
+                        const parsed = JSON.parse(prog);
+                        firstClickDone = !!parsed.firstClickDone;
+                    } catch (e) {}
+                }
+            }
+
+            // Si le jeu est totalement intact (999 999 clics et aucun 1er clic), ne rien restaurer
+            if (counter >= 999999 && !firstClickDone) {
+                this.clearGlitchState(false);
+                return false;
+            }
+
+            const userKey = this.getStorageKey();
+            const raw = localStorage.getItem(userKey) || localStorage.getItem('decodex_glitch_state');
+            if (!raw) return false;
+
+            const state = JSON.parse(raw);
+            if (!state) return false;
+
+            // 1. Restauration des classes d'ambiance et de phase du body
+            if (state.endgameChaos || (counter <= 1000 && counter > 0)) {
+                document.body.classList.add('endgame-chaos');
+            }
+            if (state.ambientRift) {
+                document.body.classList.add('ambient-dark-red-rift');
+            }
+            if (state.phase && state.phase > 0) {
+                this.setPhase(state.phase);
+                document.body.classList.add(`phase-${state.phase}`);
+            }
+            if (typeof state.clicksSinceLastGlitch === 'number') {
+                this.clicksSinceLastGlitch = state.clicksSinceLastGlitch;
+            }
+            if (typeof state.nextGlitchThreshold === 'number') {
+                this.nextGlitchThreshold = state.nextGlitchThreshold;
+            }
+
+            // 2. Restauration des textes corrompus
+            if (Array.isArray(state.corruptedElements)) {
+                state.corruptedElements.forEach(item => {
+                    let target = null;
+                    if (item.selector) {
+                        try {
+                            target = document.querySelector(item.selector);
+                        } catch (e) {}
+                    }
+                    // Recherche de secours par texte d'origine
+                    if (!target && item.originalText) {
+                        const candidates = document.querySelectorAll(
+                            '.nav-section-title, .stat-label, .rendu-title, .ranking-name, .section-header h2, .nav-item, [data-glitch]'
+                        );
+                        for (const c of candidates) {
+                            if (isProtectedElement(c)) continue;
+                            if (c.textContent.trim() === item.originalText.trim() || c.dataset.originalText === item.originalText) {
+                                target = c;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (target && !isProtectedElement(target)) {
+                        target.dataset.originalText = item.originalText;
+                        target.dataset.isCorrupted = 'true';
+                        target.classList.add('permanently-corrupted');
+                        target.textContent = item.corruptedText;
+                    }
+                });
+            }
+
+            // 3. Restauration des déplacements
+            if (Array.isArray(state.displacedElements)) {
+                state.displacedElements.forEach(item => {
+                    let target = null;
+                    if (item.selector) {
+                        try {
+                            target = document.querySelector(item.selector);
+                        } catch (e) {}
+                    }
+                    if (target && !isProtectedElement(target)) {
+                        target.dataset.shiftX = item.shiftX;
+                        target.dataset.shiftY = item.shiftY;
+                        target.dataset.shiftRot = item.shiftRot;
+                        target.style.transform = item.transform || `translate(${item.shiftX}px, ${item.shiftY}px) rotate(${item.shiftRot}deg)`;
+                        target.style.transition = 'transform 0.4s ease';
+                        target.classList.add('permanently-displaced');
+                    }
+                });
+            }
+
+            // 4. Restauration des éléments disparus (vanished)
+            if (Array.isArray(state.vanishedElements)) {
+                state.vanishedElements.forEach(item => {
+                    let target = null;
+                    if (item.selector) {
+                        try {
+                            target = document.querySelector(item.selector);
+                        } catch (e) {}
+                    }
+                    if (target && !isProtectedElement(target)) {
+                        target.dataset.vanished = 'true';
+                        target.style.opacity = '0';
+                        target.style.visibility = 'hidden';
+                        target.style.display = 'none';
+                    }
+                });
+            }
+
+            // 5. Restauration des déchirures SVG
+            if (Array.isArray(state.svgTornElements)) {
+                state.svgTornElements.forEach(item => {
+                    let target = null;
+                    if (item.selector) {
+                        try {
+                            target = document.querySelector(item.selector);
+                        } catch (e) {}
+                    }
+                    if (target && !isProtectedElement(target)) {
+                        target.classList.add(item.tornClass || 'svg-torn');
+                        if (this.effects.svgTear) this.effects.svgTear.injectSvgDefs();
+                    }
+                });
+            }
+
+            return true;
+        } catch (e) {
+            console.warn('[GlitchDirector] Échec de la restauration de l’état des glitchs:', e);
+            return false;
+        }
+    }
+
+    clearGlitchState(cleanDom = true) {
+        try {
+            if (typeof localStorage !== 'undefined') {
+                const userKey = this.getStorageKey();
+                localStorage.removeItem(userKey);
+                localStorage.removeItem('decodex_glitch_state');
+            }
+        } catch (e) {}
+
+        if (cleanDom && typeof document !== 'undefined') {
+            document.querySelectorAll('.permanently-corrupted').forEach(el => {
+                if (el.dataset.originalText) el.textContent = el.dataset.originalText;
+                el.classList.remove('permanently-corrupted');
+                delete el.dataset.isCorrupted;
+                delete el.dataset.originalText;
+            });
+            document.querySelectorAll('.permanently-displaced').forEach(el => {
+                el.style.transform = '';
+                el.classList.remove('permanently-displaced');
+                delete el.dataset.shiftX;
+                delete el.dataset.shiftY;
+                delete el.dataset.shiftRot;
+            });
+            document.querySelectorAll('[data-vanished="true"]').forEach(el => {
+                delete el.dataset.vanished;
+                el.style.opacity = '';
+                el.style.visibility = '';
+                el.style.display = '';
+            });
+            document.querySelectorAll('.svg-torn, .svg-torn-heavy').forEach(el => {
+                el.classList.remove('svg-torn', 'svg-torn-heavy');
+            });
+            document.body.classList.remove('endgame-chaos', 'phase-1', 'phase-2', 'phase-3', 'phase-4', 'ambient-dark-red-rift');
+        }
+
+        this.clicksSinceLastGlitch = 0;
+        this.phase = 0;
+    }
+
+    tick() {
+        // RÈGLE MELVIN : Le temps qui passe n'a STRICTEMENT AUCUN impact sur les glitchs.
+        // Seuls les clics de l'utilisateur provoquent des glitchs.
+        // Aucun traitement périodique basé sur le temps n'est exécuté.
+    }
+
     start() {
+        // Restauration immédiate des glitchs sauvegardés dès le chargement du DOM
+        this.restoreGlitchState();
+        if (typeof setTimeout !== 'undefined') {
+            setTimeout(() => this.restoreGlitchState(), 120);
+        }
+
         if (window.GameState && window.GameState.eventBus) {
             window.GameState.eventBus.on('game:phase_change', ({ next }) => {
                 this.setPhase(next);
+                this.saveGlitchState();
+            });
+            window.GameState.eventBus.on('game:click', (data) => {
+                this.onUserClick(data ? data.step : 1);
             });
         }
-        this.loopTimer = setInterval(() => this.tick(), 1800);
+
+        document.addEventListener('click', () => {
+            if (!window.GameState || !window.GameState.eventBus) {
+                this.onUserClick(1);
+            }
+        }, { passive: true });
+
+        // RÈGLE SOUVERAINE MELVIN : ZÉRO timer périodique. Le temps ne produit AUCUN glitch !
+        if (this.loopTimer) {
+            clearInterval(this.loopTimer);
+            this.loopTimer = null;
+        }
     }
 }
 
@@ -194,9 +1767,72 @@ const glitchDirectorInstance = new GlitchDirector();
 
 const GlitchController = {
     init: () => glitchDirectorInstance.start(),
-    director: glitchDirectorInstance
+    director: glitchDirectorInstance,
+    saveState: () => glitchDirectorInstance.saveGlitchState(),
+    restoreState: () => glitchDirectorInstance.restoreGlitchState(),
+    clearState: (cleanDom) => glitchDirectorInstance.clearGlitchState(cleanDom)
 };
 
-window.GlitchController = GlitchController;
+if (typeof window !== 'undefined') {
+    window.GlitchDirector = glitchDirectorInstance;
+    window.GlitchController = GlitchController;
+}
 
-document.addEventListener('DOMContentLoaded', () => GlitchController.init());
+if (typeof window !== 'undefined') {
+    // Sauvegarde automatique lorsque l'utilisateur quitte ou ferme la page
+    window.addEventListener('beforeunload', () => {
+        if (glitchDirectorInstance && typeof glitchDirectorInstance.saveGlitchState === 'function') {
+            glitchDirectorInstance.saveGlitchState();
+        }
+    });
+    window.addEventListener('pagehide', () => {
+        if (glitchDirectorInstance && typeof glitchDirectorInstance.saveGlitchState === 'function') {
+            glitchDirectorInstance.saveGlitchState();
+        }
+    });
+}
+
+if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+        GlitchController.init();
+        if (window.GlitchAudio && typeof window.GlitchAudio.updateBgmUi === 'function') {
+            window.GlitchAudio.updateBgmUi();
+        }
+    });
+
+    // Clic sur le bouton de bascule musique
+    document.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('#btn-music-toggle, .btn-music-toggle');
+        if (toggleBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (window.GlitchAudio && typeof window.GlitchAudio.toggleMusic === 'function') {
+                const active = window.GlitchAudio.toggleMusic();
+                if (window.NotificationFactory && typeof window.NotificationFactory.showToast === 'function') {
+                    window.NotificationFactory.showToast(active ? '🔊 Musique activée' : '🔇 Musique désactivée');
+                }
+            }
+        }
+    });
+
+    // Raccourci clavier 'M' pour couper/activer la musique
+    document.addEventListener('keydown', (e) => {
+        if ((e.key === 'm' || e.key === 'M') && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+            if (window.GlitchAudio && typeof window.GlitchAudio.toggleMusic === 'function') {
+                const active = window.GlitchAudio.toggleMusic();
+                if (window.NotificationFactory && typeof window.NotificationFactory.showToast === 'function') {
+                    window.NotificationFactory.showToast(active ? '🔊 Musique activée' : '🔇 Musique désactivée');
+                }
+            }
+        }
+    });
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        isProtectedElement,
+        GlitchDirector,
+        GlitchController,
+        glitchDirectorInstance
+    };
+}

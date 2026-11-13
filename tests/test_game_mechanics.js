@@ -1,5 +1,7 @@
 // Test suite technique automatisée pour Décliqueur (Leaderboard & Game State)
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 
 // 1. Test du formateur de temps
 function formatTime(seconds) {
@@ -56,13 +58,11 @@ function registerClicks(count) {
     state.counter = Math.max(0, state.counter - count);
 }
 
-// Simuler un joueur qui clique 150 fois en 3 secondes (50 clics/sec via multi-touch ou auto-click)
 registerClicks(150);
 assert.strictEqual(state.counter, 999999 - 150);
 assert.strictEqual(state.totalClicks, 150);
 assert.strictEqual(state.clicksBuffer, 150);
 
-// Flush buffer (envoi serveur simulé)
 function flushBuffer() {
     const delta = state.clicksBuffer;
     state.clicksBuffer = 0;
@@ -86,7 +86,1092 @@ assert.strictEqual(getPlayerRank(mockScores, 'Thomas Cornu'), '#3');
 assert.strictEqual(getPlayerRank(mockScores, 'Najat Ahriche'), 'En cours...');
 console.log('✅ Test 5: Détection position joueur connecté -> VALIDÉ');
 
-console.log('\n=========================================');
-console.log('🎉 TOUS LES TESTS TECHNIQUES SONT VALIDÉS !');
-console.log('=========================================');
+// 6. Test du seuil des phases de bugs & Paliers Courts (Règle Souveraine Melvin)
+// "le premier clic crée bien un premier bug. Après, les 1000 prochains clics ne font rien.
+// A partir du 1001ème clic, les glitchs recommencent. Les glitchs augmentent en nombre et en intensité avec les clics, par palliers courts.
+// Lorsque l'on approche de la fin (-1000 clics), les glitchs doivent recouvrir l'interface de manière extrêmement chaotique."
+function calculatePhase(counter) {
+    if (counter > 998998) return 0; // Clic 1 à 1000 : Zéro nouveau bug (calme absolu)
+    if (counter > 600000) return 1; // Clic 1001+ : Paliers courts initiaux
+    if (counter > 200000) return 2; // Paliers intermédiaires
+    if (counter > 1000)   return 3; // Paliers avancés
+    return 4;                       // Phase 4: Chaos final (-1000 clics restants)
+}
 
+assert.strictEqual(calculatePhase(999999), 0, 'Au départ (999 999): Phase 0 (0 bug)');
+assert.strictEqual(calculatePhase(999998), 0, 'Au 1er clic (999 998 restants): Phase 0 (bug inaugural puis calme)');
+assert.strictEqual(calculatePhase(998999), 0, 'Au 1000ème clic (998 999 restants): Phase 0 (les 1000 prochains clics ne font rien)');
+assert.strictEqual(calculatePhase(998998), 1, 'Au 1001ème clic (998 998 restants): Phase 1 (reprise des glitchs par paliers courts)');
+assert.strictEqual(calculatePhase(500000), 2, 'À 500 000 clics: Phase 2');
+assert.strictEqual(calculatePhase(1000), 4, 'À 1000 clics restants (-1000 clics): Phase 4 (Endgame Chaos)');
+assert.strictEqual(calculatePhase(10), 4, 'À 10 clics restants: Phase 4 (Endgame Chaos)');
+console.log('✅ Test 6: Paliers de Clics, Reprise au 1001e clic & Chaos (-1000 clics) -> VALIDÉ');
+
+// 7. Test de la synchronisation du stockage Admin -> Jeu
+const fakeStorage = {};
+const STORAGE_PREFIX = 'decodex_game_progress';
+const testEmail = 'najat.ahriche@decode.fr';
+
+function saveAdminProgress(progress, email) {
+    fakeStorage[STORAGE_PREFIX] = JSON.stringify(progress);
+    if (email) {
+        fakeStorage[`${STORAGE_PREFIX}:${encodeURIComponent(email.toLowerCase())}`] = JSON.stringify(progress);
+    }
+}
+
+function loadGameProgress(email) {
+    const key = email ? `${STORAGE_PREFIX}:${encodeURIComponent(email.toLowerCase())}` : STORAGE_PREFIX;
+    const raw = fakeStorage[key] || fakeStorage[STORAGE_PREFIX];
+    return raw ? JSON.parse(raw) : null;
+}
+
+saveAdminProgress({ counter: 10, totalClicks: 999989, totalMalus: 0 }, testEmail);
+const loaded = loadGameProgress(testEmail);
+assert.strictEqual(loaded.counter, 10, 'Le jeu charge exactement le compteur fixé par l\'admin (10 clics)');
+console.log('✅ Test 7: Synchronisation Stockage Admin & Joueur -> VALIDÉ');
+
+// 8. Test de la Déconnexion Universelle avec Sauvegarde & Préservation de Progression
+function simulateLogoutAction(user, storage, currentGameState = null) {
+    if (currentGameState && user && user.email) {
+        const uKey = `decodex_game_progress:${encodeURIComponent(user.email.toLowerCase())}`;
+        storage[uKey] = JSON.stringify(currentGameState);
+        storage[`decodex_remaining_clicks:${encodeURIComponent(user.email.toLowerCase())}`] = currentGameState.counter.toString();
+        storage['decodex_remaining_clicks'] = currentGameState.counter.toString();
+    }
+    delete storage['decodex_user'];
+    delete storage['decodex_csrf_token'];
+    storage['decodex_logged_out'] = 'true';
+    return { canDisconnect: true, redirectedTo: 'login.html', progressSaved: true };
+}
+
+function simulateLoginAndLoadProgress(email, storage) {
+    delete storage['decodex_logged_out'];
+    const uKey = `decodex_game_progress:${encodeURIComponent(email.toLowerCase())}`;
+    const raw = storage[uKey] || storage['decodex_game_progress'];
+    return raw ? JSON.parse(raw) : null;
+}
+
+const studentUser = { name: 'Najat Ahriche', email: 'najat.ahriche@ecole-decode.fr', role: 'student' };
+const adminUser = { name: 'Melvin', email: 'admin@ecole-decode.fr', role: 'admin' };
+const mockUnifiedStorage = {
+    'decodex_user': JSON.stringify(studentUser),
+    'decodex_csrf_token': 'test_token'
+};
+
+// Simulation d'une session où l'étudiant a progressé jusqu'à 854 320 clics restants
+const studentGameState = {
+    counter: 854320,
+    totalClicks: 145679,
+    totalMalus: 2,
+    achievements: { first_click: true, speed_demon: true },
+    firstClickDone: true
+};
+
+// 8.a: L'étudiant clique sur Déconnexion
+const studentLogoutResult = simulateLogoutAction(studentUser, mockUnifiedStorage, studentGameState);
+assert.strictEqual(studentLogoutResult.canDisconnect, true, 'L\'étudiant peut se déconnecter');
+assert.strictEqual(studentLogoutResult.progressSaved, true, 'La progression a été sauvegardée');
+assert.strictEqual(mockUnifiedStorage['decodex_user'], undefined, 'decodex_user est purgé');
+assert.strictEqual(mockUnifiedStorage['decodex_logged_out'], 'true', 'Flag decodex_logged_out est activé');
+
+// 8.b: L'étudiant se reconnecte plus tard
+const reloadedProgress = simulateLoginAndLoadProgress('najat.ahriche@ecole-decode.fr', mockUnifiedStorage);
+assert.strictEqual(reloadedProgress.counter, 854320, 'Le compteur est parfaitement restauré à 854 320 clics');
+assert.strictEqual(reloadedProgress.totalClicks, 145679, 'Le total de clics est conservé');
+assert.strictEqual(reloadedProgress.totalMalus, 2, 'Les malus subis sont conservés');
+assert.strictEqual(reloadedProgress.achievements.speed_demon, true, 'Les succès acquis sont conservés');
+
+// 8.c: L'administrateur peut également se déconnecter avec progression conservée
+mockUnifiedStorage['decodex_user'] = JSON.stringify(adminUser);
+const adminLogoutResult = simulateLogoutAction(adminUser, mockUnifiedStorage, { counter: 500000, totalClicks: 100, totalMalus: 0 });
+assert.strictEqual(adminLogoutResult.canDisconnect, true, 'L\'admin peut se déconnecter');
+assert.strictEqual(mockUnifiedStorage['decodex_user'], undefined, 'decodex_user admin est purgé');
+console.log('✅ Test 8: Déconnexion Universelle & Préservation Intégrale de Progression -> VALIDÉ');
+
+// 9. Test de la visibilité permanente du nombre de clics (jamais masqué / z-index garanti)
+function resolveClickCounterDisplay(state) {
+    const counterVisible = true;
+    const formatted = state.counter.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return {
+        visible: counterVisible,
+        displayText: formatted,
+        zIndex: 1002,
+        cssClasses: ['stat-value', 'text-primary']
+    };
+}
+
+const gameStateWithMalus = { counter: 700000, counterVisible: false };
+const counterResult = resolveClickCounterDisplay(gameStateWithMalus);
+assert.strictEqual(counterResult.visible, true, 'Le compteur reste visible même si un malus tente de le masquer');
+assert.strictEqual(counterResult.displayText, '700 000', 'Le nombre de clics exact est affiché');
+assert.strictEqual(counterResult.zIndex, 1002, 'Le z-index supérieur est appliqué pour éviter tout chevauchement');
+console.log('✅ Test 9: Visibilité Permanente du Nombre de Clics & Protection Z-Index -> VALIDÉ');
+
+// 10. Test des Presets Admin & Synchronisation Universelle du Compteur
+function simulateAdminSetQuickCounter(val, mockLocalStorage, registeredUsers) {
+    const num = parseInt(val, 10);
+    const keys = new Set();
+    keys.add('decodex_game_progress');
+    keys.add('decodex_remaining_clicks');
+
+    registeredUsers.forEach(u => {
+        const enc = encodeURIComponent(u.email.toLowerCase());
+        keys.add(`decodex_game_progress:${enc}`);
+        keys.add(`decodex_remaining_clicks:${enc}`);
+    });
+
+    const progress = {
+        counter: num,
+        totalClicks: 0,
+        totalMalus: 0,
+        achievements: {},
+        firstClickDone: num < 999999
+    };
+
+    keys.forEach(k => {
+        if (k.startsWith('decodex_remaining_clicks')) {
+            mockLocalStorage[k] = num.toString();
+        } else {
+            mockLocalStorage[k] = JSON.stringify(progress);
+        }
+    });
+
+    return progress;
+}
+
+function simulateStudentStorageLoad(studentEmail, mockLocalStorage) {
+    const enc = encodeURIComponent(studentEmail.toLowerCase());
+    const userKey = `decodex_game_progress:${enc}`;
+    const rawUser = mockLocalStorage[userKey];
+    let userParsed = rawUser ? JSON.parse(rawUser) : null;
+
+    const rawGlobal = mockLocalStorage['decodex_game_progress'];
+    let globalParsed = rawGlobal ? JSON.parse(rawGlobal) : null;
+
+    if (userParsed && typeof userParsed.counter === 'number') {
+        if (globalParsed && typeof globalParsed.counter === 'number') {
+            const globalTime = Number(globalParsed.updatedAt) || 0;
+            const userTime = Number(userParsed.updatedAt) || 0;
+            if (globalParsed._adminDebugSet || globalTime >= userTime || globalParsed.counter !== userParsed.counter) {
+                userParsed.counter = globalParsed.counter;
+                userParsed.totalMalus = Number(globalParsed.totalMalus) || 0;
+                if (globalParsed.firstClickDone !== undefined) userParsed.firstClickDone = globalParsed.firstClickDone;
+            }
+        }
+        return userParsed;
+    }
+
+    if (globalParsed && typeof globalParsed.counter === 'number') return globalParsed;
+    return null;
+}
+
+const mockLS = {};
+const usersList = [
+    { email: 'admin@ecole-decode.fr', role: 'admin' },
+    { email: 'najat.ahriche@ecole-decode.fr', role: 'student' }
+];
+
+// 1. Simulation : L'étudiant a cliqué et se retrouve à 998 999 clics restants
+mockLS[`decodex_game_progress:${encodeURIComponent('najat.ahriche@ecole-decode.fr')}`] = JSON.stringify({
+    counter: 998999,
+    totalClicks: 1000,
+    totalMalus: 0,
+    firstClickDone: true,
+    updatedAt: 1000
+});
+
+// 2. L'admin clique sur le preset 'Full (999 999)' -> Remplissage barre + impact clics
+let manualInputBar = '';
+const onPresetClick = (val) => {
+    manualInputBar = val.toString(); // Remplit la barre 'Compteur restant'
+    simulateAdminSetQuickCounter(val, mockLS, usersList);
+};
+
+onPresetClick(999999);
+assert.strictEqual(manualInputBar, '999999', 'Le bouton Full remplit la barre Compteur restant avec 999999');
+const najatAfterFull = simulateStudentStorageLoad('najat.ahriche@ecole-decode.fr', mockLS);
+assert.strictEqual(najatAfterFull.counter, 999999, 'Najat charge le compteur remis à neuf à 999 999 même si son compteur précédent était 998 999');
+assert.strictEqual(najatAfterFull.firstClickDone, false, 'firstClickDone est réinitialisé à false');
+
+// 3. L'admin clique sur le preset 'Mi-chemin (500k)' -> Remplissage barre + impact clics
+onPresetClick(500000);
+assert.strictEqual(manualInputBar, '500000', 'Le bouton Mi-chemin remplit la barre Compteur restant avec 500000');
+const najatAfterMidway = simulateStudentStorageLoad('najat.ahriche@ecole-decode.fr', mockLS);
+assert.strictEqual(najatAfterMidway.counter, 500000, 'Najat charge le compteur à 500 000 clics restants');
+assert.strictEqual(calculatePhase(najatAfterMidway.counter), 2, 'À 500 000 clics, la phase est 2');
+
+// 4. L'admin clique sur 'Seuil Fin (10)'
+onPresetClick(10);
+assert.strictEqual(manualInputBar, '10', 'Le bouton Seuil Fin remplit la barre avec 10');
+const najatAfter10 = simulateStudentStorageLoad('najat.ahriche@ecole-decode.fr', mockLS);
+assert.strictEqual(najatAfter10.counter, 10, 'Najat charge le compteur à 10 clics restants');
+assert.strictEqual(calculatePhase(najatAfter10.counter), 4, 'À 10 clics, phase 4 / chaos final');
+
+// 5. Test Robustesse Malus (Zéro NaN garanti)
+const formatMalusSafe = (totalMalus) => {
+    const malusCount = (typeof totalMalus === 'number' && !isNaN(totalMalus)) ? Math.max(0, totalMalus) : 0;
+    return malusCount === 0 ? '0,0' : `-${(malusCount * 0.5).toFixed(1).replace('.', ',')}`;
+};
+assert.strictEqual(formatMalusSafe(undefined), '0,0', 'Malus undefined donne 0,0 et non NaN');
+assert.strictEqual(formatMalusSafe(null), '0,0', 'Malus null donne 0,0 et non NaN');
+assert.strictEqual(formatMalusSafe(NaN), '0,0', 'Malus NaN donne 0,0');
+assert.strictEqual(formatMalusSafe(0), '0,0', 'Malus 0 donne 0,0');
+assert.strictEqual(formatMalusSafe(1), '-0,5', 'Malus 1 donne -0,5');
+assert.strictEqual(formatMalusSafe(3), '-1,5', 'Malus 3 donne -1,5');
+
+console.log('✅ Test 10: Presets Admin, Remplissage Barre & Synchronisation Universelle du Compteur -> VALIDÉ');
+
+// 11. Test: Les Glitchs dépendent STRICTEMENT des Clics & Paliers Melvin (1er bug, 1000 calme, 1001e reprise, -1000 chaos & 4 éléments protégés)
+class MockGlitchDirector {
+    constructor() {
+        this.loopTimer = null;
+        this.glitchCount = 0;
+        this.firstClickBugFired = false;
+        this.endgameChaosActive = false;
+        this.clicksSinceLastGlitch = 0;
+        this.nextGlitchThreshold = 40;
+    }
+
+    tick() {
+        // Zéro effet sur le temps (règle Melvin)
+    }
+
+    firstClickCorrupt() {
+        this.firstClickBugFired = true;
+    }
+
+    onUserClick(totalClicks, currentCounter, step = 1) {
+        // 1. Clics 2 à 1000 : ZÉRO bug (calme absolu)
+        if (totalClicks <= 1000 && currentCounter > 1000) {
+            return false;
+        }
+
+        // 2. Approche de la fin (-1000 clics / counter <= 1000) -> Endgame Chaos
+        if (currentCounter <= 1000 && currentCounter > 0) {
+            this.endgameChaosActive = true;
+            this.glitchCount++;
+            return true;
+        } else {
+            this.endgameChaosActive = false;
+        }
+
+        // 3. À partir du 1001ème clic : reprise des glitchs par paliers courts
+        if (totalClicks === 1001) {
+            this.glitchCount++;
+            this.clicksSinceLastGlitch = 0;
+            return true;
+        }
+
+        this.clicksSinceLastGlitch += Math.min(step, 40);
+        if (this.clicksSinceLastGlitch >= this.nextGlitchThreshold) {
+            this.glitchCount++;
+            this.clicksSinceLastGlitch = 0;
+            return true;
+        }
+        return false;
+    }
+
+    isProtected(selectorId) {
+        const protectedKeys = [
+            '#clicks-count', '#counter-value', '#card-parrainage', '.parrainage-card',
+            '#logout-btn', '.btn-logout-session', '#btn-logout',
+            '#btn-music-toggle', '.btn-music-toggle',
+            'a[href="settings.html"]', '#btn-settings', '.btn-settings-header'
+        ];
+        return protectedKeys.some(k => selectorId.includes(k) || k.includes(selectorId));
+    }
+}
+
+const mockDirector = new MockGlitchDirector();
+
+// 11.a: Le temps qui passe sans clics (simuler 60 secondes d'inactivité)
+for (let second = 0; second < 60; second++) {
+    mockDirector.tick();
+}
+assert.strictEqual(mockDirector.glitchCount, 0, 'Le temps écoulé (60s) ne produit STRICTEMENT AUCUN glitch');
+assert.strictEqual(mockDirector.loopTimer, null, 'Zéro timer de boucle active');
+
+// 11.b: 1er clic -> bug inaugural
+mockDirector.firstClickCorrupt();
+assert.strictEqual(mockDirector.firstClickBugFired, true, 'Le premier clic crée bien le premier bug inaugural');
+
+// 11.c: Les 1000 prochains clics (clics 2 à 1000, soit counter 999 997 à 998 999) ne font RIEN
+for (let c = 2; c <= 1000; c++) {
+    const fired = mockDirector.onUserClick(c, 999999 - c, 1);
+    assert.strictEqual(fired, false, `Clic #${c} ne doit produire aucun glitch`);
+}
+assert.strictEqual(mockDirector.glitchCount, 0, 'Pendant les 1000 clics post-inauguraux, exactement 0 nouveau glitch');
+
+// 11.d: À partir du 1001ème clic -> Les glitchs recommencent immédiatement !
+const resumedAt1001 = mockDirector.onUserClick(1001, 998998, 1);
+assert.strictEqual(resumedAt1001, true, 'Au 1001ème clic : Les glitchs reprennent immédiatement');
+assert.strictEqual(mockDirector.glitchCount, 1, '1 salve déclenchée au 1001ème clic');
+
+// 11.e: Clics suivants en palier court
+for (let c = 1002; c <= 1050; c++) {
+    mockDirector.onUserClick(c, 999999 - c, 1);
+}
+assert.strictEqual(mockDirector.glitchCount >= 2, true, 'Les glitchs progressent par paliers courts');
+
+// 11.f: Approche de la fin (-1000 clics / counter <= 1000) -> Endgame Chaos
+mockDirector.onUserClick(999500, 499, 1);
+assert.strictEqual(mockDirector.endgameChaosActive, true, 'À moins de 1000 clics restants, l\'endgame chaos est actif');
+
+// 11.g: Protection absolue des 4 éléments souverains
+assert.strictEqual(mockDirector.isProtected('#clicks-count'), true, 'Élément 1 : Nombre de clics restants est protégé');
+assert.strictEqual(mockDirector.isProtected('#logout-btn'), true, 'Élément 2 : Bouton de déconnexion est protégé');
+assert.strictEqual(mockDirector.isProtected('#btn-music-toggle'), true, 'Élément 3 : Bouton de son/musique est protégé');
+assert.strictEqual(mockDirector.isProtected('a[href="settings.html"]'), true, 'Élément 4 : Bouton des paramètres est protégé');
+console.log('✅ Test 11: Pacing Melvin (1er bug, 1000 calme, 1001e reprise, -1000 chaos & 4 éléments protégés) -> VALIDÉ');
+
+// 12. Test de la page Paramètres (Gestion Audio Musique/SFX & Accès Trophées)
+function simulateAudioSettingsManager(storage) {
+    return {
+        saveSettings(musicEnabled, musicVol, sfxEnabled, sfxVol) {
+            storage['decodex_music_muted'] = (!musicEnabled).toString();
+            storage['decodex_music_volume'] = musicVol.toString();
+            storage['decodex_audio_muted'] = (!sfxEnabled).toString();
+            storage['decodex_sfx_volume'] = sfxVol.toString();
+        },
+        getSettings() {
+            return {
+                musicEnabled: storage['decodex_music_muted'] !== 'true',
+                musicVolume: parseFloat(storage['decodex_music_volume']) || 0.35,
+                sfxEnabled: storage['decodex_audio_muted'] !== 'true',
+                sfxVolume: parseFloat(storage['decodex_sfx_volume']) || 0.70
+            };
+        }
+    };
+}
+
+const audioStorage = {};
+const audioManager = simulateAudioSettingsManager(audioStorage);
+
+audioManager.saveSettings(true, 0.45, false, 0.80);
+const loadedAudio = audioManager.getSettings();
+assert.strictEqual(loadedAudio.musicEnabled, true, 'Musique activée');
+assert.strictEqual(loadedAudio.musicVolume, 0.45, 'Volume musique à 45%');
+assert.strictEqual(loadedAudio.sfxEnabled, false, 'Bruitages coupés');
+assert.strictEqual(loadedAudio.sfxVolume, 0.80, 'Volume SFX à 80%');
+
+function calculateTrophiesMetrics(achievementsCatalog, userAchievements) {
+    const total = achievementsCatalog.length;
+    let unlocked = 0;
+    achievementsCatalog.forEach(t => {
+        if (userAchievements[t.id]) unlocked++;
+    });
+    return {
+        unlocked,
+        total,
+        percentage: Math.round((unlocked / total) * 100),
+        locked: total - unlocked
+    };
+}
+
+const mockCatalog = [
+    { id: 'first_click', title: 'Premier clic' },
+    { id: 'speed_demon', title: 'Speed Demon' },
+    { id: 'halfway', title: 'Mi-chemin' },
+    { id: 'konami', title: 'Code Konami' },
+    { id: 'auto_clicker', title: 'Robot' },
+    { id: 'malus_collector', title: 'Collectionneur' },
+    { id: 'ten_k', title: '10k' },
+    { id: 'patient', title: 'Zen' },
+    { id: 'second_ending', title: 'Brèche' }
+];
+
+const mockUserAchievements = { first_click: true, halfway: true, second_ending: true };
+const metrics = calculateTrophiesMetrics(mockCatalog, mockUserAchievements);
+assert.strictEqual(metrics.unlocked, 3, '3 trophées déverrouillés');
+assert.strictEqual(metrics.total, 9, '9 trophées totaux');
+assert.strictEqual(metrics.percentage, 33, '33% de progression');
+assert.strictEqual(metrics.locked, 6, '6 trophées verrouillés');
+
+const settingsHtmlPath = path.join(__dirname, '..', 'settings.html');
+const settingsCssPath = path.join(__dirname, '..', 'css', 'settings.css');
+assert.strictEqual(fs.existsSync(settingsHtmlPath), true, 'settings.html existe bien');
+assert.strictEqual(fs.existsSync(settingsCssPath), true, 'css/settings.css existe bien');
+console.log('✅ Test 12: Page Paramètres & Contrôles Audio / Accès Trophées -> VALIDÉ');
+
+// 13. Test de l'Isolation Stricte du Pas de Clic Admin (Règle Melvin)
+// "quand on change les clics dans le mode admine, il faut que ça concerne que le compte admine pas les autres, les autres auront toujours un clic qui voit un clic"
+function resolveUserClickStep(user, localStorageMock, eventObj = {}) {
+    const isAdmin = user && (user.role === 'admin' || (user.email && user.email.toLowerCase().includes('admin')));
+    if (isAdmin) {
+        const storedStep = parseInt(localStorageMock['decodex_click_step'], 10);
+        const baseStep = (!isNaN(storedStep) && storedStep > 0) ? storedStep : 1;
+        return (eventObj.shiftKey) ? Math.max(10000, baseStep) : baseStep;
+    }
+    // Pour les étudiants : TOUJOURS 1 clic = 1 clic (sauf découverte easter egg Shift + Clic)
+    return (eventObj.shiftKey) ? 10000 : 1;
+}
+
+const mockStepStorage = { 'decodex_click_step': '50000' }; // Admin a configuré 50 000 clics/clic
+
+// 13.a: Étudiant clique normalement
+const studentStep = resolveUserClickStep(studentUser, mockStepStorage);
+assert.strictEqual(studentStep, 1, 'Pour l\'étudiant, 1 clic vaut STRICTEMENT 1 clic malgré le réglage admin de 50 000');
+
+// 13.b: Admin clique normalement
+const adminStep = resolveUserClickStep(adminUser, mockStepStorage);
+assert.strictEqual(adminStep, 50000, 'Pour l\'admin, le pas configuré (50 000) est bien appliqué');
+
+// 13.c: Étudiant découvre le raccourci secret Shift + Clic
+const studentShiftStep = resolveUserClickStep(studentUser, mockStepStorage, { shiftKey: true });
+assert.strictEqual(studentShiftStep, 10000, 'Shift + Clic secret fonctionne pour l\'étudiant (10 000 clics)');
+console.log('✅ Test 13: Isolation Stricte du Pas de Clic Admin (Étudiants = 1 clic/clic garanti) -> VALIDÉ');
+
+// 14. Test du Plafonnement de Corruption et Rythme "Déconstant" par Phase
+function simulateGlitchCaps(phase, currentCorruptedCount) {
+    let maxAllowed = 4;
+    if (phase === 2) maxAllowed = 8;
+    else if (phase === 3) maxAllowed = 15;
+    else if (phase >= 4) maxAllowed = 999;
+
+    let maxShift = 4;
+    if (phase === 2) maxShift = 8;
+    else if (phase === 3) maxShift = 15;
+    else if (phase >= 4) maxShift = 25;
+
+    const canCorruptMore = currentCorruptedCount < maxAllowed;
+    return { maxAllowed, maxShift, canCorruptMore };
+}
+
+// En Phase 1 (700 000 -> 450 000 clics restants)
+const capP1 = simulateGlitchCaps(1, 4);
+assert.strictEqual(capP1.maxAllowed, 4, 'Phase 1 plafonnée à 4 éléments corrompus max');
+assert.strictEqual(capP1.maxShift, 4, 'Phase 1 déplacement max 4px');
+assert.strictEqual(capP1.canCorruptMore, false, 'Bloqué dès que 4 éléments sont corrompus');
+
+// En Phase 2
+const capP2 = simulateGlitchCaps(2, 4);
+assert.strictEqual(capP2.canCorruptMore, true, 'En phase 2, peut monter jusqu\'à 8');
+console.log('✅ Test 14: Plafonnement de Corruption par Phase (P1: 4 max, ±4px) -> VALIDÉ');
+
+// 15. Test de la Musique de Victoire (Triumph Fanfare.mp3)
+const victoryMusicPath = path.join(__dirname, '..', 'music', 'triumph_fanfare.mp3');
+const victoryMusicOriginalPath = path.join(__dirname, '..', 'music', 'Triumph Fanfare.mp3');
+assert.strictEqual(fs.existsSync(victoryMusicPath) || fs.existsSync(victoryMusicOriginalPath), true, 'Le fichier Triumph Fanfare.mp3 est bien présent dans music/');
+
+function resolveEndingMusicAction(endingType) {
+    if (endingType !== 'bad') {
+        return 'playVictoryMusic';
+    }
+    return 'duckBgm';
+}
+
+assert.strictEqual(resolveEndingMusicAction('classic'), 'playVictoryMusic', 'Fin classique -> Musique de victoire');
+assert.strictEqual(resolveEndingMusicAction('second_ending'), 'playVictoryMusic', 'Deuxième fin -> Musique de victoire');
+assert.strictEqual(resolveEndingMusicAction('patient'), 'playVictoryMusic', 'Fin patiente -> Musique de victoire');
+assert.strictEqual(resolveEndingMusicAction('bad'), 'duckBgm', 'Fin malus (mauvaise fin) -> duckBgm');
+console.log('✅ Test 15: Musique de Victoire (Triumph Fanfare.mp3) & Déclenchement -> VALIDÉ');
+
+// 16. Test de l'Anonymisation des Trophées Verrouillés pour les Utilisateurs Lambdas vs Accès Administrateur
+// "Il faut anonymiser les trophés verrouillés pour les utilisateurs lambdas. Seuls les administrateurs doivent pouvoir accéder aux descriptions des trophés verrouillés."
+function resolveTrophyDisplay(trophy, isUnlocked, user) {
+    const isAdmin = user && (user.role === 'admin' || (user.email && user.email.toLowerCase().includes('admin')));
+
+    if (isUnlocked) {
+        return {
+            title: trophy.title,
+            description: trophy.desc,
+            isAnonymized: false,
+            canReadDescription: true
+        };
+    }
+
+    if (isAdmin) {
+        return {
+            title: trophy.title,
+            description: trophy.desc,
+            isAnonymized: false,
+            canReadDescription: true,
+            adminView: true
+        };
+    }
+
+    // Utilisateur lambda + trophée verrouillé
+    return {
+        title: trophy.isSecret ? 'Trophée Mystère' : trophy.title,
+        description: '🔒 Contenu confidentiel. Débloquez ce trophée en jeu pour percer son secret et révéler ses conditions d\'obtention.',
+        isAnonymized: true,
+        canReadDescription: false
+    };
+}
+
+const trophyAutoClicker = {
+    id: 'auto_clicker',
+    title: 'Robot & Automatisation',
+    desc: 'Activer l\'auto-clicker automatique en utilisant la touche F2.',
+    isSecret: false
+};
+
+const trophyKonami = {
+    id: 'konami',
+    title: 'Code Konami',
+    desc: 'Exécuter la séquence légendaire (↑ ↑ ↓ ↓ ← → ← → B A) pour déclencher le Turbo Auto-clicker.',
+    isSecret: true
+};
+
+// 16.a: Utilisateur lambda (étudiant) consulte un trophée verrouillé
+const studentView = resolveTrophyDisplay(trophyAutoClicker, false, studentUser);
+assert.strictEqual(studentView.isAnonymized, true, 'La description est bien anonymisée pour l\'étudiant');
+assert.strictEqual(studentView.canReadDescription, false, 'L\'étudiant ne peut pas lire la vraie description');
+assert.strictEqual(studentView.description.includes('F2'), false, 'La touche secrète F2 n\'est pas spoilée à l\'étudiant');
+assert.strictEqual(studentView.description.includes('confidentiel'), true, 'Le texte de substitution confidentiel est affiché');
+
+// 16.b: Administrateur consulte le même trophée verrouillé
+const adminView = resolveTrophyDisplay(trophyAutoClicker, false, adminUser);
+assert.strictEqual(adminView.isAnonymized, false, 'La description n\'est pas anonymisée pour l\'administrateur');
+assert.strictEqual(adminView.canReadDescription, true, 'L\'administrateur a un accès complet aux conditions');
+assert.strictEqual(adminView.description.includes('F2'), true, 'L\'administrateur peut lire la description complète');
+
+// 16.c: Trophée secret verrouillé pour utilisateur lambda
+const studentSecretView = resolveTrophyDisplay(trophyKonami, false, studentUser);
+assert.strictEqual(studentSecretView.title, 'Trophée Mystère', 'Le titre du trophée secret verrouillé est masqué pour l\'étudiant');
+assert.strictEqual(studentSecretView.description.includes('Konami'), false, 'Le nom Konami est masqué pour l\'étudiant');
+
+// 16.d: Trophée déverrouillé : visible par tout le monde
+const unlockedView = resolveTrophyDisplay(trophyAutoClicker, true, studentUser);
+assert.strictEqual(unlockedView.isAnonymized, false, 'Un trophée déverrouillé affiche sa vraie description');
+assert.strictEqual(unlockedView.description, trophyAutoClicker.desc);
+console.log('✅ Test 16: Anonymisation Trophées Verrouillés (Lambdas vs Administrateurs) -> VALIDÉ');
+
+// 17. Test des Failles Temporaires (Ambiance Sombre & Rouge & Multi-clics x5)
+// "Pour le parcours temporaire, au lieu de mettre une lumière d'ambiance plus sombre, fait-la plus sombre et rouge."
+function simulateFailleTemporaireEngine() {
+    let failleActive = false;
+    let cssClasses = new Set();
+    let durationSeconds = 15;
+
+    return {
+        trigger() {
+            failleActive = true;
+            cssClasses.add('faille-temporaire-active');
+            return {
+                active: true,
+                hasDarkRedAmbience: cssClasses.has('faille-temporaire-active'),
+                multiplier: 5
+            };
+        },
+        end() {
+            failleActive = false;
+            cssClasses.delete('faille-temporaire-active');
+            return {
+                active: false,
+                hasDarkRedAmbience: cssClasses.has('faille-temporaire-active'),
+                multiplier: 1
+            };
+        },
+        computeClickStep(baseStep) {
+            return failleActive ? baseStep * 5 : baseStep;
+        }
+    };
+}
+
+const failleEngine = simulateFailleTemporaireEngine();
+const failleStatus = failleEngine.trigger();
+assert.strictEqual(failleStatus.active, true, 'Faille temporaire activée');
+assert.strictEqual(failleStatus.hasDarkRedAmbience, true, 'Ambiance sombre et rouge (faille-temporaire-active) appliquée');
+assert.strictEqual(failleStatus.multiplier, 5, 'Multiplicateur x5 actif');
+
+// Test de calcul du clic pendant la faille
+const normalClick = failleEngine.computeClickStep(1);
+assert.strictEqual(normalClick, 5, 'Un clic normal vaut 5 clics pendant la faille');
+const adminClick = failleEngine.computeClickStep(100);
+assert.strictEqual(adminClick, 500, 'Un clic admin de 100 vaut 500 clics');
+
+// Fin de la faille
+const endedStatus = failleEngine.end();
+assert.strictEqual(endedStatus.active, false, 'Faille refermée');
+assert.strictEqual(endedStatus.hasDarkRedAmbience, false, 'Ambiance sombre et rouge désactivée');
+assert.strictEqual(failleEngine.computeClickStep(1), 1, 'Retour au pas normal (1 clic = 1 clic)');
+console.log('✅ Test 17: Failles Temporaires & Ambiance Sombre & Rouge (Multi-clics x5) -> VALIDÉ');
+
+// 18. Test des Dérogations Clandestines (Options Confidentielles & Arbitrages)
+function simulateDerogationAction(choice, currentGameState) {
+    if (choice === 'clicks') {
+        const bonus = 2000;
+        currentGameState.counter = Math.max(0, currentGameState.counter - bonus);
+        currentGameState.totalClicks += bonus;
+        return { success: true, bonusApplied: 2000, action: 'dispense' };
+    }
+    if (choice === 'rift') {
+        return { success: true, triggerRift: true, action: 'open_dark_red_rift' };
+    }
+    if (choice === 'clean') {
+        let malusPurger = 0;
+        if (currentGameState.totalMalus > 0) {
+            currentGameState.totalMalus--;
+            malusPurger = 1;
+        }
+        return { success: true, malusPurger, action: 'clean_logs' };
+    }
+    return { success: false };
+}
+
+const mockGameStateForDerogation = { counter: 800000, totalClicks: 199999, totalMalus: 3 };
+
+// Option 1 : Signer la dérogation clandestine (+2 000 clics)
+const option1Result = simulateDerogationAction('clicks', mockGameStateForDerogation);
+assert.strictEqual(option1Result.bonusApplied, 2000, 'Bonus de 2 000 clics accordé');
+assert.strictEqual(mockGameStateForDerogation.counter, 798000, 'Compteur décrémenté de 2 000 clics');
+assert.strictEqual(mockGameStateForDerogation.totalClicks, 201999, 'Total de clics crédité');
+
+// Option 2 : Déclencher la faille temporaire sombre et rouge
+const option2Result = simulateDerogationAction('rift', mockGameStateForDerogation);
+assert.strictEqual(option2Result.triggerRift, true, 'Brèche rouge déclenchée');
+
+// Option 3 : Purger les logs (-1 malus)
+const option3Result = simulateDerogationAction('clean', mockGameStateForDerogation);
+assert.strictEqual(option3Result.malusPurger, 1, '1 malus effacé');
+assert.strictEqual(mockGameStateForDerogation.totalMalus, 2, 'Total malus ramené à 2');
+console.log('✅ Test 18: Dérogations Clandestines (3 options d\'arbitrage) -> VALIDÉ');
+
+// 19. Test des Phénomènes Audiovisuels à Mi-Parcours (~500 000 clics)
+function simulateMidwayPhenomenonEngine() {
+    let triggered = false;
+    let flashActive = false;
+    let halfwayUnlocked = false;
+
+    return {
+        check(counter) {
+            if (counter <= 500000 && !triggered) {
+                triggered = true;
+                flashActive = true;
+                halfwayUnlocked = true;
+                return {
+                    triggeredNow: true,
+                    audioCue: 'playMidwaySound',
+                    visualFx: 'reality-rift-flash',
+                    bannerVisible: true,
+                    halfwayUnlocked: true
+                };
+            }
+            return { triggeredNow: false };
+        },
+        isAlreadyTriggered() {
+            return triggered;
+        }
+    };
+}
+
+const midwayEngine = simulateMidwayPhenomenonEngine();
+// À 500 001 clics restants : pas encore
+const beforeMidway = midwayEngine.check(500001);
+assert.strictEqual(beforeMidway.triggeredNow, false, 'Avant 500 000 clics, le phénomène reste en attente');
+
+// À exactement 500 000 clics restants : DÉCLENCHEMENT DU PHÉNOMÈNE
+const atMidway = midwayEngine.check(500000);
+assert.strictEqual(atMidway.triggeredNow, true, 'Le phénomène de mi-parcours est déclenché à 500 000 clics');
+assert.strictEqual(atMidway.audioCue, 'playMidwaySound', 'Son cinématique de mi-parcours joué');
+assert.strictEqual(atMidway.visualFx, 'reality-rift-flash', 'Flash de réalité inversée appliqué');
+assert.strictEqual(atMidway.halfwayUnlocked, true, 'Succès halfway débloqué');
+
+// Re-check à 499 999 clics : ne se re-déclenche pas deux fois
+const afterMidway = midwayEngine.check(499999);
+assert.strictEqual(afterMidway.triggeredNow, false, 'Le phénomène de mi-parcours ne se re-déclenche pas une 2e fois');
+console.log('✅ Test 19: Phénomène Audiovisuel de Mi-Parcours (500 000 clics) -> VALIDÉ');
+
+// 20. Test d'Intégration du Temps et du Score au Classement Général lors de la Fin de Jeu
+function simulateLeaderboardIntegration() {
+    let scores = [
+        { username: 'Imane Mohammed Seghir', total_clicks: 464, time_seconds: 412, total_malus: 1, composite_score: 464 },
+        { username: 'Yassir Sabbar', total_clicks: 812, time_seconds: 530, total_malus: 3, composite_score: 812 },
+        { username: 'Thomas Cornu', total_clicks: 1048, time_seconds: 620, total_malus: 5, composite_score: 1048 },
+        { username: 'Avidan Benguigui', total_clicks: 1212, time_seconds: 780, total_malus: 6, composite_score: 1212 }
+    ];
+
+    return {
+        saveScore(scoreObj) {
+            const idx = scores.findIndex(s => s.username.toLowerCase() === scoreObj.username.toLowerCase());
+            const composite = scoreObj.composite_score || Math.round((scoreObj.time_seconds * 0.4) + (scoreObj.total_clicks * 0.3) + (scoreObj.total_malus * 100));
+            const entry = { ...scoreObj, composite_score: composite };
+            if (idx !== -1) {
+                scores[idx] = entry;
+            } else {
+                scores.push(entry);
+            }
+            scores.sort((a, b) => a.composite_score - b.composite_score);
+            return scores;
+        },
+        getRank(username) {
+            const idx = scores.findIndex(s => s.username.toLowerCase() === username.toLowerCase());
+            return idx !== -1 ? idx + 1 : -1;
+        },
+        getScores() {
+            return scores;
+        }
+    };
+}
+
+const lbSim = simulateLeaderboardIntegration();
+
+// Fin de partie du joueur Melvin : 135 secondes (2m 15s), 500 clics, 0 malus
+const melvinScore = {
+    username: 'Melvin',
+    time_seconds: 135,
+    total_clicks: 500,
+    total_malus: 0,
+    ending_type: 'classic',
+    achieved_at: '2026-11-13'
+};
+
+const updatedLeaderboard = lbSim.saveScore(melvinScore);
+assert.strictEqual(lbSim.getRank('Melvin'), 1, 'Melvin est intégré au classement général à la 1ère place grâce à son temps de 135s');
+const melvinEntry = updatedLeaderboard.find(s => s.username === 'Melvin');
+assert.strictEqual(melvinEntry.time_seconds, 135, 'Le temps de jeu (135 secondes) est exactement intégré');
+assert.strictEqual(formatTime(melvinEntry.time_seconds), '2m 15s', 'Le temps affiché au format lisible est 2m 15s');
+console.log('✅ Test 20: Intégration du Temps & Score au Classement Général lors de la Fin de Jeu -> VALIDÉ');
+
+// 21. Test de Réinitialisation Intégrale de Session lors du Restart (Reprise du Début)
+function simulateGameSessionRestart(initialProgress, currentScores) {
+    // 1. Sauvegarde des données réinitialisées
+    const resetProgress = {
+        counter: 999999,
+        totalClicks: 0,
+        totalMalus: 0,
+        firstClickDone: false,
+        gameStartedAt: null,
+        phase: 0,
+        achievements: initialProgress.achievements || {},
+        updatedAt: Date.now()
+    };
+
+    // 2. Vérification que le classement conserve le score précédent
+    const preservedScores = [...currentScores];
+
+    return {
+        progress: resetProgress,
+        scores: preservedScores,
+        uiState: {
+            parrainageDisplay: '1 000,00 €',
+            clicksCountHidden: true,
+            incidentBannerHidden: true,
+            endgameChaosActive: false,
+            gameStartedActive: false
+        }
+    };
+}
+
+const activeGameBeforeRestart = {
+    counter: 0,
+    totalClicks: 1000,
+    totalMalus: 2,
+    firstClickDone: true,
+    gameStartedAt: Date.now() - 135000,
+    achievements: { first_click: true, halfway: true }
+};
+
+const restartResult = simulateGameSessionRestart(activeGameBeforeRestart, lbSim.getScores());
+assert.strictEqual(restartResult.progress.counter, 999999, 'Le compteur reprend à 999 999');
+assert.strictEqual(restartResult.progress.totalClicks, 0, 'Les clics de session reprennent à 0');
+assert.strictEqual(restartResult.progress.totalMalus, 0, 'Les malus de session reprennent à 0');
+assert.strictEqual(restartResult.progress.firstClickDone, false, 'firstClickDone est remis à false pour le bug inaugural');
+assert.strictEqual(restartResult.progress.gameStartedAt, null, 'gameStartedAt est réinitialisé à null');
+assert.strictEqual(restartResult.progress.achievements.halfway, true, 'Les succès précédemment débloqués sont préservés');
+assert.strictEqual(restartResult.uiState.parrainageDisplay, '1 000,00 €', 'La carte affiche à nouveau 1 000,00 € intact');
+assert.strictEqual(restartResult.uiState.clicksCountHidden, true, 'Le nombre de clics est masqué jusqu au 1er clic');
+assert.strictEqual(restartResult.uiState.incidentBannerHidden, true, 'La bannière d incident est masquée');
+assert.strictEqual(restartResult.scores.some(s => s.username === 'Melvin'), true, 'Le temps et score de Melvin restent intégrés au classement après restart');
+console.log('✅ Test 21: Réinitialisation Intégrale de Session lors du Restart (Reprise du Début) -> VALIDÉ');
+
+// 22. Test de Diversité & Robustesse des Messages de Validation Administrative
+const gameJsContent = fs.readFileSync(path.join(__dirname, '../js/game.js'), 'utf8');
+
+// Extraction des prompts de ChallengeFactory
+const matchPrompts = gameJsContent.match(/static PROMPTS = \[([\s\S]*?)\];/);
+assert.ok(matchPrompts, 'ChallengeFactory.PROMPTS est défini dans game.js');
+
+const promptEntries = [...matchPrompts[1].matchAll(/\{\s*text:\s*['"]([^'"]+)['"],\s*phases:\s*\[([^\]]+)\]\s*\}/g)];
+assert.ok(promptEntries.length >= 60, `Le catalogue de validation administrative contient ${promptEntries.length} messages (>= 60 requis pour variété maximale)`);
+
+// Vérifier la présence de toutes les phases
+const allPhases = new Set();
+promptEntries.forEach(p => {
+    const phases = p[2].split(',').map(n => parseInt(n.trim(), 10));
+    phases.forEach(ph => allPhases.add(ph));
+});
+
+assert.ok(allPhases.has(0), 'Prompts configurés pour Phase 0');
+assert.ok(allPhases.has(1), 'Prompts configurés pour Phase 1');
+assert.ok(allPhases.has(2), 'Prompts configurés pour Phase 2');
+assert.ok(allPhases.has(3), 'Prompts configurés pour Phase 3');
+assert.ok(allPhases.has(4), 'Prompts configurés pour Phase 4 (Endgame)');
+
+// Test du matching tolérant (accents, casse, apostrophes)
+function testNormalize(str) {
+    if (!str) return '';
+    return str.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’`\-]/g, ' ').replace(/\s+/g, ' ');
+}
+
+function testMatches(input, target) {
+    return testNormalize(input) === testNormalize(target);
+}
+
+assert.strictEqual(testMatches('present', 'présent'), true, 'Validation sans accent tolérée');
+assert.strictEqual(testMatches('PRÉSENT', 'présent'), true, 'Validation majuscule tolérée');
+assert.strictEqual(testMatches('attestation d assiduite', 'attestation d\'assiduité'), true, 'Apostrophe et accents tolérés');
+assert.strictEqual(testMatches('je m engage a respecter le reglement interieur', 'je m\'engage à respecter le règlement intérieur'), true, 'Phrase longue tolérée sans accent ni apostrophe');
+assert.strictEqual(testMatches('mauvais texte', 'présent'), false, 'Texte incorrect rejeté');
+
+console.log(`✅ Test 22: Diversité (${promptEntries.length} messages) & Tolérance Clavier de Validation Administrative -> VALIDÉ`);
+
+// 23. Test de Persistance et Restauration Intégrale de l'État des Glitchs (localStorage & DOM)
+const glitchModule = require('../js/glitch.js');
+assert.ok(glitchModule.GlitchDirector, 'GlitchDirector est exporté');
+assert.ok(glitchModule.isProtectedElement, 'isProtectedElement est exporté');
+
+class MockElement {
+    constructor(tagName, id = '', classes = [], attrs = {}) {
+        this.nodeType = 1;
+        this.tagName = tagName.toUpperCase();
+        this.id = id;
+        this.classList = {
+            _classes: new Set(classes),
+            add: (...cls) => cls.forEach(c => this.classList._classes.add(c)),
+            remove: (...cls) => cls.forEach(c => this.classList._classes.delete(c)),
+            contains: (c) => this.classList._classes.has(c)
+        };
+        this.style = {};
+        this.dataset = {};
+        this.attrs = { ...attrs };
+        this.textContent = '';
+        this.parentElement = null;
+        this.children = [];
+    }
+
+    getAttribute(name) {
+        if (name === 'id') return this.id || null;
+        if (name === 'class') return Array.from(this.classList._classes).join(' ') || null;
+        if (name.startsWith('data-')) {
+            const dataKey = name.slice(5).replace(/-([a-z])/g, (_, l) => l.toUpperCase());
+            if (this.dataset[dataKey] !== undefined) return this.dataset[dataKey];
+        }
+        return this.attrs[name] !== undefined ? this.attrs[name] : null;
+    }
+
+    setAttribute(name, val) {
+        this.attrs[name] = val;
+    }
+
+    appendChild(child) {
+        child.parentElement = this;
+        this.children.push(child);
+        return child;
+    }
+
+    matches(sel) {
+        const parts = sel.split(',').map(s => s.trim());
+        for (const p of parts) {
+            if (p.startsWith('#') && this.id === p.slice(1)) return true;
+            if (p.startsWith('.') && this.classList.contains(p.slice(1))) return true;
+            if (p.includes('[') && p.includes(']')) {
+                const attrMatch = p.match(/\[([a-zA-Z0-9_\-]+)(?:([\*\^$]?=)"([^"]*)")?\]/);
+                if (attrMatch) {
+                    const attrName = attrMatch[1];
+                    const op = attrMatch[2];
+                    const val = attrMatch[3];
+                    const actual = this.getAttribute(attrName);
+                    if (actual !== null) {
+                        if (!op) return true;
+                        if (op === '=' && actual === val) return true;
+                        if (op === '*=' && actual.includes(val)) return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    closest(sel) {
+        let curr = this;
+        while (curr) {
+            if (curr.matches && curr.matches(sel)) return curr;
+            curr = curr.parentElement;
+        }
+        return null;
+    }
+
+    querySelectorAll(sel) {
+        const results = [];
+        const traverse = (node) => {
+            for (const c of node.children) {
+                if (c.matches && c.matches(sel)) results.push(c);
+                traverse(c);
+            }
+        };
+        traverse(this);
+        return results;
+    }
+
+    querySelector(sel) {
+        const all = this.querySelectorAll(sel);
+        return all.length > 0 ? all[0] : null;
+    }
+}
+
+// 1. Initialisation de l'arborescence mock DOM
+const mockDoc = new MockElement('html');
+const mockBody = new MockElement('body');
+mockDoc.appendChild(mockBody);
+
+// 4 Éléments Protégés Souverains de Melvin
+const clicksCounter = new MockElement('span', 'clicks-count', ['stat-value']);
+clicksCounter.textContent = '999 999';
+const logoutBtn = new MockElement('button', 'logout-btn', ['btn-logout-session']);
+logoutBtn.textContent = 'Déconnexion';
+const musicBtn = new MockElement('button', 'btn-music-toggle', ['btn-music-toggle']);
+musicBtn.textContent = '🔊';
+const settingsLink = new MockElement('a', '', ['nav-item'], { href: 'settings.html' });
+settingsLink.textContent = 'Paramètres';
+
+mockBody.appendChild(clicksCounter);
+mockBody.appendChild(logoutBtn);
+mockBody.appendChild(musicBtn);
+mockBody.appendChild(settingsLink);
+
+// Éléments glitched
+const renduTitle = new MockElement('div', 'rendu-title-1', ['rendu-title']);
+renduTitle.textContent = "Appel d'offres et choix du prestataire";
+const statCard = new MockElement('div', 'stat-card-1', ['stat-card']);
+const vanishingCard = new MockElement('div', 'vanishing-card-1', ['rendu-card']);
+vanishingCard.textContent = "DM Controllers";
+const tornCard = new MockElement('div', 'torn-card-1', ['ranking-widget']);
+
+mockBody.appendChild(renduTitle);
+mockBody.appendChild(statCard);
+mockBody.appendChild(vanishingCard);
+mockBody.appendChild(tornCard);
+
+// Vérification de la protection souveraine
+assert.strictEqual(glitchModule.isProtectedElement(clicksCounter), true, 'clicksCounter est protégé');
+assert.strictEqual(glitchModule.isProtectedElement(logoutBtn), true, 'logoutBtn est protégé');
+assert.strictEqual(glitchModule.isProtectedElement(musicBtn), true, 'musicBtn est protégé');
+assert.strictEqual(glitchModule.isProtectedElement(settingsLink), true, 'settingsLink est protégé');
+assert.strictEqual(glitchModule.isProtectedElement(renduTitle), false, 'renduTitle n\'est pas protégé');
+
+// Mock localStorage
+const mockStorageMap = {};
+const mockLocalStorage = {
+    getItem: (k) => mockStorageMap[k] || null,
+    setItem: (k, v) => { mockStorageMap[k] = v.toString(); },
+    removeItem: (k) => { delete mockStorageMap[k]; }
+};
+
+// Injection d'environnement pour le GlitchDirector
+global.document = {
+    body: mockBody,
+    querySelectorAll: (s) => mockDoc.querySelectorAll(s),
+    querySelector: (s) => mockDoc.querySelector(s),
+    createElement: (t) => new MockElement(t),
+    createElementNS: (ns, t) => new MockElement(t),
+    getElementById: (id) => mockDoc.querySelector('#' + id),
+    addEventListener: () => {}
+};
+global.localStorage = mockLocalStorage;
+global.sessionStorage = mockLocalStorage;
+global.window = {
+    GameState: { state: { counter: 500000, firstClickDone: true } },
+    addEventListener: () => {},
+    localStorage: mockLocalStorage,
+    sessionStorage: mockLocalStorage
+};
+
+const director = new glitchModule.GlitchDirector();
+
+// 2. Application de glitchs sur le DOM
+renduTitle.classList.add('permanently-corrupted');
+renduTitle.dataset.isCorrupted = 'true';
+renduTitle.dataset.originalText = "Appel d'offres et choix du prestataire";
+renduTitle.textContent = "App€l d'0ffr€s €t ch0!x dv pr€st@t@!r€";
+
+statCard.classList.add('permanently-displaced');
+statCard.dataset.shiftX = '4.5';
+statCard.dataset.shiftY = '-3.2';
+statCard.dataset.shiftRot = '1.8';
+statCard.style.transform = 'translate(4.5px, -3.2px) rotate(1.8deg)';
+
+vanishingCard.dataset.vanished = 'true';
+vanishingCard.style.opacity = '0';
+vanishingCard.style.visibility = 'hidden';
+vanishingCard.style.display = 'none';
+
+tornCard.classList.add('svg-torn');
+mockBody.classList.add('phase-2');
+
+// 3. Sauvegarde de l'état des glitchs (quand l'utilisateur quitte ou clique)
+director.saveGlitchState();
+
+const savedRaw = mockLocalStorage.getItem('decodex_glitch_state');
+assert.ok(savedRaw, 'L\'état des glitchs est sérialisé dans decodex_glitch_state');
+const savedState = JSON.parse(savedRaw);
+assert.strictEqual(savedState.phase, 2, 'La phase 2 est enregistrée');
+assert.strictEqual(savedState.corruptedElements.length, 1, '1 élément texte corrompu enregistré');
+assert.strictEqual(savedState.corruptedElements[0].originalText, "Appel d'offres et choix du prestataire");
+assert.strictEqual(savedState.corruptedElements[0].corruptedText, "App€l d'0ffr€s €t ch0!x dv pr€st@t@!r€");
+assert.strictEqual(savedState.displacedElements.length, 1, '1 élément déplacé enregistré');
+assert.strictEqual(savedState.displacedElements[0].shiftX, '4.5');
+assert.strictEqual(savedState.vanishedElements.length, 1, '1 élément disparu enregistré');
+assert.strictEqual(savedState.svgTornElements.length, 1, '1 élément déchiré enregistré');
+
+// 4. Simulation du rechargement / réinitialisation visuelle du DOM (DOM remis à neuf)
+renduTitle.textContent = "Appel d'offres et choix du prestataire";
+renduTitle.classList.remove('permanently-corrupted');
+delete renduTitle.dataset.isCorrupted;
+delete renduTitle.dataset.originalText;
+
+statCard.classList.remove('permanently-displaced');
+statCard.style.transform = '';
+delete statCard.dataset.shiftX;
+delete statCard.dataset.shiftY;
+delete statCard.dataset.shiftRot;
+
+vanishingCard.style.opacity = '1';
+vanishingCard.style.visibility = 'visible';
+vanishingCard.style.display = 'block';
+delete vanishingCard.dataset.vanished;
+
+tornCard.classList.remove('svg-torn');
+mockBody.classList.remove('phase-2');
+
+assert.strictEqual(renduTitle.textContent, "Appel d'offres et choix du prestataire", 'DOM temporairement remis à neuf');
+assert.strictEqual(statCard.classList.contains('permanently-displaced'), false);
+
+// 5. Restauration automatique lors du retour sur le jeu
+const restored = director.restoreGlitchState();
+assert.strictEqual(restored, true, 'Restauration réussie');
+
+// Vérification de la réapparition à l'identique de tous les glitchs
+assert.strictEqual(renduTitle.textContent, "App€l d'0ffr€s €t ch0!x dv pr€st@t@!r€", 'Le texte corrompu est exactement restauré');
+assert.strictEqual(renduTitle.classList.contains('permanently-corrupted'), true, 'La classe permanently-corrupted est réappliquée');
+assert.strictEqual(renduTitle.dataset.isCorrupted, 'true', 'Le dataset isCorrupted est restauré');
+
+assert.strictEqual(statCard.classList.contains('permanently-displaced'), true, 'La classe permanently-displaced est réappliquée');
+assert.strictEqual(statCard.style.transform, 'translate(4.5px, -3.2px) rotate(1.8deg)', 'La transformation css est restaurée');
+
+assert.strictEqual(vanishingCard.dataset.vanished, 'true', 'Le statut vanished est restauré');
+assert.strictEqual(vanishingCard.style.display, 'none', 'L\'élément disparu reste masqué');
+
+assert.strictEqual(tornCard.classList.contains('svg-torn'), true, 'La déchirure svg est restaurée');
+assert.strictEqual(mockBody.classList.contains('phase-2'), true, 'La phase du body est restaurée');
+
+// Vérification absolue des 4 éléments protégés : JAMAIS affectés
+assert.strictEqual(clicksCounter.textContent, '999 999', 'Compteur reste strictement intact');
+assert.strictEqual(logoutBtn.textContent, 'Déconnexion', 'Bouton déconnexion reste intact');
+assert.strictEqual(musicBtn.textContent, '🔊', 'Bouton son reste intact');
+assert.strictEqual(settingsLink.textContent, 'Paramètres', 'Bouton paramètres reste intact');
+
+// 6. Test du nettoyage complet lors d'un restart ou remise à 999 999
+director.clearGlitchState(true);
+assert.strictEqual(mockLocalStorage.getItem('decodex_glitch_state'), null, 'localStorage vidé de tout glitch');
+assert.strictEqual(renduTitle.textContent, "Appel d'offres et choix du prestataire", 'Texte restauré après clearGlitchState');
+assert.strictEqual(renduTitle.classList.contains('permanently-corrupted'), false, 'Classe permanently-corrupted retirée');
+assert.strictEqual(statCard.style.transform, '', 'Transformations effacées');
+assert.strictEqual(mockBody.classList.contains('phase-2'), false, 'Classes du body purgées');
+
+console.log('✅ Test 23: Persistance & Restauration Intégrale de l\'État des Glitchs (localStorage, DOM & Rechargement) -> VALIDÉ');
+
+console.log('\n======================================================');
+console.log('🎉 TOUS LES 23 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('======================================================');

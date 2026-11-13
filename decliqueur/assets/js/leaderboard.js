@@ -15,7 +15,7 @@ window.LeaderboardModule = (() => {
         });
 
         try {
-            const res = await fetch('/api/get_leaderboard.php');
+            const res = await fetch('/decliqueur/api/get_leaderboard.php');
             const data = await res.json();
 
             if (!data.success || !data.leaderboard || data.leaderboard.length === 0) {

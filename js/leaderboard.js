@@ -1,47 +1,135 @@
 'use strict';
 
 window.LeaderboardModule = (() => {
-    const STORAGE_KEY = 'decodex_leaderboard';
+    const STORAGE_KEY = 'decodex_leaderboard_scores';
 
-    const DEFAULT_LEADERBOARD = [
-        { username: 'Imane Mohammed Seghir', time_seconds: 412, total_clicks: 999999, total_malus: 1, composite_score: 464, ending_type: 'classic', achieved_at: '2026-10-02' },
-        { username: 'Yassir Sabbar', time_seconds: 530, total_clicks: 1002340, total_malus: 3, composite_score: 812, ending_type: 'classic', achieved_at: '2026-10-03' },
-        { username: 'Thomas Cornu', time_seconds: 620, total_clicks: 1010000, total_malus: 5, composite_score: 1048, ending_type: 'classic', achieved_at: '2026-10-04' },
-        { username: 'Avidan Benguigui', time_seconds: 780, total_clicks: 1025000, total_malus: 6, composite_score: 1212, ending_type: 'classic', achieved_at: '2026-10-05' },
+    const DEFAULT_SCORES = [
+        { username: 'Imane Mohammed Seghir', total_clicks: 464, time_seconds: 412, total_malus: 1, composite_score: 464, achieved_at: '2026-11-01' },
+        { username: 'Yassir Sabbar', total_clicks: 812, time_seconds: 530, total_malus: 3, composite_score: 812, achieved_at: '2026-11-02' },
+        { username: 'Thomas Cornu', total_clicks: 1048, time_seconds: 620, total_malus: 5, composite_score: 1048, achieved_at: '2026-11-03' },
+        { username: 'Avidan Benguigui', total_clicks: 1212, time_seconds: 780, total_malus: 6, composite_score: 1212, achieved_at: '2026-11-04' }
     ];
 
-    function getLocalScores() {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (!stored) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_LEADERBOARD));
-            return [...DEFAULT_LEADERBOARD];
-        }
-        try {
-            return JSON.parse(stored);
-        } catch (e) {
-            return [...DEFAULT_LEADERBOARD];
-        }
+    function sortScores(list) {
+        return [...list].sort((a, b) => {
+            const scoreA = (typeof a.composite_score === 'number' && !isNaN(a.composite_score))
+                ? a.composite_score
+                : ((a.time_seconds || 0) + (a.total_clicks || 0));
+            const scoreB = (typeof b.composite_score === 'number' && !isNaN(b.composite_score))
+                ? b.composite_score
+                : ((b.time_seconds || 0) + (b.total_clicks || 0));
+            return scoreA - scoreB;
+        });
     }
 
-    function saveScoreLocally(scoreObj) {
-        const list = getLocalScores();
-        list.push(scoreObj);
-        list.sort((a, b) => a.composite_score - b.composite_score);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        updateWidget(list);
+    function getLocalScores() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    return sortScores(parsed);
+                }
+            }
+        } catch (e) {}
+        return sortScores([...DEFAULT_SCORES]);
+    }
+
+    function saveLocalScore(scoreObj) {
+        let scores = getLocalScores();
+        const username = scoreObj.username || 'Joueur';
+        const existingIdx = scores.findIndex(s => s.username && s.username.toLowerCase() === username.toLowerCase());
+
+        const newEntry = {
+            username: username,
+            time_seconds: Math.max(1, parseInt(scoreObj.time_seconds, 10) || 1),
+            total_clicks: Math.max(0, parseInt(scoreObj.total_clicks, 10) || 0),
+            total_malus: Math.max(0, parseInt(scoreObj.total_malus, 10) || 0),
+            composite_score: (typeof scoreObj.composite_score === 'number' && !isNaN(scoreObj.composite_score))
+                ? scoreObj.composite_score
+                : Math.round(((scoreObj.time_seconds || 1) * 0.4) + ((scoreObj.total_clicks || 0) * 0.3) + ((scoreObj.total_malus || 0) * 100)),
+            ending_type: scoreObj.ending_type || 'classic',
+            achieved_at: scoreObj.achieved_at || new Date().toISOString().split('T')[0]
+        };
+
+        if (existingIdx !== -1) {
+            scores[existingIdx] = { ...scores[existingIdx], ...newEntry };
+        } else {
+            scores.push(newEntry);
+        }
+
+        scores = sortScores(scores);
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+        } catch (e) {}
+        return scores;
+    }
+
+    function mergeScores(remoteScores, localScores) {
+        const map = new Map();
+        localScores.forEach(s => {
+            if (s && s.username) map.set(s.username.toLowerCase(), s);
+        });
+        remoteScores.forEach(s => {
+            if (s && s.username) {
+                const key = s.username.toLowerCase();
+                if (!map.has(key)) {
+                    map.set(key, s);
+                } else {
+                    const existing = map.get(key);
+                    if ((s.composite_score || 999999) < (existing.composite_score || 999999)) {
+                        map.set(key, s);
+                    }
+                }
+            }
+        });
+        return sortScores(Array.from(map.values()));
     }
 
     async function fetchScores() {
         try {
-            const res = await fetch('/api/get_leaderboard.php');
-            if (res.ok) {
-                const data = await res.json();
-                if (data.success && Array.isArray(data.leaderboard) && data.leaderboard.length > 0) {
-                    return data.leaderboard;
+            if (window.DecodexApi && typeof window.DecodexApi.request === 'function') {
+                const data = await window.DecodexApi.request('get_leaderboard.php');
+                if (data && Array.isArray(data.leaderboard) && data.leaderboard.length > 0) {
+                    const localScores = getLocalScores();
+                    const merged = mergeScores(data.leaderboard, localScores);
+                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
+                    return merged;
                 }
             }
-        } catch (e) {}
+        } catch (e) {
+            // Mode autonome / sans serveur distant
+        }
         return getLocalScores();
+    }
+
+    async function saveScore(scoreObj) {
+        // 1. Enregistrement local immédiat et garanti
+        const updatedScores = saveLocalScore(scoreObj);
+        updateWidget(updatedScores);
+
+        // 2. Synchronisation inter-onglets temps réel
+        try {
+            if (typeof BroadcastChannel !== 'undefined') {
+                const bc = new BroadcastChannel('decodex_leaderboard_channel');
+                bc.postMessage({ type: 'LEADERBOARD_UPDATE', scores: updatedScores });
+                bc.close();
+            }
+        } catch (e) {}
+
+        // 3. Sauvegarde distante en tâche de fond si le serveur PHP Docker est actif
+        try {
+            if (window.DecodexApi && typeof window.DecodexApi.request === 'function') {
+                await window.DecodexApi.request('save_score.php', {
+                    method: 'POST',
+                    body: scoreObj
+                });
+            }
+        } catch (e) {
+            console.warn('Mode local autonome : score persisté dans le stockage du navigateur.', e);
+        }
+
+        return updatedScores;
     }
 
     function escapeHtml(str) {
@@ -51,8 +139,9 @@ window.LeaderboardModule = (() => {
     }
 
     function formatTime(seconds) {
-        const mins = Math.floor(seconds / 60);
-        const secs = seconds % 60;
+        const s = Math.max(0, parseInt(seconds, 10) || 0);
+        const mins = Math.floor(s / 60);
+        const secs = s % 60;
         return `${mins}m ${secs}s`;
     }
 
@@ -60,7 +149,9 @@ window.LeaderboardModule = (() => {
         const listEl = document.querySelector('.ranking-list');
         if (!listEl) return;
 
-        const top = scores.slice(0, 4);
+        const effectiveScores = (Array.isArray(scores) && scores.length > 0) ? scores : getLocalScores();
+        const top = effectiveScores.slice(0, 4);
+
         listEl.innerHTML = top.map((row, i) => {
             const rank = i + 1;
             const timeStr = formatTime(row.time_seconds || 0);
@@ -80,14 +171,18 @@ window.LeaderboardModule = (() => {
 
         const footerRight = document.querySelector('.ranking-footer-right');
         if (footerRight) {
-            const currentUser = window.GameState ? window.GameState.getUserName() : 'Najat Ahriche';
-            const userIndex = scores.findIndex(s => s.username && s.username.toLowerCase() === currentUser.toLowerCase());
+            const currentUser = (window.GameState && typeof window.GameState.getUserName === 'function')
+                ? window.GameState.getUserName()
+                : (window.UserManager && typeof window.UserManager.getCurrentUser === 'function' ? (window.UserManager.getCurrentUser()?.name || 'Melvin') : 'Melvin');
+            const userIndex = effectiveScores.findIndex(s => s.username && s.username.toLowerCase() === currentUser.toLowerCase());
             if (userIndex !== -1) {
                 footerRight.textContent = `#${userIndex + 1}`;
                 footerRight.style.color = '#6C63FF';
                 footerRight.style.fontWeight = '700';
             } else {
                 footerRight.textContent = 'En cours...';
+                footerRight.style.color = '';
+                footerRight.style.fontWeight = '';
             }
         }
     }
@@ -109,7 +204,12 @@ window.LeaderboardModule = (() => {
             if (e.target === modal) modal.classList.add('hidden');
         };
 
-        const scores = await fetchScores();
+        let scores;
+        try {
+            scores = await fetchScores();
+        } catch (error) {
+            scores = getLocalScores();
+        }
         updateWidget(scores);
 
         if (!scores || scores.length === 0) {
@@ -152,20 +252,32 @@ window.LeaderboardModule = (() => {
     }
 
     function init() {
-        const scores = getLocalScores();
-        updateWidget(scores);
-
         const rankingWidget = document.querySelector('.ranking-widget');
         if (rankingWidget) {
             rankingWidget.style.cursor = 'pointer';
             rankingWidget.title = 'Cliquez pour ouvrir le classement complet';
-            rankingWidget.addEventListener('click', (e) => {
-                show();
-            });
+            rankingWidget.addEventListener('click', () => show());
+        }
+
+        // Chargement immédiat du classement
+        fetchScores().then(updateWidget).catch(() => {
+            updateWidget(getLocalScores());
+        });
+
+        // Écoute BroadcastChannel pour synchronisation multi-onglets
+        if (typeof BroadcastChannel !== 'undefined') {
+            try {
+                const bc = new BroadcastChannel('decodex_leaderboard_channel');
+                bc.onmessage = (msg) => {
+                    if (msg && msg.data && msg.data.type === 'LEADERBOARD_UPDATE' && Array.isArray(msg.data.scores)) {
+                        updateWidget(msg.data.scores);
+                    }
+                };
+            } catch (e) {}
         }
     }
 
-    return { init, show, saveScoreLocally, fetchScores, updateWidget };
+    return { init, show, saveScore, fetchScores, updateWidget, getLocalScores };
 })();
 
 document.addEventListener('DOMContentLoaded', () => window.LeaderboardModule.init());

@@ -1,38 +1,37 @@
-version: "3.8"
 services:
   app:
     build: .
     ports:
       - "8080:80"
     volumes:
-      - .:/var/www/html
+      - ..:/var/www/html
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
+      - APP_ENV=${APP_ENV:-development}
+      - ADMIN_EMAILS=${ADMIN_EMAILS:-admin@ecole-decode.fr}
       - DB_HOST=db
+      - DB_PORT=5432
       - DB_NAME=decliqueur
       - DB_USER=decliqueur
-      - DB_PASSWORD=secret
+      - DB_PASSWORD=${DB_PASSWORD:-secret}
+      - FIREBASE_API_KEY=${FIREBASE_API_KEY:-}
+      - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID:-}
   db:
-    image: mariadb:10.11
+    image: postgres:16
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: rootsecret
-      MYSQL_DATABASE: decliqueur
-      MYSQL_USER: decliqueur
-      MYSQL_PASSWORD: secret
+      POSTGRES_DB: decliqueur
+      POSTGRES_USER: decliqueur
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
     volumes:
-      - db_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
       - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-  phpmyadmin:
-    image: phpmyadmin
-    ports:
-      - "8081:80"
-    environment:
-      PMA_HOST: db
-      PMA_USER: root
-      PMA_PASSWORD: rootsecret
-    depends_on:
-      - db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U decliqueur -d decliqueur"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 volumes:
-  db_data:
+  postgres_data:

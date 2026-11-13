@@ -72,27 +72,31 @@ class UserManager {
 
     static getCurrentUser() {
         try {
-            const raw = sessionStorage.getItem(this.CURRENT_USER_KEY);
+            if (sessionStorage.getItem('decodex_logged_out') === 'true') {
+                return null;
+            }
+            const raw = sessionStorage.getItem(this.CURRENT_USER_KEY) || localStorage.getItem(this.CURRENT_USER_KEY);
             if (raw) {
                 const u = JSON.parse(raw);
                 if (u && (u.email || u.displayName || u.name)) return u;
             }
         } catch (e) {}
-        const defaultAdmin = this.DEFAULT_USERS[0];
-        this.setCurrentUser(defaultAdmin);
-        return defaultAdmin;
+        return null;
     }
 
     static setCurrentUser(user) {
         try {
+            sessionStorage.removeItem('decodex_logged_out');
+            const role = user.role || (user.email && user.email.toLowerCase().includes('admin') ? 'admin' : 'student');
             const payload = {
                 displayName: user.displayName || user.name,
                 name: user.name || user.displayName,
                 email: user.email,
-                role: user.role || 'student',
-                title: user.title || (user.role === 'admin' ? 'Administrateur' : 'Étudiant')
+                role: role,
+                title: user.title || (role === 'admin' ? 'Administrateur' : 'Étudiant')
             };
             sessionStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(payload));
+            localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(payload));
         } catch (e) {}
     }
 
@@ -121,6 +125,16 @@ class UserManager {
     static isAdmin() {
         const u = this.getCurrentUser();
         return u && u.role === 'admin';
+    }
+
+    static logout() {
+        try {
+            sessionStorage.removeItem(this.CURRENT_USER_KEY);
+            sessionStorage.removeItem('decodex_csrf_token');
+            sessionStorage.setItem('decodex_logged_out', 'true');
+            localStorage.removeItem(this.CURRENT_USER_KEY);
+            localStorage.removeItem('decodex_csrf_token');
+        } catch (e) {}
     }
 
     static addUser({ name, email, role, title }) {
@@ -183,10 +197,14 @@ class UserManager {
                 totalMalus: 0,
                 achievements: {}
             };
-            localStorage.setItem('decodex_game_progress', JSON.stringify(defaultProgress));
-            localStorage.removeItem('decodex_remaining_clicks');
+            const userKey = encodeURIComponent(email.toLowerCase());
+            localStorage.setItem(`decodex_game_progress:${userKey}`, JSON.stringify(defaultProgress));
+            localStorage.removeItem(`decodex_remaining_clicks:${userKey}`);
+            localStorage.removeItem(`decodex_glitch_state:${userKey}`);
+            localStorage.removeItem('decodex_glitch_state');
             return true;
-        } catch (e) {
+        } catch (error) {
+            console.error('Échec de la réinitialisation de la progression:', error);
             return false;
         }
     }

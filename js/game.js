@@ -72,44 +72,279 @@ class NotificationFactory {
 
 class StorageManager {
     static STORAGE_KEY = 'decodex_game_progress';
+    static hasReportedSaveError = false;
+
+    static getStorageKey() {
+        try {
+            const raw = sessionStorage.getItem('decodex_user') || localStorage.getItem('decodex_user');
+            if (raw) {
+                const user = JSON.parse(raw);
+                if (user && user.email) {
+                    return `${this.STORAGE_KEY}:${encodeURIComponent(user.email.toLowerCase())}`;
+                }
+            }
+            if (window.UserManager && typeof window.UserManager.getCurrentUser === 'function') {
+                const u = window.UserManager.getCurrentUser();
+                if (u && u.email) {
+                    return `${this.STORAGE_KEY}:${encodeURIComponent(u.email.toLowerCase())}`;
+                }
+            }
+        } catch (error) {
+            console.error('Profil local illisible:', error);
+        }
+        return this.STORAGE_KEY;
+    }
 
     static load() {
         try {
-            const raw = localStorage.getItem(this.STORAGE_KEY);
-            if (raw) return JSON.parse(raw);
-        } catch (e) {}
+            // 1. Clé spécifique à l'utilisateur connecté
+            const userKey = this.getStorageKey();
+            const rawUser = localStorage.getItem(userKey);
+            let userParsed = null;
+            if (rawUser) {
+                try {
+                    userParsed = JSON.parse(rawUser);
+                } catch (e) {}
+            }
+
+            // 2. Clé globale decodex_game_progress (mise à jour par le panneau admin)
+            const rawGlobal = localStorage.getItem(this.STORAGE_KEY);
+            let globalParsed = null;
+            if (rawGlobal) {
+                try {
+                    globalParsed = JSON.parse(rawGlobal);
+                } catch (e) {}
+            }
+
+            // 3. Clé legacy decodex_remaining_clicks
+            const rawLegacy = localStorage.getItem('decodex_remaining_clicks');
+
+            // Priorité : Si admin a fixé une valeur globale via les contrôles debug
+            if (userParsed && typeof userParsed.counter === 'number') {
+                if (globalParsed && typeof globalParsed.counter === 'number') {
+                    const globalTime = Number(globalParsed.updatedAt) || 0;
+                    const userTime = Number(userParsed.updatedAt) || 0;
+                    if (globalParsed._adminDebugSet || globalTime >= userTime || globalParsed.counter !== userParsed.counter) {
+                        userParsed.counter = globalParsed.counter;
+                        userParsed.totalMalus = (typeof globalParsed.totalMalus === 'number' && !isNaN(globalParsed.totalMalus))
+                            ? Math.max(0, globalParsed.totalMalus)
+                            : (userParsed.totalMalus || 0);
+                        if (globalParsed.firstClickDone !== undefined) userParsed.firstClickDone = globalParsed.firstClickDone;
+                    }
+                }
+                return userParsed;
+            }
+
+            if (globalParsed && typeof globalParsed.counter === 'number') {
+                return globalParsed;
+            }
+
+            if (rawLegacy && !isNaN(parseInt(rawLegacy, 10))) {
+                return {
+                    counter: parseInt(rawLegacy, 10),
+                    totalClicks: 0,
+                    totalMalus: 0,
+                    achievements: {}
+                };
+            }
+        } catch (error) {
+            console.error('Échec du chargement local de la progression:', error);
+        }
         return null;
     }
 
     static save(payload) {
         try {
+            payload.updatedAt = Date.now();
+            if (payload.gameStartedAt === undefined && window.GameState && window.GameState.state) {
+                payload.gameStartedAt = window.GameState.state.gameStartedAt || null;
+            }
+            // Sauvegarder sous la clé utilisateur spécifique
+            const userKey = this.getStorageKey();
+            localStorage.setItem(userKey, JSON.stringify(payload));
+            if (payload && typeof payload.counter === 'number') {
+                const uRemainingKey = userKey.replace(this.STORAGE_KEY, 'decodex_remaining_clicks');
+                localStorage.setItem(uRemainingKey, payload.counter.toString());
+            }
+
+            // Sauvegarder également sous la clé globale
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
-            fetch('/api/save_progress.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            }).catch(() => {});
-        } catch (e) {}
+            // Sauvegarder la valeur brute directe
+            if (payload && typeof payload.counter === 'number') {
+                localStorage.setItem('decodex_remaining_clicks', payload.counter.toString());
+            }
+
+            // Sauvegarder également l'état visuel des glitchs
+            if (typeof window !== 'undefined') {
+                if (window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
+                    window.GlitchDirector.saveGlitchState();
+                } else if (window.GlitchController && window.GlitchController.director && typeof window.GlitchController.director.saveGlitchState === 'function') {
+                    window.GlitchController.director.saveGlitchState();
+                }
+            }
+        } catch (error) {
+            console.error('Échec de sauvegarde locale de la progression:', error);
+            NotificationFactory.showToast('La progression n’a pas pu être sauvegardée sur cet appareil.');
+        }
+
+        window.DecodexApi.request('save_progress.php', {
+            method: 'POST',
+            body: payload
+        }).then(() => {
+            this.hasReportedSaveError = false;
+        }).catch((error) => {
+            console.error('Échec de sauvegarde de la progression:', error);
+            if (!this.hasReportedSaveError) {
+                NotificationFactory.showToast('Progression conservée sur cet appareil, mais non synchronisée avec la base.');
+                this.hasReportedSaveError = true;
+            }
+        });
     }
 }
 
 class ChallengeFactory {
     static PROMPTS = [
-        { text: 'justifie',                     phases: [0, 1] },
-        { text: 'present',                       phases: [0, 1] },
-        { text: 'assiduite',                     phases: [0, 1] },
-        { text: 'valide',                        phases: [0, 1] },
-        { text: 'absence validee',               phases: [2] },
-        { text: 'je confirme',                   phases: [2] },
-        { text: 'controle inopine',              phases: [2] },
-        { text: 'je m engage a respecter le reglement interieur', phases: [3] },
-        { text: 'annulation de malus',           phases: [3] },
+        // =========================================================================
+        // Pôle 1 : Vie scolaire & Assiduité étudiante (Phases 0 & 1)
+        // =========================================================================
+        { text: 'présent', phases: [0, 1] },
+        { text: 'justifié', phases: [0, 1] },
+        { text: 'assiduité', phases: [0, 1] },
+        { text: 'validé', phases: [0, 1] },
+        { text: 'émargement', phases: [0, 1] },
+        { text: 'carte étudiante', phases: [0, 1] },
+        { text: 'attestation d\'assiduité', phases: [0, 1] },
+        { text: 'justification acceptée', phases: [0, 1] },
+        { text: 'certificat médical reçu', phases: [0, 1] },
+        { text: 'retard justifié transports', phases: [0, 1] },
+        { text: 'présence confirmée à l\'appel', phases: [0, 1] },
+        { text: 'délégué de classe informé', phases: [0, 1] },
+        { text: 'bulletin de notes visé', phases: [0, 1] },
+        { text: 'reprise des cours autorisée', phases: [0, 1] },
+        { text: 'absence anticipée déclarée', phases: [0, 1] },
+        { text: 'mise à jour du dossier', phases: [0, 1] },
+        { text: 'convention de stage en règle', phases: [0, 1] },
+        { text: 'secrétariat ouvert', phases: [0, 1] },
+        { text: 'dispense accordée', phases: [0, 1] },
+        { text: 'relevé d\'heures conforme', phases: [0, 1] },
+        { text: 'feuille d\'appel signée', phases: [0, 1] },
+        { text: 'consultation du planning', phases: [0, 1] },
+        { text: 'reprise d\'études validée', phases: [0, 1] },
+        { text: 'émargement numérique effectué', phases: [0, 1] },
+        { text: 'formulaire d\'absence renseigné', phases: [0, 1] },
+        { text: 'justificatif déposé au secrétariat', phases: [0, 1] },
+        { text: 'badgeage étudiant confirmé', phases: [0, 1] },
+        { text: 'certificat d\'inscription en règle', phases: [0, 1] },
+
+        // =========================================================================
+        // Pôle 2 : Bureaucratie académique & Contrôles inopinés (Phase 2)
+        // =========================================================================
+        { text: 'contrôle inopiné', phases: [2] },
+        { text: 'absence validée par la scolarité', phases: [2] },
+        { text: 'je confirme ma présence', phases: [2] },
+        { text: 'formulaire cerfa 14039', phases: [2] },
+        { text: 'demande de régularisation urgente', phases: [2] },
+        { text: 'avertissement disciplinaire évité', phases: [2] },
+        { text: 'signature numérique certifiée', phases: [2] },
+        { text: 'authentification double facteur', phases: [2] },
+        { text: 'purge du cache intranet', phases: [2] },
+        { text: 'réparation des permissions', phases: [2] },
+        { text: 'signalement d\'anomalie réseau', phases: [2] },
+        { text: 'passage en commission pédagogique', phases: [2] },
+        { text: 'attestation sur l\'honneur signée', phases: [2] },
+        { text: 'tampon officiel de l\'établissement', phases: [2] },
+        { text: 'reconnexion au serveur de cours', phases: [2] },
+        { text: 'vérification de l\'empreinte de session', phases: [2] },
+        { text: 'sauvegarde du livret scolaire', phases: [2] },
+        { text: 'accès intranet temporaire', phases: [2] },
+        { text: 'dossier administratif complet', phases: [2] },
+        { text: 'validation des crédits ects', phases: [2] },
+        { text: 'rapport d\'incident consigné', phases: [2] },
+        { text: 'examen du dossier en cours', phases: [2] },
+        { text: 'contrôle d\'assiduité renforcé', phases: [2] },
+        { text: 'convocation reçue par e-mail', phases: [2] },
+        { text: 'demande d\'explication écrite', phases: [2] },
+        { text: 'quota d\'absences réajusté', phases: [2] },
+        { text: 'pointage biométrique synchronisé', phases: [2] },
+
+        // =========================================================================
+        // Pôle 3 : Corruption avancée, Pression système & Sécurité (Phase 3)
+        // =========================================================================
+        { text: 'je m\'engage à respecter le règlement intérieur', phases: [3] },
+        { text: 'annulation immédiate du malus', phases: [3] },
+        { text: 'tentative d\'accès non autorisée bloquée', phases: [3] },
+        { text: 'mise en demeure administrative', phases: [3] },
+        { text: 'alerte de surveillance assiduité', phases: [3] },
+        { text: 'requête d\'urgence auprès du rectorat', phases: [3] },
+        { text: 'réinitialisation du jeton de sécurité', phases: [3] },
+        { text: 'antivirus decodex en cours d\'analyse', phases: [3] },
+        { text: 'quarantaine levée par l\'administrateur', phases: [3] },
+        { text: 'radiation suspendue temporairement', phases: [3] },
+        { text: 'conseil de discipline extraordinaire', phases: [3] },
+        { text: 'recherche d\'anomalie dans la base', phases: [3] },
+        { text: 'restauration d\'urgence des registres', phases: [3] },
+        { text: 'interception par le pare-feu scolaire', phases: [3] },
+        { text: 'purge des alertes d\'inconduite', phases: [3] },
+        { text: 'audit de conformité rncp en cours', phases: [3] },
+        { text: 'certificat d\'intégrité numérique', phases: [3] },
+        { text: 'blocage d\'adresses ip suspectes', phases: [3] },
+        { text: 'tentative de falsification interceptée', phases: [3] },
+        { text: 'suspension des droits d\'accès différée', phases: [3] },
+        { text: 'alerte intégrité de base de données', phases: [3] },
+        { text: 'dossier transmis au recteur', phases: [3] },
+        { text: 'injonction de régularisation sous 24h', phases: [3] },
+        { text: 'signalement auprès de l\'opco', phases: [3] },
+        { text: 'violation répétée du règlement', phases: [3] },
+        { text: 'gel conservatoire de la bourse', phases: [3] },
+
+        // =========================================================================
+        // Pôle 4 : Chaos final & Climax satirique (Phase 4 & Endgame)
+        // =========================================================================
+        { text: 'alerte intrusion critique niveau 4', phases: [4] },
+        { text: 'le système reprend le contrôle', phases: [4] },
+        { text: 'je jure ne pas pirater l\'intranet', phases: [4] },
+        { text: 'panique générale en salle des serveurs', phases: [4] },
+        { text: 'tentative d\'injection sql neutralisée', phases: [4] },
+        { text: 'corruption totale de la base pédagogique', phases: [4] },
+        { text: 'redémarrage d\'urgence du noyau decodex', phases: [4] },
+        { text: 'protocole de confinement absolu', phases: [4] },
+        { text: 'je confirme mon intégrité académique', phases: [4] },
+        { text: 'secours système demandé en salle 4', phases: [4] },
+        { text: 'arrêt immédiat de la désynchronisation', phases: [4] },
+        { text: 'dernière sommation avant rupture totale', phases: [4] },
+        { text: 'dossier transféré à la haute direction', phases: [4] },
+        { text: 'sauvegarde de secours corrompue', phases: [4] },
+        { text: 'effondrement imminent de l\'annuaire', phases: [4] },
+        { text: 'tentative d\'exfiltration de notes stoppée', phases: [4] },
+        { text: 'autorisation d\'urgence exceptionnelle', phases: [4] },
+        { text: 'recalibrage du portail decodex', phases: [4] },
+        { text: 'évacuation immédiate de la session', phases: [4] },
+        { text: 'défaillance critique du serveur maître', phases: [4] },
+        { text: 'alerte rouge sur tout l\'intranet', phases: [4] },
+        { text: 'verrouillage physique de la scolarité', phases: [4] }
     ];
 
     static createChallenge(currentPhase) {
-        const eligible = this.PROMPTS.filter(p => p.phases.includes(currentPhase));
+        const p = (typeof currentPhase === 'number') ? currentPhase : 0;
+        const eligible = this.PROMPTS.filter(item => item.phases.includes(p));
         const list = eligible.length > 0 ? eligible : this.PROMPTS;
         return list[Math.floor(Math.random() * list.length)];
+    }
+
+    static normalizeText(str) {
+        if (!str) return '';
+        return str
+            .trim()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '') // Supprime accents (é -> e, etc.)
+            .replace(/['’`\-]/g, ' ')        // Remplace apostrophes et tirets par un espace
+            .replace(/\s+/g, ' ');           // Normalise les espaces multiples
+    }
+
+    static matches(input, target) {
+        if (!input || !target) return false;
+        return this.normalizeText(input) === this.normalizeText(target);
     }
 }
 
@@ -149,12 +384,10 @@ class InvertClicksMalus extends BaseMalusStrategy {
 
 class HideCounterMalus extends BaseMalusStrategy {
     execute(ctx) {
-        ctx.state.counterVisible = false;
-        NotificationFactory.showToast('👁️ Malus : compteur masqué (6s)');
-        setTimeout(() => {
-            ctx.state.counterVisible = true;
-            ctx.eventBus.emit(GameEvents.COUNTER_UPDATE, ctx.state);
-        }, 6000);
+        // Melvin : Le nombre de clics reste visible et n'est JAMAIS caché
+        ctx.state.counterVisible = true;
+        NotificationFactory.showToast('🛡️ Intégrité préservée : le nombre de clics reste visible !');
+        ctx.eventBus.emit(GameEvents.COUNTER_UPDATE, ctx.state);
     }
 }
 
@@ -275,11 +508,16 @@ class GamePhaseStateMachine {
     }
 
     calculatePhase(counter) {
-        const pct = (counter / this.maxCounter) * 100;
-        if (pct > 80) return 0;
-        if (pct > 50) return 1;
-        if (pct > 20) return 2;
-        return 3;
+        // RÈGLE SOUVERAINE MELVIN :
+        // 1er clic (999 998) : 1er bug inaugural
+        // Clics 2 à 1000 : ZÉRO bug (calme absolu jusqu'à 998 998 clics restants)
+        // Clic 1001 (<= 998 998) : reprise des glitches par paliers courts
+        // Fin (< 1000 clics restants) : chaos final recouvrant l'interface
+        if (counter > 998998) return 0; // Période de calme post-1er clic
+        if (counter > 600000) return 1; // Paliers courts initiaux
+        if (counter > 200000) return 2; // Paliers intermédiaires
+        if (counter > 1000)   return 3; // Paliers avancés
+        return 4;                       // Phase 4: Chaos final (-1000 clics restants)
     }
 
     update(counter, onTransition) {
@@ -296,6 +534,14 @@ class GamePhaseStateMachine {
     applyDomClasses(phase) {
         document.body.classList.remove('phase-0', 'phase-1', 'phase-2', 'phase-3', 'phase-4');
         document.body.classList.add('phase-' + phase);
+        if (typeof window !== 'undefined' && window.GameState && window.GameState.state) {
+            const cnt = window.GameState.state.counter;
+            if (typeof cnt === 'number' && cnt <= 1000 && cnt > 0) {
+                document.body.classList.add('endgame-chaos');
+            } else {
+                document.body.classList.remove('endgame-chaos');
+            }
+        }
     }
 }
 
@@ -384,6 +630,15 @@ class GameEngine {
             keyboardNextIn:      null,
             secretBtnShown:      false,
             patientTimer:        null,
+            failleActive:              false,
+            failleTimer:               null,
+            failleTimeRemaining:       0,
+            clicksSinceLastFaille:     0,
+            nextFailleThreshold:       3000 + Math.floor(Math.random() * 2500),
+            derogationModalOpen:       false,
+            clicksSinceLastDerogation: 0,
+            nextDerogationThreshold:   4500 + Math.floor(Math.random() * 3000),
+            halfwayPhenomenonTriggered: false,
         };
 
         this.setupEventListeners();
@@ -392,6 +647,9 @@ class GameEngine {
     setupEventListeners() {
         this.eventBus.on(GameEvents.COUNTER_UPDATE, () => this.updateUiDisplays());
         this.eventBus.on(GameEvents.PHASE_CHANGE, ({ next }) => {
+            if (window.GlitchAudio && typeof window.GlitchAudio.playPhaseShiftSound === 'function') {
+                window.GlitchAudio.playPhaseShiftSound(next);
+            }
             if (next === 1) NotificationFactory.showToast('⚠️ Des anomalies apparaissent sur le portail…');
             if (next === 2) NotificationFactory.showToast('🔴 Corruption détectée dans l\'interface .decodex !');
             if (next === 3) NotificationFactory.showToast('💀 L\'interface est en train de s\'effondrer…');
@@ -425,23 +683,71 @@ class GameEngine {
         const parrainageBreakdown = document.getElementById('parrainage-breakdown');
         const parrainageFooter = document.getElementById('parrainage-footer');
         const parrainageTitle = document.getElementById('parrainage-title');
+        const parrainageIcon = document.getElementById('parrainage-icon');
 
         if (cardEl) {
-            const countStr = !this.state.counterVisible ? '???' : this.formatNumber(this.state.counter);
+            // Melvin : Le nombre de clics reste visible et n'est JAMAIS masqué ni caché
+            this.state.counterVisible = true;
+            const countStr = this.formatNumber(this.state.counter);
             cardEl.textContent = countStr;
 
-            if (this.state.firstClickDone || this.state.counter < this.MAX_COUNTER) {
+            const isPlaying = this.state.firstClickDone || (this.state.counter < this.MAX_COUNTER);
+
+            if (isPlaying) {
+                // Dès qu'on clique : on remplace l'argent par le nombre de clics restants
                 cardEl.classList.remove('hidden');
-                if (parrainageVal) parrainageVal.style.display = 'none';
-                if (parrainageBreakdown) parrainageBreakdown.style.display = 'none';
+                cardEl.style.setProperty('display', 'inline-block', 'important');
+                cardEl.style.setProperty('visibility', 'visible', 'important');
+                cardEl.style.setProperty('opacity', '1', 'important');
+                cardEl.style.setProperty('position', 'relative', 'important');
+                cardEl.style.setProperty('z-index', '1002', 'important');
+
+                if (parrainageVal) {
+                    parrainageVal.classList.add('hidden');
+                    parrainageVal.style.setProperty('display', 'none', 'important');
+                }
+                if (parrainageBreakdown) {
+                    parrainageBreakdown.classList.add('hidden');
+                    parrainageBreakdown.style.setProperty('display', 'none', 'important');
+                }
                 if (parrainageFooter) parrainageFooter.textContent = 'clics restants';
                 if (parrainageTitle) parrainageTitle.innerHTML = 'Décliqueur <span class="coopt-sub">(système)</span>';
+                if (parrainageIcon) parrainageIcon.textContent = '🖱️';
+
+                const cardParrainage = document.getElementById('card-parrainage');
+                if (cardParrainage) {
+                    cardParrainage.classList.add('card-permanently-bugged');
+                    cardParrainage.style.setProperty('position', 'relative', 'important');
+                    cardParrainage.style.setProperty('z-index', '1000', 'important');
+                    cardParrainage.style.setProperty('overflow', 'visible', 'important');
+                }
+
+                const incidentBanner = document.getElementById('system-incident-banner');
+                if (incidentBanner) incidentBanner.classList.remove('hidden');
+
+                // RÈGLE SOUVERAINE MELVIN : Chaos final à l'approche de la fin (-1000 clics restants)
+                if (this.state.counter <= 1000 && this.state.counter > 0 && !document.body.classList.contains('ending-active')) {
+                    document.body.classList.add('endgame-chaos');
+                } else {
+                    document.body.classList.remove('endgame-chaos');
+                }
             } else {
+                // Avant le tout premier clic : l'argent (1 000,00 €)
                 cardEl.classList.add('hidden');
-                if (parrainageVal) parrainageVal.style.display = '';
-                if (parrainageBreakdown) parrainageBreakdown.style.display = '';
+                cardEl.style.setProperty('display', 'none', 'important');
+                if (parrainageVal) {
+                    parrainageVal.classList.remove('hidden');
+                    parrainageVal.style.display = 'inline-block';
+                    parrainageVal.textContent = '1 000,00 €';
+                    parrainageVal.style.color = '';
+                }
+                if (parrainageBreakdown) {
+                    parrainageBreakdown.classList.remove('hidden');
+                    parrainageBreakdown.style.display = 'flex';
+                }
                 if (parrainageFooter) parrainageFooter.textContent = 'dont 600,00 € déjà alloué';
                 if (parrainageTitle) parrainageTitle.innerHTML = 'Parrainage <span class="coopt-sub">(5 coopt.)</span>';
+                if (parrainageIcon) parrainageIcon.textContent = '€';
             }
         }
     }
@@ -449,14 +755,18 @@ class GameEngine {
     updateMalusDisplay() {
         const el = document.getElementById('malus-display');
         if (el) {
-            const val = -(this.state.totalMalus * 0.5).toFixed(1).replace('.', ',');
+            const malusCount = (typeof this.state.totalMalus === 'number' && !isNaN(this.state.totalMalus)) ? Math.max(0, this.state.totalMalus) : 0;
+            const val = malusCount === 0 ? '0,0' : `-${(malusCount * 0.5).toFixed(1).replace('.', ',')}`;
             el.textContent = val;
-            el.style.color = '#ef4444';
+            el.style.color = malusCount > 0 ? '#ef4444' : '#1e293b';
         }
     }
 
     applyMalus(type) {
         this.state.totalMalus++;
+        if (window.GlitchAudio && typeof window.GlitchAudio.playMalusSound === 'function') {
+            window.GlitchAudio.playMalusSound();
+        }
         document.body.classList.add('malus-flash');
         setTimeout(() => document.body.classList.remove('malus-flash'), 500);
 
@@ -484,6 +794,10 @@ class GameEngine {
         if (now - this.state.lastClickTime < 130) return;
         if (this.state.slowdownActive && now - this.state.lastClickTime < 750) return;
 
+        if (window.GlitchAudio && typeof window.GlitchAudio.playClick === 'function') {
+            window.GlitchAudio.playClick();
+        }
+
         if (!this.state.firstClickDone) {
             this.onFirstClick();
         }
@@ -492,9 +806,25 @@ class GameEngine {
         this.state.recentClickTimes.push(now);
         this.state.recentClickTimes = this.state.recentClickTimes.filter(t => now - t < 5000);
 
-        const storedStep = parseInt(localStorage.getItem('decodex_click_step'), 10);
-        const baseStep = (!isNaN(storedStep) && storedStep > 0) ? storedStep : this.CLICK_STEP;
-        const step = (e && e.shiftKey) ? 10000 : baseStep;
+        const isAdmin = this.isCurrentUserAdmin();
+        let step = 1;
+
+        if (isAdmin) {
+            const storedStep = parseInt(localStorage.getItem('decodex_click_step'), 10);
+            const baseStep = (!isNaN(storedStep) && storedStep > 0) ? storedStep : this.CLICK_STEP;
+            step = (e && e.shiftKey) ? Math.max(10000, baseStep) : baseStep;
+        } else {
+            // RÈGLE SOUVERAINE MELVIN :
+            // Les modifications de pas en mode admin ne s'appliquent qu'à l'admin.
+            // Les étudiants ont toujours strictement 1 clic = 1 clic (sauf découverte easter egg Shift+Clic).
+            step = (e && e.shiftKey) ? 10000 : 1;
+        }
+
+        // RÈGLE MELVIN : Multiplicateur x5 pendant les Failles Temporaires !
+        if (this.state.failleActive) {
+            step = step * 5;
+        }
+
         if (this.state.clicksInverted) {
             this.state.counter = Math.min(this.MAX_COUNTER, this.state.counter + step);
         } else {
@@ -502,6 +832,7 @@ class GameEngine {
         }
 
         this.state.totalClicks += step;
+        this.eventBus.emit(GameEvents.CLICK, { counter: this.state.counter, step });
         this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
 
         this.state.phase = this.phaseManager.update(this.state.counter, (next, old) => {
@@ -511,27 +842,94 @@ class GameEngine {
         this.checkDynamicAchievements();
         this.checkPatientEnding();
         this.checkSecondEndingTrigger();
+        this.checkChallengePromptTrigger();
+        this.checkFailleTrigger();
+        this.checkDerogationTrigger();
+        this.checkMidwayPhenomenonTrigger();
 
         if (this.state.counter <= 0) {
             this.triggerEnding('classic');
         }
     }
 
+    triggerFirstClickGlitch() {
+        // 1. Secousse d'écran stylée (450ms)
+        document.body.classList.add('first-click-screen-shake');
+        setTimeout(() => {
+            document.body.classList.remove('first-click-screen-shake');
+        }, 450);
+
+        // 2. Glitch visuel sur la carte Parrainage (qui prend la classe permanente)
+        const cardParrainage = document.getElementById('card-parrainage');
+        const parrainageVal = document.getElementById('parrainage-value');
+
+        if (cardParrainage) {
+            cardParrainage.classList.add('card-glitch-burst', 'card-permanently-bugged');
+            setTimeout(() => {
+                cardParrainage.classList.remove('card-glitch-burst');
+            }, 550);
+        }
+
+        // 3. Animation de transformation numérique de l'argent en compteur
+        if (parrainageVal) {
+            let ticks = 0;
+            const glitchChars = '!@#$%^&*<>/?0123456789';
+            const glitchInterval = setInterval(() => {
+                ticks++;
+                parrainageVal.textContent = Array.from({ length: 8 }, () => glitchChars[Math.floor(Math.random() * glitchChars.length)]).join('');
+                parrainageVal.style.color = '#ef4444';
+                if (ticks >= 6) {
+                    clearInterval(glitchInterval);
+                    this.updateUiDisplays();
+                }
+            }, 40);
+        } else {
+            this.updateUiDisplays();
+        }
+    }
+
     onFirstClick() {
         this.state.firstClickDone = true;
         this.state.gameStartedAt = Date.now();
+        document.body.classList.add('game-started');
 
-        const logoutBtn = document.getElementById('logout-btn');
-        const userInfo = document.querySelector('.user-info');
-        if (logoutBtn) {
-            logoutBtn.style.transition = 'all 0.35s ease';
-            logoutBtn.style.transform = 'scale(0) rotate(45deg)';
-            logoutBtn.style.opacity = '0';
+        // 0. Déflagration sonore inaugurale (Sub-bass drop + tearing statique)
+        if (window.GlitchAudio && typeof window.GlitchAudio.playFirstClickBurst === 'function') {
+            window.GlitchAudio.playFirstClickBurst();
+            window.GlitchAudio.startBgm();
+            window.GlitchAudio.duckBgm(0.06, 1200);
         }
-        if (userInfo) {
-            userInfo.style.transition = 'all 0.35s ease';
-            userInfo.style.transform = 'translateY(-10px)';
-            userInfo.style.opacity = '0.4';
+
+        // 1. Déclencher le bug visuel inaugural
+        this.triggerFirstClickGlitch();
+
+        // 2. Transformer le profil utilisateur en session corrompue (SEULEMENT pour les étudiants !)
+        const userProfile = document.querySelector('.user-profile');
+        const userName = document.getElementById('user-name');
+        const userRole = document.getElementById('user-role');
+        const userAvatar = document.getElementById('user-avatar');
+        const logoutBtn = document.getElementById('logout-btn');
+        const isAdmin = this.isCurrentUserAdmin();
+
+        if (userProfile && !isAdmin) userProfile.classList.add('user-profile-corrupted');
+        if (userName && !isAdmin) userName.textContent = '[USER_SESSION_BREACH]';
+        if (userRole && !isAdmin) userRole.textContent = 'ERR_0x9B1';
+        if (userAvatar && !isAdmin) userAvatar.textContent = '💀';
+
+        // Le bouton de déconnexion reste toujours VISIBLE et ACTIF avec préservation de progression
+        if (logoutBtn) {
+            this.setupLogoutButton(logoutBtn);
+        }
+
+        // 3. Afficher la bannière d'incident système permanente
+        const incidentBanner = document.getElementById('system-incident-banner');
+        if (incidentBanner) {
+            incidentBanner.classList.remove('hidden');
+        }
+
+        // 4. Déclencher immédiatement les premières corruptions de texte permanentes
+        if (window.GlitchController && window.GlitchController.director && window.GlitchController.director.firstClickCorrupt) {
+            window.GlitchController.director.firstClickCorrupt();
         }
 
         NotificationFactory.showToast('💥 Oh… tu as cassé un truc.');
@@ -625,9 +1023,31 @@ class GameEngine {
     }
 
     scheduleChallengePrompt() {
+        // RÈGLE MELVIN : Aucun challenge n'apparaît basé sur le temps écoulé
+        this.state.clicksSinceLastChallenge = 0;
+        this.state.nextChallengeThreshold = 50 + Math.floor(Math.random() * 40);
+        if (this.state.keyboardNextIn) {
+            clearTimeout(this.state.keyboardNextIn);
+            this.state.keyboardNextIn = null;
+        }
+    }
+
+    checkChallengePromptTrigger() {
         if (this.state.keyboardModalOpen) return;
-        const delay = 22000 + Math.random() * 28000;
-        this.state.keyboardNextIn = setTimeout(() => this.showChallengePrompt(), delay);
+        if (this.state.counter > 700000) return; // Aucun challenge au-dessus de 700 000 clics
+        if (this.state.counter <= 0) return;
+
+        if (typeof this.state.clicksSinceLastChallenge !== 'number') {
+            this.state.clicksSinceLastChallenge = 0;
+        }
+        this.state.clicksSinceLastChallenge++;
+
+        const threshold = this.state.nextChallengeThreshold || 60;
+        if (this.state.clicksSinceLastChallenge >= threshold) {
+            this.state.clicksSinceLastChallenge = 0;
+            this.state.nextChallengeThreshold = 50 + Math.floor(Math.random() * 40);
+            this.showChallengePrompt();
+        }
     }
 
     showChallengePrompt() {
@@ -650,7 +1070,7 @@ class GameEngine {
         modal.classList.remove('hidden');
         inputEl.focus();
 
-        const duration = 20000;
+        const duration = Math.max(20000, (challenge.text.length || 10) * 550);
         const start = Date.now();
         const timerInterval = setInterval(() => {
             const elapsed = Date.now() - start;
@@ -664,7 +1084,7 @@ class GameEngine {
 
         inputEl.onkeydown = (e) => {
             if (e.key === 'Enter') {
-                if (inputEl.value.trim().toLowerCase() === challenge.text.toLowerCase()) {
+                if (ChallengeFactory.matches(inputEl.value, challenge.text)) {
                     clearInterval(timerInterval);
                     modal.classList.add('hidden');
                     this.state.keyboardModalOpen = false;
@@ -688,6 +1108,188 @@ class GameEngine {
         }, 1500);
     }
 
+    // =========================================================================
+    // 1. FAILLES TEMPORAIRES (AMBIANCE SOMBRE ET ROUGE - RÈGLE MELVIN)
+    // =========================================================================
+    checkFailleTrigger() {
+        if (this.state.failleActive || this.state.keyboardModalOpen || this.state.derogationModalOpen) return;
+        if (this.state.counter <= 1000 || this.state.counter > 998998) return;
+
+        this.state.clicksSinceLastFaille = (this.state.clicksSinceLastFaille || 0) + 1;
+        const threshold = this.state.nextFailleThreshold || 3500;
+        if (this.state.clicksSinceLastFaille >= threshold) {
+            this.state.clicksSinceLastFaille = 0;
+            this.state.nextFailleThreshold = 3500 + Math.floor(Math.random() * 3000);
+            this.triggerFailleTemporaire(15);
+        }
+    }
+
+    triggerFailleTemporaire(durationSeconds = 15) {
+        if (this.state.failleActive) return;
+        this.state.failleActive = true;
+        this.state.failleTimeRemaining = durationSeconds;
+
+        // Ambiance sombre et rouge (règle Melvin)
+        document.body.classList.add('faille-temporaire-active');
+
+        if (window.GlitchAudio && typeof window.GlitchAudio.playRiftOpenSound === 'function') {
+            window.GlitchAudio.playRiftOpenSound();
+        }
+
+        const hud = document.getElementById('faille-temporaire-hud');
+        const timerText = document.getElementById('faille-timer-text');
+        const progressBar = document.getElementById('faille-progress-bar');
+        if (hud) hud.classList.remove('hidden');
+
+        NotificationFactory.showToast('🔴 FAILLE TEMPORAIRE DÉTECTÉE ! Multiplicateur x5 actif !');
+
+        const startTime = Date.now();
+        const totalDurationMs = durationSeconds * 1000;
+
+        if (this.state.failleTimer) clearInterval(this.state.failleTimer);
+        this.state.failleTimer = setInterval(() => {
+            const elapsed = Date.now() - startTime;
+            const remaining = Math.max(0, Math.ceil((totalDurationMs - elapsed) / 1000));
+            const pct = Math.max(0, 100 - (elapsed / totalDurationMs) * 100);
+
+            if (timerText) timerText.textContent = remaining + 's';
+            if (progressBar) progressBar.style.width = pct + '%';
+
+            if (elapsed >= totalDurationMs) {
+                clearInterval(this.state.failleTimer);
+                this.state.failleTimer = null;
+                this.endFailleTemporaire();
+            }
+        }, 100);
+    }
+
+    endFailleTemporaire() {
+        this.state.failleActive = false;
+        document.body.classList.remove('faille-temporaire-active');
+        const hud = document.getElementById('faille-temporaire-hud');
+        if (hud) hud.classList.add('hidden');
+        NotificationFactory.showToast('✨ Faille temporaire refermée. Surcharge terminée.');
+    }
+
+    // =========================================================================
+    // 2. DÉROGATIONS CLANDESTINES (MODALE DOCUMENT HACKER - RÈGLE MELVIN)
+    // =========================================================================
+    checkDerogationTrigger() {
+        if (this.state.derogationModalOpen || this.state.failleActive || this.state.keyboardModalOpen) return;
+        if (this.state.counter <= 1000 || this.state.counter > 998998) return;
+
+        this.state.clicksSinceLastDerogation = (this.state.clicksSinceLastDerogation || 0) + 1;
+        const threshold = this.state.nextDerogationThreshold || 5000;
+        if (this.state.clicksSinceLastDerogation >= threshold) {
+            this.state.clicksSinceLastDerogation = 0;
+            this.state.nextDerogationThreshold = 5000 + Math.floor(Math.random() * 4000);
+            this.showDerogationModal();
+        }
+    }
+
+    showDerogationModal() {
+        this.state.derogationModalOpen = true;
+        const modal = document.getElementById('derogation-modal');
+        if (!modal) return;
+
+        if (window.GlitchAudio && typeof window.GlitchAudio.playClandestineSound === 'function') {
+            window.GlitchAudio.playClandestineSound();
+        }
+
+        modal.classList.remove('hidden');
+
+        const btnClicks = document.getElementById('btn-derogation-clicks');
+        const btnRift = document.getElementById('btn-derogation-rift');
+        const btnClean = document.getElementById('btn-derogation-clean');
+
+        const cleanup = () => {
+            modal.classList.add('hidden');
+            this.state.derogationModalOpen = false;
+        };
+
+        if (btnClicks) {
+            btnClicks.onclick = () => {
+                cleanup();
+                const bonus = 2000;
+                this.state.counter = Math.max(0, this.state.counter - bonus);
+                this.state.totalClicks += bonus;
+                this.updateUiDisplays();
+                this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
+                NotificationFactory.showToast('✍️ Dérogation signée : 2 000 clics absorbés d\'un coup !');
+                if (Math.random() < 0.25) {
+                    setTimeout(() => {
+                        this.applyMalus(1);
+                        NotificationFactory.showToast('⚠️ Contrôle inopiné : Un malus a été infligé pour falsification.');
+                    }, 1200);
+                }
+            };
+        }
+
+        if (btnRift) {
+            btnRift.onclick = () => {
+                cleanup();
+                this.triggerFailleTemporaire(15);
+            };
+        }
+
+        if (btnClean) {
+            btnClean.onclick = () => {
+                cleanup();
+                if (this.state.totalMalus > 0) {
+                    this.state.totalMalus--;
+                    this.updateMalusDisplay();
+                    NotificationFactory.showToast('🛡️ Registre purgé : 1 malus a été effacé des dossiers.');
+                } else {
+                    NotificationFactory.showToast('🛡️ Registre sécurisé : Aucun malus actif, intégrité confirmée.');
+                }
+            };
+        }
+    }
+
+    // =========================================================================
+    // 3. PHÉNOMÈNES AUDIOVISUELS À MI-PARCOURS (~500 000 CLICS - RÈGLE MELVIN)
+    // =========================================================================
+    checkMidwayPhenomenonTrigger() {
+        if (this.state.halfwayPhenomenonTriggered) return;
+        if (this.state.counter <= 500000 && this.state.counter > 0) {
+            this.state.halfwayPhenomenonTriggered = true;
+            this.triggerMidwayPhenomenon();
+        }
+    }
+
+    triggerMidwayPhenomenon() {
+        // Phénomène Audio : son cinématique de mi-parcours + ducking musique
+        if (window.GlitchAudio && typeof window.GlitchAudio.playMidwaySound === 'function') {
+            window.GlitchAudio.playMidwaySound();
+            if (typeof window.GlitchAudio.duckBgm === 'function') {
+                window.GlitchAudio.duckBgm(0.04, 3500);
+            }
+        }
+
+        // Phénomène Visuel : flash d'inversion de réalité
+        document.body.classList.add('reality-rift-flash');
+        setTimeout(() => {
+            document.body.classList.remove('reality-rift-flash');
+        }, 1600);
+
+        // Déverrouillage officiel du trophée de mi-parcours
+        this.achievementManager.unlock('halfway');
+
+        // Bannière cinématique monumentale
+        const banner = document.getElementById('midway-cinematic-banner');
+        if (banner) {
+            banner.classList.remove('hidden');
+            const dismissBtn = document.getElementById('btn-midway-dismiss');
+            const closeMidway = () => {
+                banner.classList.add('hidden');
+            };
+            if (dismissBtn) dismissBtn.onclick = closeMidway;
+            setTimeout(closeMidway, 9000);
+        }
+
+        NotificationFactory.showToast('⚡ PHÉNOMÈNE DE MI-PARCOURS : 50% du Décliqueur franchi !');
+    }
+
     triggerEnding(type) {
         if (this.state.keyboardNextIn) clearTimeout(this.state.keyboardNextIn);
         if (this.state.autoClickInterval) clearInterval(this.state.autoClickInterval);
@@ -698,11 +1300,22 @@ class GameEngine {
         const secretBtn = document.getElementById('secret-btn');
         if (secretBtn) secretBtn.remove();
 
-        // Forcer le style d'interface détruite (phase-4)
+        // Forcer le style d'interface détruite (phase-4) et le mode fin conforme RGAA
         document.body.classList.remove('phase-0', 'phase-1', 'phase-2', 'phase-3');
-        document.body.classList.add('phase-4');
+        document.body.classList.add('phase-4', 'ending-active');
 
-        const elapsed = this.state.gameStartedAt ? Math.floor((Date.now() - this.state.gameStartedAt) / 1000) : 0;
+        // Musique de victoire (Fanfare) pour les victoires (classique, 2e fin, patient)
+        if (type !== 'bad') {
+            if (window.GlitchAudio && typeof window.GlitchAudio.playVictoryMusic === 'function') {
+                window.GlitchAudio.playVictoryMusic();
+            }
+        } else {
+            if (window.GlitchAudio && typeof window.GlitchAudio.duckBgm === 'function') {
+                window.GlitchAudio.duckBgm(0.04, 30000);
+            }
+        }
+
+        const elapsed = this.state.gameStartedAt ? Math.max(1, Math.floor((Date.now() - this.state.gameStartedAt) / 1000)) : 1;
         const composite = Math.round((elapsed * 0.4) + (this.state.totalClicks * 0.3) + (this.state.totalMalus * 100));
 
         const scoreEntry = {
@@ -715,17 +1328,15 @@ class GameEngine {
             achieved_at:     new Date().toISOString().split('T')[0]
         };
 
-        if (window.LeaderboardModule) {
-            window.LeaderboardModule.saveScoreLocally(scoreEntry);
+        if (window.LeaderboardModule && typeof window.LeaderboardModule.saveScore === 'function') {
+            window.LeaderboardModule.saveScore(scoreEntry).then((scores) => {
+                if (scores && typeof window.LeaderboardModule.updateWidget === 'function') {
+                    window.LeaderboardModule.updateWidget(scores);
+                }
+            }).catch((error) => {
+                console.warn('Leaderboard save notification:', error);
+            });
         }
-
-        try {
-            fetch('/api/save_score.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(scoreEntry),
-            }).catch(() => {});
-        } catch (e) {}
 
         const strategy = EndingStrategyFactory.getStrategy(type);
         const config = strategy.getConfig();
@@ -763,6 +1374,7 @@ class GameEngine {
     viewRuins() {
         const screen = document.getElementById('ending-screen');
         if (screen) screen.classList.add('hidden');
+        document.body.classList.remove('ending-active');
         NotificationFactory.showToast('👁️ Mode contemplation actif : admirez les ruines de l\'interface !', 3500);
 
         let floating = document.getElementById('floating-ending-controls');
@@ -786,45 +1398,128 @@ class GameEngine {
     reopenEnding() {
         const screen = document.getElementById('ending-screen');
         if (screen) screen.classList.remove('hidden');
+        document.body.classList.add('ending-active');
     }
 
     restartGame() {
         try {
+            // Arrêter toute musique de victoire ou son
+            if (window.GlitchAudio) {
+                if (typeof window.GlitchAudio.stopVictoryMusic === 'function') {
+                    window.GlitchAudio.stopVictoryMusic();
+                }
+                if (typeof window.GlitchAudio.resetBgm === 'function') {
+                    window.GlitchAudio.resetBgm();
+                }
+            }
+
+            // Réinitialiser les classes du body
+            document.body.classList.remove('ending-active', 'game-started', 'endgame-chaos', 'faille-temporaire-active', 'autoclick-active', 'phase-1', 'phase-2', 'phase-3', 'phase-4');
+            document.body.classList.add('phase-0');
+
+            // Cacher et retirer les modales de fin
+            const endingScreen = document.getElementById('ending-screen');
+            if (endingScreen) endingScreen.classList.add('hidden');
+            const floating = document.getElementById('floating-ending-controls');
+            if (floating) floating.remove();
+
+            // Nettoyer les éléments corrompus ou déplacés
+            document.querySelectorAll('.permanently-corrupted').forEach(el => {
+                if (el.dataset.originalText) el.textContent = el.dataset.originalText;
+                el.classList.remove('permanently-corrupted');
+                delete el.dataset.isCorrupted;
+            });
+            document.querySelectorAll('.permanently-displaced').forEach(el => {
+                el.style.transform = '';
+                el.classList.remove('permanently-displaced');
+            });
+            document.querySelectorAll('.svg-torn, .svg-torn-heavy').forEach(el => {
+                el.classList.remove('svg-torn', 'svg-torn-heavy');
+            });
+
+            // Réinitialiser entièrement l'état des glitchs sauvegardés
+            if (typeof window !== 'undefined') {
+                if (window.GlitchDirector && typeof window.GlitchDirector.clearGlitchState === 'function') {
+                    window.GlitchDirector.clearGlitchState(true);
+                } else if (window.GlitchController && window.GlitchController.director && typeof window.GlitchController.director.clearGlitchState === 'function') {
+                    window.GlitchController.director.clearGlitchState(true);
+                }
+            }
+
+            // Préserver les trophées débloqués mais réinitialiser entièrement la session de jeu
             const saved = StorageManager.load() || {};
             const resetData = {
-                counter:      this.MAX_COUNTER,
-                totalClicks:  0,
-                totalMalus:   0,
-                achievements: saved.achievements || {}
+                counter:        this.MAX_COUNTER,
+                totalClicks:    0,
+                totalMalus:     0,
+                firstClickDone: false,
+                gameStartedAt:  null,
+                phase:          0,
+                achievements:   saved.achievements || {},
+                updatedAt:      Date.now(),
+                _adminDebugSet: true
             };
+
+            // Sauvegarde synchrone
             StorageManager.save(resetData);
-            localStorage.removeItem('decodex_remaining_clicks');
-            sessionStorage.removeItem('decodex_ending_shown');
+
+            // Mettre à jour toutes les clés possibles dans localStorage
+            const userKey = StorageManager.getStorageKey();
+            const uRemKey = userKey.replace(StorageManager.STORAGE_KEY, 'decodex_remaining_clicks');
+            try {
+                localStorage.setItem(userKey, JSON.stringify(resetData));
+                localStorage.setItem(uRemKey, this.MAX_COUNTER.toString());
+                localStorage.setItem('decodex_game_progress', JSON.stringify(resetData));
+                localStorage.setItem('decodex_remaining_clicks', this.MAX_COUNTER.toString());
+                sessionStorage.removeItem('decodex_ending_shown');
+                sessionStorage.removeItem('decodex_ending_active');
+                localStorage.removeItem('decodex_glitch_state');
+                const uGKey = userKey.replace(StorageManager.STORAGE_KEY, 'decodex_glitch_state');
+                localStorage.removeItem(uGKey);
+            } catch (e) {}
+
+            // Diffusion de réinitialisation inter-onglets
+            if (typeof BroadcastChannel !== 'undefined') {
+                try {
+                    const bc = new BroadcastChannel('decodex_sync_channel');
+                    bc.postMessage({ type: 'COUNTER_SYNC', progress: resetData, counter: this.MAX_COUNTER });
+                    bc.close();
+                } catch (e) {}
+            }
         } catch (e) {
             console.error('Erreur lors du restart:', e);
         }
-        window.location.reload();
+
+        // Redirection propre vers dashboard.html sans paramètre URL
+        window.location.href = 'dashboard.html';
     }
 
     startSaveLoop() {
-        if (this.state.saveTimer) return;
-        this.state.saveTimer = setInterval(() => {
+        if (this.saveInterval) clearInterval(this.saveInterval);
+        this.saveInterval = setInterval(() => {
             StorageManager.save({
-                counter:      this.state.counter,
-                totalClicks:  this.state.totalClicks,
-                totalMalus:   this.state.totalMalus,
-                achievements: this.achievementManager.serialize()
+                counter:       this.state.counter,
+                totalClicks:   this.state.totalClicks,
+                totalMalus:    this.state.totalMalus,
+                gameStartedAt: this.state.gameStartedAt,
+                achievements:  this.achievementManager.serialize()
             });
         }, this.SAVE_INTERVAL);
     }
 
     loadProgress() {
         const data = StorageManager.load();
-        if (data && typeof data.counter === 'number') {
-            this.state.counter     = data.counter;
-            this.state.totalClicks = data.totalClicks || 0;
-            this.state.totalMalus  = data.totalMalus || 0;
+        if (data && typeof data.counter === 'number' && !isNaN(data.counter)) {
+            this.state.counter       = data.counter;
+            this.state.totalClicks   = Number(data.totalClicks) || 0;
+            this.state.totalMalus    = Number(data.totalMalus) || 0;
+            this.state.gameStartedAt = (typeof data.gameStartedAt === 'number')
+                ? data.gameStartedAt
+                : (this.state.counter < this.MAX_COUNTER ? (this.state.gameStartedAt || Date.now()) : null);
             this.achievementManager.init(data.achievements || {});
+        } else {
+            this.state.totalMalus    = 0;
+            this.state.gameStartedAt = null;
         }
 
         this.updateUiDisplays();
@@ -832,10 +1527,78 @@ class GameEngine {
 
         if (this.state.counter < this.MAX_COUNTER) {
             this.state.firstClickDone = true;
+            document.body.classList.add('game-started');
             this.state.phase = this.phaseManager.calculatePhase(this.state.counter);
             this.phaseManager.applyDomClasses(this.state.phase);
             this.scheduleChallengePrompt();
             this.startSaveLoop();
+
+            const cardParrainage = document.getElementById('card-parrainage');
+            if (cardParrainage) cardParrainage.classList.add('card-permanently-bugged');
+
+            const incidentBanner = document.getElementById('system-incident-banner');
+            if (incidentBanner) incidentBanner.classList.remove('hidden');
+
+            const userProfile = document.querySelector('.user-profile');
+            const userName = document.getElementById('user-name');
+            const userRole = document.getElementById('user-role');
+            const userAvatar = document.getElementById('user-avatar');
+            const logoutBtn = document.getElementById('logout-btn');
+            const isAdmin = this.isCurrentUserAdmin();
+
+            if (!isAdmin) {
+                if (userProfile) userProfile.classList.add('user-profile-corrupted');
+                if (userName) userName.textContent = '[USER_SESSION_BREACH]';
+                if (userRole) userRole.textContent = 'ERR_0x9B1';
+                if (userAvatar) userAvatar.textContent = '💀';
+            }
+            if (logoutBtn) {
+                this.setupLogoutButton(logoutBtn);
+            }
+
+            // Restauration synchrone de l'état exact des glitchs au retour sur la session
+            if (typeof window !== 'undefined') {
+                if (window.GlitchDirector && typeof window.GlitchDirector.restoreGlitchState === 'function') {
+                    window.GlitchDirector.restoreGlitchState();
+                } else if (window.GlitchController && window.GlitchController.director && typeof window.GlitchController.director.restoreGlitchState === 'function') {
+                    window.GlitchController.director.restoreGlitchState();
+                }
+            }
+        } else {
+            this.state.firstClickDone = false;
+            document.body.classList.remove('game-started');
+            document.body.classList.remove('endgame-chaos');
+            document.body.classList.remove('faille-temporaire-active');
+            document.body.classList.remove('phase-1', 'phase-2', 'phase-3', 'phase-4');
+            this.phaseManager.applyDomClasses(0);
+            const cardParrainage = document.getElementById('card-parrainage');
+            if (cardParrainage) cardParrainage.classList.remove('card-permanently-bugged');
+            const incidentBanner = document.getElementById('system-incident-banner');
+            if (incidentBanner) incidentBanner.classList.add('hidden');
+            this.syncUserInfo();
+
+            // Nettoyage complet des glitchs visuels lors d'un retour à Full
+            document.querySelectorAll('.permanently-corrupted').forEach(el => {
+                if (el.dataset.originalText) el.textContent = el.dataset.originalText;
+                el.classList.remove('permanently-corrupted');
+                delete el.dataset.isCorrupted;
+            });
+            document.querySelectorAll('.permanently-displaced').forEach(el => {
+                el.style.transform = '';
+                el.classList.remove('permanently-displaced');
+            });
+            document.querySelectorAll('.svg-torn, .svg-torn-heavy').forEach(el => {
+                el.classList.remove('svg-torn', 'svg-torn-heavy');
+            });
+
+            // Purge intégrale de l'état des glitchs persistés
+            if (typeof window !== 'undefined') {
+                if (window.GlitchDirector && typeof window.GlitchDirector.clearGlitchState === 'function') {
+                    window.GlitchDirector.clearGlitchState(true);
+                } else if (window.GlitchController && window.GlitchController.director && typeof window.GlitchController.director.clearGlitchState === 'function') {
+                    window.GlitchController.director.clearGlitchState(true);
+                }
+            }
         }
 
         this.checkSecondEndingTrigger();
@@ -844,6 +1607,20 @@ class GameEngine {
         if (this.state.counter <= 0) {
             this.triggerEnding('classic');
         }
+
+        try {
+            if (typeof window !== 'undefined' && window.location) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const debugTrigger = urlParams.get('trigger');
+                if (debugTrigger === 'faille') {
+                    setTimeout(() => this.triggerFailleTemporaire(15), 600);
+                } else if (debugTrigger === 'derogation') {
+                    setTimeout(() => this.showDerogationModal(), 600);
+                } else if (debugTrigger === 'midway') {
+                    setTimeout(() => this.triggerMidwayPhenomenon(), 600);
+                }
+            }
+        } catch (e) {}
     }
 
     initKonami() {
@@ -938,6 +1715,9 @@ class GameEngine {
     }
 
     getClickStep() {
+        if (!this.isCurrentUserAdmin()) {
+            return 1;
+        }
         const storedStep = parseInt(localStorage.getItem('decodex_click_step'), 10);
         return (!isNaN(storedStep) && storedStep > 0) ? storedStep : this.CLICK_STEP;
     }
@@ -953,13 +1733,95 @@ class GameEngine {
         return false;
     }
 
-    syncUserInfo() {
-        try {
-            const raw = sessionStorage.getItem('decodex_user');
-            const leaderboardBtn = document.getElementById('btn-leaderboard-nav');
+    setupLogoutButton(logoutBtn) {
+        if (!logoutBtn) return;
+        logoutBtn.style.display = 'inline-flex';
+        logoutBtn.style.opacity = '1';
+        logoutBtn.style.transform = 'none';
+        logoutBtn.style.pointerEvents = 'auto';
+        logoutBtn.classList.remove('btn-logout-hidden');
+        logoutBtn.classList.add('btn-logout-session');
+        logoutBtn.innerHTML = '<span>🚪</span> Déconnexion';
+        logoutBtn.setAttribute('title', 'Se déconnecter de sa session (progression sauvegardée)');
 
+        logoutBtn.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // 1. Sauvegarde synchrone et immédiate de l'état exact de la progression du joueur
+            const currentProgress = {
+                counter: this.state.counter,
+                totalClicks: this.state.totalClicks,
+                totalMalus: this.state.totalMalus,
+                achievements: this.achievementManager ? this.achievementManager.serialize() : {},
+                firstClickDone: this.state.firstClickDone !== undefined ? this.state.firstClickDone : (this.state.counter < this.MAX_COUNTER)
+            };
+
+            StorageManager.save(currentProgress);
+
+            if (window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
+                window.GlitchDirector.saveGlitchState();
+            } else if (window.GlitchController && window.GlitchController.director && typeof window.GlitchController.director.saveGlitchState === 'function') {
+                window.GlitchController.director.saveGlitchState();
+            }
+
+            if (window.NotificationFactory && typeof window.NotificationFactory.showToast === 'function') {
+                window.NotificationFactory.showToast('💾 Progression sauvegardée ! Déconnexion...');
+            }
+
+            // 2. Déconnexion UserManager
+            if (window.UserManager && typeof window.UserManager.logout === 'function') {
+                window.UserManager.logout();
+            }
+
+            // 3. Déconnexion API & purge des identifiants (les données de progression restent en mémoire)
+            if (window.DecodexSignOut) {
+                window.DecodexSignOut();
+            } else {
+                sessionStorage.removeItem('decodex_user');
+                sessionStorage.removeItem('decodex_csrf_token');
+                sessionStorage.setItem('decodex_logged_out', 'true');
+                localStorage.removeItem('decodex_user');
+                localStorage.removeItem('decodex_csrf_token');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 200);
+            }
+        };
+    }
+
+    isCurrentUserAdmin() {
+        try {
+            if (sessionStorage.getItem('decodex_logged_out') === 'true') {
+                return false;
+            }
+            const raw = sessionStorage.getItem('decodex_user') || localStorage.getItem('decodex_user');
             if (raw) {
                 const u = JSON.parse(raw);
+                if (u && (u.role === 'admin' || (u.email && u.email.toLowerCase().includes('admin')))) return true;
+            }
+            if (window.UserManager && typeof window.UserManager.isAdmin === 'function') {
+                if (window.UserManager.isAdmin()) return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    syncUserInfo() {
+        try {
+            const raw = sessionStorage.getItem('decodex_user') || localStorage.getItem('decodex_user');
+            const leaderboardBtn = document.getElementById('btn-leaderboard-nav');
+            const logoutBtn = document.getElementById('logout-btn');
+            let u = null;
+
+            if (raw) {
+                try { u = JSON.parse(raw); } catch (e) {}
+            }
+            if (!u && window.UserManager && typeof window.UserManager.getCurrentUser === 'function') {
+                u = window.UserManager.getCurrentUser();
+            }
+
+            if (u) {
                 const nameEl = document.getElementById('user-name');
                 const roleEl = document.getElementById('user-role');
                 const avatarEl = document.getElementById('user-avatar');
@@ -970,7 +1832,8 @@ class GameEngine {
                 if (nameEl) nameEl.textContent = displayName;
                 if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
 
-                if (u.role === 'admin') {
+                const isAdmin = u.role === 'admin' || (u.email && u.email.toLowerCase().includes('admin'));
+                if (isAdmin) {
                     if (roleEl) {
                         roleEl.textContent = 'Administrateur 🛡️';
                         roleEl.classList.add('badge-admin');
@@ -978,6 +1841,7 @@ class GameEngine {
                     if (adminLink) adminLink.style.display = 'flex';
                     if (adminBtn) adminBtn.style.display = 'inline-flex';
                     if (leaderboardBtn) leaderboardBtn.style.display = 'inline-flex';
+
                 } else {
                     if (roleEl) {
                         roleEl.textContent = 'Étudiant';
@@ -987,12 +1851,16 @@ class GameEngine {
                     if (adminBtn) adminBtn.style.display = 'none';
                     if (leaderboardBtn) leaderboardBtn.style.display = 'none';
                 }
+
+                // Bouton de déconnexion actif pour TOUTES les sessions avec sauvegarde
+                this.setupLogoutButton(logoutBtn);
             } else {
                 const nameEl = document.getElementById('user-name');
                 const roleEl = document.getElementById('user-role');
                 if (nameEl) nameEl.textContent = 'Najat Ahriche';
                 if (roleEl) roleEl.textContent = 'Étudiant';
                 if (leaderboardBtn) leaderboardBtn.style.display = 'none';
+                this.setupLogoutButton(logoutBtn);
             }
         } catch (e) {}
     }
@@ -1003,6 +1871,29 @@ class GameEngine {
         this.initInputHandlers();
         this.initKonami();
         this.initAutoClicker();
+
+        // Synchronisation inter-onglets temps réel (Panneau Admin <-> Dashboard)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'decodex_game_progress' || e.key === 'decodex_remaining_clicks' || (e.key && e.key.startsWith('decodex_game_progress:'))) {
+                this.loadProgress();
+            }
+        });
+
+        if (typeof BroadcastChannel !== 'undefined') {
+            try {
+                this.syncChannel = new BroadcastChannel('decodex_sync_channel');
+                this.syncChannel.onmessage = (msg) => {
+                    if (msg && msg.data && (msg.data.type === 'COUNTER_SYNC' || msg.data.progress)) {
+                        if (msg.data.progress && typeof msg.data.progress.counter === 'number') {
+                            this.state.counter = msg.data.progress.counter;
+                            this.state.totalMalus = Number(msg.data.progress.totalMalus) || 0;
+                            this.state.firstClickDone = (this.state.counter < this.MAX_COUNTER);
+                        }
+                        this.loadProgress();
+                    }
+                };
+            } catch (e) {}
+        }
     }
 }
 

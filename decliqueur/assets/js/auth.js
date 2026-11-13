@@ -71,7 +71,7 @@
 
         setLoading(btnNext, true);
         try {
-            const res = await fetch('/api/check_email.php', {
+            const res = await fetch('/decliqueur/api/check_email.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: email, csrf_token: CSRF_TOKEN }),
@@ -157,14 +157,14 @@
             }
             setLoading(btnSubmit, true);
             try {
-                const res = await fetch('/api/register.php', {
+                const res = await fetch('/decliqueur/api/register.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email: currentEmail, password, username, csrf_token: CSRF_TOKEN }),
                 });
                 const data = await res.json();
                 if (data.success) {
-                    window.location.href = '/game.php';
+                    window.location.href = '/decliqueur/game.php';
                 } else {
                     showError(data.message || 'Erreur d\'inscription.');
                 }
@@ -176,14 +176,14 @@
         } else {
             setLoading(btnSubmit, true);
             try {
-                const res = await fetch('/api/login.php', {
+                const res = await fetch('/decliqueur/api/login.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email: currentEmail, password, csrf_token: CSRF_TOKEN }),
                 });
                 const data = await res.json();
                 if (data.success) {
-                    window.location.href = '/game.php';
+                    window.location.href = '/decliqueur/game.php';
                 } else {
                     showError(data.message || 'Identifiants incorrects.');
                 }

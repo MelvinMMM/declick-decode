@@ -2,7 +2,7 @@
 require_once __DIR__ . '/config/session.php';
 initSession();
 if (!empty($_SESSION['user_id'])) {
-    header('Location: /game.php');
+    header('Location: /decliqueur/game.php');
     exit;
 }
 $csrfToken = generateCsrfToken();
@@ -13,7 +13,7 @@ $csrfToken = generateCsrfToken();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Decodex · Authentification</title>
-    <link rel="stylesheet" href="/assets/css/auth.css">
+    <link rel="stylesheet" href="/decliqueur/assets/css/auth.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@ $csrfToken = generateCsrfToken();
     <div class="auth-layout">
         <div class="auth-sidebar">
             <div class="sidebar-logo">
-                <img src="/assets/img/Decodelogo.svg" alt=".decodex" style="height: 26px; max-width: 130px; display: block; filter: brightness(0) invert(1);">
+                <img src="/decliqueur/assets/img/Decodelogo.svg" alt=".decodex" style="height: 26px; max-width: 130px; display: block; filter: brightness(0) invert(1);">
             </div>
             <div class="sidebar-welcome">
                 <h2>Bienvenue aux portes<br>de la .dimension .Decode</h2>
@@ -88,6 +88,6 @@ $csrfToken = generateCsrfToken();
     <script>
         const CSRF_TOKEN = <?= json_encode($csrfToken) ?>;
     </script>
-    <script src="/assets/js/auth.js"></script>
+    <script src="/decliqueur/assets/js/auth.js"></script>
 </body>
 </html>

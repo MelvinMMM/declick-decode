@@ -3,7 +3,9 @@ require_once __DIR__ . '/config/session.php';
 require_once __DIR__ . '/config/database.php';
 requireAuth();
 $csrfToken = generateCsrfToken();
-$username = htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8');
+$username = htmlspecialchars($_SESSION['username'] ?? '', ENT_QUOTES, 'UTF-8');
+$userRole = htmlspecialchars($_SESSION['role'] ?? 'user', ENT_QUOTES, 'UTF-8');
+$isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] ?? ''), 'admin'));
 ?>
 <!DOCTYPE html>
 <html lang="fr" id="html-root">
@@ -11,8 +13,8 @@ $username = htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Decodex · Dashboard</title>
-    <link rel="stylesheet" href="/assets/css/dashboard.css">
-    <link rel="stylesheet" href="/assets/css/game.css">
+    <link rel="stylesheet" href="/decliqueur/assets/css/dashboard.css">
+    <link rel="stylesheet" href="/decliqueur/assets/css/game.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -22,7 +24,7 @@ $username = htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8');
 
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <div class="brand-logo"><img src="/assets/img/Decodelogo.svg" alt=".decodex" style="height: 26px; max-width: 130px; display: block;"></div>
+            <div class="brand-logo"><img src="/decliqueur/assets/img/decode-logo.svg" alt=".decodex" style="height: 26px; max-width: 130px; display: block;"></div>
         </div>
         <nav class="sidebar-nav">
             <div class="nav-section-label">PRINCIPALE</div>
@@ -66,7 +68,7 @@ $username = htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8');
             </a>
         </nav>
         <div class="sidebar-bottom" style="border-top: none; padding: 0;">
-            <div class="sidebar-watermark" style="position: absolute; bottom: -15px; left: -20px; width: 220px; pointer-events: none; opacity: 0.8;"><img src="/assets/img/logo.svg" alt="" style="width: 100%; height: auto; display: block;"></div>
+            <div class="sidebar-watermark" style="position: absolute; bottom: -15px; left: -20px; width: 220px; pointer-events: none; opacity: 0.8;"><img src="/decliqueur/assets/img/logo.svg" alt="" style="width: 100%; height: auto; display: block;"></div>
         </div>
     </aside>
 
@@ -80,19 +82,23 @@ $username = htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8');
                 </nav>
             </div>
             <div class="topbar-right">
+                <button class="icon-btn" id="btn-music-toggle" title="Musique d'ambiance (Touche M)">🔊</button>
                 <button class="icon-btn" id="btn-settings">&#9881;</button>
                 <button class="icon-btn" id="btn-notifs">&#128276;<span class="notif-badge">3</span></button>
                 <div class="user-menu" id="user-menu">
-                    <div class="user-avatar" id="user-avatar"><?= strtoupper(substr($username, 0, 1)) ?></div>
+                    <div class="user-avatar" id="user-avatar"><?= strtoupper(substr($username ?: 'U', 0, 1)) ?></div>
                     <div class="user-info">
                         <span class="user-name" id="user-name-display"><?= $username ?></span>
-                        <span class="user-role">Étudiant</span>
+                        <span class="user-role"><?= $isAdmin ? 'Administrateur 🛡️' : 'Étudiant' ?></span>
                     </div>
                     <div class="user-dropdown" id="user-dropdown">
                         <button class="dropdown-item" id="btn-leaderboard">&#127941; Classement</button>
                         <button class="dropdown-item" id="btn-logout">&#128682; Se déconnecter</button>
                     </div>
                 </div>
+                <?php if ($isAdmin): ?>
+                <button id="btn-admin-direct-logout" class="btn-logout-admin-visible" style="display:inline-flex;margin-left:8px;padding:6px 12px;background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3);border-radius:6px;cursor:pointer;font-weight:600;font-size:12px;" title="Se déconnecter de la partie">🚪 Déconnexion</button>
+                <?php endif; ?>
             </div>
         </header>
 
@@ -292,14 +298,84 @@ $username = htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8');
     <div class="ending-content" id="ending-content"></div>
 </div>
 
+<!-- HUD Faille Temporaire (Brèche Sombre et Rouge) -->
+<div id="faille-temporaire-hud" class="faille-hud hidden" role="region" aria-label="Faille Temporaire Active">
+    <div class="faille-hud-glow"></div>
+    <div class="faille-hud-inner">
+        <div class="faille-hud-top">
+            <span class="faille-pulse-badge">🔴 FAILLE TEMPORAIRE OUVERTE</span>
+            <span class="faille-boost-badge">SURCHARGE CLICS x5</span>
+            <span class="faille-time-badge" id="faille-timer-text">15s</span>
+        </div>
+        <div class="faille-progress-track">
+            <div class="faille-progress-bar" id="faille-progress-bar"></div>
+        </div>
+        <div class="faille-hud-desc">Atmosphère sombre & rouge active. Les clics sont démultipliés tant que la brèche résiste !</div>
+    </div>
+</div>
+
+<!-- Modale Dérogation Clandestine (Document Confidentiel) -->
+<div id="derogation-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="derogation-title">
+    <div class="modal-box derogation-box">
+        <div class="derogation-stamp">CONFIDENTIEL // CLANDESTIN</div>
+        <div class="modal-header derogation-header">
+            <span class="modal-icon">📜</span>
+            <h2 id="derogation-title">DÉROGATION CLANDESTINE INTERCEPTÉE</h2>
+        </div>
+        <p class="derogation-lore">
+            Un paquet de données non autorisé s'est infiltré dans le protocole de scolarité .decodex. 
+            Une brèche clandestine permet d'arbitrer les anomalies de présence en votre faveur.
+        </p>
+        <div class="derogation-options">
+            <button type="button" class="derogation-btn derogation-btn-primary" id="btn-derogation-clicks">
+                <span class="btn-emoji">✍️</span>
+                <span class="btn-text">
+                    <strong>Signer la dérogation de présence</strong>
+                    <small>Injecte une dispense clandestine (+2 000 clics immédiats)</small>
+                </span>
+            </button>
+            <button type="button" class="derogation-btn derogation-btn-rift" id="btn-derogation-rift">
+                <span class="btn-emoji">⚡</span>
+                <span class="btn-text">
+                    <strong>Ouvrir une faille temporaire (Sombre & Rouge)</strong>
+                    <small>Déclenche une brèche rouge de 15s avec multi-clics x5</small>
+                </span>
+            </button>
+            <button type="button" class="derogation-btn derogation-btn-cancel" id="btn-derogation-clean">
+                <span class="btn-emoji">🛡️</span>
+                <span class="btn-text">
+                    <strong>Purger les logs d'alerte</strong>
+                    <small>Efface les traces du système (-1 malus s'il y en a)</small>
+                </span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Bannière Phénomène de Mi-Parcours (500 000 clics) -->
+<div id="midway-cinematic-banner" class="midway-cinematic-overlay hidden" role="dialog" aria-modal="true">
+    <div class="midway-cinematic-card">
+        <div class="midway-badge">⚠️ POINT DE BASCULE CRITIQUE : 50% DU DÉCLIQUEUR ⚠️</div>
+        <h1 class="midway-headline">PHÉNOMÈNE DE MI-PARCOURS</h1>
+        <p class="midway-subline">
+            Le noyau central de l'intranet .decodex s'est scindé. Exactement 500 000 clics ont été absorbés par le système.
+            Les défenses logicielles sont rompues.
+        </p>
+        <div class="midway-metric-pill">500 000 CLICS RESTANTS</div>
+        <button type="button" class="midway-confirm-btn" id="btn-midway-dismiss">Continuer l'effondrement</button>
+    </div>
+</div>
+
 <div id="toast-container"></div>
 
 <script>
     const CSRF_TOKEN = <?= json_encode($csrfToken) ?>;
     const USERNAME   = <?= json_encode($username) ?>;
+    const USER_ROLE  = <?= json_encode($userRole) ?>;
+    const IS_ADMIN   = <?= json_encode($isAdmin) ?>;
 </script>
-<script src="/assets/js/game.js" defer></script>
-<script src="/assets/js/glitch.js" defer></script>
-<script src="/assets/js/leaderboard.js" defer></script>
+<script src="/decliqueur/assets/js/game.js" defer></script>
+<script src="/decliqueur/assets/js/glitch.js" defer></script>
+<script src="/decliqueur/assets/js/leaderboard.js" defer></script>
 </body>
 </html>

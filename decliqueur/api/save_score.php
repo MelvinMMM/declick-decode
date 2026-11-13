@@ -5,9 +5,16 @@ require_once __DIR__ . '/../config/session.php';
 initSession();
 header('Content-Type: application/json');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SESSION['user_id'])) {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Allow: POST');
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Méthode non autorisée']);
+    exit;
+}
+
+if (empty($_SESSION['user_id'])) {
     http_response_code(401);
-    echo json_encode(['success' => false]);
+    echo json_encode(['success' => false, 'message' => 'Connexion requise']);
     exit;
 }
 
@@ -23,7 +30,7 @@ $userId      = (int) $_SESSION['user_id'];
 $timeSeconds = max(1, (int) ($input['time_seconds'] ?? 0));
 $totalClicks = max(1, (int) ($input['total_clicks'] ?? 0));
 $totalMalus  = max(0, (int) ($input['total_malus'] ?? 0));
-$endingType  = in_array($input['ending_type'] ?? '', ['classic', 'bad', 'patient', 'achievement']) ? $input['ending_type'] : 'classic';
+$endingType  = in_array($input['ending_type'] ?? '', ['classic', 'bad', 'patient', 'achievement', 'second_ending']) ? $input['ending_type'] : 'classic';
 
 $composite = (int) round(($timeSeconds * 0.4) + ($totalClicks * 0.3) + ($totalMalus * 100));
 

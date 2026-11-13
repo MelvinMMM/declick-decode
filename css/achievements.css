@@ -319,6 +319,48 @@
     color: #9ca3af;
 }
 
+/* Anonymisation des trophées verrouillés pour utilisateurs lambdas */
+.locked-anonymized-desc {
+    color: #64748b !important;
+    font-size: 13px !important;
+    font-style: italic !important;
+    line-height: 1.5 !important;
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 8px 0 12px 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Affichage détaillé réservé aux administrateurs */
+.admin-unlocked-intel {
+    background: rgba(108, 99, 255, 0.06);
+    border: 1px solid rgba(108, 99, 255, 0.25);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 6px 0 12px 0;
+}
+
+.badge-admin-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    color: #6C63FF;
+    background: rgba(108, 99, 255, 0.12);
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+}
+
+.badge-admin-view {
+    background: rgba(108, 99, 255, 0.12);
+    color: #6C63FF;
+    border: 1px solid rgba(108, 99, 255, 0.25);
+}
+
 @media (max-width: 768px) {
     .achievements-content {
         padding: 20px;

@@ -13,7 +13,7 @@
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-logo">
-                <span class="logo-text"><span class="logo-de">.de</span> <span class="logo-codex">codex</span></span>
+                <img src="img/decode-logo.svg" alt=".decodex" class="sidebar-logo-img">
             </div>
 
             <!-- Year Dropdown Pill -->
@@ -64,6 +64,27 @@
                             <line x1="16" y1="17" x2="8" y2="17"></line>
                         </svg>
                         Mes documents
+                    </a>
+
+                    <!-- Paramètres (Son & Trophées) -->
+                    <a href="settings.html" class="nav-item">
+                        <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                        Paramètres
+                    </a>
+
+                    <!-- Succès & Trophées -->
+                    <a href="achievements.html" class="nav-item">
+                        <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                            <path d="M4 22h16"></path>
+                            <path d="M10 14.66V17c0 .55-.45 1-1 1H8c-.55 0-1 .45-1 1v1h10v-1c0-.55-.45-1-1-1h-1c-.55 0-1-.45-1-1v-2.34"></path>
+                            <path d="M6 4h12v6a6 6 0 0 1-12 0V4z"></path>
+                        </svg>
+                        Trophées & Succès
                     </a>
 
                     <!-- Admin link (visible only for admin) -->
@@ -178,7 +199,9 @@
                     <div class="year-badge-nav">2026-2027</div>
 
                     <!-- Action icons -->
-                    <button class="nav-icon-btn" title="IA" type="button">✨</button>
+                    <button class="nav-icon-btn btn-music-toggle" id="btn-music-toggle" title="Musique d'ambiance (Touche M)" type="button">🔊</button>
+                    <a href="settings.html" class="nav-icon-btn" title="Paramètres du jeu (Son & Trophées)" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">⚙️</a>
+                    <a href="achievements.html" class="nav-icon-btn" title="Succès & Trophées" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">🏆</a>
                     <button class="nav-icon-btn" title="Notifications" type="button">🔔</button>
 
                     <!-- Discreet Admin and Leaderboard triggers -->
@@ -191,7 +214,7 @@
                             <div class="user-name" id="user-name">Najat Ahriche</div>
                             <div class="user-role" id="user-role">Étudiant</div>
                         </div>
-                        <button id="logout-btn" class="btn-logout-hidden" title="Se déconnecter">🚪</button>
+                        <button id="logout-btn" class="btn-logout-session" title="Se déconnecter de sa session (progression sauvegardée)"><span>🚪</span> Déconnexion</button>
                     </div>
                 </div>
             </header>
@@ -201,6 +224,13 @@
                 <div class="content-grid">
                     <!-- Left Column -->
                     <div class="main-column">
+                        <!-- Permanent System Incident Banner (appears on first click and stays) -->
+                        <div class="system-incident-banner hidden" id="system-incident-banner">
+                            <span class="incident-icon">🚨</span>
+                            <span class="incident-text"><strong>INCIDENT SYSTÈME EN COURS :</strong> Anomalie critique détectée sur l'intranet .decodex. Intégrité compromise suite à une interaction non autorisée.</span>
+                            <span class="incident-tag">ERREUR 0x8F94</span>
+                        </div>
+
                         <!-- Top Stats Row -->
                         <div class="stats-row">
                             <!-- Card 1: Retards -->
@@ -225,7 +255,7 @@
                             <div class="stat-card parrainage-card" id="card-parrainage">
                                 <div class="parrainage-header">
                                     <div class="parrainage-title-row">
-                                        <span class="euro-icon">€</span>
+                                        <span class="euro-icon" id="parrainage-icon">€</span>
                                         <span class="stat-label" id="parrainage-title">Parrainage <span class="coopt-sub">(5 coopt.)</span></span>
                                     </div>
                                     <div class="parrainage-breakdown" id="parrainage-breakdown">
@@ -233,9 +263,9 @@
                                         <span class="breakdown-tag bde">300,00 € BDE</span>
                                     </div>
                                 </div>
-                                <div class="parrainage-amount-wrap">
-                                    <span class="stat-value text-dark" id="parrainage-value">1 000,00 €</span>
-                                    <span class="stat-value text-primary hidden" id="clicks-count">999 999</span>
+                                <div class="parrainage-amount-wrap" style="position: relative; z-index: 1001;">
+                                    <span class="stat-value text-dark" id="parrainage-value" style="position: relative; z-index: 1002;">1 000,00 €</span>
+                                    <span class="stat-value text-primary hidden" id="clicks-count" style="position: relative; z-index: 1002;">999 999</span>
                                 </div>
                                 <div class="parrainage-footer" id="parrainage-footer">
                                     dont 600,00 € déjà alloué
@@ -532,9 +562,78 @@
         <div class="ending-content" id="ending-content"></div>
     </div>
 
+    <!-- HUD Faille Temporaire (Brèche Sombre et Rouge) -->
+    <div id="faille-temporaire-hud" class="faille-hud hidden" role="region" aria-label="Faille Temporaire Active">
+        <div class="faille-hud-glow"></div>
+        <div class="faille-hud-inner">
+            <div class="faille-hud-top">
+                <span class="faille-pulse-badge">🔴 FAILLE TEMPORAIRE OUVERTE</span>
+                <span class="faille-boost-badge">SURCHARGE CLICS x5</span>
+                <span class="faille-time-badge" id="faille-timer-text">15s</span>
+            </div>
+            <div class="faille-progress-track">
+                <div class="faille-progress-bar" id="faille-progress-bar"></div>
+            </div>
+            <div class="faille-hud-desc">Atmosphère sombre & rouge active. Les clics sont démultipliés tant que la brèche résiste !</div>
+        </div>
+    </div>
+
+    <!-- Modale Dérogation Clandestine (Document Confidentiel) -->
+    <div id="derogation-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="derogation-title">
+        <div class="modal-box derogation-box">
+            <div class="derogation-stamp">CONFIDENTIEL // CLANDESTIN</div>
+            <div class="modal-header derogation-header">
+                <span class="modal-icon">📜</span>
+                <h2 id="derogation-title">DÉROGATION CLANDESTINE INTERCEPTÉE</h2>
+            </div>
+            <p class="derogation-lore">
+                Un paquet de données non autorisé s'est infiltré dans le protocole de scolarité .decodex. 
+                Une brèche clandestine permet d'arbitrer les anomalies de présence en votre faveur.
+            </p>
+            <div class="derogation-options">
+                <button type="button" class="derogation-btn derogation-btn-primary" id="btn-derogation-clicks">
+                    <span class="btn-emoji">✍️</span>
+                    <span class="btn-text">
+                        <strong>Signer la dérogation de présence</strong>
+                        <small>Injecte une dispense clandestine (+2 000 clics immédiats)</small>
+                    </span>
+                </button>
+                <button type="button" class="derogation-btn derogation-btn-rift" id="btn-derogation-rift">
+                    <span class="btn-emoji">⚡</span>
+                    <span class="btn-text">
+                        <strong>Ouvrir une faille temporaire (Sombre & Rouge)</strong>
+                        <small>Déclenche une brèche rouge de 15s avec multi-clics x5</small>
+                    </span>
+                </button>
+                <button type="button" class="derogation-btn derogation-btn-cancel" id="btn-derogation-clean">
+                    <span class="btn-emoji">🛡️</span>
+                    <span class="btn-text">
+                        <strong>Purger les logs d'alerte</strong>
+                        <small>Efface les traces du système (-1 malus s'il y en a)</small>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bannière Phénomène de Mi-Parcours (500 000 clics) -->
+    <div id="midway-cinematic-banner" class="midway-cinematic-overlay hidden" role="dialog" aria-modal="true">
+        <div class="midway-cinematic-card">
+            <div class="midway-badge">⚠️ POINT DE BASCULE CRITIQUE : 50% DU DÉCLIQUEUR ⚠️</div>
+            <h1 class="midway-headline">PHÉNOMÈNE DE MI-PARCOURS</h1>
+            <p class="midway-subline">
+                Le noyau central de l'intranet .decodex s'est scindé. Exactement 500 000 clics ont été absorbés par le système.
+                Les défenses logicielles sont rompues.
+            </p>
+            <div class="midway-metric-pill">500 000 CLICS RESTANTS</div>
+            <button type="button" class="midway-confirm-btn" id="btn-midway-dismiss">Continuer l'effondrement</button>
+        </div>
+    </div>
+
     <!-- Toast Notifications -->
     <div id="toast-container"></div>
 
+    <script src="js/api.js"></script>
     <script src="js/users.js"></script>
     <script src="js/leaderboard.js" defer></script>
     <script src="js/glitch.js" defer></script>

@@ -14,6 +14,10 @@
   --warning-orange: #f59e0b;
 }
 
+.hidden {
+  display: none !important;
+}
+
 html {
     width: 100%;
     min-height: 100vh;
@@ -667,6 +671,41 @@ body {
     opacity: 0.8;
 }
 
+/* Bouton Déconnexion Universel (Étudiant & Administrateur) */
+.btn-logout-session,
+.btn-logout-admin-visible,
+#logout-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    background: rgba(239, 68, 68, 0.08) !important;
+    color: #ef4444 !important;
+    border: 1px solid rgba(239, 68, 68, 0.28) !important;
+    padding: 6px 13px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    margin-left: 10px !important;
+    text-decoration: none !important;
+    z-index: 100 !important;
+    visibility: visible !important;
+}
+
+.btn-logout-session:hover,
+.btn-logout-admin-visible:hover,
+#logout-btn:hover {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    border-color: #dc2626 !important;
+    box-shadow: 0 3px 12px rgba(239, 68, 68, 0.35) !important;
+    transform: translateY(-1px) !important;
+}
+
 .user-profile-header {
     display: flex;
     align-items: center;
@@ -695,19 +734,22 @@ body {
     cursor: help;
 }
 
-/* Card Parrainage */
+/* Card Parrainage / Décliqueur - Z-Index & Visibilité Permanente */
 .parrainage-card {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    position: relative;
-    overflow: hidden;
+    position: relative !important;
+    overflow: visible !important;
+    z-index: 1000 !important;
 }
 .parrainage-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 8px;
+    position: relative;
+    z-index: 1001;
 }
 .parrainage-title-row {
     display: flex;
@@ -743,16 +785,34 @@ body {
 }
 .parrainage-amount-wrap {
     margin: 8px 0 4px 0;
+    position: relative !important;
+    z-index: 1001 !important;
 }
 .parrainage-amount-wrap .stat-value {
     font-size: 26px;
     font-weight: 800;
     color: #0f172a;
     letter-spacing: -0.5px;
+    position: relative !important;
+    z-index: 1002 !important;
+}
+#clicks-count {
+    position: relative !important;
+    z-index: 1002 !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    color: #6C63FF !important;
+    letter-spacing: -0.5px !important;
+    line-height: 1.2 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
 }
 .parrainage-footer {
     font-size: 11px;
     color: #94a3b8;
+    position: relative;
+    z-index: 1001;
 }
 
 /* Prochains rendus */
@@ -1081,4 +1141,98 @@ body {
     color: #6C63FF;
     font-weight: 700;
     font-size: 14px;
+}
+
+/* ==========================================================================
+   RÈGLE SOUVERAINE MELVIN : ENDGAME CHAOS & LES 4 ÉLÉMENTS PROTÉGÉS
+   1. Nombre de clics restants
+   2. Bouton de déconnexion
+   3. Bouton de son / musique
+   4. Bouton des paramètres du jeu
+   ========================================================================== */
+#clicks-count,
+#counter-value,
+#card-parrainage,
+.parrainage-card,
+.parrainage-amount-wrap,
+.clicks-card,
+#logout-btn,
+.btn-logout-session,
+#btn-logout,
+#btn-admin-direct-logout,
+.btn-logout,
+#btn-music-toggle,
+.btn-music-toggle,
+#audio-toggle-btn,
+a[href="settings.html"],
+a[href*="settings"],
+#btn-settings,
+.btn-settings-header,
+#nav-settings-btn,
+.nav-settings-item {
+    position: relative !important;
+    z-index: 9999999 !important;
+    filter: none !important;
+    -webkit-filter: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    user-select: auto !important;
+}
+
+body.endgame-chaos #card-parrainage,
+body.endgame-chaos .parrainage-card {
+    background: #ffffff !important;
+    border: 2px solid #6C63FF !important;
+    box-shadow: 0 0 35px rgba(108, 99, 255, 0.9), 0 10px 40px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.endgame-chaos #clicks-count,
+body.endgame-chaos #counter-value {
+    color: #6C63FF !important;
+    font-size: 30px !important;
+    font-weight: 900 !important;
+    font-family: inherit !important;
+    text-shadow: 0 0 12px rgba(108, 99, 255, 0.6) !important;
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body.endgame-chaos #logout-btn,
+body.endgame-chaos .btn-logout-session,
+body.endgame-chaos #btn-logout,
+body.endgame-chaos #btn-admin-direct-logout {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+    box-shadow: 0 0 25px rgba(239, 68, 68, 0.95), 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+    cursor: pointer !important;
+    border-radius: 8px !important;
+}
+
+body.endgame-chaos #btn-music-toggle,
+body.endgame-chaos .btn-music-toggle {
+    background: #ffffff !important;
+    border: 2px solid #10b981 !important;
+    box-shadow: 0 0 25px rgba(16, 185, 129, 0.95), 0 4px 15px rgba(0, 0, 0, 0.25) !important;
+    opacity: 1 !important;
+    cursor: pointer !important;
+    border-radius: 8px !important;
+}
+
+body.endgame-chaos a[href="settings.html"],
+body.endgame-chaos #btn-settings,
+body.endgame-chaos .btn-settings-header {
+    background: #ffffff !important;
+    border: 2px solid #6C63FF !important;
+    box-shadow: 0 0 25px rgba(108, 99, 255, 0.95), 0 4px 15px rgba(0, 0, 0, 0.25) !important;
+    opacity: 1 !important;
+    cursor: pointer !important;
+    border-radius: 8px !important;
 }

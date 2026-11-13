@@ -84,37 +84,7 @@
         </main>
     </div>
 
-    <script src="js/users.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const btnAdmin = document.getElementById('btn-login-admin');
-            const btnStudent = document.getElementById('btn-login-student');
-            const btnGoogle = document.getElementById('google-signin-btn');
-
-            if (btnAdmin) {
-                btnAdmin.addEventListener('click', () => {
-                    UserManager.loginAs('admin@ecole-decode.fr');
-                    window.location.href = 'dashboard.html';
-                });
-            }
-
-            if (btnStudent) {
-                btnStudent.addEventListener('click', () => {
-                    UserManager.loginAs('najat.ahriche@ecole-decode.fr');
-                    window.location.href = 'dashboard.html';
-                });
-            }
-
-            if (btnGoogle) {
-                btnGoogle.addEventListener('click', () => {
-                    if (window.location.protocol === 'file:') {
-                        UserManager.loginAs('flavie.salle@ecole-decode.fr');
-                        window.location.href = 'dashboard.html';
-                    }
-                });
-            }
-        });
-    </script>
+    <script src="js/api.js"></script>
     <script type="module" src="js/auth.js"></script>
 </body>
 </html>

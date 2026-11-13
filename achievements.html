@@ -22,12 +22,16 @@
                         <span class="nav-icon">📊</span>
                         Dashboard
                     </a>
+                    <a href="settings.html" class="nav-item">
+                        <span class="nav-icon">⚙️</span>
+                        Paramètres (Son & Trophées)
+                    </a>
                     <a href="achievements.html" class="nav-item active">
                         <span class="nav-icon">🏆</span>
                         Succès & Trophées
                     </a>
                     <a href="admin.html" class="nav-item" id="nav-admin-link">
-                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-icon">🛡️</span>
                         Administration
                     </a>
                     <a href="dashboard.html" class="nav-item">
@@ -94,6 +98,7 @@
                             <span class="user-role" id="user-role">Étudiant</span>
                         </div>
                     </div>
+                    <button id="logout-btn" class="btn-logout-session" title="Se déconnecter de sa session (progression sauvegardée)"><span>🚪</span> Déconnexion</button>
                 </div>
             </header>
 
@@ -233,6 +238,20 @@
             }
         ];
 
+        function isCurrentUserAdmin() {
+            try {
+                const raw = sessionStorage.getItem('decodex_user') || localStorage.getItem('decodex_user');
+                if (raw) {
+                    const u = JSON.parse(raw);
+                    if (u && (u.role === 'admin' || (u.email && u.email.toLowerCase().includes('admin')))) return true;
+                }
+                if (window.UserManager && typeof window.UserManager.isAdmin === 'function') {
+                    if (window.UserManager.isAdmin()) return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
         function loadUserData() {
             try {
                 const raw = sessionStorage.getItem('decodex_user');
@@ -321,6 +340,8 @@
 
             grid.innerHTML = '';
 
+            const isAdmin = isCurrentUserAdmin();
+
             ACHIEVEMENTS_DATA.forEach(ach => {
                 const isUnlocked = !!achievementsStatus[ach.id];
 
@@ -331,30 +352,51 @@
                 const card = document.createElement('div');
                 card.className = `achievement-card ${isUnlocked ? 'unlocked' : 'locked'}`;
 
-                const badgeText = isUnlocked ? 'Débloqué' : (ach.isSecret ? 'Secret' : 'Verrouillé');
-                const badgeClass = isUnlocked ? 'badge-unlocked' : 'badge-locked';
-                const statusIndicator = isUnlocked ? '✓ Obtenu' : '🔒 Non obtenu';
+                let badgeText = isUnlocked ? 'Débloqué' : (ach.isSecret ? 'Secret' : 'Verrouillé');
+                if (!isUnlocked && isAdmin) badgeText += ' (Admin 🛡️)';
 
+                const badgeClass = isUnlocked ? 'badge-unlocked' : (isAdmin ? 'badge-admin-view' : 'badge-locked');
+                const statusIndicator = isUnlocked ? '✓ Obtenu' : (isAdmin ? '🔒 Verrouillé (Admin)' : '🔒 Non obtenu');
+
+                let titleText = ach.title;
+                let iconDisplay = isUnlocked ? ach.icon : (isAdmin ? ach.icon : (ach.isSecret ? '❓' : '🔒'));
                 let descriptionHtml = '';
-                if (!isUnlocked && ach.isSecret) {
-                    descriptionHtml = `<p class="secret-hint">Indice : ${ach.hint}</p>`;
-                } else {
+
+                if (isUnlocked) {
                     descriptionHtml = `<p>${ach.desc}</p>`;
+                } else if (isAdmin) {
+                    // Les administrateurs peuvent TOUJOURS accéder aux descriptions des trophées verrouillés
+                    descriptionHtml = `
+                        <div class="admin-unlocked-intel">
+                            <span class="badge-admin-pill">🔓 ACCÈS ADMIN — CONDITIONS :</span>
+                            <p style="margin:4px 0 0 0; color:#334155;">${ach.desc}</p>
+                            ${ach.hint ? `<p class="secret-hint" style="margin-top:6px;">💡 Indice : ${ach.hint}</p>` : ''}
+                        </div>
+                    `;
+                } else {
+                    // RÈGLE SOUVERAINE MELVIN : Anonymisation stricte pour les utilisateurs lambdas
+                    if (ach.isSecret) titleText = 'Trophée Mystère';
+                    descriptionHtml = `
+                        <div class="locked-anonymized-desc">
+                            <span>🔒</span>
+                            <span><em>Contenu confidentiel. Débloquez ce trophée en jeu pour percer son secret et révéler ses conditions d'obtention.</em></span>
+                        </div>
+                    `;
                 }
 
                 card.innerHTML = `
                     <div>
                         <div class="card-top">
-                            <div class="ach-icon-wrap">${isUnlocked ? ach.icon : (ach.isSecret ? '❓' : ach.icon)}</div>
+                            <div class="ach-icon-wrap">${iconDisplay}</div>
                             <span class="status-badge ${badgeClass}">${badgeText}</span>
                         </div>
                         <div class="card-body">
-                            <h3>${ach.title}</h3>
+                            <h3>${titleText}</h3>
                             ${descriptionHtml}
                         </div>
                     </div>
                     <div class="card-footer">
-                        <span class="ach-category">${ach.category}</span>
+                        <span class="ach-category">${(isUnlocked || isAdmin || !ach.isSecret) ? ach.category : 'Secret'}</span>
                         <span class="ach-indicator">${statusIndicator}</span>
                     </div>
                 `;
@@ -373,6 +415,28 @@
                     btn.classList.add('active');
                     renderAchievements(btn.dataset.filter);
                 });
+            });
+
+            // Déconnexion avec sauvegarde de session
+            document.getElementById('logout-btn')?.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    if (window.DecodexApi && typeof window.DecodexApi.request === 'function') {
+                        await window.DecodexApi.request('logout.php', { method: 'POST', body: {} }).catch(() => {});
+                    }
+                } catch (err) {}
+
+                if (window.UserManager && typeof window.UserManager.logout === 'function') {
+                    window.UserManager.logout();
+                }
+
+                sessionStorage.setItem('decodex_logged_out', 'true');
+                sessionStorage.removeItem('decodex_user');
+                sessionStorage.removeItem('decodex_csrf_token');
+                localStorage.removeItem('decodex_user');
+                localStorage.removeItem('decodex_csrf_token');
+
+                window.location.href = 'login.html';
             });
         });
     </script>
