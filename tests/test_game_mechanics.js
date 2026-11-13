@@ -2155,7 +2155,150 @@ assert.strictEqual(mockTargetCard.classList.contains('permanently-inverted'), fa
 
 console.log('✅ Test 34: Inversion des Couleurs comme Bug Récurrent & Couverture Rouge Intégrale Exhaustive (Règle Melvin) -> VALIDÉ');
 
+// 35. Test du Système de Points Clandestins (1 pt / 100 clics) & Boutique Dérogations Clandestines (Règle Melvin)
+const test35GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
+const test35DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'game.js'), 'utf8');
+const test35DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+const test35DecliqueurPhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'game.php'), 'utf8');
+
+// 1. Assertions statiques des coûts et de l'interface
+[test35GameJs, test35DecliqueurGameJs].forEach((jsCode, idx) => {
+    const label = idx === 0 ? 'js/game.js' : 'decliqueur/assets/js/game.js';
+    assert.strictEqual(jsCode.includes('clicks: 10'), true, `Coût 10 points dérogation présence dans ${label}`);
+    assert.strictEqual(jsCode.includes('rift:   50') || jsCode.includes('rift: 50'), true, `Coût 50 points faille temporaire dans ${label}`);
+    assert.strictEqual(jsCode.includes('clean:  100') || jsCode.includes('clean: 100'), true, `Coût 100 points purger logs dans ${label}`);
+    assert.strictEqual(jsCode.includes('this.state.clicksTowardsPoint / 100'), true, `Gain de 1 point tous les 100 clics dans ${label}`);
+    assert.strictEqual(jsCode.includes('updateDerogationPointsUi()'), true, `Méthode updateDerogationPointsUi présente dans ${label}`);
+});
+
+[test35DashboardHtml, test35DecliqueurPhp].forEach((htmlCode, idx) => {
+    const label = idx === 0 ? 'dashboard.html' : 'decliqueur/game.php';
+    assert.strictEqual(htmlCode.includes('derogation-wallet-hud'), true, `HUD wallet de points dans ${label}`);
+    assert.strictEqual(htmlCode.includes('derogation-points-display'), true, `Display solde points dans ${label}`);
+    assert.strictEqual(htmlCode.includes('derogation-points-bar'), true, `Barre de progression points dans ${label}`);
+    assert.strictEqual(htmlCode.includes('10 PTS'), true, `Tag 10 PTS dans ${label}`);
+    assert.strictEqual(htmlCode.includes('50 PTS'), true, `Tag 50 PTS dans ${label}`);
+    assert.strictEqual(htmlCode.includes('100 PTS'), true, `Tag 100 PTS dans ${label}`);
+    assert.strictEqual(htmlCode.includes('nav-derogation-points'), true, `Badge points navigation dans ${label}`);
+});
+
+// 2. Simulation dynamique de progression des points (1 point tous les 100 clics)
+class MockPointsEngine {
+    constructor() {
+        this.state = {
+            counter: 500000,
+            totalClicks: 0,
+            totalMalus: 2,
+            derogationPoints: 0,
+            clicksTowardsPoint: 0,
+            derogationModalOpen: false,
+            failleActive: false
+        };
+        this.DEROGATION_COSTS = { clicks: 10, rift: 50, clean: 100 };
+    }
+
+    click(step = 1) {
+        this.state.counter = Math.max(0, this.state.counter - step);
+        this.state.totalClicks += step;
+        this.state.clicksTowardsPoint += step;
+        const earned = Math.floor(this.state.clicksTowardsPoint / 100);
+        if (earned > 0) {
+            this.state.derogationPoints += earned;
+            this.state.clicksTowardsPoint = this.state.clicksTowardsPoint % 100;
+        }
+    }
+
+    buySkill(skillName) {
+        const cost = this.DEROGATION_COSTS[skillName];
+        if (this.state.derogationPoints < cost) {
+            return { success: false, reason: 'insufficient_points', missing: cost - this.state.derogationPoints };
+        }
+        this.state.derogationPoints -= cost;
+
+        if (skillName === 'clicks') {
+            const bonus = 2000;
+            this.state.counter = Math.max(0, this.state.counter - bonus);
+            this.state.totalClicks += bonus;
+            return { success: true, bonus };
+        }
+        if (skillName === 'rift') {
+            this.state.failleActive = true;
+            return { success: true, rift: true };
+        }
+        if (skillName === 'clean') {
+            let cleaned = 0;
+            if (this.state.totalMalus > 0) {
+                this.state.totalMalus--;
+                cleaned = 1;
+            }
+            return { success: true, cleaned };
+        }
+        return { success: false };
+    }
+}
+
+const pointsEngine = new MockPointsEngine();
+assert.strictEqual(pointsEngine.state.derogationPoints, 0, 'Solde initial 0 points');
+assert.strictEqual(pointsEngine.state.clicksTowardsPoint, 0, 'Progression initiale 0/100 clics');
+
+// Effectuer 99 clics : pas encore de point gagné
+pointsEngine.click(99);
+assert.strictEqual(pointsEngine.state.derogationPoints, 0, 'Toujours 0 point après 99 clics');
+assert.strictEqual(pointsEngine.state.clicksTowardsPoint, 99, 'Progression à 99/100 clics');
+
+// 100e clic : +1 point gagné
+pointsEngine.click(1);
+assert.strictEqual(pointsEngine.state.derogationPoints, 1, '1 point gagné après 100 clics');
+assert.strictEqual(pointsEngine.state.clicksTowardsPoint, 0, 'Progression réinitialisée à 0/100 clics');
+
+// Avancer jusqu'à 9 points (800 clics supplémentaires)
+pointsEngine.click(800);
+assert.strictEqual(pointsEngine.state.derogationPoints, 9, 'Solde à 9 points');
+
+// Tentative d'achat de "Signer la dérogation de présence" (coûte 10 points) à 9 points -> Refus
+const attemptUnder10 = pointsEngine.buySkill('clicks');
+assert.strictEqual(attemptUnder10.success, false, 'Achat refusé car solde < 10 points');
+assert.strictEqual(attemptUnder10.missing, 1, 'Il manque 1 point');
+
+// Le joueur effectue 100 clics de plus -> 10 points
+pointsEngine.click(100);
+assert.strictEqual(pointsEngine.state.derogationPoints, 10, 'Solde à 10 points');
+
+// Achat réussi de "Signer la dérogation de présence" (coût: 10 points)
+const counterBefore = pointsEngine.state.counter;
+const totalClicksBefore = pointsEngine.state.totalClicks;
+const buy10Res = pointsEngine.buySkill('clicks');
+assert.strictEqual(buy10Res.success, true, 'Achat validé pour 10 points');
+assert.strictEqual(pointsEngine.state.derogationPoints, 0, 'Solde débité de 10 points (0 restant)');
+assert.strictEqual(pointsEngine.state.counter, counterBefore - 2000, 'Compteur diminué de 2000 clics');
+assert.strictEqual(pointsEngine.state.totalClicks, totalClicksBefore + 2000, 'Total clicks incrémenté de 2000');
+
+// Test de "Ouvrir une faille temporaire" (coûte 50 points = 5 000 clics)
+pointsEngine.click(4900);
+assert.strictEqual(pointsEngine.state.derogationPoints, 49, 'Solde à 49 points');
+assert.strictEqual(pointsEngine.buySkill('rift').success, false, 'Achat faille refusé à 49 points');
+pointsEngine.click(100);
+assert.strictEqual(pointsEngine.state.derogationPoints, 50, 'Solde atteint 50 points');
+const buyRiftRes = pointsEngine.buySkill('rift');
+assert.strictEqual(buyRiftRes.success, true, 'Achat faille temporaire validé pour 50 points');
+assert.strictEqual(pointsEngine.state.derogationPoints, 0, 'Solde débité de 50 points (0 restant)');
+assert.strictEqual(pointsEngine.state.failleActive, true, 'Faille temporaire activée');
+
+// Test de "Purger les logs" (coûte 100 points = 10 000 clics)
+pointsEngine.click(9900);
+assert.strictEqual(pointsEngine.state.derogationPoints, 99, 'Solde à 99 points');
+assert.strictEqual(pointsEngine.buySkill('clean').success, false, 'Achat purge refusé à 99 points');
+pointsEngine.click(100);
+assert.strictEqual(pointsEngine.state.derogationPoints, 100, 'Solde atteint 100 points');
+assert.strictEqual(pointsEngine.state.totalMalus, 2, '2 malus avant purge');
+const buyCleanRes = pointsEngine.buySkill('clean');
+assert.strictEqual(buyCleanRes.success, true, 'Purge des logs validée pour 100 points');
+assert.strictEqual(pointsEngine.state.derogationPoints, 0, 'Solde débité de 100 points (0 restant)');
+assert.strictEqual(pointsEngine.state.totalMalus, 1, 'Total malus réduit de 2 à 1');
+
+console.log('✅ Test 35: Système de Points Clandestins (1 pt / 100 clics) & Boutique Dérogations Clandestines (10 pts, 50 pts, 100 pts - Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 34 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 35 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
 process.exit(0);

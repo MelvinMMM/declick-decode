@@ -626,11 +626,20 @@ class GameEngine {
             derogationModalOpen:       false,
             clicksSinceLastDerogation: 0,
             nextDerogationThreshold:   4500 + Math.floor(Math.random() * 3000),
+            derogationPoints:          0,
+            clicksTowardsPoint:        0,
             skillCooldowns:            { clicks: 0, rift: 0, clean: 0 },
             SKILL_COOLDOWNS_MAX:       { clicks: 400, rift: 500, clean: 300 },
             halfwayPhenomenonTriggered: false,
             catastrophicModalOpen:     false,
             catastrophicConfirmed:     false,
+        };
+
+        // RÈGLE SOUVERAINE MELVIN : Coûts en points de la boutique clandestine "Mes documents"
+        this.DEROGATION_COSTS = {
+            clicks: 10,  // "Signer la dérogation de présence" : 10 points
+            rift:   50,  // "Ouvrir une faille temporaire" : 50 points
+            clean:  100  // "Purger les logs" : 100 points
         };
 
         this.setupEventListeners();
@@ -835,6 +844,15 @@ class GameEngine {
         }
 
         this.state.totalClicks += step;
+
+        // RÈGLE SOUVERAINE MELVIN : Chaque 100 clics, le joueur gagne 1 point
+        this.state.clicksTowardsPoint = (this.state.clicksTowardsPoint || 0) + step;
+        const earnedPoints = Math.floor(this.state.clicksTowardsPoint / 100);
+        if (earnedPoints > 0) {
+            this.state.derogationPoints = (this.state.derogationPoints || 0) + earnedPoints;
+            this.state.clicksTowardsPoint = this.state.clicksTowardsPoint % 100;
+            this.updateDerogationPointsUi();
+        }
 
         // Décrémentation des recharges de compétences de la boutique clandestine
         if (this.state.skillCooldowns) {
@@ -1166,6 +1184,76 @@ class GameEngine {
         }
     }
 
+    updateDerogationPointsUi() {
+        if (typeof document === 'undefined') return;
+        const pts = this.state.derogationPoints || 0;
+        const progress = this.state.clicksTowardsPoint || 0;
+
+        // Badge dans la navigation latérale "Mes documents"
+        const navBadge = document.getElementById('nav-derogation-points');
+        if (navBadge) {
+            navBadge.textContent = `${pts} pt${pts > 1 ? 's' : ''}`;
+        }
+
+        // Affichage dans le HUD de la modale clandestine
+        const display = document.getElementById('derogation-points-display');
+        if (display) {
+            display.textContent = pts.toString();
+        }
+
+        const bar = document.getElementById('derogation-points-bar');
+        if (bar) {
+            bar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+        }
+
+        const progressText = document.getElementById('derogation-progress-text');
+        if (progressText) {
+            progressText.textContent = `${progress} / 100 clics (+1 pt)`;
+        }
+
+        // Si la modale est ouverte, rafraîchir l'état des boutons
+        if (this.state.derogationModalOpen) {
+            this.updateDerogationBadges();
+        }
+    }
+
+    updateDerogationBadges() {
+        if (typeof document === 'undefined') return;
+        const pts = this.state.derogationPoints || 0;
+        const costs = this.DEROGATION_COSTS || { clicks: 10, rift: 50, clean: 100 };
+
+        const items = [
+            { key: 'clicks', cost: costs.clicks, badgeId: 'derogation-badge-clicks', btnId: 'btn-derogation-clicks' },
+            { key: 'rift',   cost: costs.rift,   badgeId: 'derogation-badge-rift',   btnId: 'btn-derogation-rift' },
+            { key: 'clean',  cost: costs.clean,  badgeId: 'derogation-badge-clean',  btnId: 'btn-derogation-clean' }
+        ];
+
+        items.forEach(({ key, cost, badgeId, btnId }) => {
+            const badge = document.getElementById(badgeId);
+            const btn = document.getElementById(btnId);
+            const canAfford = pts >= cost;
+
+            if (badge) {
+                if (canAfford) {
+                    badge.className = 'derogation-badge-action ready';
+                    badge.textContent = `⚡ ACHETER (${cost} pts)`;
+                } else {
+                    const missing = cost - pts;
+                    badge.className = 'derogation-badge-action insufficient';
+                    badge.textContent = `🔒 ${cost} pts (Manque ${missing} pts)`;
+                }
+            }
+
+            if (btn) {
+                if (canAfford) {
+                    btn.classList.remove('disabled-insufficient');
+                } else {
+                    btn.classList.add('disabled-insufficient');
+                }
+            }
+        });
+    }
+
     showDerogationModal(isSpontaneous = false) {
         this.state.derogationModalOpen = true;
         const modal = document.getElementById('derogation-modal');
@@ -1175,59 +1263,15 @@ class GameEngine {
             window.GlitchAudio.playClandestineSound();
         }
 
-        // Si brèche clandestine spontanée du système : recharge offerte d'urgence
-        if (isSpontaneous && this.state.skillCooldowns) {
-            this.state.skillCooldowns.clicks = 0;
-        }
-
         modal.classList.remove('hidden');
+        this.updateDerogationPointsUi();
+        this.updateDerogationBadges();
 
         const btnClicks = document.getElementById('btn-derogation-clicks');
         const btnRift = document.getElementById('btn-derogation-rift');
         const btnClean = document.getElementById('btn-derogation-clean');
         const btnClose = document.getElementById('btn-derogation-close');
         const btnDismiss = document.getElementById('btn-derogation-dismiss');
-
-        const updateBadges = () => {
-            const cdClicks = (this.state.skillCooldowns && this.state.skillCooldowns.clicks) || 0;
-            const cdRift = (this.state.skillCooldowns && this.state.skillCooldowns.rift) || 0;
-            const cdClean = (this.state.skillCooldowns && this.state.skillCooldowns.clean) || 0;
-
-            const badgeClicks = document.getElementById('derogation-badge-clicks');
-            if (badgeClicks) {
-                if (cdClicks === 0) {
-                    badgeClicks.className = 'derogation-badge-action ready';
-                    badgeClicks.textContent = '⚡ ACTIVER';
-                } else {
-                    badgeClicks.className = 'derogation-badge-action cooldown';
-                    badgeClicks.textContent = `⏳ ${cdClicks} clics`;
-                }
-            }
-
-            const badgeRift = document.getElementById('derogation-badge-rift');
-            if (badgeRift) {
-                if (cdRift === 0) {
-                    badgeRift.className = 'derogation-badge-action ready';
-                    badgeRift.textContent = '⚡ ACTIVER';
-                } else {
-                    badgeRift.className = 'derogation-badge-action cooldown';
-                    badgeRift.textContent = `⏳ ${cdRift} clics`;
-                }
-            }
-
-            const badgeClean = document.getElementById('derogation-badge-clean');
-            if (badgeClean) {
-                if (cdClean === 0) {
-                    badgeClean.className = 'derogation-badge-action ready';
-                    badgeClean.textContent = '⚡ ACTIVER';
-                } else {
-                    badgeClean.className = 'derogation-badge-action cooldown';
-                    badgeClean.textContent = `⏳ ${cdClean} clics`;
-                }
-            }
-        };
-
-        updateBadges();
 
         let escListener = null;
         const cleanup = () => {
@@ -1253,19 +1297,35 @@ class GameEngine {
 
         if (btnClicks) {
             btnClicks.onclick = () => {
-                const cd = (this.state.skillCooldowns && this.state.skillCooldowns.clicks) || 0;
-                if (cd > 0) {
-                    NotificationFactory.showToast(`⏳ Compétence en recharge : effectuez encore ${cd} clics !`);
+                const cost = (this.DEROGATION_COSTS && this.DEROGATION_COSTS.clicks) || 10;
+                const currentPts = this.state.derogationPoints || 0;
+                if (currentPts < cost) {
+                    const missing = cost - currentPts;
+                    const clicsNeeded = (missing * 100) - (this.state.clicksTowardsPoint || 0);
+                    NotificationFactory.showToast(`❌ Points insuffisants : 10 points requis (Solde actuel : ${currentPts} pts). Effectuez encore ${clicsNeeded} clics !`, 4000);
                     return;
                 }
                 cleanup();
+                this.state.derogationPoints -= cost;
                 if (this.state.skillCooldowns) this.state.skillCooldowns.clicks = (this.state.SKILL_COOLDOWNS_MAX && this.state.SKILL_COOLDOWNS_MAX.clicks) || 400;
                 const bonus = 2000;
                 this.state.counter = Math.max(0, this.state.counter - bonus);
                 this.state.totalClicks += bonus;
                 this.updateUiDisplays();
+                this.updateDerogationPointsUi();
                 this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
-                NotificationFactory.showToast('✍️ Dérogation signée : 2 000 clics absorbés d\'un coup !');
+
+                StorageManager.save({
+                    counter:                    this.state.counter,
+                    totalClicks:                this.state.totalClicks,
+                    totalMalus:                 this.state.totalMalus,
+                    derogationPoints:          this.state.derogationPoints,
+                    clicksTowardsPoint:        this.state.clicksTowardsPoint,
+                    gameStartedAt:              this.state.gameStartedAt,
+                    achievements:               this.achievementManager.serialize()
+                });
+
+                NotificationFactory.showToast(`✍️ Dérogation signée (-${cost} pts) : 2 000 clics absorbés d'un coup ! (Solde restant : ${this.state.derogationPoints} pts)`);
                 if (Math.random() < 0.25) {
                     setTimeout(() => {
                         this.applyMalus(1);
@@ -1277,33 +1337,66 @@ class GameEngine {
 
         if (btnRift) {
             btnRift.onclick = () => {
-                const cd = (this.state.skillCooldowns && this.state.skillCooldowns.rift) || 0;
-                if (cd > 0) {
-                    NotificationFactory.showToast(`⏳ Brèche en recharge : effectuez encore ${cd} clics !`);
+                const cost = (this.DEROGATION_COSTS && this.DEROGATION_COSTS.rift) || 50;
+                const currentPts = this.state.derogationPoints || 0;
+                if (currentPts < cost) {
+                    const missing = cost - currentPts;
+                    const clicsNeeded = (missing * 100) - (this.state.clicksTowardsPoint || 0);
+                    NotificationFactory.showToast(`❌ Points insuffisants : 50 points requis (Solde actuel : ${currentPts} pts). Effectuez encore ${clicsNeeded} clics !`, 4000);
                     return;
                 }
                 cleanup();
+                this.state.derogationPoints -= cost;
                 if (this.state.skillCooldowns) this.state.skillCooldowns.rift = (this.state.SKILL_COOLDOWNS_MAX && this.state.SKILL_COOLDOWNS_MAX.rift) || 500;
+                this.updateDerogationPointsUi();
+
+                StorageManager.save({
+                    counter:                    this.state.counter,
+                    totalClicks:                this.state.totalClicks,
+                    totalMalus:                 this.state.totalMalus,
+                    derogationPoints:          this.state.derogationPoints,
+                    clicksTowardsPoint:        this.state.clicksTowardsPoint,
+                    gameStartedAt:              this.state.gameStartedAt,
+                    achievements:               this.achievementManager.serialize()
+                });
+
+                NotificationFactory.showToast(`⚡ Faille temporaire activée (-${cost} pts) ! (Solde restant : ${this.state.derogationPoints} pts)`);
                 this.triggerFailleTemporaire(15);
             };
         }
 
         if (btnClean) {
             btnClean.onclick = () => {
-                const cd = (this.state.skillCooldowns && this.state.skillCooldowns.clean) || 0;
-                if (cd > 0) {
-                    NotificationFactory.showToast(`⏳ Purge en recharge : effectuez encore ${cd} clics !`);
+                const cost = (this.DEROGATION_COSTS && this.DEROGATION_COSTS.clean) || 100;
+                const currentPts = this.state.derogationPoints || 0;
+                if (currentPts < cost) {
+                    const missing = cost - currentPts;
+                    const clicsNeeded = (missing * 100) - (this.state.clicksTowardsPoint || 0);
+                    NotificationFactory.showToast(`❌ Points insuffisants : 100 points requis (Solde actuel : ${currentPts} pts). Effectuez encore ${clicsNeeded} clics !`, 4000);
                     return;
                 }
                 cleanup();
+                this.state.derogationPoints -= cost;
                 if (this.state.skillCooldowns) this.state.skillCooldowns.clean = (this.state.SKILL_COOLDOWNS_MAX && this.state.SKILL_COOLDOWNS_MAX.clean) || 300;
+                this.updateDerogationPointsUi();
+
                 if (this.state.totalMalus > 0) {
                     this.state.totalMalus--;
                     this.updateMalusDisplay();
-                    NotificationFactory.showToast('🛡️ Registre purgé : 1 malus a été effacé des dossiers.');
+                    NotificationFactory.showToast(`🛡️ Purge des logs effectuée (-${cost} pts) : 1 malus effacé des dossiers ! (Solde : ${this.state.derogationPoints} pts)`);
                 } else {
-                    NotificationFactory.showToast('🛡️ Registre sécurisé : Aucun malus actif, intégrité confirmée.');
+                    NotificationFactory.showToast(`🛡️ Purge des logs effectuée (-${cost} pts) : Aucun malus actif, registre sécurisé. (Solde : ${this.state.derogationPoints} pts)`);
                 }
+
+                StorageManager.save({
+                    counter:                    this.state.counter,
+                    totalClicks:                this.state.totalClicks,
+                    totalMalus:                 this.state.totalMalus,
+                    derogationPoints:          this.state.derogationPoints,
+                    clicksTowardsPoint:        this.state.clicksTowardsPoint,
+                    gameStartedAt:              this.state.gameStartedAt,
+                    achievements:               this.achievementManager.serialize()
+                });
             };
         }
     }
@@ -1685,6 +1778,8 @@ class GameEngine {
                 counter:                    this.MAX_COUNTER,
                 totalClicks:                0,
                 totalMalus:                 0,
+                derogationPoints:          0,
+                clicksTowardsPoint:        0,
                 firstClickDone:             false,
                 gameStartedAt:              null,
                 phase:                      0,
@@ -1694,7 +1789,9 @@ class GameEngine {
                 _adminDebugSet:             true
             };
 
-            // Réinitialiser le drapeau de mi-parcours pour la nouvelle partie
+            // Réinitialiser le solde et les drapeaux pour la nouvelle partie
+            this.state.derogationPoints = 0;
+            this.state.clicksTowardsPoint = 0;
             this.state.halfwayPhenomenonTriggered = false;
             this._midwayShownInDom = false;
 
@@ -1742,6 +1839,8 @@ class GameEngine {
                 counter:                    this.state.counter,
                 totalClicks:                this.state.totalClicks,
                 totalMalus:                 this.state.totalMalus,
+                derogationPoints:          this.state.derogationPoints || 0,
+                clicksTowardsPoint:        this.state.clicksTowardsPoint || 0,
                 gameStartedAt:              this.state.gameStartedAt,
                 halfwayPhenomenonTriggered: !!this.state.halfwayPhenomenonTriggered,
                 achievements:               this.achievementManager.serialize()
@@ -1755,6 +1854,12 @@ class GameEngine {
             this.state.counter       = data.counter;
             this.state.totalClicks   = Number(data.totalClicks) || 0;
             this.state.totalMalus    = Number(data.totalMalus) || 0;
+            this.state.derogationPoints = (typeof data.derogationPoints === 'number')
+                ? data.derogationPoints
+                : Math.floor((this.state.totalClicks || 0) / 100);
+            this.state.clicksTowardsPoint = (typeof data.clicksTowardsPoint === 'number')
+                ? data.clicksTowardsPoint
+                : ((this.state.totalClicks || 0) % 100);
             this.state.gameStartedAt = (typeof data.gameStartedAt === 'number')
                 ? data.gameStartedAt
                 : (this.state.counter < this.MAX_COUNTER ? (this.state.gameStartedAt || Date.now()) : null);
@@ -1777,10 +1882,13 @@ class GameEngine {
         } else {
             this.state.totalMalus    = 0;
             this.state.gameStartedAt = null;
+            this.state.derogationPoints = 0;
+            this.state.clicksTowardsPoint = 0;
         }
 
         this.updateUiDisplays();
         this.updateMalusDisplay();
+        this.updateDerogationPointsUi();
 
         if (this.state.counter < this.MAX_COUNTER) {
             this.state.firstClickDone = true;

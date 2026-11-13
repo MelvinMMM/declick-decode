@@ -48,7 +48,8 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
             <div class="nav-section-label">PÉDAGOGIE</div>
             <a href="#" class="nav-item nav-item-documents" id="nav-btn-documents" title="Consulter mes documents & dérogations clandestines">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                Mes documents
+                <span>Mes documents</span>
+                <span class="nav-points-badge" id="nav-derogation-points">0 pt</span>
             </a>
             <a href="#" class="nav-item" data-glitch>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -334,6 +335,23 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
             Un paquet de données non autorisé s'est infiltré dans le protocole de scolarité .decodex. 
             Ces documents confidentiels vous permettent d'activer des compétences clandestines pour altérer le flux du système.
         </p>
+
+        <!-- Banque de Points Clandestins (Règle Melvin : 1 point tous les 100 clics) -->
+        <div class="derogation-wallet-hud" id="derogation-wallet-hud">
+            <div class="wallet-badge-container">
+                <span class="wallet-icon">🪙</span>
+                <span class="wallet-label">POINTS CLANDESTINS :</span>
+                <span class="wallet-points-value" id="derogation-points-display">0</span>
+                <span class="wallet-pts-suffix">PTS</span>
+            </div>
+            <div class="wallet-progress-container" title="Progression vers le prochain point (1 point tous les 100 clics)">
+                <div class="wallet-progress-bar-bg">
+                    <div class="wallet-progress-bar-fill" id="derogation-points-bar" style="width: 0%;"></div>
+                </div>
+                <span class="wallet-progress-text" id="derogation-progress-text">0 / 100 clics (+1 pt)</span>
+            </div>
+        </div>
+
         <div class="derogation-options">
             <button type="button" class="derogation-btn derogation-btn-primary" id="btn-derogation-clicks">
                 <span class="btn-emoji">✍️</span>
@@ -341,7 +359,8 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
                     <strong>Signer la dérogation de présence</strong>
                     <small>Injecte une dispense clandestine (+2 000 clics immédiats)</small>
                 </span>
-                <span class="derogation-badge-action ready" id="derogation-badge-clicks">⚡ ACTIVER</span>
+                <span class="derogation-cost-tag">10 PTS</span>
+                <span class="derogation-badge-action ready" id="derogation-badge-clicks">⚡ ACHETER (10 pts)</span>
             </button>
             <button type="button" class="derogation-btn derogation-btn-rift" id="btn-derogation-rift">
                 <span class="btn-emoji">⚡</span>
@@ -349,7 +368,8 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
                     <strong>Ouvrir une faille temporaire (Sombre & Rouge)</strong>
                     <small>Déclenche une brèche rouge de 15s avec multi-clics x5</small>
                 </span>
-                <span class="derogation-badge-action ready" id="derogation-badge-rift">⚡ ACTIVER</span>
+                <span class="derogation-cost-tag">50 PTS</span>
+                <span class="derogation-badge-action ready" id="derogation-badge-rift">⚡ ACHETER (50 pts)</span>
             </button>
             <button type="button" class="derogation-btn derogation-btn-cancel" id="btn-derogation-clean">
                 <span class="btn-emoji">🛡️</span>
@@ -357,7 +377,8 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
                     <strong>Purger les logs d'alerte</strong>
                     <small>Efface les traces du système (-1 malus s'il y en a)</small>
                 </span>
-                <span class="derogation-badge-action ready" id="derogation-badge-clean">⚡ ACTIVER</span>
+                <span class="derogation-cost-tag">100 PTS</span>
+                <span class="derogation-badge-action ready" id="derogation-badge-clean">⚡ ACHETER (100 pts)</span>
             </button>
         </div>
         <div class="derogation-footer">
