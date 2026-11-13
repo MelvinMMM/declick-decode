@@ -901,6 +901,103 @@
         </div>
     </div>
 
+    <!-- Terminal d'Urgence .decodex (Défis de Code JS / PHP tous les 100 000 clics - Règle Melvin) -->
+    <div id="code-challenge-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="code-challenge-title">
+        <div class="code-challenge-box">
+            <div class="code-challenge-header">
+                <div class="code-header-left">
+                    <span class="code-pulse-dot"></span>
+                    <span id="code-challenge-badge" class="code-badge">⚡ ALGORITHME DE RÉPARATION</span>
+                    <h2 id="code-challenge-title" class="code-title">Défi de Programmation</h2>
+                </div>
+                <div class="code-reward-badge" id="code-challenge-points">+10 PTS</div>
+            </div>
+
+            <div class="code-challenge-body">
+                <p id="code-challenge-desc" class="code-instruction">Instructions du défi...</p>
+
+                <!-- Sélecteur de langage : Choix libre entre JavaScript et PHP (Règle Melvin) -->
+                <div class="code-lang-selector">
+                    <span class="code-lang-label">Choisis ton langage :</span>
+                    <div class="code-tabs">
+                        <button type="button" id="tab-code-js" class="code-tab active">
+                            <span>🟨</span> JavaScript (ES6)
+                        </button>
+                        <button type="button" id="tab-code-php" class="code-tab">
+                            <span>🐘</span> PHP (8.2)
+                        </button>
+                    </div>
+                    <span class="code-indicator-tag" id="code-lang-indicator">JAVASCRIPT ES6</span>
+                </div>
+
+                <!-- Éditeur de code monospace -->
+                <div class="code-editor-wrapper">
+                    <div class="editor-header-bar">
+                        <span>terminal_repair.decodex</span>
+                        <span class="editor-subtext">Tape ton code ci-dessous puis valide</span>
+                    </div>
+                    <textarea id="code-challenge-editor" class="code-editor-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+                </div>
+
+                <!-- Console de résultats des tests -->
+                <div class="code-console-wrapper">
+                    <div class="console-label">Console de tests unitaires :</div>
+                    <div id="code-challenge-console" class="code-console-output waiting">En attente d'exécution...</div>
+                </div>
+            </div>
+
+            <div class="code-challenge-actions">
+                <button type="button" id="btn-abandon-code-challenge" class="btn-challenge-abandon">
+                    <span>🏳️</span> Abandonner (+1 000 clics de malus)
+                </button>
+                <button type="button" id="btn-run-code-challenge" class="btn-challenge-submit">
+                    <span>⚡</span> Exécuter & Valider
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mini-Jeu Plateformer 2D Arcade : "Escape the Kernel" (30 secondes max - Règle Melvin) -->
+    <div id="platformer-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="platformer-badge">
+        <div class="platformer-box">
+            <div class="platformer-header">
+                <div class="plat-header-left">
+                    <span class="plat-dot"></span>
+                    <span id="platformer-badge" class="plat-badge">⚡ ÉVASION DU KERNEL (30s)</span>
+                </div>
+                <div class="plat-timer-wrap">
+                    <span class="plat-timer-label">TEMPS RESTANT :</span>
+                    <strong id="platformer-timer-text" class="plat-timer-val">30.0s</strong>
+                </div>
+            </div>
+
+            <div class="plat-timer-track">
+                <div id="platformer-timer-fill" class="plat-timer-bar"></div>
+            </div>
+
+            <div class="platformer-viewport">
+                <canvas id="platformer-canvas" width="560" height="280"></canvas>
+            </div>
+
+            <div class="platformer-instructions">
+                <span>Contrôles : <strong>Flèches</strong> ou <strong>ZQSD/WASD</strong> pour courir • <strong>Espace / Haut</strong> pour sauter</span>
+            </div>
+
+            <!-- Contrôles tactiles (Mobilité / Accessibilité) -->
+            <div class="platformer-touch-controls">
+                <button type="button" id="plat-touch-left" class="plat-touch-btn">◀</button>
+                <button type="button" id="plat-touch-jump" class="plat-touch-btn jump">▲ SAUT</button>
+                <button type="button" id="plat-touch-right" class="plat-touch-btn">▶</button>
+            </div>
+
+            <div class="platformer-actions">
+                <button type="button" id="btn-abandon-platformer" class="btn-challenge-abandon">
+                    <span>🏳️</span> Abandonner l'évasion (+1 000 clics de malus)
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notifications -->
     <div id="toast-container"></div>
 
@@ -908,6 +1005,7 @@
     <script src="js/users.js"></script>
     <script src="js/leaderboard.js" defer></script>
     <script src="js/glitch.js" defer></script>
+    <script src="js/minigames.js" defer></script>
     <script src="js/game.js" defer></script>
     <script type="module" src="js/auth.js"></script>
 </body>

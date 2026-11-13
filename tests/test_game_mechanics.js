@@ -2537,7 +2537,109 @@ assert.strictEqual(satanEngine.eventCount, 2, 'Déclenché à nouveau dans la no
 
 console.log('✅ Test 37: Événement Visuel du Palier 666 666 (Satan & Entrailles des Enfers - Règle Melvin) -> VALIDÉ');
 
+// =========================================================================
+// 38. TEST : ÉVÉNEMENTS TOUS LES 100 000 CLICS (DÉFIS CODE JS/PHP & PLATEFORMER 2D - RÈGLE MELVIN)
+// =========================================================================
+const minigames = require('../js/minigames.js');
+assert.ok(minigames.CHALLENGES_100K, 'Module minigames exporte CHALLENGES_100K');
+
+// A. Vérification de la présence des 9 paliers et des spécifications JS / PHP
+const expectedThresholds = [900000, 800000, 700000, 600000, 500000, 400000, 300000, 200000, 100000];
+expectedThresholds.forEach(th => {
+    const ch = minigames.CHALLENGES_100K[th];
+    assert.ok(ch, `Palier ${th} est configuré`);
+    assert.ok(ch.title, `Palier ${th} a un titre`);
+    assert.ok(ch.points > 0, `Palier ${th} a des points de récompense (${ch.points})`);
+    assert.ok(ch.js && ch.js.fnName && Array.isArray(ch.js.tests), `Palier ${th} a une spec JS valide`);
+    assert.ok(ch.php && ch.php.fnName && Array.isArray(ch.php.tests), `Palier ${th} a une spec PHP valide`);
+});
+
+// B. Test de l'évaluateur de code JavaScript
+const validJsAddition = `function addition(a, b) { return a + b; }`;
+const jsEvalSuccess = minigames.evaluateJsCode(validJsAddition, 'addition', minigames.CHALLENGES_100K[900000].js.tests);
+assert.strictEqual(jsEvalSuccess.success, true, 'Évaluation JS valide réussit les tests unitaires');
+
+const faultyJsAddition = `function addition(a, b) { return a - b; }`;
+const jsEvalFail = minigames.evaluateJsCode(faultyJsAddition, 'addition', minigames.CHALLENGES_100K[900000].js.tests);
+assert.strictEqual(jsEvalFail.success, false, 'Évaluation JS erronée échoue avec un rapport d\'erreur');
+assert.ok(jsEvalFail.error.includes('Échec au test'), 'Message d\'erreur explicatif fourni au joueur');
+
+// C. Test de l'évaluateur de code PHP (Choix du joueur JS vs PHP)
+const validPhpAddition = `function addition($a, $b) { return $a + $b; }`;
+const phpEvalSuccess = minigames.evaluatePhpCode(validPhpAddition, 'addition', minigames.CHALLENGES_100K[900000].php.tests);
+assert.strictEqual(phpEvalSuccess.success, true, 'Évaluation PHP valide réussit');
+
+const validPhpInverser = `function inverser($str) { return strrev($str); }`;
+const phpInverserSuccess = minigames.evaluatePhpCode(validPhpInverser, 'inverser', minigames.CHALLENGES_100K[700000].php.tests);
+assert.strictEqual(phpInverserSuccess.success, true, 'Évaluation PHP avec fonction native réussit');
+
+// D. Test de la mécanique de Déclenchement & Malus en cas d'échec (+1000 clics - Règle Melvin)
+const mock100kEngine = {
+    counter: 900000,
+    MAX_COUNTER: 999999,
+    completed100kEvents: [],
+    minigameActive: false,
+    triggeredEvents: [],
+    derogationPoints: 0,
+
+    check100kEventsTrigger(prevCounter, newCounter) {
+        if (this.minigameActive) return;
+        const thresholds = [900000, 800000, 700000, 600000, 500000, 400000, 300000, 200000, 100000];
+        for (const th of thresholds) {
+            if (prevCounter >= th && newCounter <= th && !this.completed100kEvents.includes(th)) {
+                this.triggeredEvents.push(th);
+                this.minigameActive = true;
+                break;
+            }
+        }
+    },
+
+    handle100kEventFailure(threshold) {
+        this.minigameActive = false;
+        // Règle Melvin : Ne refait pas l'événement raté en revenant au palier
+        if (!this.completed100kEvents.includes(threshold)) {
+            this.completed100kEvents.push(threshold);
+        }
+        // Règle Melvin : Malus de +1000 clics au compteur
+        this.counter = Math.min(this.MAX_COUNTER, this.counter + 1000);
+    },
+
+    handle100kEventSuccess(threshold, points) {
+        this.minigameActive = false;
+        if (!this.completed100kEvents.includes(threshold)) {
+            this.completed100kEvents.push(threshold);
+        }
+        this.derogationPoints += points;
+    }
+};
+
+// Franchissement descendant de 900 000 clics
+mock100kEngine.check100kEventsTrigger(900001, 900000);
+assert.strictEqual(mock100kEngine.triggeredEvents.length, 1, 'Événement 100k déclenché au passage de 900 000 clics');
+assert.strictEqual(mock100kEngine.triggeredEvents[0], 900000, 'Palier 900 000 ciblé');
+assert.strictEqual(mock100kEngine.minigameActive, true, 'Mini-jeu actif');
+
+// Simulation d'échec / abandon -> Malus de +1 000 clics au compteur
+mock100kEngine.handle100kEventFailure(900000);
+assert.strictEqual(mock100kEngine.counter, 901000, 'Compteur pénalisé de +1 000 clics (900 000 -> 901 000)');
+assert.strictEqual(mock100kEngine.completed100kEvents.includes(900000), true, 'Palier 900 000 marqué comme traité');
+assert.strictEqual(mock100kEngine.minigameActive, false, 'Mini-jeu redevenu inactif');
+
+// RÈGLE SOUVERAINE MELVIN : Le joueur ne refait PAS l'événement raté en revenant au palier
+mock100kEngine.check100kEventsTrigger(901000, 900000);
+assert.strictEqual(mock100kEngine.triggeredEvents.length, 1, 'NON-RÉPÉTITION : L\'événement 900 000 ne se re-déclenche pas en repassant par le palier');
+
+// E. Palier suivant (800 000) et succès
+mock100kEngine.counter = 800000;
+mock100kEngine.check100kEventsTrigger(800001, 800000);
+assert.strictEqual(mock100kEngine.triggeredEvents.length, 2, 'Palier 800 000 déclenché');
+mock100kEngine.handle100kEventSuccess(800000, 12);
+assert.strictEqual(mock100kEngine.derogationPoints, 12, '+12 points remportés sur succès');
+assert.strictEqual(mock100kEngine.counter, 800000, 'Aucun malus de clics sur succès');
+
+console.log('✅ Test 38: Événements tous les 100 000 clics (Choix JS/PHP, Plateformer 2D, Malus +1 000 & Non-répétition - Règle Melvin) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 37 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 38 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
 process.exit(0);

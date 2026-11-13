@@ -2936,6 +2936,363 @@ body.satan-hit-quake {
     pointer-events: none !important;
 }
 
+/* ==========================================================================
+   RÈGLE SOUVERAINE MELVIN : ÉVÉNEMENTS 100K (TERMINAL CODE JS/PHP & PLATEFORMER 2D)
+   ========================================================================== */
+
+/* 1. Modal Défi de Code */
+.code-challenge-box {
+    background: #0d1117;
+    border: 1px solid rgba(0, 255, 135, 0.4);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 255, 135, 0.15);
+    border-radius: 12px;
+    width: 90%;
+    max-width: 660px;
+    padding: 22px;
+    color: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+    z-index: 100010;
+    position: relative;
+}
+
+.code-challenge-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+}
+
+.code-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.code-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #00ff87;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+.code-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+}
+
+.code-reward-badge {
+    background: rgba(0, 255, 135, 0.15);
+    border: 1px solid #00ff87;
+    color: #00ff87;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+}
+
+.code-instruction {
+    font-size: 14px;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+    line-height: 1.5;
+}
+
+.code-instruction code {
+    background: rgba(255, 255, 255, 0.1);
+    color: #00ff87;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+}
+
+/* Onglets JS / PHP */
+.code-lang-selector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 12px;
+}
+
+.code-lang-label {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.code-tabs {
+    display: flex;
+    gap: 8px;
+}
+
+.code-tab {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #94a3b8;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.code-tab:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.code-tab.active {
+    background: rgba(0, 255, 135, 0.15);
+    border-color: #00ff87;
+    color: #00ff87;
+    box-shadow: 0 0 10px rgba(0, 255, 135, 0.3);
+}
+
+.code-indicator-tag {
+    font-size: 10px;
+    color: #64748b;
+    font-family: monospace;
+    font-weight: 700;
+}
+
+/* Éditeur */
+.code-editor-wrapper {
+    border: 1px solid rgba(0, 255, 135, 0.25);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.editor-header-bar {
+    background: #161b22;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-family: monospace;
+    color: #94a3b8;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.code-editor-textarea {
+    width: 100%;
+    height: 140px;
+    background: #05080c;
+    color: #00ff87;
+    font-family: "Consolas", "Fira Code", monospace;
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 12px;
+    border: none;
+    outline: none;
+    resize: vertical;
+    box-sizing: border-box;
+    tab-size: 4;
+}
+
+/* Console de tests */
+.code-console-wrapper {
+    margin-bottom: 16px;
+}
+
+.console-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+.code-console-output {
+    background: #090d13;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 12px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+}
+
+.code-console-output.waiting {
+    color: #64748b;
+}
+
+.code-console-output.success {
+    border-color: #10b981;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.code-console-output.error {
+    border-color: #ef4444;
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.1);
+}
+
+/* Boutons Actions Défi */
+.code-challenge-actions, .platformer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-challenge-submit {
+    background: linear-gradient(135deg, #00A859, #00FF87);
+    color: #05080c;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 255, 135, 0.35);
+    transition: all 0.2s ease;
+}
+
+.btn-challenge-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 255, 135, 0.55);
+}
+
+.btn-challenge-abandon {
+    background: transparent;
+    color: #94a3b8;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-challenge-abandon:hover {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border-color: #ef4444;
+}
+
+/* 2. Modal Plateformer 2D */
+.platformer-box {
+    background: #090d13;
+    border: 1px solid rgba(0, 255, 135, 0.5);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9), 0 0 35px rgba(0, 255, 135, 0.2);
+    border-radius: 12px;
+    width: 90%;
+    max-width: 600px;
+    padding: 20px;
+    color: #ffffff;
+    z-index: 100010;
+    position: relative;
+}
+
+.platformer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.plat-badge {
+    font-size: 12px;
+    font-weight: 800;
+    color: #00ff87;
+    letter-spacing: 0.5px;
+}
+
+.plat-timer-wrap {
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.plat-timer-val {
+    color: #00ff87;
+    font-size: 16px;
+}
+
+.plat-timer-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.plat-timer-bar {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #ef4444, #f59e0b, #00ff87);
+    transition: width 0.1s linear;
+}
+
+.platformer-viewport {
+    background: #05080c;
+    border: 2px solid rgba(0, 255, 135, 0.3);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+#platformer-canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.platformer-instructions {
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.platformer-touch-controls {
+    display: none;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 768px) {
+    .platformer-touch-controls {
+        display: flex;
+    }
+}
+
+.plat-touch-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(0, 255, 135, 0.4);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 12px 20px;
+    border-radius: 8px;
+    user-select: none;
+}
+
+.plat-touch-btn.jump {
+    background: rgba(0, 255, 135, 0.25);
+    border-color: #00ff87;
+    color: #00ff87;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;

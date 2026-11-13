@@ -636,6 +636,8 @@ class GameEngine {
             satanEventTriggered:        false,
             catastrophicModalOpen:     false,
             catastrophicConfirmed:     false,
+            minigameActive:            false,
+            completed100kEvents:       [],
         };
 
         // RÈGLE SOUVERAINE MELVIN : Coûts en points de la boutique clandestine "Mes documents"
@@ -815,7 +817,7 @@ class GameEngine {
     }
 
     doClick(e) {
-        if (this.state.keyboardModalOpen || this.state.counter <= 0) return;
+        if (this.state.keyboardModalOpen || this.state.counter <= 0 || this.state.minigameActive) return;
 
         const now = Date.now();
         if (now - this.state.lastClickTime < (this.CLICK_COOLDOWN || 40)) return;
@@ -904,6 +906,7 @@ class GameEngine {
         this.checkDerogationTrigger();
         this.checkSatanEventTrigger(prevCounter, this.state.counter);
         this.checkMidwayPhenomenonTrigger();
+        this.check100kEventsTrigger(prevCounter, this.state.counter);
 
         if (this.state.counter <= 0) {
             this.triggerEnding('classic');
@@ -1711,6 +1714,113 @@ class GameEngine {
             totalMalus:                 this.state.totalMalus,
             gameStartedAt:              this.state.gameStartedAt,
             halfwayPhenomenonTriggered: true,
+            completed100kEvents:        this.state.completed100kEvents,
+            achievements:               this.achievementManager.serialize()
+        });
+    }
+
+    // =========================================================================
+    // 2.7. ÉVÉNEMENTS TOUS LES 100 000 CLICS (DÉFIS CODE JS/PHP & PLATEFORMER 2D - RÈGLE MELVIN)
+    // =========================================================================
+    check100kEventsTrigger(prevCounter, newCounter) {
+        if (this.state.minigameActive || this.state.keyboardModalOpen) return;
+        const thresholds = [900000, 800000, 700000, 600000, 500000, 400000, 300000, 200000, 100000];
+        const completed = this.state.completed100kEvents || [];
+
+        for (const th of thresholds) {
+            let crossed = false;
+            if (typeof prevCounter === 'number' && typeof newCounter === 'number') {
+                crossed = (prevCounter >= th && newCounter <= th);
+            } else {
+                crossed = (this.state.counter === th);
+            }
+
+            if (crossed && !completed.includes(th) && this.state.counter > 0) {
+                // Au palier 500k, si le cinematic de mi-parcours est déjà affiché, différer de quelques secondes
+                if (th === 500000 && this.state.halfwayPhenomenonTriggered && document.getElementById('midway-cinematic-banner') && !document.getElementById('midway-cinematic-banner').classList.contains('hidden')) {
+                    setTimeout(() => {
+                        if (!this.state.completed100kEvents.includes(th)) {
+                            this.trigger100kEvent(th);
+                        }
+                    }, 3000);
+                    return;
+                }
+                this.trigger100kEvent(th);
+                break;
+            }
+        }
+    }
+
+    trigger100kEvent(threshold, forceType = null) {
+        this.state.minigameActive = true;
+        if (typeof window !== 'undefined' && window.MinigameDirector && typeof window.MinigameDirector.triggerEvent === 'function') {
+            window.MinigameDirector.triggerEvent(threshold, forceType);
+        }
+    }
+
+    handle100kEventSuccess(threshold, points = 10) {
+        this.state.minigameActive = false;
+        if (!this.state.completed100kEvents) this.state.completed100kEvents = [];
+        if (!this.state.completed100kEvents.includes(threshold)) {
+            this.state.completed100kEvents.push(threshold);
+        }
+        this.state.derogationPoints = (this.state.derogationPoints || 0) + points;
+        this.updateDerogationPointsUi();
+
+        if (typeof window !== 'undefined' && window.NotificationFactory && typeof window.NotificationFactory.showToast === 'function') {
+            window.NotificationFactory.showToast(`🎉 Épreuve du palier ${threshold.toLocaleString('fr-FR')} validée ! +${points} points clandestins remportés !`, 4000);
+        }
+
+        if (typeof window !== 'undefined' && window.GlitchAudio && typeof window.GlitchAudio.playVictoryStinger === 'function') {
+            window.GlitchAudio.playVictoryStinger();
+        }
+
+        StorageManager.save({
+            counter:                    this.state.counter,
+            totalClicks:                this.state.totalClicks,
+            totalMalus:                 this.state.totalMalus,
+            derogationPoints:          this.state.derogationPoints,
+            clicksTowardsPoint:        this.state.clicksTowardsPoint,
+            gameStartedAt:              this.state.gameStartedAt,
+            halfwayPhenomenonTriggered: !!this.state.halfwayPhenomenonTriggered,
+            satanEventTriggered:        !!this.state.satanEventTriggered,
+            completed100kEvents:        this.state.completed100kEvents,
+            achievements:               this.achievementManager.serialize()
+        });
+    }
+
+    handle100kEventFailure(threshold, reason = 'fail') {
+        this.state.minigameActive = false;
+        if (!this.state.completed100kEvents) this.state.completed100kEvents = [];
+
+        // RÈGLE SOUVERAINE MELVIN : Le joueur ne refait pas l'événement raté en revenant au palier
+        if (!this.state.completed100kEvents.includes(threshold)) {
+            this.state.completed100kEvents.push(threshold);
+        }
+
+        // RÈGLE SOUVERAINE MELVIN : Ajoute un malus en cas d'échec : +1 000 clics au compteur
+        this.state.counter = Math.min(this.MAX_COUNTER, this.state.counter + 1000);
+        this.updateUiDisplays();
+        this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
+
+        if (typeof window !== 'undefined' && window.NotificationFactory && typeof window.NotificationFactory.showToast === 'function') {
+            window.NotificationFactory.showToast(`❌ Échec de l'épreuve du palier ${threshold.toLocaleString('fr-FR')} : Malus de +1 000 clics infligé au compteur !`, 5000);
+        }
+
+        if (typeof window !== 'undefined' && window.GlitchAudio && typeof window.GlitchAudio.playSatanHitSound === 'function') {
+            window.GlitchAudio.playSatanHitSound();
+        }
+
+        StorageManager.save({
+            counter:                    this.state.counter,
+            totalClicks:                this.state.totalClicks,
+            totalMalus:                 this.state.totalMalus,
+            derogationPoints:          this.state.derogationPoints,
+            clicksTowardsPoint:        this.state.clicksTowardsPoint,
+            gameStartedAt:              this.state.gameStartedAt,
+            halfwayPhenomenonTriggered: !!this.state.halfwayPhenomenonTriggered,
+            satanEventTriggered:        !!this.state.satanEventTriggered,
+            completed100kEvents:        this.state.completed100kEvents,
             achievements:               this.achievementManager.serialize()
         });
     }
@@ -2099,6 +2209,7 @@ class GameEngine {
                 phase:                      0,
                 halfwayPhenomenonTriggered: false,
                 satanEventTriggered:        false,
+                completed100kEvents:        [],
                 achievements:               saved.achievements || {},
                 updatedAt:                  Date.now(),
                 _adminDebugSet:             true
@@ -2109,6 +2220,8 @@ class GameEngine {
             this.state.clicksTowardsPoint = 0;
             this.state.halfwayPhenomenonTriggered = false;
             this.state.satanEventTriggered = false;
+            this.state.completed100kEvents = [];
+            this.state.minigameActive = false;
             this._midwayShownInDom = false;
 
             // Sauvegarde synchrone
@@ -2160,6 +2273,7 @@ class GameEngine {
                 gameStartedAt:              this.state.gameStartedAt,
                 halfwayPhenomenonTriggered: !!this.state.halfwayPhenomenonTriggered,
                 satanEventTriggered:        !!this.state.satanEventTriggered,
+                completed100kEvents:        this.state.completed100kEvents || [],
                 achievements:               this.achievementManager.serialize()
             });
         }, this.SAVE_INTERVAL);
@@ -2171,6 +2285,7 @@ class GameEngine {
             this.state.counter       = data.counter;
             this.state.totalClicks   = Number(data.totalClicks) || 0;
             this.state.totalMalus    = Number(data.totalMalus) || 0;
+            this.state.completed100kEvents = Array.isArray(data.completed100kEvents) ? data.completed100kEvents : [];
             this.state.derogationPoints = (typeof data.derogationPoints === 'number')
                 ? data.derogationPoints
                 : Math.floor((this.state.totalClicks || 0) / 100);
@@ -2381,6 +2496,8 @@ class GameEngine {
                 e.target.closest('#satan-event-overlay') ||
                 e.target.closest('#btn-satan-dismiss') ||
                 e.target.closest('#midway-cinematic-banner') ||
+                e.target.closest('#code-challenge-modal') ||
+                e.target.closest('#platformer-modal') ||
                 e.target.closest('#derogation-modal')) {
                 return;
             }
@@ -2394,6 +2511,7 @@ class GameEngine {
         window.addEventListener('mouseup', () => { isPointerPressed = false; }, true);
 
         window.addEventListener('keydown', (e) => {
+            if (this.state.minigameActive) return;
             if (e.code === 'Space' || e.key === ' ' || e.keyCode === 32) {
                 const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
                 if (tag !== 'input' && tag !== 'textarea') {
@@ -2621,6 +2739,10 @@ const GameState = {
     triggerSatanEvent: () => engineInstance.triggerSatanEvent(),
     dismissSatan: (e) => engineInstance.dismissSatan(e),
     showDerogationModal: (spontaneous) => engineInstance.showDerogationModal(spontaneous),
+    check100kEventsTrigger: (p, n) => engineInstance.check100kEventsTrigger(p, n),
+    trigger100kEvent: (th, t) => engineInstance.trigger100kEvent(th, t),
+    handle100kEventSuccess: (th, pts) => engineInstance.handle100kEventSuccess(th, pts),
+    handle100kEventFailure: (th, r) => engineInstance.handle100kEventFailure(th, r),
     state:        engineInstance.state,
     eventBus:     engineInstance.eventBus,
     engine:       engineInstance
