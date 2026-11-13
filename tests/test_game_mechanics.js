@@ -476,15 +476,14 @@ const mockCatalog = [
     { id: 'auto_clicker', title: 'Robot' },
     { id: 'malus_collector', title: 'Collectionneur' },
     { id: 'ten_k', title: '10k' },
-    { id: 'patient', title: 'Zen' },
-    { id: 'second_ending', title: 'Brèche' }
+    { id: 'patient', title: 'Zen' }
 ];
 
-const mockUserAchievements = { first_click: true, halfway: true, second_ending: true };
+const mockUserAchievements = { first_click: true, halfway: true };
 const metrics = calculateTrophiesMetrics(mockCatalog, mockUserAchievements);
-assert.strictEqual(metrics.unlocked, 3, '3 trophées déverrouillés');
-assert.strictEqual(metrics.total, 9, '9 trophées totaux');
-assert.strictEqual(metrics.percentage, 33, '33% de progression');
+assert.strictEqual(metrics.unlocked, 2, '2 trophées déverrouillés');
+assert.strictEqual(metrics.total, 8, '8 trophées totaux');
+assert.strictEqual(metrics.percentage, 25, '25% de progression');
 assert.strictEqual(metrics.locked, 6, '6 trophées verrouillés');
 
 const settingsHtmlPath = path.join(__dirname, '..', 'settings.html');
@@ -561,7 +560,6 @@ function resolveEndingMusicAction(endingType) {
 }
 
 assert.strictEqual(resolveEndingMusicAction('classic'), 'playVictoryMusic', 'Fin classique -> Musique de victoire');
-assert.strictEqual(resolveEndingMusicAction('second_ending'), 'playVictoryMusic', 'Deuxième fin -> Musique de victoire');
 assert.strictEqual(resolveEndingMusicAction('patient'), 'playVictoryMusic', 'Fin patiente -> Musique de victoire');
 assert.strictEqual(resolveEndingMusicAction('bad'), 'duckBgm', 'Fin malus (mauvaise fin) -> duckBgm');
 console.log('✅ Test 15: Musique de Victoire (Triumph Fanfare.mp3) & Déclenchement -> VALIDÉ');
@@ -963,11 +961,26 @@ class MockElement {
 
     matches(sel) {
         const parts = sel.split(',').map(s => s.trim());
-        for (const p of parts) {
-            if (p.startsWith('#') && this.id === p.slice(1)) return true;
-            if (p.startsWith('.') && this.classList.contains(p.slice(1))) return true;
-            if (p.includes('[') && p.includes(']')) {
-                const attrMatch = p.match(/\[([a-zA-Z0-9_\-]+)(?:([\*\^$]?=)"([^"]*)")?\]/);
+        for (let p of parts) {
+            // Support de :not(...)
+            const notRegex = /:not\(([^)]+)\)/g;
+            let match;
+            let failsNot = false;
+            while ((match = notRegex.exec(p)) !== null) {
+                if (this.matches(match[1])) {
+                    failsNot = true;
+                    break;
+                }
+            }
+            if (failsNot) continue;
+            const cleanP = p.replace(notRegex, '').trim();
+
+            if (!cleanP) return true;
+            if (cleanP.startsWith('#') && this.id === cleanP.slice(1)) return true;
+            if (cleanP.startsWith('.') && this.classList.contains(cleanP.slice(1))) return true;
+            if (cleanP.toLowerCase() === this.tagName.toLowerCase()) return true;
+            if (cleanP.includes('[') && cleanP.includes(']')) {
+                const attrMatch = cleanP.match(/\[([a-zA-Z0-9_\-]+)(?:([\*\^$]?=)"([^"]*)")?\]/);
                 if (attrMatch) {
                     const attrName = attrMatch[1];
                     const op = attrMatch[2];
@@ -1343,6 +1356,116 @@ assert.ok(!cleaned.some(s => s.username === 'TestBot99'), 'TestBot99 a été pur
 
 console.log('✅ Test 26: Réinitialisation Complète du Classement Général (Restauration Scores d\'Origine & Purge) -> VALIDÉ');
 
+// 27. Test de Maintien Strict de l'Intensité et de la Quantité des Glitchs lors de l'Aller-Retour Dashboard <-> Admin
+// -----------------------------------------------------------------------------------------------------------------
+// A. Préparation du DOM Dashboard pour simuler une session en cours à 400 000 clics (Phase 2)
+mockBody.classList._classes.clear();
+global.window.GameState.state.counter = 400000;
+global.window.GameState.state.firstClickDone = true;
+global.window.GameState.state.totalClicks = 599999;
+mockLocalStorage.setItem('decodex_remaining_clicks', '400000');
+mockLocalStorage.setItem('decodex_game_progress', JSON.stringify({ counter: 400000, firstClickDone: true, totalClicks: 599999 }));
+
+// Création d'éléments textuels et blocs additionnels pour accueillir les glitchs
+const navTitle1 = new MockElement('span', 'nav-title-1', ['nav-section-title']);
+navTitle1.textContent = "Projets & Devoirs";
+const statLabel1 = new MockElement('span', 'stat-label-1', ['stat-label']);
+statLabel1.textContent = "Moyenne Générale";
+const renduTitle2 = new MockElement('div', 'rendu-title-2', ['rendu-title']);
+renduTitle2.textContent = "Rapport de Stage";
+const statCard2 = new MockElement('div', 'stat-card-2', ['stat-card']);
+statCard2.textContent = "Bloc Stat 2";
+const statCard3 = new MockElement('div', 'stat-card-3', ['stat-card']);
+statCard3.textContent = "Bloc Stat 3";
+
+mockBody.appendChild(navTitle1);
+mockBody.appendChild(statLabel1);
+mockBody.appendChild(renduTitle2);
+mockBody.appendChild(statCard2);
+mockBody.appendChild(statCard3);
+
+// Simuler les glitchs initiaux avant d'aller dans l'admin
+renduTitle.classList.add('permanently-corrupted');
+renduTitle.dataset.isCorrupted = 'true';
+renduTitle.dataset.originalText = "Appel d'offres et choix du prestataire";
+renduTitle.textContent = "App€l d'0ffr€s €t ch0!x dv pr€st@t@!r€";
+
+statCard.classList.add('permanently-displaced');
+statCard.dataset.shiftX = '4.5';
+statCard.dataset.shiftY = '-3.2';
+statCard.style.transform = 'translate(4.5px, -3.2px)';
+
+mockBody.classList.add('phase-2');
+
+// Sauvegarder l'état sur le dashboard avant de naviguer vers admin.html
+director.saveGlitchState();
+assert.ok(mockLocalStorage.getItem('decodex_glitch_state'), 'L\'état des glitchs est bien sauvegardé avant de quitter pour admin');
+
+// B. Navigation vers admin.html :
+// Simuler la réinitialisation visuelle du DOM (comme une nouvelle page qui charge)
+renduTitle.classList.remove('permanently-corrupted');
+renduTitle.textContent = "Appel d'offres et choix du prestataire";
+delete renduTitle.dataset.isCorrupted;
+statCard.classList.remove('permanently-displaced');
+statCard.style.transform = '';
+mockBody.className = ''; // Supprime phase-2
+
+// Anti-wipe guard : Un appel prématuré à saveGlitchState() sur un DOM vide ne doit PAS effacer le localStorage
+director.saveGlitchState();
+assert.ok(mockLocalStorage.getItem('decodex_glitch_state'), 'Protection anti-wipe : le localStorage n\'est pas écrasé par un scan vide');
+
+// C. Retour vers dashboard.html depuis l'admin :
+// GlitchDirector initialise et exécute restoreGlitchState()
+const restoredFromAdmin = director.restoreGlitchState();
+assert.strictEqual(restoredFromAdmin, true, 'Restauration réussie au retour de l\'admin');
+
+// Vérification que les glitchs ne sont PAS revenus à zéro
+const corruptedAfterReturn = mockDoc.querySelectorAll('.permanently-corrupted').length;
+const displacedAfterReturn = mockDoc.querySelectorAll('.permanently-displaced').length;
+assert.ok(corruptedAfterReturn > 0, `Les corruptions textuelles ne reviennent pas à zéro (${corruptedAfterReturn} trouvées)`);
+assert.ok(displacedAfterReturn > 0, `Les déplacements ne reviennent pas à zéro (${displacedAfterReturn} trouvés)`);
+assert.ok(mockBody.classList.contains('phase-2'), 'La classe phase-2 est active sur le body');
+
+// D. Saut d'intensité via admin debug (ex: passage direct à 499 clics restants - Phase 4)
+global.window.GameState.state.counter = 499;
+mockLocalStorage.setItem('decodex_remaining_clicks', '499');
+
+director.ensureGlitchIntensity(499);
+
+// Vérifier l'augmentation dynamique d'intensité et de volume des bugs
+assert.ok(mockBody.classList.contains('phase-4'), 'Passage en Phase 4 suite au saut de compteur');
+assert.ok(mockBody.classList.contains('endgame-chaos'), 'Endgame chaos actif à 499 clics');
+assert.ok(mockBody.classList.contains('endgame-tier-500'), 'Palier endgame-tier-500 appliqué');
+
+// Vérifier les 4 éléments souverains protégés : AUCUN ne doit être altéré
+assert.strictEqual(clicksCounter.textContent, '999 999', 'Compteur souverain non corrompu');
+assert.strictEqual(logoutBtn.textContent, 'Déconnexion', 'Bouton déconnexion non corrompu');
+assert.strictEqual(musicBtn.textContent, '🔊', 'Bouton musique non corrompu');
+assert.strictEqual(settingsLink.textContent, 'Paramètres', 'Lien paramètres non corrompu');
+assert.strictEqual(clicksCounter.classList.contains('permanently-corrupted'), false, 'Compteur sans glitch');
+assert.strictEqual(settingsLink.classList.contains('permanently-corrupted'), false, 'Paramètres sans glitch');
+
+console.log('✅ Test 27: Maintien Strict de l\'Intensité & Quantité des Glitchs lors de l\'Aller-Retour Dashboard <-> Admin -> VALIDÉ');
+
+// 28. Test de Suppression Définitive du Portail Secret & de la 2ème Fin Secrète (Règle Melvin)
+const test28GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
+const test28GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
+const test28AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+const test28AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achievements.html'), 'utf8');
+const test28SettingsHtml = fs.readFileSync(path.join(__dirname, '..', 'settings.html'), 'utf8');
+
+assert.strictEqual(test28GameJs.includes('class SecondEndingStrategy'), false, 'SecondEndingStrategy retirée de js/game.js');
+assert.strictEqual(test28GameJs.includes('showPortalButton()'), false, 'showPortalButton retirée de js/game.js');
+assert.strictEqual(test28GameJs.includes('checkSecondEndingTrigger()'), false, 'checkSecondEndingTrigger retirée de js/game.js');
+assert.strictEqual(test28GameJs.includes('second_ending:'), false, 'second_ending retiré de AchievementManager.DEFINITIONS');
+assert.strictEqual(test28GameCss.includes('.portal-dimension-btn'), false, '.portal-dimension-btn purgé de css/game.css');
+assert.strictEqual(test28AdminHtml.includes('PORTAIL SECRET ACTIVÉ !'), false, 'PORTAIL SECRET retiré de admin.html');
+assert.strictEqual(test28AdminHtml.includes('Deuxième Fin (Faille Secrète'), false, 'Deuxième Fin retirée du guide des fins');
+assert.strictEqual(test28AchievementsHtml.includes('second_ending'), false, 'second_ending retiré de achievements.html');
+assert.strictEqual(test28SettingsHtml.includes('second_ending'), false, 'second_ending retiré de settings.html');
+
+console.log('✅ Test 28: Suppression Définitive du Portail Secret & de la 2ème Fin Secrète -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 26 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 28 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');

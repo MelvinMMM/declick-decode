@@ -101,8 +101,23 @@ class TextScrambleEffect extends BaseGlitchEffect {
         }).join('');
     }
 
-    scramble(element, originalText) {
-        if (!element || isProtectedElement(element) || element.dataset.isScrambling === 'true') return;
+    scramble(element, originalText, immediate = false) {
+        if (!element || isProtectedElement(element)) return;
+        if (!immediate && element.dataset.isScrambling === 'true') return;
+
+        element.dataset.originalText = originalText;
+        element.classList.add('permanently-corrupted');
+        element.dataset.isCorrupted = 'true';
+
+        if (immediate) {
+            element.textContent = this.generateCorruptedText(originalText);
+            element.dataset.isScrambling = 'false';
+            if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
+                window.GlitchDirector.saveGlitchState();
+            }
+            return;
+        }
+
         element.dataset.isScrambling = 'true';
 
         // Jouer le son de glitch textuel synchronisé
@@ -135,7 +150,7 @@ class TextScrambleEffect extends BaseGlitchEffect {
         }, 30);
     }
 
-    apply(phase = 1, intensity = 1.0, maxCap = null) {
+    apply(phase = 1, intensity = 1.0, maxCap = null, immediate = false, targetElement = null) {
         // Plafonnement strict du nombre d'éléments corrompus selon palier court ou phase
         const corruptedCount = document.querySelectorAll('.permanently-corrupted').length;
         let maxAllowed = maxCap || 4;
@@ -147,42 +162,57 @@ class TextScrambleEffect extends BaseGlitchEffect {
 
         if (corruptedCount >= maxAllowed) return;
 
-        // Cible prioritairement les textes encore intègres NON protégés
-        const rawUncorrupted = document.querySelectorAll(
-            '.nav-section-title:not(.permanently-corrupted), ' +
-            '.stat-label:not(.permanently-corrupted), ' +
-            '.rendu-title:not(.permanently-corrupted), ' +
-            '.ranking-name:not(.permanently-corrupted), ' +
-            '.section-header h2:not(.permanently-corrupted), ' +
-            '.nav-item:not(.active):not(.permanently-corrupted), ' +
-            '[data-glitch]:not(.permanently-corrupted), ' +
-            '.ranking-item .ranking-name:not(.permanently-corrupted)'
-        );
-        const uncorrupted = Array.from(rawUncorrupted).filter(el => !isProtectedElement(el));
+        let target = targetElement;
+        if (!target) {
+            // Cible prioritairement les textes encore intègres NON protégés
+            const rawUncorrupted = document.querySelectorAll(
+                '.nav-section-title:not(.permanently-corrupted), ' +
+                '.stat-label:not(.permanently-corrupted), ' +
+                '.rendu-title:not(.permanently-corrupted), ' +
+                '.ranking-name:not(.permanently-corrupted), ' +
+                '.section-header h2:not(.permanently-corrupted), ' +
+                '.nav-item:not(.active):not(.permanently-corrupted), ' +
+                '[data-glitch]:not(.permanently-corrupted), ' +
+                '.ranking-item .ranking-name:not(.permanently-corrupted)'
+            );
+            const uncorrupted = Array.from(rawUncorrupted).filter(el => !isProtectedElement(el));
 
-        let target;
-        if (uncorrupted.length > 0) {
-            target = uncorrupted[Math.floor(Math.random() * uncorrupted.length)];
-        } else {
-            const rawAll = document.querySelectorAll('.nav-section-title, .stat-label, .rendu-title, .ranking-name, .section-header h2, .nav-item');
-            const allTargets = Array.from(rawAll).filter(el => !isProtectedElement(el));
-            if (!allTargets.length) return;
-            target = allTargets[Math.floor(Math.random() * allTargets.length)];
+            if (uncorrupted.length > 0) {
+                target = uncorrupted[Math.floor(Math.random() * uncorrupted.length)];
+            } else {
+                const rawAll = document.querySelectorAll('.nav-section-title, .stat-label, .rendu-title, .ranking-name, .section-header h2, .nav-item');
+                const allTargets = Array.from(rawAll).filter(el => !isProtectedElement(el));
+                if (!allTargets.length) return;
+                target = allTargets[Math.floor(Math.random() * allTargets.length)];
+            }
         }
 
         if (!target || isProtectedElement(target)) return;
         const original = target.dataset.originalText || target.textContent.trim();
         if (!original) return;
         target.dataset.originalText = original;
-        this.scramble(target, original);
+        this.scramble(target, original, immediate);
     }
 }
 
 class ElementDisplaceEffect extends BaseGlitchEffect {
-    apply(intensity = 1, phase = 1, maxShiftLimit = null) {
-        const rawElements = document.querySelectorAll('.stat-card, .content-section, .calendar-widget, .ranking-widget, .nav-item');
-        const elements = Array.from(rawElements).filter(el => !isProtectedElement(el));
-        if (!elements.length) return;
+    apply(intensity = 1, phase = 1, maxShiftLimit = null, target = null) {
+        let el = target;
+        if (!el) {
+            const rawElements = document.querySelectorAll(
+                '.stat-card:not(.permanently-displaced), .content-section:not(.permanently-displaced), .calendar-widget:not(.permanently-displaced), .ranking-widget:not(.permanently-displaced), .nav-item:not(.permanently-displaced)'
+            );
+            const undisplaced = Array.from(rawElements).filter(item => !isProtectedElement(item));
+            if (undisplaced.length > 0) {
+                el = undisplaced[Math.floor(Math.random() * undisplaced.length)];
+            } else {
+                const rawAll = document.querySelectorAll('.stat-card, .content-section, .calendar-widget, .ranking-widget, .nav-item');
+                const elements = Array.from(rawAll).filter(item => !isProtectedElement(item));
+                if (!elements.length) return;
+                el = elements[Math.floor(Math.random() * elements.length)];
+            }
+        }
+        if (!el || isProtectedElement(el)) return;
 
         // Déplacement progressif plafonné selon le palier court ou la phase
         let maxShift = maxShiftLimit || 4;
@@ -193,8 +223,6 @@ class ElementDisplaceEffect extends BaseGlitchEffect {
             else if (phase >= 4) { maxShift = 25; maxRot = 8; }
         }
 
-        const el = elements[Math.floor(Math.random() * elements.length)];
-        if (!el || isProtectedElement(el)) return;
         const currentX = parseFloat(el.dataset.shiftX || 0);
         const currentY = parseFloat(el.dataset.shiftY || 0);
         const currentRot = parseFloat(el.dataset.shiftRot || 0);
@@ -221,30 +249,42 @@ class ElementDisplaceEffect extends BaseGlitchEffect {
 }
 
 class ElementVanishingEffect extends BaseGlitchEffect {
-    apply(phase = 1) {
+    apply(phase = 1, immediate = false, target = null) {
         if (phase < 3) return; // Aucun élément ne disparaît en début de partie !
-        const rawCandidates = document.querySelectorAll(
-            '.rendu-card, .schedule-block, .ranking-item, .stat-card, .nav-item:not(.active)'
-        );
-        const candidates = Array.from(rawCandidates).filter(el => !isProtectedElement(el));
-        const visible = candidates.filter(
-            el => el.style.visibility !== 'hidden' && el.style.display !== 'none' && !el.dataset.vanished
-        );
-        if (visible.length > 2) {
-            const chosen = visible[Math.floor(Math.random() * visible.length)];
-            if (!chosen || isProtectedElement(chosen)) return;
-            chosen.dataset.vanished = 'true';
-            chosen.style.transition = 'opacity 0.5s, transform 0.5s';
-            chosen.style.opacity = '0';
-            chosen.style.transform = 'translateY(15px) scale(0.95)';
-            setTimeout(() => {
-                chosen.style.visibility = 'hidden';
-                chosen.style.display = 'none';
-                if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
-                    window.GlitchDirector.saveGlitchState();
-                }
-            }, 500);
+        let chosen = target;
+        if (!chosen) {
+            const rawCandidates = document.querySelectorAll(
+                '.rendu-card, .schedule-block, .ranking-item, .stat-card, .nav-item:not(.active)'
+            );
+            const candidates = Array.from(rawCandidates).filter(el => !isProtectedElement(el));
+            const visible = candidates.filter(
+                el => el.style.visibility !== 'hidden' && el.style.display !== 'none' && !el.dataset.vanished
+            );
+            if (visible.length > 2) {
+                chosen = visible[Math.floor(Math.random() * visible.length)];
+            }
         }
+        if (!chosen || isProtectedElement(chosen)) return;
+        chosen.dataset.vanished = 'true';
+        if (immediate) {
+            chosen.style.visibility = 'hidden';
+            chosen.style.display = 'none';
+            chosen.style.opacity = '0';
+            if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
+                window.GlitchDirector.saveGlitchState();
+            }
+            return;
+        }
+        chosen.style.transition = 'opacity 0.5s, transform 0.5s';
+        chosen.style.opacity = '0';
+        chosen.style.transform = 'translateY(15px) scale(0.95)';
+        setTimeout(() => {
+            chosen.style.visibility = 'hidden';
+            chosen.style.display = 'none';
+            if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
+                window.GlitchDirector.saveGlitchState();
+            }
+        }, 500);
     }
 }
 
@@ -1602,28 +1642,78 @@ class GlitchDirector {
         return path.join(' > ');
     }
 
+    getEffectiveGameProgress() {
+        let counter = 999999;
+        let firstClickDone = false;
+        let totalClicks = 0;
+
+        if (typeof window !== 'undefined' && window.GameState && window.GameState.state) {
+            if (typeof window.GameState.state.counter === 'number') {
+                counter = window.GameState.state.counter;
+            }
+            firstClickDone = !!window.GameState.state.firstClickDone;
+            totalClicks = Number(window.GameState.state.totalClicks) || 0;
+            if (counter < 999999) firstClickDone = true;
+            return { counter, firstClickDone, totalClicks };
+        }
+
+        if (typeof localStorage !== 'undefined') {
+            const userKey = this.getStorageKey();
+            const uProgKey = userKey.replace('decodex_glitch_state', 'decodex_game_progress');
+            const uRemKey = userKey.replace('decodex_glitch_state', 'decodex_remaining_clicks');
+
+            const rawUProg = localStorage.getItem(uProgKey);
+            if (rawUProg) {
+                try {
+                    const parsed = JSON.parse(rawUProg);
+                    if (parsed && typeof parsed.counter === 'number') {
+                        counter = parsed.counter;
+                        firstClickDone = (counter < 999999) || !!parsed.firstClickDone;
+                        totalClicks = Number(parsed.totalClicks) || Math.max(0, 999999 - counter);
+                        return { counter, firstClickDone, totalClicks };
+                    }
+                } catch (e) {}
+            }
+
+            const rawURem = localStorage.getItem(uRemKey);
+            if (rawURem && !isNaN(parseInt(rawURem, 10))) {
+                counter = parseInt(rawURem, 10);
+                firstClickDone = (counter < 999999);
+                totalClicks = Math.max(0, 999999 - counter);
+                return { counter, firstClickDone, totalClicks };
+            }
+
+            const rawGlobProg = localStorage.getItem('decodex_game_progress');
+            if (rawGlobProg) {
+                try {
+                    const parsed = JSON.parse(rawGlobProg);
+                    if (parsed && typeof parsed.counter === 'number') {
+                        counter = parsed.counter;
+                        firstClickDone = (counter < 999999) || !!parsed.firstClickDone;
+                        totalClicks = Number(parsed.totalClicks) || Math.max(0, 999999 - counter);
+                        return { counter, firstClickDone, totalClicks };
+                    }
+                } catch (e) {}
+            }
+
+            const rawGlobRem = localStorage.getItem('decodex_remaining_clicks');
+            if (rawGlobRem && !isNaN(parseInt(rawGlobRem, 10))) {
+                counter = parseInt(rawGlobRem, 10);
+                firstClickDone = (counter < 999999);
+                totalClicks = Math.max(0, 999999 - counter);
+                return { counter, firstClickDone, totalClicks };
+            }
+        }
+
+        return { counter, firstClickDone, totalClicks };
+    }
+
     saveGlitchState() {
         if (typeof document === 'undefined' || typeof localStorage === 'undefined') return;
 
         try {
-            // Ne pas sauvegarder si l'écran de fin est actif ou si le jeu est remis à zéro (Phase 0 / 999 999 clics intacts)
-            let isCleanState = false;
-            if (window.GameState && window.GameState.state) {
-                if (window.GameState.state.counter >= 999999 && !window.GameState.state.firstClickDone) {
-                    isCleanState = true;
-                }
-            } else {
-                const rem = localStorage.getItem('decodex_remaining_clicks');
-                if (rem && parseInt(rem, 10) >= 999999) {
-                    const prog = localStorage.getItem('decodex_game_progress');
-                    if (!prog || !JSON.parse(prog).firstClickDone) {
-                        isCleanState = true;
-                    }
-                }
-            }
-
-            if (isCleanState) {
-                this.clearGlitchState(false);
+            const { counter, firstClickDone } = this.getEffectiveGameProgress();
+            if (counter >= 999999 && !firstClickDone) {
                 return;
             }
 
@@ -1678,6 +1768,24 @@ class GlitchDirector {
                 });
             });
 
+            // GARANTIE ANTI-EFFACEMENT : Ne jamais écraser une sauvegarde riche par du vide lors d'un cycle de chargement
+            const userKey = this.getStorageKey();
+            if (corruptedElements.length === 0 && displacedElements.length === 0 && vanishedElements.length === 0 && svgTornElements.length === 0) {
+                const existing = localStorage.getItem(userKey) || localStorage.getItem('decodex_glitch_state');
+                if (existing) {
+                    try {
+                        const parsed = JSON.parse(existing);
+                        if (parsed && (
+                            (Array.isArray(parsed.corruptedElements) && parsed.corruptedElements.length > 0) ||
+                            (Array.isArray(parsed.displacedElements) && parsed.displacedElements.length > 0) ||
+                            (Array.isArray(parsed.vanishedElements) && parsed.vanishedElements.length > 0)
+                        )) {
+                            return; // Conserver l'état existant dans le stockage
+                        }
+                    } catch (e) {}
+                }
+            }
+
             const state = {
                 version: 1,
                 savedAt: Date.now(),
@@ -1693,7 +1801,6 @@ class GlitchDirector {
             };
 
             const serialized = JSON.stringify(state);
-            const userKey = this.getStorageKey();
             localStorage.setItem(userKey, serialized);
             localStorage.setItem('decodex_glitch_state', serialized);
         } catch (e) {
@@ -1705,166 +1812,294 @@ class GlitchDirector {
         if (typeof document === 'undefined' || typeof localStorage === 'undefined') return false;
 
         try {
-            // Vérifier si le jeu a déjà démarré
-            let counter = 999999;
-            let firstClickDone = false;
-            if (window.GameState && window.GameState.state) {
-                counter = window.GameState.state.counter;
-                firstClickDone = !!window.GameState.state.firstClickDone;
-            } else {
-                const rem = localStorage.getItem('decodex_remaining_clicks');
-                if (rem && !isNaN(parseInt(rem, 10))) counter = parseInt(rem, 10);
-                const prog = localStorage.getItem('decodex_game_progress');
-                if (prog) {
-                    try {
-                        const parsed = JSON.parse(prog);
-                        firstClickDone = !!parsed.firstClickDone;
-                    } catch (e) {}
-                }
-            }
+            const { counter, firstClickDone } = this.getEffectiveGameProgress();
 
             // Si le jeu est totalement intact (999 999 clics et aucun 1er clic), ne rien restaurer
             if (counter >= 999999 && !firstClickDone) {
-                this.clearGlitchState(false);
                 return false;
             }
 
             const userKey = this.getStorageKey();
-            const raw = localStorage.getItem(userKey) || localStorage.getItem('decodex_glitch_state');
-            if (!raw) return false;
-
-            const state = JSON.parse(raw);
-            if (!state) return false;
-
-            // 1. Restauration des classes d'ambiance, de paliers et de phase du body
-            if (state.endgameChaos || (counter <= 1000 && counter > 0)) {
-                document.body.classList.add('endgame-chaos');
-            }
-            if (state.ambientRift) {
-                document.body.classList.add('ambient-dark-red-rift');
-            }
-
-            // Restauration dynamique du palier endgame selon le compteur
-            if (counter < 5 && counter > 0) {
-                document.body.classList.add('endgame-tier-5', 'endgame-chaos');
-            } else if (counter < 10) {
-                document.body.classList.add('endgame-tier-10', 'endgame-chaos');
-            } else if (counter < 50) {
-                document.body.classList.add('endgame-tier-50', 'endgame-chaos');
-            } else if (counter < 100) {
-                document.body.classList.add('endgame-tier-100', 'endgame-chaos');
-            } else if (counter < 500) {
-                document.body.classList.add('endgame-tier-500', 'endgame-chaos');
-            } else if (counter < 1000) {
-                document.body.classList.add('endgame-tier-1k', 'endgame-chaos');
-            } else if (counter < 10000) {
-                document.body.classList.add('endgame-tier-10k');
-            } else if (counter < 50000) {
-                document.body.classList.add('endgame-tier-50k');
-            }
-
-            if (state.phase && state.phase > 0) {
-                this.setPhase(state.phase);
-                document.body.classList.add(`phase-${state.phase}`);
-            }
-            if (typeof state.clicksSinceLastGlitch === 'number') {
-                this.clicksSinceLastGlitch = state.clicksSinceLastGlitch;
-            }
-            if (typeof state.nextGlitchThreshold === 'number') {
-                this.nextGlitchThreshold = state.nextGlitchThreshold;
-            }
-
-            // 2. Restauration des textes corrompus
-            if (Array.isArray(state.corruptedElements)) {
-                state.corruptedElements.forEach(item => {
-                    let target = null;
-                    if (item.selector) {
-                        try {
-                            target = document.querySelector(item.selector);
-                        } catch (e) {}
+            let raw = localStorage.getItem(userKey) || localStorage.getItem('decodex_glitch_state');
+            if (!raw) {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && k.startsWith('decodex_glitch_state')) {
+                        const val = localStorage.getItem(k);
+                        if (val) { raw = val; break; }
                     }
-                    // Recherche de secours par texte d'origine
-                    if (!target && item.originalText) {
-                        const candidates = document.querySelectorAll(
-                            '.nav-section-title, .stat-label, .rendu-title, .ranking-name, .section-header h2, .nav-item, [data-glitch]'
-                        );
-                        for (const c of candidates) {
-                            if (isProtectedElement(c)) continue;
-                            if (c.textContent.trim() === item.originalText.trim() || c.dataset.originalText === item.originalText) {
-                                target = c;
-                                break;
+                }
+            }
+
+            if (raw) {
+                const state = JSON.parse(raw);
+                if (state) {
+                    // 1. Restauration des classes d'ambiance, de paliers et de phase du body
+                    if (state.endgameChaos || (counter <= 1000 && counter > 0)) {
+                        document.body.classList.add('endgame-chaos');
+                    }
+                    if (state.ambientRift) {
+                        document.body.classList.add('ambient-dark-red-rift');
+                    }
+
+                    // Restauration dynamique du palier endgame selon le compteur
+                    if (counter < 5 && counter > 0) {
+                        document.body.classList.add('endgame-tier-5', 'endgame-chaos');
+                    } else if (counter < 10) {
+                        document.body.classList.add('endgame-tier-10', 'endgame-chaos');
+                    } else if (counter < 50) {
+                        document.body.classList.add('endgame-tier-50', 'endgame-chaos');
+                    } else if (counter < 100) {
+                        document.body.classList.add('endgame-tier-100', 'endgame-chaos');
+                    } else if (counter < 500) {
+                        document.body.classList.add('endgame-tier-500', 'endgame-chaos');
+                    } else if (counter < 1000) {
+                        document.body.classList.add('endgame-tier-1k', 'endgame-chaos');
+                    } else if (counter < 10000) {
+                        document.body.classList.add('endgame-tier-10k');
+                    } else if (counter < 50000) {
+                        document.body.classList.add('endgame-tier-50k');
+                    }
+
+                    if (state.phase && state.phase > 0) {
+                        this.setPhase(state.phase);
+                        document.body.classList.add(`phase-${state.phase}`);
+                    }
+                    if (typeof state.clicksSinceLastGlitch === 'number') {
+                        this.clicksSinceLastGlitch = state.clicksSinceLastGlitch;
+                    }
+                    if (typeof state.nextGlitchThreshold === 'number') {
+                        this.nextGlitchThreshold = state.nextGlitchThreshold;
+                    }
+
+                    // 2. Restauration des textes corrompus
+                    if (Array.isArray(state.corruptedElements)) {
+                        state.corruptedElements.forEach(item => {
+                            let target = null;
+                            if (item.selector) {
+                                try {
+                                    target = document.querySelector(item.selector);
+                                } catch (e) {}
                             }
-                        }
+                            if (!target && item.originalText) {
+                                const candidates = document.querySelectorAll(
+                                    '.nav-section-title, .stat-label, .rendu-title, .ranking-name, .section-header h2, .nav-item, [data-glitch]'
+                                );
+                                for (const c of candidates) {
+                                    if (isProtectedElement(c)) continue;
+                                    if (c.textContent.trim() === item.originalText.trim() || c.dataset.originalText === item.originalText) {
+                                        target = c;
+                                        break;
+                                    }
+                                }
+                            }
+
+                            if (target && !isProtectedElement(target)) {
+                                target.dataset.originalText = item.originalText;
+                                target.dataset.isCorrupted = 'true';
+                                target.classList.add('permanently-corrupted');
+                                target.textContent = item.corruptedText;
+                            }
+                        });
                     }
 
-                    if (target && !isProtectedElement(target)) {
-                        target.dataset.originalText = item.originalText;
-                        target.dataset.isCorrupted = 'true';
-                        target.classList.add('permanently-corrupted');
-                        target.textContent = item.corruptedText;
+                    // 3. Restauration des déplacements
+                    if (Array.isArray(state.displacedElements)) {
+                        state.displacedElements.forEach(item => {
+                            let target = null;
+                            if (item.selector) {
+                                try {
+                                    target = document.querySelector(item.selector);
+                                } catch (e) {}
+                            }
+                            if (!target && !isProtectedElement(target)) {
+                                target = document.querySelector('.stat-card:not(.permanently-displaced), .ranking-widget');
+                            }
+                            if (target && !isProtectedElement(target)) {
+                                target.dataset.shiftX = item.shiftX;
+                                target.dataset.shiftY = item.shiftY;
+                                target.dataset.shiftRot = item.shiftRot;
+                                target.style.transform = item.transform || `translate(${item.shiftX}px, ${item.shiftY}px) rotate(${item.shiftRot}deg)`;
+                                target.style.transition = 'transform 0.4s ease';
+                                target.classList.add('permanently-displaced');
+                            }
+                        });
                     }
-                });
+
+                    // 4. Restauration des éléments disparus (vanished)
+                    if (Array.isArray(state.vanishedElements)) {
+                        state.vanishedElements.forEach(item => {
+                            let target = null;
+                            if (item.selector) {
+                                try {
+                                    target = document.querySelector(item.selector);
+                                } catch (e) {}
+                            }
+                            if (target && !isProtectedElement(target)) {
+                                target.dataset.vanished = 'true';
+                                target.style.opacity = '0';
+                                target.style.visibility = 'hidden';
+                                target.style.display = 'none';
+                            }
+                        });
+                    }
+
+                    // 5. Restauration des déchirures SVG
+                    if (Array.isArray(state.svgTornElements)) {
+                        state.svgTornElements.forEach(item => {
+                            let target = null;
+                            if (item.selector) {
+                                try {
+                                    target = document.querySelector(item.selector);
+                                } catch (e) {}
+                            }
+                            if (target && !isProtectedElement(target)) {
+                                target.classList.add(item.tornClass || 'svg-torn');
+                                if (this.effects.svgTear) this.effects.svgTear.injectSvgDefs();
+                            }
+                        });
+                    }
+                }
             }
 
-            // 3. Restauration des déplacements
-            if (Array.isArray(state.displacedElements)) {
-                state.displacedElements.forEach(item => {
-                    let target = null;
-                    if (item.selector) {
-                        try {
-                            target = document.querySelector(item.selector);
-                        } catch (e) {}
-                    }
-                    if (target && !isProtectedElement(target)) {
-                        target.dataset.shiftX = item.shiftX;
-                        target.dataset.shiftY = item.shiftY;
-                        target.dataset.shiftRot = item.shiftRot;
-                        target.style.transform = item.transform || `translate(${item.shiftX}px, ${item.shiftY}px) rotate(${item.shiftRot}deg)`;
-                        target.style.transition = 'transform 0.4s ease';
-                        target.classList.add('permanently-displaced');
-                    }
-                });
-            }
-
-            // 4. Restauration des éléments disparus (vanished)
-            if (Array.isArray(state.vanishedElements)) {
-                state.vanishedElements.forEach(item => {
-                    let target = null;
-                    if (item.selector) {
-                        try {
-                            target = document.querySelector(item.selector);
-                        } catch (e) {}
-                    }
-                    if (target && !isProtectedElement(target)) {
-                        target.dataset.vanished = 'true';
-                        target.style.opacity = '0';
-                        target.style.visibility = 'hidden';
-                        target.style.display = 'none';
-                    }
-                });
-            }
-
-            // 5. Restauration des déchirures SVG
-            if (Array.isArray(state.svgTornElements)) {
-                state.svgTornElements.forEach(item => {
-                    let target = null;
-                    if (item.selector) {
-                        try {
-                            target = document.querySelector(item.selector);
-                        } catch (e) {}
-                    }
-                    if (target && !isProtectedElement(target)) {
-                        target.classList.add(item.tornClass || 'svg-torn');
-                        if (this.effects.svgTear) this.effects.svgTear.injectSvgDefs();
-                    }
-                });
-            }
+            // RÈGLE SOUVERAINE MELVIN : Les glitchs ne doivent pas revenir à zéro.
+            // L'intensité et la quantité de bugs doivent strictement correspondre à la progression actuelle.
+            this.ensureGlitchIntensity(counter);
 
             return true;
         } catch (e) {
             console.warn('[GlitchDirector] Échec de la restauration de l’état des glitchs:', e);
             return false;
         }
+    }
+
+    ensureGlitchIntensity(counter) {
+        if (typeof document === 'undefined' || counter >= 999999) return;
+
+        // 1. Bug inaugural sur la carte parrainage
+        const cardParrainage = document.getElementById('card-parrainage');
+        if (cardParrainage) cardParrainage.classList.add('card-permanently-bugged');
+
+        // 2. Incident banner
+        const incidentBanner = document.getElementById('system-incident-banner');
+        if (incidentBanner) incidentBanner.classList.remove('hidden');
+
+        // Déterminer la phase et le volume cible selon le compteur restant
+        let targetPhase = 0;
+        let minCorrupted = 1;
+        let minDisplaced = 1;
+        let minVanished = 0;
+
+        if (counter > 998998) {
+            // Clic 1 à 1000 : Bug inaugural (1 texte corrompu, 1 bloc déplacé)
+            targetPhase = 0;
+            minCorrupted = 1;
+            minDisplaced = 1;
+        } else if (counter > 600000) {
+            // Phase 1 (1001+ clics)
+            targetPhase = 1;
+            minCorrupted = 2;
+            minDisplaced = 1;
+        } else if (counter > 200000) {
+            // Phase 2
+            targetPhase = 2;
+            minCorrupted = 4;
+            minDisplaced = 2;
+        } else if (counter > 1000) {
+            // Phase 3
+            targetPhase = 3;
+            minCorrupted = 8;
+            minDisplaced = 3;
+            minVanished = 1;
+        } else {
+            // Phase 4 (Endgame Chaos, <= 1000 clics)
+            targetPhase = 4;
+            minCorrupted = 12;
+            minDisplaced = 4;
+            minVanished = 2;
+        }
+
+        // Appliquer la phase au body
+        document.body.classList.add(`phase-${targetPhase}`);
+        this.setPhase(targetPhase);
+
+        if (counter <= 1000 && counter > 0) {
+            document.body.classList.add('endgame-chaos');
+        }
+
+        // Appliquer le palier endgame
+        if (counter < 5 && counter > 0) {
+            document.body.classList.add('endgame-tier-5', 'endgame-chaos');
+        } else if (counter < 10) {
+            document.body.classList.add('endgame-tier-10', 'endgame-chaos');
+        } else if (counter < 50) {
+            document.body.classList.add('endgame-tier-50', 'endgame-chaos');
+        } else if (counter < 100) {
+            document.body.classList.add('endgame-tier-100', 'endgame-chaos');
+        } else if (counter < 500) {
+            document.body.classList.add('endgame-tier-500', 'endgame-chaos');
+        } else if (counter < 1000) {
+            document.body.classList.add('endgame-tier-1k', 'endgame-chaos');
+        } else if (counter < 10000) {
+            document.body.classList.add('endgame-tier-10k');
+        } else if (counter < 50000) {
+            document.body.classList.add('endgame-tier-50k');
+        }
+
+        // Vérifier le compte d'éléments corrompus actuels sur le DOM
+        const curCorrupted = document.querySelectorAll('.permanently-corrupted').length;
+        if (curCorrupted < minCorrupted && this.effects && this.effects.scramble) {
+            const needed = minCorrupted - curCorrupted;
+            for (let i = 0; i < needed; i++) {
+                const rawUncorrupted = document.querySelectorAll(
+                    '.nav-section-title:not(.permanently-corrupted), ' +
+                    '.stat-label:not(.permanently-corrupted), ' +
+                    '.rendu-title:not(.permanently-corrupted), ' +
+                    '.ranking-name:not(.permanently-corrupted), ' +
+                    '.section-header h2:not(.permanently-corrupted), ' +
+                    '.nav-item:not(.active):not(.permanently-corrupted), ' +
+                    '[data-glitch]:not(.permanently-corrupted)'
+                );
+                const validTargets = Array.from(rawUncorrupted).filter(el => !isProtectedElement(el));
+                if (validTargets.length === 0) break;
+                this.effects.scramble.apply(targetPhase, 1.2, minCorrupted, true, validTargets[0]);
+            }
+        }
+
+        // Vérifier le compte d'éléments déplacés actuels sur le DOM
+        const curDisplaced = document.querySelectorAll('.permanently-displaced').length;
+        if (curDisplaced < minDisplaced && this.effects && this.effects.displace) {
+            const needed = minDisplaced - curDisplaced;
+            for (let i = 0; i < needed; i++) {
+                const rawUndisplaced = document.querySelectorAll(
+                    '.stat-card:not(.permanently-displaced), .rendu-card:not(.permanently-displaced), .ranking-widget:not(.permanently-displaced)'
+                );
+                const validTargets = Array.from(rawUndisplaced).filter(el => !isProtectedElement(el));
+                if (validTargets.length === 0) break;
+                this.effects.displace.apply(1.2, targetPhase, 8, validTargets[0]);
+            }
+        }
+
+        // Vérifier les éléments disparus si phase 3 ou 4
+        const curVanished = document.querySelectorAll('[data-vanished="true"]').length;
+        if (curVanished < minVanished && this.effects && this.effects.vanishing) {
+            const needed = minVanished - curVanished;
+            for (let i = 0; i < needed; i++) {
+                const rawCandidates = document.querySelectorAll(
+                    '.rendu-card:not([data-vanished="true"]), .schedule-block:not([data-vanished="true"]), .ranking-item:not([data-vanished="true"]), .stat-card:not([data-vanished="true"]), .nav-item:not(.active):not([data-vanished="true"])'
+                );
+                const validTargets = Array.from(rawCandidates).filter(el => !isProtectedElement(el) && el.dataset.vanished !== 'true');
+                if (validTargets.length === 0) break;
+                this.effects.vanishing.apply(targetPhase, true, validTargets[0]);
+            }
+        }
+
+        if (targetPhase >= 3 && this.effects && this.effects.noise) {
+            this.effects.noise.apply();
+        }
+
+        // Sauvegarder l'état enrichi
+        this.saveGlitchState();
     }
 
     clearGlitchState(cleanDom = true) {

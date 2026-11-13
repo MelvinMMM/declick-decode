@@ -448,16 +448,6 @@ class ClassicEndingStrategy extends BaseEndingStrategy {
     }
 }
 
-class SecondEndingStrategy extends BaseEndingStrategy {
-    getConfig() {
-        return {
-            title: '🏆 VICTOIRE ! 2ÈME FIN DÉBLOQUÉE 🌀',
-            emoji: '🌀',
-            msg: 'Bravo, vous avez fini le jeu ! 🎉 Vous avez découvert la brèche dimensionnelle secrète dans les 10 derniers clics et débloqué la Deuxième Fin du portail .decodex.<br><br>Ce portail dimensionnel mènera très prochainement vers une toute nouvelle expérience de jeu secrète ! Votre exploit est gravé dans l\'histoire de .Decode.'
-        };
-    }
-}
-
 class BadEndingStrategy extends BaseEndingStrategy {
     getConfig() {
         return {
@@ -491,8 +481,6 @@ class LegendEndingStrategy extends BaseEndingStrategy {
 class EndingStrategyFactory {
     static getStrategy(type) {
         switch (type) {
-            case 'second_ending':
-            case 'portal':      return new SecondEndingStrategy();
             case 'bad':         return new BadEndingStrategy();
             case 'patient':     return new PatientEndingStrategy();
             case 'achievement': return new LegendEndingStrategy();
@@ -555,7 +543,6 @@ class AchievementManager {
         auto_clicker:    { icon: '🤖',   title: 'Robot' },
         malus_collector: { icon: '💀',   title: 'Collectionneur de malus' },
         ten_k:           { icon: '🏆',   title: '10 000 clics' },
-        second_ending:   { icon: '🌀',   title: 'Brèche Dimensionnelle (2ème Fin)' },
     };
 
     constructor(eventBus) {
@@ -855,7 +842,6 @@ class GameEngine {
 
         this.checkDynamicAchievements();
         this.checkPatientEnding();
-        this.checkSecondEndingTrigger();
         this.checkChallengePromptTrigger();
         this.checkFailleTrigger();
         this.checkDerogationTrigger();
@@ -998,37 +984,6 @@ class GameEngine {
                 this.achievementManager.unlock('patient');
             }, 30000);
         }
-    }
-
-    checkSecondEndingTrigger() {
-        // Apparaît uniquement dans les 10 derniers clics (entre 1 et 10 clics restants)
-        if (this.state.counter <= 10 && this.state.counter > 0) {
-            this.showPortalButton();
-        } else {
-            this.removePortalButton();
-        }
-    }
-
-    showPortalButton() {
-        if (document.getElementById('portal-btn')) return;
-
-        const btn = document.createElement('button');
-        btn.id = 'portal-btn';
-        btn.className = 'portal-dimension-btn';
-        btn.setAttribute('type', 'button');
-        btn.innerHTML = `
-            <div class="portal-spinner">🌀</div>
-            <div class="portal-btn-content">
-                <span class="portal-btn-title">PORTAIL SECRET ACTIVÉ !</span>
-                <span class="portal-btn-sub">Cliquez pour débloquer la 2ème Fin secrète 🌌</span>
-            </div>
-        `;
-        btn.onclick = (e) => {
-            e.stopPropagation();
-            this.achievementManager.unlock('second_ending');
-            this.triggerEnding('second_ending');
-        };
-        document.body.appendChild(btn);
     }
 
     removePortalButton() {
@@ -1737,7 +1692,6 @@ class GameEngine {
             }
         }
 
-        this.checkSecondEndingTrigger();
         this.checkPatientEnding();
 
         if (this.state.counter <= 0) {
@@ -1813,7 +1767,6 @@ class GameEngine {
                 e.target.closest('#leaderboard-modal') ||
                 e.target.closest('#absence-overlay') ||
                 e.target.closest('#ending-screen') ||
-                e.target.closest('#portal-btn') ||
                 e.target.closest('#secret-btn') ||
                 e.target.closest('#floating-ending-controls') ||
                 e.target.closest('.ranking-widget') ||
