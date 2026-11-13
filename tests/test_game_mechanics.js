@@ -2826,7 +2826,32 @@ assert.strictEqual(test41AdminHtml.includes('UserManager.deleteUserServer'), tru
 
 console.log('✅ Test 41: Opérations complètes CRUD sur l\'Entité Utilisateurs & Persistance PostgreSQL -> VALIDÉ');
 
+// 42. Test du Portail Dédié de Connexion Administrateur (adminconnexion.html) & Clé de Sécurité
+const test42AdminConnexionHtml = fs.readFileSync(path.join(__dirname, '..', 'adminconnexion.html'), 'utf8');
+const test42ApiAdminLoginPhp = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin_login.php'), 'utf8');
+const test42IndexPhp = fs.readFileSync(path.join(__dirname, '..', 'index.php'), 'utf8');
+const test42AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+
+// 1. Contrôles sur adminconnexion.html
+assert.strictEqual(test42AdminConnexionHtml.includes('id="admin-login-form"'), true, 'adminconnexion.html : Formulaire de connexion admin présent');
+assert.strictEqual(test42AdminConnexionHtml.includes('id="admin-code"'), true, 'adminconnexion.html : Champ de saisie du code administrateur présent');
+assert.strictEqual(test42AdminConnexionHtml.includes('id="btn-admin-submit"'), true, 'adminconnexion.html : Bouton de validation d\'authentification admin présent');
+assert.strictEqual(test42AdminConnexionHtml.includes("window.location.href = 'admin.html'"), true, 'adminconnexion.html : Redirection vers admin.html lorsque le code est bon');
+assert.strictEqual(test42AdminConnexionHtml.includes('href="index.php"'), true, 'adminconnexion.html : Lien de retour vers le portail étudiant présent');
+
+// 2. Contrôles sur api/admin_login.php
+assert.strictEqual(test42ApiAdminLoginPhp.includes("DECODEX2026"), true, 'api/admin_login.php : Clé DECODEX2026 prise en charge');
+assert.strictEqual(test42ApiAdminLoginPhp.includes("ADMIN2026"), true, 'api/admin_login.php : Clé ADMIN2026 prise en charge');
+assert.strictEqual(test42ApiAdminLoginPhp.includes("$_SESSION['role'] = 'admin'"), true, 'api/admin_login.php : Attribution serveur du rôle admin');
+assert.strictEqual(test42ApiAdminLoginPhp.includes("sendJson(401") || test42ApiAdminLoginPhp.includes("401"), true, 'api/admin_login.php : Rejet 401 si le code est invalide');
+
+// 3. Contrôles de protection sur admin.html et point d'entrée sur index.php
+assert.strictEqual(test42AdminHtml.includes("adminconnexion.html"), true, 'admin.html : Redirection des accès non autorisés vers adminconnexion.html');
+assert.strictEqual(test42IndexPhp.includes("adminconnexion.html"), true, 'index.php : Lien d\'accès vers adminconnexion.html');
+
+console.log('✅ Test 42: Portail de Connexion Administrateur (adminconnexion.html), Validation du Code & Redirection -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 41 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 42 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
 process.exit(0);

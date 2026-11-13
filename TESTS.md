@@ -85,6 +85,6 @@
 
 En complément de ces 10 cas fondamentaux, le projet dispose d'une suite de tests automatisés exhaustive :
 * **Script de test :** `node tests/test_game_mechanics.js`
-* **Couverture :** 41 scénarios automatisés (incluant le comportement du synthétiseur Web Audio, les mouvements verticaux des mini-jeux plateforme, l'événement Satan 666 666, l'authentification Google OAuth Firebase, et le CRUD complet sur l'entité utilisateurs avec persistance PostgreSQL).
-* **Taux de succès :** **41 / 41 (100 % PASS)**.
+* **Couverture :** 42 scénarios automatisés (incluant le comportement du synthétiseur Web Audio, les mouvements verticaux des mini-jeux plateforme, l'événement Satan 666 666, l'authentification Google OAuth Firebase, le CRUD complet sur l'entité utilisateurs avec persistance PostgreSQL, et le portail dédié d'authentification administrateur `adminconnexion.html` avec validation de clé de sécurité et protection de `admin.html`).
+* **Taux de succès :** **42 / 42 (100 % PASS)**.
 

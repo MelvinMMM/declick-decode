@@ -1119,10 +1119,22 @@
                 u = UserManager.getCurrentUser();
             } catch (e) {}
 
-            if (!u) {
-                // Si aucune session active ou déconnecté, rediriger proprement vers login
-                window.location.href = 'index.php';
+            const hasAdminAuth = sessionStorage.getItem('decodex_admin_auth') === 'true' || localStorage.getItem('decodex_admin_auth') === 'true';
+
+            if (!u && !hasAdminAuth) {
+                // Redirection vers la page de connexion dédiée aux administrateurs
+                window.location.href = 'adminconnexion.html';
                 return;
+            }
+
+            if (u && u.role !== 'admin' && !hasAdminAuth) {
+                window.location.href = 'adminconnexion.html';
+                return;
+            }
+
+            if (!u && hasAdminAuth) {
+                u = { name: 'Melvin', displayName: 'Melvin', email: 'admin@ecole-decode.fr', role: 'admin' };
+                try { UserManager.setCurrentUser(u); } catch (e) {}
             }
 
             const displayName = u.displayName || u.name || 'Melvin';
@@ -1312,12 +1324,14 @@
                 sessionStorage.setItem('decodex_logged_out', 'true');
                 sessionStorage.removeItem('decodex_user');
                 sessionStorage.removeItem('decodex_csrf_token');
+                sessionStorage.removeItem('decodex_admin_auth');
                 localStorage.removeItem('decodex_user');
                 localStorage.removeItem('decodex_csrf_token');
+                localStorage.removeItem('decodex_admin_auth');
                 try {
                     await fetch('/api/logout.php', { method: 'POST', credentials: 'include' }).catch(() => {});
                 } catch (err) {}
-                window.location.href = 'index.php';
+                window.location.href = 'adminconnexion.html';
             };
             document.getElementById('logout-btn')?.addEventListener('click', handleAdminLogout);
         });

@@ -64,6 +64,12 @@ $csrfToken = generateCsrfToken();
                         </div>
                         <div>L'accès est strictement réservé aux membres munis d'une adresse officielle <strong>@ecole-decode.fr</strong>. Tout autre compte sera automatiquement rejeté par le serveur.</div>
                     </div>
+
+                    <div style="margin-top: 18px; text-align: center;">
+                        <a href="adminconnexion.html" style="font-size: 12px; color: #64748b; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: color 0.2s;" onmouseover="this.style.color='#6C63FF'" onmouseout="this.style.color='#64748b'">
+                            <span>🛡️</span> Accès console d'administration
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
