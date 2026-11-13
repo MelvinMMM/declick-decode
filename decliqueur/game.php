@@ -445,41 +445,190 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
         <!-- Halo et Pentagramme maudit rotatif -->
         <div class="satan-pentagram-glow">⛧</div>
 
-        <!-- Avatar majestueux et terrifiant de Satan -->
+        <!-- Avatar majestueux, réaliste et viscéral de Satan (Gore & Démoniaque) -->
         <div class="satan-avatar-wrap">
-            <svg class="satan-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Ailes démoniaques déployées -->
-                <path class="satan-wings" d="M100 90 C70 30, 20 40, 10 80 C0 120, 40 140, 90 120 Z M100 90 C130 30, 180 40, 190 80 C200 120, 160 140, 110 120 Z" fill="#450a0a" stroke="#dc2626" stroke-width="2.5"/>
-                <path d="M25 75 Q60 90 90 110 M175 75 Q140 90 110 110" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3 3"/>
-                
-                <!-- Cornes majestueuses de Satan -->
-                <path class="satan-horns" d="M72 82 C60 50, 42 32, 28 30 C32 46, 48 70, 68 88 Z" fill="#991b1b" stroke="#f87171" stroke-width="2"/>
-                <path class="satan-horns" d="M128 82 C140 50, 158 32, 172 30 C168 46, 152 70, 132 88 Z" fill="#991b1b" stroke="#f87171" stroke-width="2"/>
-                
-                <!-- Tête démoniaque et buste -->
-                <path class="satan-body" d="M78 140 C65 170, 50 195, 30 200 L170 200 C150 195, 135 170, 122 140 Z" fill="#2d0607" stroke="#b91c1c" stroke-width="2"/>
-                <path class="satan-head" d="M100 68 C80 68, 68 84, 68 106 C68 128, 82 146, 100 146 C118 146, 132 128, 132 106 C132 84, 120 68, 100 68 Z" fill="#7f1d1d" stroke="#ef4444" stroke-width="2.5"/>
-                <path d="M86 68 Q100 78 114 68" stroke="#fca5a5" stroke-width="2" fill="none"/>
-                
-                <!-- Yeux démoniaques embrasés -->
-                <ellipse class="satan-eye left" cx="87" cy="100" rx="6.5" ry="4.5" fill="#fef08a" stroke="#dc2626" stroke-width="1.5"/>
-                <ellipse class="satan-pupil left" cx="87" cy="100" rx="2" ry="4" fill="#7f1d1d"/>
-                <ellipse class="satan-eye right" cx="113" cy="100" rx="6.5" ry="4.5" fill="#fef08a" stroke="#dc2626" stroke-width="1.5"/>
-                <ellipse class="satan-pupil right" cx="113" cy="100" rx="2" ry="4" fill="#7f1d1d"/>
-                
-                <!-- Sourcils et traits d'expression maléfiques -->
-                <path d="M78 93 Q87 97 95 95 M122 93 Q113 97 105 95" stroke="#1f0305" stroke-width="2.5" stroke-linecap="round"/>
-                
-                <!-- Rire machiavélique (Bouche ouverte et crocs démoniaques) -->
-                <path class="satan-mouth" d="M85 118 Q100 138 115 118 Q100 124 85 118 Z" fill="#1c0406" stroke="#ef4444" stroke-width="2"/>
-                <!-- Crocs acérés -->
-                <polygon points="89,119 92,125 95,119" fill="#fff" />
-                <polygon points="105,119 108,125 111,119" fill="#fff" />
-                <polygon points="98,130 100,126 102,130" fill="#fff" />
+            <svg class="satan-svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <!-- Filtre de lueur infernale et distorsion sanglante -->
+                    <filter id="gore-aura-php" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#ff0022" flood-opacity="0.85" />
+                    </filter>
+                    <radialGradient id="fleshCharred-php" cx="50%" cy="40%" r="65%">
+                        <stop offset="0%" stop-color="#4a0d13" />
+                        <stop offset="45%" stop-color="#240407" />
+                        <stop offset="85%" stop-color="#120103" />
+                        <stop offset="100%" stop-color="#050001" />
+                    </radialGradient>
+                    <radialGradient id="muscleGore-php" cx="45%" cy="35%" r="70%">
+                        <stop offset="0%" stop-color="#dc2626" />
+                        <stop offset="40%" stop-color="#991b1b" />
+                        <stop offset="75%" stop-color="#5a080e" />
+                        <stop offset="100%" stop-color="#260205" />
+                    </radialGradient>
+                    <linearGradient id="hornObsidian-php" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#2b0a0a" />
+                        <stop offset="25%" stop-color="#5c1a1a" />
+                        <stop offset="50%" stop-color="#1f0707" />
+                        <stop offset="75%" stop-color="#3d1010" />
+                        <stop offset="100%" stop-color="#0a0202" />
+                    </linearGradient>
+                    <linearGradient id="hornRidge-php" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#ea580c" stop-opacity="0.9" />
+                        <stop offset="60%" stop-color="#991b1b" stop-opacity="0.7" />
+                        <stop offset="100%" stop-color="#450a0a" stop-opacity="0.2" />
+                    </linearGradient>
+                    <linearGradient id="fangVisceral-php" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#fffbeb" />
+                        <stop offset="40%" stop-color="#fef3c7" />
+                        <stop offset="65%" stop-color="#dc2626" />
+                        <stop offset="100%" stop-color="#7f1d1d" />
+                    </linearGradient>
+                    <radialGradient id="eyeIrisGore-php" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fef08a" />
+                        <stop offset="35%" stop-color="#f59e0b" />
+                        <stop offset="70%" stop-color="#dc2626" />
+                        <stop offset="100%" stop-color="#450a0a" />
+                    </radialGradient>
+                    <radialGradient id="heartCoreGlow-php" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ffedd5" />
+                        <stop offset="25%" stop-color="#ea580c" />
+                        <stop offset="65%" stop-color="#dc2626" />
+                        <stop offset="100%" stop-color="#450a0a" />
+                    </radialGradient>
+                </defs>
+
+                <!-- 1. AILES DÉMONIAQUES DÉCHIRÉES & LACÉRÉES (class="satan-wings") -->
+                <g class="satan-wings" filter="url(#gore-aura-php)">
+                    <!-- Aile gauche lacérée -->
+                    <path d="M160 210 C140 160 90 85 45 65 C30 58 18 72 20 90 C22 108 8 125 10 145 C12 165 35 178 50 170 C65 162 70 195 90 205 C110 215 140 215 160 210 Z" fill="url(#fleshCharred-php)" stroke="#7f1d1d" stroke-width="2.5"/>
+                    <path d="M45 65 C65 105 100 150 160 210 M20 90 C50 120 90 160 160 210 M10 145 C45 160 85 180 160 210" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+                    <path d="M45 65 L36 54 L44 68 Z" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.5" />
+                    <ellipse cx="65" cy="120" rx="6" ry="12" fill="#080102" stroke="#991b1b" stroke-width="1" transform="rotate(-15 65 120)"/>
+                    <ellipse cx="85" cy="155" rx="5" ry="9" fill="#080102" stroke="#991b1b" stroke-width="1" transform="rotate(10 85 155)"/>
+
+                    <!-- Aile droite lacérée -->
+                    <path d="M160 210 C180 160 230 85 275 65 C290 58 302 72 300 90 C298 108 312 125 310 145 C308 165 285 178 270 170 C255 162 250 195 230 205 C210 215 180 215 160 210 Z" fill="url(#fleshCharred-php)" stroke="#7f1d1d" stroke-width="2.5"/>
+                    <path d="M275 65 C255 105 220 150 160 210 M300 90 C270 120 230 160 160 210 M310 145 C275 160 235 180 160 210" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+                    <path d="M275 65 L284 54 L276 68 Z" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.5" />
+                    <ellipse cx="255" cy="120" rx="6" ry="12" fill="#080102" stroke="#991b1b" stroke-width="1" transform="rotate(15 255 120)"/>
+                    <ellipse cx="235" cy="155" rx="5" ry="9" fill="#080102" stroke="#991b1b" stroke-width="1" transform="rotate(-10 235 155)"/>
+                </g>
+
+                <!-- 2. BUSTE ÉCORCHÉ, THORAX ÉVISCÉRÉ & CŒUR DE SOUFRE (class="satan-body") -->
+                <g class="satan-body">
+                    <!-- Épaules musculeuses et trapèzes écorchés -->
+                    <path d="M110 220 C85 240 60 260 45 310 L275 310 C260 260 235 240 210 220 C185 235 135 235 110 220 Z" fill="url(#fleshCharred-php)" stroke="#991b1b" stroke-width="2.5"/>
+                    <path d="M95 245 C75 270 65 295 55 310 L105 310 C100 280 102 260 95 245 Z" fill="url(#muscleGore-php)" opacity="0.9"/>
+                    <path d="M225 245 C245 270 255 295 265 310 L215 310 C220 280 218 260 225 245 Z" fill="url(#muscleGore-php)" opacity="0.9"/>
+
+                    <!-- Cœur de Soufre / Noyau Démoniaque Pulsant -->
+                    <circle class="satan-core" cx="160" cy="275" r="18" fill="url(#heartCoreGlow-php)"/>
+                    <circle cx="160" cy="275" r="8" fill="#fff" opacity="0.85" filter="drop-shadow(0 0 10px #ff0022)"/>
+
+                    <!-- Cage thoracique osseuse noircie avec côtes proéminentes -->
+                    <path d="M158 235 L162 235 L162 310 L158 310 Z" fill="#78350f" stroke="#b45309" stroke-width="1"/>
+                    <path d="M158 248 C140 248 122 254 115 265 C125 265 145 258 158 255 Z" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
+                    <path d="M158 262 C135 262 118 270 110 282 C122 280 142 272 158 269 Z" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
+                    <path d="M158 276 C138 276 122 285 116 298 C126 295 144 286 158 283 Z" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
+                    <path d="M162 248 C180 248 198 254 205 265 C195 265 175 258 162 255 Z" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
+                    <path d="M162 262 C185 262 202 270 210 282 C198 280 178 272 162 269 Z" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
+                    <path d="M162 276 C182 276 198 285 204 298 C194 295 176 286 162 283 Z" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
+
+                    <!-- Veines maudites qui pulsent sur le cou et clavicules -->
+                    <path class="cursed-vein" d="M135 210 Q145 230 130 250 M145 205 Q152 220 148 238 M185 210 Q175 230 190 250 M175 205 Q168 220 172 238" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                </g>
+
+                <!-- 3. GÉANTES CORNES DÉMONIAQUES CANNELÉES & ENSANGLANTÉES (class="satan-horns") -->
+                <g class="satan-horns" filter="url(#gore-aura-php)">
+                    <!-- Corne gauche géante recourbée -->
+                    <path d="M125 105 C110 65 75 25 35 30 C15 32 10 55 25 75 C45 100 65 125 55 155 C75 140 95 125 125 105 Z" fill="url(#hornObsidian-php)" stroke="#ef4444" stroke-width="2"/>
+                    <path d="M40 38 Q55 55 70 50 M32 55 Q50 72 65 68 M35 75 Q58 92 75 88 M48 98 Q70 115 85 110 M55 120 Q80 132 98 122" stroke="url(#hornRidge-php)" stroke-width="2" fill="none"/>
+                    <path d="M35 30 Q25 45 28 60" stroke="#ff0022" stroke-width="2" fill="none"/>
+                    <circle class="blood-drip d1" cx="28" cy="62" r="3" fill="#ff0022"/>
+                    <circle class="blood-drip d2" cx="55" cy="158" r="3.5" fill="#ff0022"/>
+
+                    <!-- Corne droite géante recourbée -->
+                    <path d="M195 105 C210 65 245 25 285 30 C305 32 310 55 295 75 C275 100 255 125 265 155 C245 140 225 125 195 105 Z" fill="url(#hornObsidian-php)" stroke="#ef4444" stroke-width="2"/>
+                    <path d="M280 38 Q265 55 250 50 M288 55 Q270 72 255 68 M285 75 Q262 92 245 88 M272 98 Q250 115 235 110 M265 120 Q240 132 222 122" stroke="url(#hornRidge-php)" stroke-width="2" fill="none"/>
+                    <path d="M285 30 Q295 45 292 60" stroke="#ff0022" stroke-width="2" fill="none"/>
+                    <circle class="blood-drip d3" cx="292" cy="62" r="3" fill="#ff0022"/>
+                    <circle class="blood-drip d1" cx="265" cy="158" r="3.5" fill="#ff0022"/>
+                </g>
+
+                <!-- 4. CRÂNE DÉMONIAQUE, ARCADE OSSEUSE & CHAIR ÉCORCHÉE (class="satan-head") -->
+                <g class="satan-head">
+                    <path d="M160 85 C120 85 105 105 105 138 C105 170 125 195 135 225 C145 235 175 235 185 225 C195 195 215 170 215 138 C215 105 200 85 160 85 Z" fill="url(#fleshCharred-php)" stroke="#b91c1c" stroke-width="2.5"/>
+                    <path d="M115 130 C110 150 118 175 128 190 C125 170 120 150 125 135 Z" fill="url(#muscleGore-php)"/>
+                    <path d="M205 130 C210 150 202 175 192 190 C195 170 200 150 195 135 Z" fill="url(#muscleGore-php)"/>
+
+                    <!-- Arcade sourcilière osseuse -->
+                    <path d="M118 122 C135 115 150 125 160 128 C170 125 185 115 202 122 C192 130 175 132 160 134 C145 132 128 130 118 122 Z" fill="#1c0406" stroke="#7f1d1d" stroke-width="2"/>
+
+                    <!-- PENTAGRAMME MAUDIT GRAVÉ DANS LA CHAIR DU FRONT (Saignant et incandescent) -->
+                    <g class="satan-scar-pentagram" stroke="#ff0033" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" filter="drop-shadow(0 0 4px #ff0022)">
+                        <path d="M160 92 L165 108 L148 98 L172 98 L155 108 Z" fill="rgba(255, 0, 50, 0.25)"/>
+                        <circle cx="160" cy="101" r="11" fill="none" stroke="#dc2626" stroke-width="1" stroke-dasharray="2 1"/>
+                        <path d="M160 110 Q158 118 160 126" stroke="#ff0022" stroke-width="1.6" fill="none"/>
+                        <circle cx="160" cy="126" r="1.8" fill="#ff0022"/>
+                    </g>
+
+                    <!-- Cavités nasales squelettiques -->
+                    <path d="M156 150 L158 158 L155 160 L159 160 L160 152 L161 160 L165 160 L162 158 L164 150 Z" fill="#050001" stroke="#450a0a" stroke-width="1"/>
+
+                    <!-- 5. YEUX DE BRAISE & LARMES DE SANG (class="satan-eye") -->
+                    <ellipse cx="138" cy="138" rx="12" ry="8" fill="#050001" stroke="#500" stroke-width="1.5"/>
+                    <ellipse class="satan-eye left" cx="138" cy="138" rx="8" ry="5.5" fill="url(#eyeIrisGore-php)" stroke="#ff0000" stroke-width="1.2" filter="drop-shadow(0 0 6px #ff4500)"/>
+                    <ellipse class="satan-pupil left" cx="138" cy="138" rx="2" ry="5" fill="#180002"/>
+                    <path d="M138 144 Q135 158 132 172" stroke="#ff0022" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                    <circle class="blood-drip d1" cx="132" cy="173" r="2.2" fill="#ff0022"/>
+
+                    <ellipse cx="182" cy="138" rx="12" ry="8" fill="#050001" stroke="#500" stroke-width="1.5"/>
+                    <ellipse class="satan-eye right" cx="182" cy="138" rx="8" ry="5.5" fill="url(#eyeIrisGore-php)" stroke="#ff0000" stroke-width="1.2" filter="drop-shadow(0 0 6px #ff4500)"/>
+                    <ellipse class="satan-pupil right" cx="182" cy="138" rx="2" ry="5" fill="#180002"/>
+                    <path d="M182 144 Q185 158 188 172" stroke="#ff0022" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                    <circle class="blood-drip d2" cx="188" cy="173" r="2.2" fill="#ff0022"/>
+
+                    <!-- 6. GUEULE BÉANTE, CROCS ACÉRÉS & GORE VISCÉRAL (class="satan-mouth") -->
+                    <g class="satan-mouth">
+                        <path d="M125 168 C135 160 185 160 195 168 C202 188 195 212 160 216 C125 212 118 188 125 168 Z" fill="#0c0102" stroke="#b91c1c" stroke-width="2.5"/>
+                        <ellipse cx="160" cy="188" rx="25" ry="14" fill="#3b0206"/>
+                        <ellipse cx="160" cy="188" rx="14" ry="7" fill="#050001"/>
+
+                        <!-- Tendons de bave et de sang déchirés entre les mâchoires -->
+                        <path d="M128 172 Q130 185 129 198" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M132 175 Q135 188 133 202" stroke="#991b1b" stroke-width="1.4"/>
+                        <path d="M192 172 Q190 185 191 198" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M188 175 Q185 188 187 202" stroke="#991b1b" stroke-width="1.4"/>
+
+                        <!-- RANGÉE SUPÉRIEURE DE CROCS GÉANTS -->
+                        <path d="M126 168 Q160 162 194 168" stroke="#7f1d1d" stroke-width="3" fill="none"/>
+                        <polygon points="134,167 140,186 144,167" fill="url(#fangVisceral-php)" stroke="#7f1d1d" stroke-width="1"/>
+                        <polygon points="144,167 148,179 152,167" fill="url(#fangVisceral-php)"/>
+                        <polygon points="152,166 156,177 160,166" fill="url(#fangVisceral-php)"/>
+                        <polygon points="160,166 164,177 168,166" fill="url(#fangVisceral-php)"/>
+                        <polygon points="168,167 172,179 176,167" fill="url(#fangVisceral-php)"/>
+                        <polygon points="176,167 180,186 186,167" fill="url(#fangVisceral-php)" stroke="#7f1d1d" stroke-width="1"/>
+
+                        <!-- RANGÉE INFÉRIEURE DE CROCS -->
+                        <path d="M130 206 Q160 215 190 206" stroke="#7f1d1d" stroke-width="3" fill="none"/>
+                        <polygon points="136,204 142,189 146,204" fill="url(#fangVisceral-php)" stroke="#7f1d1d" stroke-width="0.8"/>
+                        <polygon points="148,206 153,194 158,206" fill="url(#fangVisceral-php)"/>
+                        <polygon points="162,206 167,194 172,206" fill="url(#fangVisceral-php)"/>
+                        <polygon points="174,204 178,189 184,204" fill="url(#fangVisceral-php)" stroke="#7f1d1d" stroke-width="0.8"/>
+
+                        <!-- Sang dégoulinant du menton et des crocs -->
+                        <path d="M142 186 Q140 198 141 210" stroke="#ff0022" stroke-width="1.8" fill="none"/>
+                        <circle class="blood-drip d1" cx="141" cy="214" r="2.5" fill="#ff0022"/>
+                        <path d="M180 186 Q182 198 181 210" stroke="#ff0022" stroke-width="1.8" fill="none"/>
+                        <circle class="blood-drip d2" cx="181" cy="214" r="2.5" fill="#ff0022"/>
+                        <path d="M160 216 L160 228" stroke="#ff0022" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle class="blood-drip d3" cx="160" cy="232" r="3.2" fill="#ff0022"/>
+                    </g>
+                </g>
             </svg>
         </div>
 
-        <!-- Dialogue & Héraldique démoniaque -->
+        <!-- Dialogue & Héraldique démoniaque viscérale -->
         <div class="satan-dialogue-card">
             <div class="satan-header-tag">
                 <span class="rune">⛧</span>
@@ -488,10 +637,10 @@ $isAdmin = ($userRole === 'admin' || str_contains(strtolower($_SESSION['email'] 
             </div>
             <h1 id="satan-title" class="satan-laugh-headline">« MOUAHAHAHAHAHA ! »</h1>
             <p class="satan-lore-speech">
-                Les entrailles de l'enfer s'ouvrent sous vos pieds ! Vous avez osé consumer les clics sacrés jusqu'au chiffre de la Bête...
+                La chair se déchire, les os craquent et le soufre bouillonne sous vos pieds... Vous avez osé consumer les clics sacrés jusqu'au chiffre de la Bête. Les entrailles de l'enfer réclament leur tribut de sang !
             </p>
             <div class="satan-sub-stat">
-                <span>SEUIL DE LA GÉHENNE FRANCHI</span> &bull; <strong>666 666 CLICS RESTANTS</strong>
+                <span>PACTES SACRIFICIELS CONSUMÉS</span> &bull; <strong>666 666 CLICS RESTANTS</strong>
             </div>
             <button type="button" class="satan-banish-btn" id="btn-satan-dismiss" onclick="if (window.GameState && typeof window.GameState.dismissSatan === 'function') { window.GameState.dismissSatan(event); } else { const o = document.getElementById('satan-event-overlay'); if (o) { o.classList.add('hidden'); o.style.display = 'none'; document.body.classList.remove('satan-event-active'); } }" onpointerdown="event.stopPropagation();" title="Bannir Satan et refermer les entrailles des enfers">
                 <span>🔥</span> LAISSER SATAN SE RETIRER DANS L'ABÎME

@@ -3406,6 +3406,22 @@ body.satan-event-active {
     box-shadow: inset 0 0 100px rgba(239, 68, 68, 0.8), inset 0 0 200px rgba(185, 28, 28, 0.9) !important;
 }
 
+body.satan-event-active::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 9999990;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(185, 28, 28, 0.35) 75%, rgba(45, 0, 5, 0.92) 100%);
+    box-shadow: inset 0 0 120px #ff0022, inset 0 0 220px #600;
+    animation: visceralGorePulse 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes visceralGorePulse {
+    0% { opacity: 0.75; filter: saturate(1.2); }
+    100% { opacity: 1; filter: saturate(1.8) contrast(1.15); }
+}
+
 @keyframes hellQuake {
     0% { transform: translate(0, 0); }
     10% { transform: translate(-8px, 6px) rotate(-0.8deg); }
@@ -3554,29 +3570,30 @@ body.hell-quake-shake {
     to { transform: rotate(360deg); }
 }
 
-/* Avatar de Satan */
+/* Avatar de Satan (Réaliste & Gore) */
 .satan-avatar-wrap {
     position: relative;
     z-index: 2;
-    width: 200px;
-    height: 200px;
-    margin-bottom: -10px;
+    width: min(290px, 82vw);
+    height: min(290px, 82vw);
+    margin-bottom: -15px;
     animation: satanFloat 3.2s ease-in-out infinite alternate;
 }
 
 @keyframes satanFloat {
     from { transform: translateY(0); }
-    to { transform: translateY(-12px); }
+    to { transform: translateY(-14px); }
 }
 
 .satan-svg {
     width: 100%;
     height: 100%;
     filter: drop-shadow(0 0 25px rgba(239, 68, 68, 0.95)) drop-shadow(0 0 50px rgba(185, 28, 28, 0.7));
+    overflow: visible;
 }
 
 .satan-horns {
-    filter: drop-shadow(0 0 8px #f87171);
+    filter: drop-shadow(0 0 10px #ff0022);
 }
 
 .satan-eye {
@@ -3589,22 +3606,58 @@ body.hell-quake-shake {
 }
 
 .satan-mouth {
-    animation: satanLaughMouth 0.35s steps(2) infinite alternate;
+    transform-origin: 160px 168px;
+    animation: satanLaughMouth 0.32s steps(2) infinite alternate;
 }
 
 @keyframes satanLaughMouth {
     from { transform: scaleY(1); }
-    to { transform: scaleY(1.25); }
+    to { transform: scaleY(1.22); }
 }
 
 .satan-wings {
-    transform-origin: 100px 90px;
-    animation: satanWingBeat 3.6s ease-in-out infinite alternate;
+    transform-origin: 160px 210px;
+    animation: satanWingBeat 3.4s ease-in-out infinite alternate;
 }
 
 @keyframes satanWingBeat {
-    0% { transform: scale(0.95) rotate(-2deg); }
-    100% { transform: scale(1.05) rotate(2deg); }
+    0% { transform: scale(0.96) rotate(-2deg); }
+    100% { transform: scale(1.04) rotate(2deg); }
+}
+
+/* Animations Gore Viscérales : Chute de sang, noyau démoniaque et veines maudites */
+.blood-drip {
+    animation: bloodDripAnim 1.6s cubic-bezier(0.5, 0, 0.75, 0.2) infinite;
+    transform-origin: center top;
+}
+.blood-drip.d1 { animation-delay: 0s; }
+.blood-drip.d2 { animation-delay: 0.55s; }
+.blood-drip.d3 { animation-delay: 1.1s; }
+
+@keyframes bloodDripAnim {
+    0% { transform: translateY(0) scaleY(1); opacity: 1; }
+    50% { transform: translateY(14px) scaleY(1.5); opacity: 0.9; }
+    85% { transform: translateY(28px) scaleY(0.6); opacity: 0.4; }
+    100% { transform: translateY(34px) scaleY(0.2); opacity: 0; }
+}
+
+.satan-core {
+    animation: satanCoreBeat 1.3s ease-in-out infinite;
+    transform-origin: 160px 275px;
+}
+@keyframes satanCoreBeat {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px #ff2200); opacity: 0.85; }
+    25% { transform: scale(1.25); filter: drop-shadow(0 0 25px #ff4500) drop-shadow(0 0 50px #ff0000); opacity: 1; }
+    40% { transform: scale(1.08); filter: drop-shadow(0 0 12px #ff2200); opacity: 0.9; }
+    60% { transform: scale(1.3); filter: drop-shadow(0 0 35px #ff5500) drop-shadow(0 0 70px #ff0022); opacity: 1; }
+}
+
+.cursed-vein {
+    animation: cursedVeinPulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes cursedVeinPulse {
+    from { stroke: #7f1d1d; opacity: 0.6; filter: drop-shadow(0 0 1px #ff0000); }
+    to { stroke: #ef4444; opacity: 1; filter: drop-shadow(0 0 6px #ff0033); }
 }
 
 /* Dialogue Card */

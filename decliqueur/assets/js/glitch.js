@@ -1479,6 +1479,25 @@ class GlitchAudioSynthesizer {
                 this.duckBgm(0.02, 5500);
             }
 
+            // 0. Impact viscéral & déchirement de chair/os (Attaque gore initiale)
+            const crunchOsc = this.ctx.createOscillator();
+            const crunchGain = this.ctx.createGain();
+            crunchOsc.type = 'sawtooth';
+            crunchOsc.frequency.setValueAtTime(320, now);
+            crunchOsc.frequency.exponentialRampToValueAtTime(32, now + 0.22);
+            crunchGain.gain.setValueAtTime(0.35 * scale, now);
+            crunchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            const crunchFilter = this.ctx.createBiquadFilter();
+            crunchFilter.type = 'bandpass';
+            crunchFilter.frequency.setValueAtTime(450, now);
+            crunchFilter.frequency.exponentialRampToValueAtTime(80, now + 0.22);
+            crunchFilter.Q.setValueAtTime(3.0, now);
+            crunchOsc.connect(crunchFilter);
+            crunchFilter.connect(crunchGain);
+            crunchGain.connect(this.ctx.destination);
+            crunchOsc.start(now);
+            crunchOsc.stop(now + 0.26);
+
             // A. Séisme tellurique infernal (Sub-bass volcanique profond)
             const quakeSub = this.ctx.createOscillator();
             const quakeGain = this.ctx.createGain();
