@@ -1489,7 +1489,7 @@ console.log('✅ Test 28: Suppression Définitive du Portail Secret & de la 2èm
 
 // 29. Test de Déclenchement Strictement Unique de l'Écran Palier 500 000 par Partie de Jeu (Règle Melvin)
 const test29GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test29DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'game.js'), 'utf8');
+const test29DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'game.js'), 'utf8');
 const test29UsersJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'users.js'), 'utf8');
 const test29AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
 
@@ -1632,7 +1632,7 @@ console.log('✅ Test 29: Déclenchement Strictement Unique de l\'Écran Palier 
 
 // 30. Test de Coupure Intégrale de Tous les Sons du Jeu via le Bouton Son / Touche M (Règle Melvin)
 const test30GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test30DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+const test30DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
 const test30GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test30DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 
@@ -1787,9 +1787,9 @@ console.log('✅ Test 30: Coupure Intégrale de Tous les Sons du Jeu via le Bout
 // 31. Test d'Intégration et Glitches du Bloc Incident Système avec l'Interface (Règle Melvin)
 const test31DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 const test31GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test31DecliqueurCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'game.css'), 'utf8');
+const test31DecliqueurCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'game.css'), 'utf8');
 const test31GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test31DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+const test31DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
 
 // 1. Vérification statique HTML & DOM
 assert.strictEqual(test31DashboardHtml.includes('id="system-incident-banner"'), true, 'Bannière incidente présente dans dashboard.html');
@@ -1868,9 +1868,9 @@ console.log('✅ Test 31: Intégration et Glitches du Bloc Incident Système ave
 // 32. Test de l'Extension de l'Effet Rouge Intégral sur l'Ensemble de la Page au Palier < 1000 (Règle Melvin)
 const test32DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 const test32GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test32DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'game.css'), 'utf8');
+const test32DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'game.css'), 'utf8');
 const test32GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test32DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+const test32DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
 
 // 1. Présence de l'élément d'overlay plein écran dans le HTML
 assert.strictEqual(test32DashboardHtml.includes('id="endgame-fullscreen-red-overlay"'), true, 'Élément #endgame-fullscreen-red-overlay présent dans dashboard.html');
@@ -1940,11 +1940,11 @@ console.log('✅ Test 32: Extension de l\'Effet Rouge Intégral sur l\'Ensemble 
 // 33. Test de la Mini-Boutique de Compétences Clandestines via "Mes documents" & Sanctuarisation de la Lisibilité (Règle Melvin)
 const test33DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 const test33GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test33DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'game.css'), 'utf8');
+const test33DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'game.css'), 'utf8');
 const test33GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test33DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+const test33DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
 const test33GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test33DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'game.js'), 'utf8');
+const test33DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'game.js'), 'utf8');
 
 // 1. Présence et attributs du bouton "Mes documents" et de la modale dans le HTML
 assert.strictEqual(test33DashboardHtml.includes('id="nav-btn-documents"'), true, 'ID nav-btn-documents présent dans dashboard.html');
@@ -2085,13 +2085,13 @@ console.log('✅ Test 33: Mini-Boutique de Compétences Clandestines via "Mes do
 
 // 34. Test de l'Inversion des Couleurs comme Bug Récurrent & Couverture Rouge Intégrale Exhaustive (Règle Melvin)
 const test34GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test34DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'game.css'), 'utf8');
+const test34DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'game.css'), 'utf8');
 const test34GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test34DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+const test34DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
 
 // 1. Définition et règles CSS de l'inversion des couleurs et de la couverture intégrale
 [test34GameCss, test34DecliqueurGameCss].forEach((css, idx) => {
-    const label = idx === 0 ? 'css/game.css' : 'decliqueur/assets/css/game.css';
+    const label = idx === 0 ? 'css/game.css' : 'assets/css/game.css';
     
     // Classes d'inversion des couleurs
     assert.strictEqual(css.includes('.permanently-inverted'), true, `.permanently-inverted défini dans ${label}`);
@@ -2114,7 +2114,7 @@ const test34DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'dec
 
 // 2. Vérification JavaScript de la classe d'effet et du synthétiseur sonore
 [test34GlitchJs, test34DecliqueurGlitchJs].forEach((jsCode, idx) => {
-    const label = idx === 0 ? 'js/glitch.js' : 'decliqueur/assets/js/glitch.js';
+    const label = idx === 0 ? 'js/glitch.js' : 'assets/js/glitch.js';
     assert.strictEqual(jsCode.includes('class ColorInvertGlitchEffect extends BaseGlitchEffect'), true, `Classe ColorInvertGlitchEffect présente dans ${label}`);
     assert.strictEqual(jsCode.includes('playColorInvertGlitchSound()'), true, `Méthode sonore playColorInvertGlitchSound présente dans ${label}`);
     assert.strictEqual(jsCode.includes('colorInvert: new ColorInvertGlitchEffect()'), true, `Effet colorInvert enregistré dans ${label}`);
@@ -2157,13 +2157,13 @@ console.log('✅ Test 34: Inversion des Couleurs comme Bug Récurrent & Couvertu
 
 // 35. Test du Système de Points Clandestins (1 pt / 100 clics) & Boutique Dérogations Clandestines (Règle Melvin)
 const test35GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test35DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'game.js'), 'utf8');
+const test35DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'game.js'), 'utf8');
 const test35DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
-const test35DecliqueurPhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'game.php'), 'utf8');
+const test35DecliqueurPhp = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 
 // 1. Assertions statiques des coûts et de l'interface
 [test35GameJs, test35DecliqueurGameJs].forEach((jsCode, idx) => {
-    const label = idx === 0 ? 'js/game.js' : 'decliqueur/assets/js/game.js';
+    const label = idx === 0 ? 'js/game.js' : 'assets/js/game.js';
     assert.strictEqual(jsCode.includes('clicks: 10'), true, `Coût 10 points dérogation présence dans ${label}`);
     assert.strictEqual(jsCode.includes('rift:   50') || jsCode.includes('rift: 50'), true, `Coût 50 points faille temporaire dans ${label}`);
     assert.strictEqual(jsCode.includes('clean:  100') || jsCode.includes('clean: 100'), true, `Coût 100 points purger logs dans ${label}`);
@@ -2172,7 +2172,7 @@ const test35DecliqueurPhp = fs.readFileSync(path.join(__dirname, '..', 'declique
 });
 
 [test35DashboardHtml, test35DecliqueurPhp].forEach((htmlCode, idx) => {
-    const label = idx === 0 ? 'dashboard.html' : 'decliqueur/game.php';
+    const label = idx === 0 ? 'dashboard.html' : 'game.php';
     assert.strictEqual(htmlCode.includes('derogation-wallet-hud'), true, `HUD wallet de points dans ${label}`);
     assert.strictEqual(htmlCode.includes('derogation-points-display'), true, `Display solde points dans ${label}`);
     assert.strictEqual(htmlCode.includes('derogation-points-bar'), true, `Barre de progression points dans ${label}`);
@@ -2303,15 +2303,15 @@ console.log('✅ Test 35: Système de Points Clandestins (1 pt / 100 clics) & Bo
 // ==========================================================================
 // 1. Vérification statique des fichiers pour l'achievement 'system_destroyed' (active month)
 const test36GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test36DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'game.js'), 'utf8');
+const test36DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'game.js'), 'utf8');
 const test36SettingsHtml = fs.readFileSync(path.join(__dirname, '..', 'settings.html'), 'utf8');
 const test36AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
 const test36AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achievements.html'), 'utf8');
-const test36GamePhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'game.php'), 'utf8');
-const test36SaveScorePhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'api', 'save_score.php'), 'utf8');
+const test36GamePhp = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
+const test36SaveScorePhp = fs.readFileSync(path.join(__dirname, '..', 'api', 'save_score.php'), 'utf8');
 
 [test36GameJs, test36DecliqueurGameJs].forEach((code, idx) => {
-    const label = idx === 0 ? 'js/game.js' : 'decliqueur/assets/js/game.js';
+    const label = idx === 0 ? 'js/game.js' : 'assets/js/game.js';
     assert.strictEqual(code.includes('system_destroyed'), true, `system_destroyed défini dans ${label}`);
     assert.strictEqual(code.includes('Destruction du Système'), true, `Titre 'Destruction du Système' présent dans ${label}`);
     assert.strictEqual(code.includes("this.achievementManager.unlock('system_destroyed')"), true, `Déblocage de system_destroyed présent dans ${label}`);
@@ -2322,7 +2322,7 @@ const test36SaveScorePhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueu
 assert.strictEqual(test36SettingsHtml.includes('system_destroyed'), true, 'system_destroyed présent dans settings.html');
 assert.strictEqual(test36AdminHtml.includes('system_destroyed'), true, 'system_destroyed présent dans admin.html');
 assert.strictEqual(test36AchievementsHtml.includes('system_destroyed'), true, 'system_destroyed présent dans achievements.html');
-assert.strictEqual(test36GamePhp.includes('ranking-widget'), true, 'Widget ranking-widget présent dans decliqueur/game.php');
+assert.strictEqual(test36GamePhp.includes('ranking-widget'), true, 'Widget ranking-widget présent dans game.php');
 assert.strictEqual(test36SaveScorePhp.includes('$isAdmin'), true, 'Contrôle $isAdmin présent dans save_score.php');
 
 // 2. Simulation unitaire du comportement de fin de jeu et enregistrement du score
@@ -2359,20 +2359,20 @@ console.log('✅ Test 36: Achievement "Destruction du Système" & Enregistrement
 // ==========================================================================
 // 1. Vérifications statiques des fichiers (HTML, CSS, JS, Synthétiseur audio)
 const test37GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test37DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'game.js'), 'utf8');
+const test37DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'game.js'), 'utf8');
 const test37GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test37DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'js', 'glitch.js'), 'utf8');
+const test37DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
 const test37GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test37DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'game.css'), 'utf8');
+const test37DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'game.css'), 'utf8');
 const test37DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
-const test37GamePhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'game.php'), 'utf8');
+const test37GamePhp = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 const test37AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
 const test37SettingsHtml = fs.readFileSync(path.join(__dirname, '..', 'settings.html'), 'utf8');
 const test37AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achievements.html'), 'utf8');
 
-// Contrôles sur les scripts de jeu (game.js & décliqueur)
+// Contrôles sur les scripts de jeu (game.js & assets/js/game.js)
 [test37GameJs, test37DecliqueurGameJs].forEach((code, idx) => {
-    const label = idx === 0 ? 'js/game.js' : 'decliqueur/assets/js/game.js';
+    const label = idx === 0 ? 'js/game.js' : 'assets/js/game.js';
     assert.strictEqual(code.includes('checkSatanEventTrigger'), true, `checkSatanEventTrigger présent dans ${label}`);
     assert.strictEqual(code.includes('triggerSatanEvent'), true, `triggerSatanEvent présent dans ${label}`);
     assert.strictEqual(code.includes('dismissSatan'), true, `dismissSatan présent dans ${label}`);
@@ -2383,17 +2383,17 @@ const test37AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achie
     assert.strictEqual(code.includes('satan_666'), true, `Succès satan_666 présent dans ${label}`);
 });
 
-// Contrôles sur le synthétiseur Web Audio (glitch.js & décliqueur)
+// Contrôles sur le synthétiseur Web Audio (glitch.js & assets/js/glitch.js)
 [test37GlitchJs, test37DecliqueurGlitchJs].forEach((code, idx) => {
-    const label = idx === 0 ? 'js/glitch.js' : 'decliqueur/assets/js/glitch.js';
+    const label = idx === 0 ? 'js/glitch.js' : 'assets/js/glitch.js';
     assert.strictEqual(code.includes('playSatanLaughSound()'), true, `Méthode sonore playSatanLaughSound présente dans ${label}`);
     assert.strictEqual(code.includes('laughBursts'), true, `Séquence de rires gutturaux présente dans ${label}`);
     assert.strictEqual(code.includes('playSatanExplosionSound()'), true, `Méthode sonore playSatanExplosionSound présente dans ${label}`);
 });
 
-// Contrôles sur les styles CSS (game.css & décliqueur)
+// Contrôles sur les styles CSS (game.css & assets/css/game.css)
 [test37GameCss, test37DecliqueurGameCss].forEach((code, idx) => {
-    const label = idx === 0 ? 'css/game.css' : 'decliqueur/assets/css/game.css';
+    const label = idx === 0 ? 'css/game.css' : 'assets/css/game.css';
     assert.strictEqual(code.includes('.satan-overlay'), true, `.satan-overlay présent dans ${label}`);
     assert.strictEqual(code.includes('.satan-overlay.hidden'), true, `.satan-overlay.hidden présent dans ${label}`);
     assert.strictEqual(code.includes('.satan-stage'), true, `.satan-stage présent dans ${label}`);
@@ -2407,7 +2407,7 @@ const test37AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achie
 
 // Contrôles sur le balisage HTML / PHP
 [test37DashboardHtml, test37GamePhp].forEach((code, idx) => {
-    const label = idx === 0 ? 'dashboard.html' : 'decliqueur/game.php';
+    const label = idx === 0 ? 'dashboard.html' : 'game.php';
     assert.strictEqual(code.includes('id="satan-event-overlay"'), true, `satan-event-overlay présent dans ${label}`);
     assert.strictEqual(code.includes('id="btn-satan-dismiss"'), true, `btn-satan-dismiss présent dans ${label}`);
     assert.strictEqual(code.includes('dismissSatan'), true, `Gestionnaire dismissSatan présent sur le bouton dans ${label}`);
@@ -2759,33 +2759,32 @@ assert.strictEqual(zenEngine.unlockedAchievements.includes('patient'), true, 'Su
 console.log('✅ Test 39: Mini-jeu plateforme avancé (Barres rouges mouvantes) & Deuxième Fin Zen (< 10 clics, 10s attente, Émoji géant) -> VALIDÉ');
 
 // 40. Test de l'Authentification Google avec Firebase & Synchronisation (Règle Melvin)
-const test40LoginHtml = fs.readFileSync(path.join(__dirname, '..', 'login.html'), 'utf8');
-const test40DecliqueurIndex = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'index.php'), 'utf8');
+const test40IndexPhp = fs.readFileSync(path.join(__dirname, '..', 'index.php'), 'utf8');
+const test40GamePhp = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 const test40AuthJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'auth.js'), 'utf8');
-const test40SessionPhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'config', 'session.php'), 'utf8');
-const test40SyncUserPhp = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'api', 'sync_user.php'), 'utf8');
-const test40AuthCss = fs.readFileSync(path.join(__dirname, '..', 'decliqueur', 'assets', 'css', 'auth.css'), 'utf8');
+const test40SessionPhp = fs.readFileSync(path.join(__dirname, '..', 'config', 'session.php'), 'utf8');
+const test40SyncUserPhp = fs.readFileSync(path.join(__dirname, '..', 'api', 'sync_user.php'), 'utf8');
+const test40AuthCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'auth.css'), 'utf8');
 
-// Vérification de login.html
-assert.strictEqual(test40LoginHtml.includes('id="google-signin-btn"'), true, 'Bouton Google présent dans login.html');
-assert.strictEqual(test40LoginHtml.includes('src="js/auth.js"'), true, 'Module auth.js importé dans login.html');
+// Vérification de index.php à la racine
+assert.strictEqual(test40IndexPhp.includes('id="google-signin-btn"'), true, 'Bouton Google présent dans index.php à la racine');
+assert.strictEqual(test40IndexPhp.includes('<button class="btn-google" type="button" disabled>'), false, 'Le bouton Google n\'est plus désactivé dans index.php');
+assert.strictEqual(test40IndexPhp.includes('signInWithPopup'), true, 'Firebase signInWithPopup intégré dans index.php');
+assert.strictEqual(test40IndexPhp.includes('/api/sync_user.php'), true, 'Appel sync_user.php branché dans index.php');
 
-// Vérification de decliqueur/index.php
-assert.strictEqual(test40DecliqueurIndex.includes('id="google-signin-btn"'), true, 'Bouton Google présent dans decliqueur/index.php');
-assert.strictEqual(test40DecliqueurIndex.includes('<button class="btn-google" type="button" disabled>'), false, 'Le bouton Google n\'est plus désactivé dans decliqueur/index.php');
-assert.strictEqual(test40DecliqueurIndex.includes('signInWithPopup'), true, 'Firebase signInWithPopup intégré dans decliqueur/index.php');
-assert.strictEqual(test40DecliqueurIndex.includes('/decliqueur/api/sync_user.php'), true, 'Appel sync_user.php branché dans decliqueur/index.php');
+// Vérification de game.php à la racine
+assert.strictEqual(test40GamePhp.includes('id="clicks-count"'), true, 'Plateau de jeu / Compteur présent dans game.php');
 
 // Vérification de js/auth.js
 assert.strictEqual(test40AuthJs.includes("hd: 'ecole-decode.fr'"), false, 'La restriction de domaine hd ecole-decode.fr a été levée pour permettre la connexion Google');
 assert.strictEqual(test40AuthJs.includes("prompt: 'select_account'"), true, 'prompt select_account configuré sur le provider Google');
 assert.strictEqual(test40AuthJs.includes("sessionStorage.setItem('decodex_user'"), true, 'Mise en cache session utilisateur sécurisée');
 
-// Vérification de decliqueur/config/session.php
+// Vérification de config/session.php
 assert.strictEqual(test40SessionPhp.includes('filter_var($email, FILTER_VALIDATE_EMAIL) !== false'), true, 'Validation universelle des emails Google');
 assert.strictEqual(test40SessionPhp.includes("str_contains($email, 'melvin')"), true, 'Attribution automatique du statut admin pour Melvin');
 
-// Vérification de decliqueur/api/sync_user.php
+// Vérification de api/sync_user.php
 assert.strictEqual(test40SyncUserPhp.includes('AIzaSyAT2ujUEL3zoZC2RzpkjzJT-6W-s4Lzvn4'), true, 'Clé API Firebase par défaut configurée pour sync_user.php');
 assert.strictEqual(test40SyncUserPhp.includes('declickex'), true, 'Project ID Firebase configuré pour sync_user.php');
 

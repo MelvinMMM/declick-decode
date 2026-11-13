@@ -13,7 +13,7 @@ function initSession(): void {
 function requireAuth(): void {
     initSession();
     if (empty($_SESSION['user_id'])) {
-        header('Location: /decliqueur/index.php');
+        header('Location: /index.php');
         exit;
     }
 }

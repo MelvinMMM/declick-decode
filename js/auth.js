@@ -232,7 +232,7 @@ export async function signOut() {
         sessionStorage.removeItem('decodex_csrf_token');
         localStorage.removeItem('decodex_user');
         localStorage.removeItem('decodex_csrf_token');
-        window.location.href = 'login.html';
+        window.location.href = 'index.php';
     }
 }
 if (typeof window !== 'undefined') {
@@ -259,8 +259,8 @@ export function getLocalUser() {
 
 export function checkAuth() {
     return (async () => {
-        const isLoginPage = window.location.pathname.endsWith('login.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
-        const isDashboardPage = window.location.pathname.endsWith('dashboard.html');
+        const isLoginPage = window.location.pathname.endsWith('index.php') || window.location.pathname.endsWith('login.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
+        const isDashboardPage = window.location.pathname.endsWith('dashboard.html') || window.location.pathname.endsWith('game.php');
 
         // Si l'utilisateur a explicitement demandé la déconnexion :
         if (sessionStorage.getItem('decodex_logged_out') === 'true') {
@@ -268,7 +268,7 @@ export function checkAuth() {
                 return null;
             }
             if (isDashboardPage) {
-                window.location.href = 'login.html';
+                window.location.href = 'index.php';
                 return null;
             }
         }
@@ -310,7 +310,7 @@ export function checkAuth() {
             if (user && isLoginPage) {
                 window.location.href = 'dashboard.html';
             } else if (!user && isDashboardPage) {
-                window.location.href = 'login.html';
+                window.location.href = 'index.php';
             } else if (user && isDashboardPage &&
                 (!localUser || localUser.email.toLowerCase() !== user.email.toLowerCase())) {
                 window.location.reload();
@@ -322,7 +322,7 @@ export function checkAuth() {
                 if (isLoginPage) window.location.href = 'dashboard.html';
                 return localUser;
             }
-            if (isDashboardPage) window.location.href = 'login.html';
+            if (isDashboardPage) window.location.href = 'index.php';
             return null;
         }
     })();
@@ -334,8 +334,8 @@ export function getCurrentUser() {
 
 // Page Initialization
 document.addEventListener('DOMContentLoaded', () => {
-    const isLoginPage = window.location.pathname.endsWith('login.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
-    const isDashboardPage = window.location.pathname.endsWith('dashboard.html');
+    const isLoginPage = window.location.pathname.endsWith('index.php') || window.location.pathname.endsWith('login.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
+    const isDashboardPage = window.location.pathname.endsWith('dashboard.html') || window.location.pathname.endsWith('game.php');
 
     if (isLoginPage) {
         checkAuth();

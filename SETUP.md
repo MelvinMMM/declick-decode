@@ -72,29 +72,29 @@ const firebaseConfig = {
 Depuis la racine du projet, démarrez le serveur PHP et la base PostgreSQL :
 
 ```bash
-docker compose -f decliqueur/docker-compose.yml up --build
+docker compose up --build
 ```
 
-Ouvrez ensuite `http://localhost:8080/login.html`. Les comptes et scores sont stockés dans PostgreSQL; le volume Docker `postgres_data` les conserve après l'arrêt des conteneurs.
+Ouvrez ensuite `http://localhost:8080/` (ou `index.php`). Les comptes et scores sont stockés dans PostgreSQL; le volume Docker `postgres_data` les conserve après l'arrêt des conteneurs.
 
 Pour arrêter les services, utilisez `Ctrl+C`, puis :
 
 ```bash
-docker compose -f decliqueur/docker-compose.yml down
+docker compose down
 ```
 
 Ne passez pas `-v` à `down`, sauf si vous souhaitez effacer les données de la base locale.
 
 ## Étape 7 : Tester
 
-1. Ouvrez `http://localhost:8080/login.html` dans votre navigateur
+1. Ouvrez `http://localhost:8080/` dans votre navigateur
 2. Cliquez sur **"Se connecter via Google"**
-3. Connectez-vous avec un compte `@ecole-decode.fr`
-4. Vous serez redirigé vers le dashboard
+3. Connectez-vous avec votre compte Google
+4. Vous serez redirigé vers le jeu / dashboard
 
 ## ⚠️ Notes importantes
 
-- **Domaine restreint** : Seuls les comptes `@ecole-decode.fr` peuvent se connecter
+- **Connexion Google** : Connectez-vous avec votre compte Google
 - **Première connexion** : Si vous n'avez pas encore de compte Firebase Auth avec cet email, il sera créé automatiquement via Google Sign-In
 - **Connexion email/mot de passe** : Pour utiliser cette méthode, activez aussi le provider "Email/Password" dans Firebase Authentication
 
@@ -102,14 +102,15 @@ Ne passez pas `-v` à `down`, sauf si vous souhaitez effacer les données de la 
 
 ```
 Projet/
-├── login.html          # Page de connexion
-├── dashboard.html      # Tableau de bord (après connexion)
-├── css/
-│   ├── style.css       # Styles communs + login
-│   └── dashboard.css   # Styles du dashboard
-├── js/
-│   ├── firebase-config.js  # Configuration Firebase (à éditer)
-│   └── auth.js             # Module d'authentification
+├── index.php           # Page d'authentification principale
+├── game.php            # Plateau de jeu / Dashboard
+├── dashboard.html      # Tableau de bord
+├── api/                # Endpoints API PHP (PostgreSQL / Firebase)
+├── config/             # Configurations Base de données & Session
+├── sql/                # Schémas & Migrations SQL
+├── css/                # Feuilles de styles
+├── js/                 # Logique applicative & Glitch Engine
+├── assets/             # Assets statiques du jeu
 ├── SETUP.md            # Ce fichier
 └── README.md           # Description du projet
 ```

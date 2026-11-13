@@ -1,7 +1,7 @@
 'use strict';
 
 window.DecodexApi = (() => {
-    const API_BASE = '/decliqueur/api';
+    const API_BASE = '/api';
     const CSRF_KEY = 'decodex_csrf_token';
 
     async function request(endpoint, options = {}) {

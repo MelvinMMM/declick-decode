@@ -2680,7 +2680,7 @@ class GameEngine {
                 localStorage.removeItem('decodex_user');
                 localStorage.removeItem('decodex_csrf_token');
                 setTimeout(() => {
-                    window.location.href = 'login.html';
+                    window.location.href = 'index.php';
                 }, 200);
             }
         };

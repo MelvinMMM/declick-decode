@@ -4,5 +4,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN a2enmod rewrite headers
 RUN echo 'ServerName localhost' >> /etc/apache2/apache2.conf
-COPY . /var/www/html/decliqueur/
-RUN chown -R www-data:www-data /var/www/html/decliqueur
+COPY . /var/www/html/
+RUN chown -R www-data:www-data /var/www/html
