@@ -713,44 +713,52 @@ class GameEngine {
             const isPlaying = this.state.firstClickDone || (this.state.counter < this.MAX_COUNTER);
 
             if (isPlaying) {
-                // Dès qu'on clique : on remplace l'argent par le nombre de clics restants
-                cardEl.classList.remove('hidden');
-                cardEl.style.setProperty('display', 'inline-block', 'important');
-                cardEl.style.setProperty('visibility', 'visible', 'important');
-                cardEl.style.setProperty('opacity', '1', 'important');
-                cardEl.style.setProperty('position', 'relative', 'important');
-                cardEl.style.setProperty('z-index', '1002', 'important');
+                // Dès qu'on clique : on remplace l'argent par le nombre de clics restants (initialisé une seule fois pour éviter le reflow DOM)
+                if (!this.state._uiInitializedPlaying) {
+                    this.state._uiInitializedPlaying = true;
+                    cardEl.classList.remove('hidden');
+                    cardEl.style.setProperty('display', 'inline-block', 'important');
+                    cardEl.style.setProperty('visibility', 'visible', 'important');
+                    cardEl.style.setProperty('opacity', '1', 'important');
+                    cardEl.style.setProperty('position', 'relative', 'important');
+                    cardEl.style.setProperty('z-index', '1002', 'important');
 
-                if (parrainageVal) {
-                    parrainageVal.classList.add('hidden');
-                    parrainageVal.style.setProperty('display', 'none', 'important');
-                }
-                if (parrainageBreakdown) {
-                    parrainageBreakdown.classList.add('hidden');
-                    parrainageBreakdown.style.setProperty('display', 'none', 'important');
-                }
-                if (parrainageFooter) parrainageFooter.textContent = 'clics restants';
-                if (parrainageTitle) parrainageTitle.innerHTML = 'Décliqueur <span class="coopt-sub">(système)</span>';
-                if (parrainageIcon) parrainageIcon.textContent = '🖱️';
+                    if (parrainageVal) {
+                        parrainageVal.classList.add('hidden');
+                        parrainageVal.style.setProperty('display', 'none', 'important');
+                    }
+                    if (parrainageBreakdown) {
+                        parrainageBreakdown.classList.add('hidden');
+                        parrainageBreakdown.style.setProperty('display', 'none', 'important');
+                    }
+                    if (parrainageFooter) parrainageFooter.textContent = 'clics restants';
+                    if (parrainageTitle) parrainageTitle.innerHTML = 'Décliqueur <span class="coopt-sub">(système)</span>';
+                    if (parrainageIcon) parrainageIcon.textContent = '🖱️';
 
-                const cardParrainage = document.getElementById('card-parrainage');
-                if (cardParrainage) {
-                    cardParrainage.classList.add('card-permanently-bugged');
-                    cardParrainage.style.setProperty('position', 'relative', 'important');
-                    cardParrainage.style.setProperty('z-index', '1000', 'important');
-                    cardParrainage.style.setProperty('overflow', 'visible', 'important');
-                }
+                    const cardParrainage = document.getElementById('card-parrainage');
+                    if (cardParrainage) {
+                        cardParrainage.classList.add('card-permanently-bugged');
+                        cardParrainage.style.setProperty('position', 'relative', 'important');
+                        cardParrainage.style.setProperty('z-index', '1000', 'important');
+                        cardParrainage.style.setProperty('overflow', 'visible', 'important');
+                    }
 
-                const incidentBanner = document.getElementById('system-incident-banner');
-                if (incidentBanner) incidentBanner.classList.remove('hidden');
+                    const incidentBanner = document.getElementById('system-incident-banner');
+                    if (incidentBanner) incidentBanner.classList.remove('hidden');
+                }
 
                 // RÈGLE SOUVERAINE MELVIN : Chaos final à l'approche de la fin (-1000 clics restants)
                 if (this.state.counter <= 1000 && this.state.counter > 0 && !document.body.classList.contains('ending-active')) {
-                    document.body.classList.add('endgame-chaos');
+                    if (!document.body.classList.contains('endgame-chaos')) {
+                        document.body.classList.add('endgame-chaos');
+                    }
                 } else {
-                    document.body.classList.remove('endgame-chaos');
+                    if (document.body.classList.contains('endgame-chaos')) {
+                        document.body.classList.remove('endgame-chaos');
+                    }
                 }
             } else {
+                this.state._uiInitializedPlaying = false;
                 // Avant le tout premier clic : l'argent (1 000,00 €)
                 cardEl.classList.add('hidden');
                 cardEl.style.setProperty('display', 'none', 'important');

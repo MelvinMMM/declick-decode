@@ -148,8 +148,12 @@ class TextScrambleEffect extends BaseGlitchEffect {
         if (immediate) {
             element.textContent = this.generateCorruptedText(originalText);
             element.dataset.isScrambling = 'false';
-            if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
-                window.GlitchDirector.saveGlitchState();
+            if (typeof window !== 'undefined' && window.GlitchDirector) {
+                if (typeof window.GlitchDirector.scheduleSaveGlitchState === 'function') {
+                    window.GlitchDirector.scheduleSaveGlitchState();
+                } else if (typeof window.GlitchDirector.saveGlitchState === 'function') {
+                    window.GlitchDirector.saveGlitchState();
+                }
             }
             return;
         }
@@ -178,8 +182,12 @@ class TextScrambleEffect extends BaseGlitchEffect {
                 element.classList.add('permanently-corrupted');
                 element.dataset.isCorrupted = 'true';
                 element.dataset.isScrambling = 'false';
-                if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
-                    window.GlitchDirector.saveGlitchState();
+                if (typeof window !== 'undefined' && window.GlitchDirector) {
+                    if (typeof window.GlitchDirector.scheduleSaveGlitchState === 'function') {
+                        window.GlitchDirector.scheduleSaveGlitchState();
+                    } else if (typeof window.GlitchDirector.saveGlitchState === 'function') {
+                        window.GlitchDirector.saveGlitchState();
+                    }
                 }
             }
             iterations += 0.7;
@@ -282,8 +290,12 @@ class ElementDisplaceEffect extends BaseGlitchEffect {
         el.style.transform = `translate(${newX.toFixed(1)}px, ${newY.toFixed(1)}px) rotate(${newRot.toFixed(1)}deg)`;
         el.style.transition = 'transform 0.4s ease';
         el.classList.add('permanently-displaced');
-        if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
-            window.GlitchDirector.saveGlitchState();
+        if (typeof window !== 'undefined' && window.GlitchDirector) {
+            if (typeof window.GlitchDirector.scheduleSaveGlitchState === 'function') {
+                window.GlitchDirector.scheduleSaveGlitchState();
+            } else if (typeof window.GlitchDirector.saveGlitchState === 'function') {
+                window.GlitchDirector.saveGlitchState();
+            }
         }
     }
 }
@@ -310,8 +322,12 @@ class ElementVanishingEffect extends BaseGlitchEffect {
             chosen.style.visibility = 'hidden';
             chosen.style.display = 'none';
             chosen.style.opacity = '0';
-            if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
-                window.GlitchDirector.saveGlitchState();
+            if (typeof window !== 'undefined' && window.GlitchDirector) {
+                if (typeof window.GlitchDirector.scheduleSaveGlitchState === 'function') {
+                    window.GlitchDirector.scheduleSaveGlitchState();
+                } else if (typeof window.GlitchDirector.saveGlitchState === 'function') {
+                    window.GlitchDirector.saveGlitchState();
+                }
             }
             return;
         }
@@ -321,8 +337,12 @@ class ElementVanishingEffect extends BaseGlitchEffect {
         setTimeout(() => {
             chosen.style.visibility = 'hidden';
             chosen.style.display = 'none';
-            if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
-                window.GlitchDirector.saveGlitchState();
+            if (typeof window !== 'undefined' && window.GlitchDirector) {
+                if (typeof window.GlitchDirector.scheduleSaveGlitchState === 'function') {
+                    window.GlitchDirector.scheduleSaveGlitchState();
+                } else if (typeof window.GlitchDirector.saveGlitchState === 'function') {
+                    window.GlitchDirector.saveGlitchState();
+                }
             }
         }, 500);
     }
@@ -334,10 +354,15 @@ class CanvasNoiseEffect extends BaseGlitchEffect {
         this.canvas = null;
         this.ctx = null;
         this.animFrame = null;
+        this.isRunning = false;
+        this.lastFrameTime = 0;
+        this.cachedImgData = null;
+        this.cachedBuffer = null;
     }
 
     init() {
         if (this.canvas) return;
+        if (typeof document === 'undefined') return;
         this.canvas = document.createElement('canvas');
         this.canvas.id = 'glitch-canvas';
         this.canvas.style.position = 'fixed';
@@ -351,53 +376,97 @@ class CanvasNoiseEffect extends BaseGlitchEffect {
         this.ctx = (this.canvas && typeof this.canvas.getContext === 'function') ? this.canvas.getContext('2d') : null;
 
         const resize = () => {
+            if (!this.canvas) return;
             this.canvas.width = window.innerWidth;
             this.canvas.height = window.innerHeight;
+            this.cachedImgData = null;
+            this.cachedBuffer = null;
         };
         window.addEventListener('resize', resize);
         resize();
 
-        const renderNoise = () => {
-            if (!this.ctx) return;
-            const w = this.canvas.width;
-            const h = this.canvas.height;
-            this.ctx.clearRect(0, 0, w, h);
+        if (this.shouldRun()) {
+            this.startLoop();
+        }
+    }
+
+    shouldRun() {
+        if (typeof document === 'undefined') return false;
+        if (document.body.classList.contains('ending-active')) return false;
+        return document.body.classList.contains('phase-3') || document.body.classList.contains('phase-4');
+    }
+
+    startLoop() {
+        if (this.isRunning) return;
+        this.isRunning = true;
+        this.lastFrameTime = 0;
+
+        const renderNoise = (time) => {
+            if (!this.isRunning || !this.ctx) return;
 
             // Neutralisation stricte de l'effet stroboscopique sur l'écran de fin (RGAA 10.12)
-            if (document.body.classList.contains('ending-active')) {
-                if (typeof requestAnimationFrame !== 'undefined') {
-                this.animFrame = requestAnimationFrame(renderNoise);
-            }
+            if (!this.shouldRun()) {
+                this.stopLoop();
                 return;
             }
 
-            if (document.body.classList.contains('phase-3') || document.body.classList.contains('phase-4')) {
-                const lines = document.body.classList.contains('phase-4') ? 18 : 6;
+            // Limitation du rendu à 20 FPS (intervalle ~50ms) pour diviser la charge CPU/GPU par 4
+            if (!this.lastFrameTime || time - this.lastFrameTime >= 50) {
+                this.lastFrameTime = time;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+                this.ctx.clearRect(0, 0, w, h);
+
+                const isPhase4 = document.body.classList.contains('phase-4');
+                const lines = isPhase4 ? 14 : 5;
                 for (let i = 0; i < lines; i++) {
                     const y = Math.random() * h;
-                    const lh = Math.random() * 6 + 2;
+                    const lh = Math.random() * 5 + 2;
                     this.ctx.fillStyle = `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.random() * 0.18})`;
                     this.ctx.fillRect(0, y, w, lh);
                 }
 
-                if (document.body.classList.contains('phase-4')) {
-                    const imgData = this.ctx.createImageData(w, 14);
-                    const buffer = new Uint32Array(imgData.data.buffer);
-                    for (let j = 0; j < buffer.length; j++) {
-                        if (Math.random() < 0.05) buffer[j] = 0xffffffff;
+                if (isPhase4) {
+                    if (!this.cachedImgData || this.cachedImgData.width !== w) {
+                        this.cachedImgData = this.ctx.createImageData(w, 14);
+                        this.cachedBuffer = new Uint32Array(this.cachedImgData.data.buffer);
                     }
-                    this.ctx.putImageData(imgData, 0, Math.floor(Math.random() * h));
+                    const buffer = this.cachedBuffer;
+                    for (let j = 0; j < buffer.length; j++) {
+                        buffer[j] = Math.random() < 0.05 ? 0xffffffff : 0x00000000;
+                    }
+                    this.ctx.putImageData(this.cachedImgData, 0, Math.floor(Math.random() * h));
                 }
             }
+
             if (typeof requestAnimationFrame !== 'undefined') {
                 this.animFrame = requestAnimationFrame(renderNoise);
             }
         };
-        renderNoise();
+
+        if (typeof requestAnimationFrame !== 'undefined') {
+            this.animFrame = requestAnimationFrame(renderNoise);
+        }
+    }
+
+    stopLoop() {
+        this.isRunning = false;
+        if (this.animFrame && typeof cancelAnimationFrame !== 'undefined') {
+            cancelAnimationFrame(this.animFrame);
+            this.animFrame = null;
+        }
+        if (this.ctx && this.canvas) {
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        }
     }
 
     apply() {
         this.init();
+        if (this.shouldRun()) {
+            this.startLoop();
+        } else {
+            this.stopLoop();
+        }
     }
 }
 
@@ -449,6 +518,7 @@ class SvgTearGlitchEffect extends BaseGlitchEffect {
         if (!this.turb1 || this.isRippling || typeof requestAnimationFrame === 'undefined') return;
         this.isRippling = true;
         const start = performance.now();
+        let lastUpdate = 0;
 
         const animate = (time) => {
             const elapsed = time - start;
@@ -457,9 +527,13 @@ class SvgTearGlitchEffect extends BaseGlitchEffect {
                 this.isRippling = false;
                 return;
             }
-            const freqY = (0.7 + Math.random() * 0.5).toFixed(2);
-            const freqX = (0.02 + Math.random() * 0.08).toFixed(2);
-            if (this.turb1) this.turb1.setAttribute('baseFrequency', `${freqX} ${freqY}`);
+            // Throttling du recalcul Skia CPU à ~16 FPS (toutes les 60ms) pour éviter les freeze d'interface
+            if (time - lastUpdate >= 60) {
+                lastUpdate = time;
+                const freqY = (0.7 + Math.random() * 0.5).toFixed(2);
+                const freqX = (0.02 + Math.random() * 0.08).toFixed(2);
+                if (this.turb1) this.turb1.setAttribute('baseFrequency', `${freqX} ${freqY}`);
+            }
             requestAnimationFrame(animate);
         };
         requestAnimationFrame(animate);
@@ -498,8 +572,12 @@ class SvgTearGlitchEffect extends BaseGlitchEffect {
                 target.classList.remove(className);
             }, Math.min(1000, Math.floor(250 + Math.random() * 350 * intensity)));
         } else {
-            if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
-                window.GlitchDirector.saveGlitchState();
+            if (typeof window !== 'undefined' && window.GlitchDirector) {
+                if (typeof window.GlitchDirector.scheduleSaveGlitchState === 'function') {
+                    window.GlitchDirector.scheduleSaveGlitchState();
+                } else if (typeof window.GlitchDirector.saveGlitchState === 'function') {
+                    window.GlitchDirector.saveGlitchState();
+                }
             }
         }
     }
@@ -571,8 +649,12 @@ class ColorInvertGlitchEffect extends BaseGlitchEffect {
 
         if (permanentGlitch) {
             target.classList.add('permanently-inverted');
-            if (typeof window !== 'undefined' && window.GlitchDirector && typeof window.GlitchDirector.saveGlitchState === 'function') {
-                window.GlitchDirector.saveGlitchState();
+            if (typeof window !== 'undefined' && window.GlitchDirector) {
+                if (typeof window.GlitchDirector.scheduleSaveGlitchState === 'function') {
+                    window.GlitchDirector.scheduleSaveGlitchState();
+                } else if (typeof window.GlitchDirector.saveGlitchState === 'function') {
+                    window.GlitchDirector.saveGlitchState();
+                }
             }
         }
 
@@ -1033,9 +1115,14 @@ class GlitchAudioSynthesizer {
         return ctx && ctx.state === 'running';
     }
 
-    // 1. Clic digital mécanique et snappy
+    // 1. Clic digital mécanique et snappy (avec limitation de cadence audio pour éviter l'empilement d'oscillateurs)
     playClick() {
         if (!this.isAudioActive()) return;
+        const nowPerf = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        if (this._lastClickSoundTime && (nowPerf - this._lastClickSoundTime < 40)) {
+            return;
+        }
+        this._lastClickSoundTime = nowPerf;
         try {
             const now = this.ctx.currentTime;
             const osc = this.ctx.createOscillator();
@@ -1727,7 +1814,7 @@ class GlitchDirector {
 
     setPhase(phase) {
         this.phase = phase;
-        if (phase >= 3) {
+        if (this.effects && this.effects.noise) {
             this.effects.noise.apply();
         }
     }
@@ -1932,7 +2019,7 @@ class GlitchDirector {
                 if (this.effects.colorInvert && (Math.random() < 0.45 || mustTriggerEveryClick)) {
                     this.effects.colorInvert.apply(intensity, phaseLevel);
                 }
-                this.saveGlitchState();
+                this.scheduleSaveGlitchState();
             }
             return;
         } else {
@@ -2017,8 +2104,8 @@ class GlitchDirector {
             this.effects.colorInvert.apply(intensity, phaseLevel);
         }
 
-        // Sauvegarde immédiate de l'état des glitchs après application de chaque palier
-        this.saveGlitchState();
+        // Sauvegarde de l'état des glitchs (throttled pour garantir la fluidité du main thread)
+        this.scheduleSaveGlitchState();
     }
 
     getStorageKey() {
@@ -2044,15 +2131,23 @@ class GlitchDirector {
 
     getElementSelector(el) {
         if (!el || !((typeof Element !== 'undefined' && el instanceof Element) || (typeof el === 'object' && el.nodeType === 1))) return null;
+        if (el.dataset && el.dataset.cachedSelector) {
+            return el.dataset.cachedSelector;
+        }
         if (el.id) {
-            return '#' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(el.id) : el.id);
+            const idSel = '#' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(el.id) : el.id);
+            if (el.dataset) el.dataset.cachedSelector = idSel;
+            return idSel;
         }
         if (typeof document !== 'undefined' && el === document.body) return 'body';
 
         const href = (el.getAttribute && typeof el.getAttribute === 'function') ? el.getAttribute('href') : null;
         if (href && href !== '#' && !href.startsWith('javascript:')) {
             const sel = `${el.tagName.toLowerCase()}[href="${href}"]`;
-            if (typeof document !== 'undefined' && document.querySelectorAll(sel).length === 1) return sel;
+            if (typeof document !== 'undefined' && document.querySelectorAll(sel).length === 1) {
+                if (el.dataset) el.dataset.cachedSelector = sel;
+                return sel;
+            }
         }
 
         const path = [];
@@ -2074,7 +2169,17 @@ class GlitchDirector {
             path.unshift(tag);
             curr = parent;
         }
-        return path.join(' > ');
+        const fullSel = path.join(' > ');
+        if (el.dataset) el.dataset.cachedSelector = fullSel;
+        return fullSel;
+    }
+
+    scheduleSaveGlitchState() {
+        if (this._saveGlitchTimeout) return;
+        this._saveGlitchTimeout = setTimeout(() => {
+            this._saveGlitchTimeout = null;
+            this.saveGlitchState();
+        }, 1000);
     }
 
     getEffectiveGameProgress() {
@@ -2144,6 +2249,10 @@ class GlitchDirector {
     }
 
     saveGlitchState() {
+        if (this._saveGlitchTimeout) {
+            clearTimeout(this._saveGlitchTimeout);
+            this._saveGlitchTimeout = null;
+        }
         if (typeof document === 'undefined' || typeof localStorage === 'undefined') return;
 
         try {
