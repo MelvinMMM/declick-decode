@@ -2657,20 +2657,36 @@ assert.strictEqual(hasMovingPlat, true, 'Plateforme mouvante horizontale présen
 assert.strictEqual(hasVerticalPlat, true, 'Plateforme ascenseur verticale présente en Hard');
 assert.strictEqual(hasCrumblingPlat, true, 'Plateforme friable présente en Hard');
 
-// RÈGLE SOUVERAINE MELVIN : La barre rouge verticale bouge globalement
+// RÈGLE SOUVERAINE MELVIN : Les barres rouges verticales se déplacent STRICTEMENT DE HAUT EN BAS (axe Y)
 assert.ok(hardGame.hazards.length >= 2, 'Au moins 2 barres rouges / lasers en Hard');
-const movingHazard = hardGame.hazards.find(h => h.vx && h.vx !== 0);
-assert.ok(movingHazard, 'Barre rouge verticale dotée d\'une vitesse de patrouille horizontale (vx)');
-assert.ok(movingHazard.minX < movingHazard.maxX, 'Limites de patrouille minX < maxX définies pour la barre rouge');
+const verticalHazard = hardGame.hazards.find(h => h.vy && h.vy !== 0);
+assert.ok(verticalHazard, 'Barre rouge verticale dotée d\'une vitesse verticale de haut en bas (vy)');
+assert.ok(verticalHazard.minY < verticalHazard.maxY, 'Limites d\'oscillation minY < maxY définies pour la barre rouge');
 
-// Simulation de mouvement de la barre rouge
-const initialHazardX = movingHazard.x;
+// Simulation de mouvement vertical de la barre rouge
+const initialHazardY = verticalHazard.y;
 hardGame.update(0.05); // 50ms
-assert.notStrictEqual(movingHazard.x, initialHazardX, 'La barre rouge se déplace dynamiquement dans le temps');
+assert.notStrictEqual(verticalHazard.y, initialHazardY, 'La barre rouge se déplace dynamiquement de haut en bas');
 
 // 2. Niveau Easy (ex: 900 000 clics)
 const easyGame = new minigames.PlatformerGame(mockCanvas, { threshold: 900000 });
-assert.ok(easyGame.hazards.some(h => h.vx !== 0), 'Barre rouge mouvante également active en niveau débutant');
+assert.ok(easyGame.hazards.some(h => h.vy !== 0), 'Barre rouge mouvante verticale également active en niveau débutant');
+
+// 3. RÈGLE SOUVERAINE MELVIN : Plateformes orange friables qui disparaissent puis reviennent
+const crumblingPlat = hardGame.platforms.find(p => p.type === 'crumbling');
+assert.ok(crumblingPlat, 'Plateforme orange friable présente');
+assert.strictEqual(crumblingPlat.collapsed, false, 'Plateforme visible au départ');
+
+// Simulation : Le joueur atterrit sur la plateforme orange
+crumblingPlat.crumbleTimer = 0.01;
+hardGame.update(0.6); // 600ms -> dépasse 0.55s
+assert.strictEqual(crumblingPlat.collapsed, true, 'Plateforme disparue après passage du joueur');
+assert.ok(crumblingPlat.respawnTimer > 0, 'Délai de réapparition armé pour la plateforme orange');
+
+// Simulation : Attente du délai de réapparition
+hardGame.update(1.5); // 1.5s -> dépasse 1.4s
+assert.strictEqual(crumblingPlat.collapsed, false, 'RÉAPPARITION : La plateforme orange est réapparue');
+assert.strictEqual(crumblingPlat.crumbleTimer, 0, 'Minuteur d\'effondrement réinitialisé');
 
 // B. Test de la Deuxième Fin (Fin Zen / Mode Zen)
 class MockZenEngine {

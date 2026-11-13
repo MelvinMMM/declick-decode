@@ -392,42 +392,42 @@
                 // Paliers 300k, 200k, 100k : Niveau Expert Kernel Panic
                 this.platforms = [
                     { x: 10, y: 245, w: 60, h: 14, type: 'solid' },
-                    { x: 100, y: 205, w: 50, h: 14, type: 'crumbling', crumbleTimer: 0, collapsed: false },
-                    { x: 180, y: 165, w: 55, h: 14, type: 'moving', vx: 2.2, minX: 160, maxX: 240 },
-                    { x: 280, y: 145, w: 55, h: 14, type: 'moving-v', vy: 1.6, minY: 110, maxY: 175 },
-                    { x: 365, y: 125, w: 50, h: 14, type: 'crumbling', crumbleTimer: 0, collapsed: false },
+                    { x: 95, y: 210, w: 55, h: 14, type: 'crumbling', crumbleTimer: 0, respawnTimer: 0, collapsed: false },
+                    { x: 170, y: 180, w: 50, h: 14, type: 'moving', vx: 1.2, minX: 160, maxX: 200 },
+                    { x: 260, y: 150, w: 55, h: 14, type: 'moving-v', vy: 1.4, minY: 110, maxY: 180 },
+                    { x: 350, y: 130, w: 55, h: 14, type: 'crumbling', crumbleTimer: 0, respawnTimer: 0, collapsed: false },
                     { x: 460, y: 95, w: 85, h: 16, type: 'solid' }
                 ];
-                // RÈGLE SOUVERAINE MELVIN : Barres rouges verticales qui bougent globalement
+                // RÈGLE SOUVERAINE MELVIN : Les barres rouges verticales se déplacent DE HAUT EN BAS (axe vertical Y)
                 this.hazards = [
-                    { x: 235, y: 95, w: 12, h: 90, vx: 2.4, minX: 170, maxX: 290, active: true, blinkTimer: 0 },
-                    { x: 415, y: 65, w: 12, h: 90, vx: 1.9, minX: 380, maxX: 450, active: true, blinkTimer: 0 }
+                    { x: 228, y: 90, w: 12, h: 75, vy: 1.8, minY: 50, maxY: 165, active: true, blinkTimer: 0 },
+                    { x: 420, y: 70, w: 12, h: 75, vy: 1.8, minY: 40, maxY: 145, active: true, blinkTimer: 0 }
                 ];
             } else if (isMedium) {
                 // Paliers 600k, 500k, 400k : Niveau Intermédiaire
                 this.platforms = [
                     { x: 10, y: 245, w: 65, h: 14, type: 'solid' },
                     { x: 110, y: 205, w: 60, h: 14, type: 'moving-v', vy: 1.2, minY: 170, maxY: 220 },
-                    { x: 205, y: 165, w: 55, h: 14, type: 'crumbling', crumbleTimer: 0, collapsed: false },
-                    { x: 295, y: 135, w: 60, h: 14, type: 'moving', vx: 1.8, minX: 275, maxX: 350 },
+                    { x: 205, y: 165, w: 55, h: 14, type: 'crumbling', crumbleTimer: 0, respawnTimer: 0, collapsed: false },
+                    { x: 305, y: 140, w: 60, h: 14, type: 'moving', vx: 1.5, minX: 290, maxX: 350 },
                     { x: 390, y: 155, w: 50, h: 14, type: 'solid' },
                     { x: 470, y: 100, w: 75, h: 16, type: 'solid' }
                 ];
                 this.hazards = [
-                    { x: 250, y: 110, w: 12, h: 85, vx: 2.0, minX: 190, maxX: 300, active: true, blinkTimer: 0 },
-                    { x: 430, y: 70, w: 10, h: 70, vy: 1.4, minY: 55, maxY: 130, active: true, blinkTimer: 0 }
+                    { x: 275, y: 80, w: 12, h: 75, vy: 1.8, minY: 55, maxY: 155, active: true, blinkTimer: 0 },
+                    { x: 445, y: 60, w: 10, h: 70, vy: 1.5, minY: 45, maxY: 135, active: true, blinkTimer: 0 }
                 ];
             } else {
                 // Paliers 900k, 800k, 700k : Niveau Débutant
                 this.platforms = [
                     { x: 10, y: 240, w: 75, h: 14, type: 'solid' },
-                    { x: 115, y: 200, w: 65, h: 14, type: 'crumbling', crumbleTimer: 0, collapsed: false },
-                    { x: 215, y: 165, w: 70, h: 14, type: 'moving', vx: 1.4, minX: 195, maxX: 275 },
-                    { x: 325, y: 135, w: 65, h: 14, type: 'solid' },
+                    { x: 115, y: 200, w: 65, h: 14, type: 'crumbling', crumbleTimer: 0, respawnTimer: 0, collapsed: false },
+                    { x: 215, y: 165, w: 70, h: 14, type: 'moving', vx: 1.4, minX: 195, maxX: 265 },
+                    { x: 335, y: 135, w: 65, h: 14, type: 'solid' },
                     { x: 435, y: 105, w: 95, h: 16, type: 'solid' }
                 ];
                 this.hazards = [
-                    { x: 270, y: 115, w: 12, h: 80, vx: 1.6, minX: 200, maxX: 330, active: true, blinkTimer: 0 }
+                    { x: 300, y: 75, w: 12, h: 75, vy: 1.5, minY: 50, maxY: 150, active: true, blinkTimer: 0 }
                 ];
             }
 
@@ -549,10 +549,25 @@
                         plat.vy = -plat.vy;
                     }
                 }
-                if (plat.type === 'crumbling' && plat.crumbleTimer > 0) {
-                    plat.crumbleTimer += dt;
-                    if (plat.crumbleTimer > 0.55) {
-                        plat.collapsed = true;
+                if (plat.type === 'crumbling') {
+                    // Phase 1 : Le joueur est dessus, la plateforme tremble avant de disparaître
+                    if (plat.crumbleTimer > 0 && !plat.collapsed) {
+                        plat.crumbleTimer += dt;
+                        if (plat.crumbleTimer > 0.55) {
+                            plat.collapsed = true;
+                            plat.respawnTimer = 1.4; // RÈGLE SOUVERAINE MELVIN : Disparaît puis revient après 1.4s
+                            this.spawnParticles(plat.x + plat.w / 2, plat.y + plat.h / 2, 8, '#f59e0b');
+                        }
+                    }
+                    // Phase 2 : RÈGLE SOUVERAINE MELVIN : La plateforme réapparaît après son délai
+                    else if (plat.collapsed) {
+                        plat.respawnTimer = (plat.respawnTimer || 1.4) - dt;
+                        if (plat.respawnTimer <= 0) {
+                            plat.collapsed = false;
+                            plat.crumbleTimer = 0;
+                            plat.respawnTimer = 0;
+                            this.spawnParticles(plat.x + plat.w / 2, plat.y + plat.h / 2, 8, '#00ff87');
+                        }
                     }
                 }
             });
@@ -588,18 +603,16 @@
                 this.respawnPlayer();
             }
 
-            // RÈGLE SOUVERAINE MELVIN : Barres rouges verticales qui bougent globalement
+            // RÈGLE SOUVERAINE MELVIN : Les barres rouges verticales se déplacent STRICTEMENT DE HAUT EN BAS (axe vertical Y)
             this.hazards.forEach(h => {
-                if (h.vx) {
-                    h.x += h.vx;
-                    if (h.x <= h.minX || h.x >= h.maxX) {
-                        h.vx = -h.vx;
-                    }
-                }
                 if (h.vy) {
                     h.y += h.vy;
-                    if (h.y <= h.minY || h.y >= h.maxY) {
-                        h.vy = -h.vy;
+                    if (h.y <= h.minY) {
+                        h.y = h.minY;
+                        h.vy = Math.abs(h.vy);
+                    } else if (h.y >= h.maxY) {
+                        h.y = h.maxY;
+                        h.vy = -Math.abs(h.vy);
                     }
                 }
                 h.blinkTimer = (h.blinkTimer || 0) + dt;
@@ -644,6 +657,15 @@
             this.player.vx = 0;
             this.player.vy = 0;
             this.spawnParticles(this.player.x + 8, this.player.y + 10, 12, '#ef4444');
+
+            // RÈGLE SOUVERAINE MELVIN : Réinitialise instantanément toutes les plateformes friables au respawn
+            this.platforms.forEach(plat => {
+                if (plat.type === 'crumbling') {
+                    plat.collapsed = false;
+                    plat.crumbleTimer = 0;
+                    plat.respawnTimer = 0;
+                }
+            });
         }
 
         spawnParticles(x, y, count, color) {
@@ -679,7 +701,17 @@
 
             // Rendu Plateformes
             this.platforms.forEach(plat => {
-                if (plat.collapsed) return;
+                if (plat.collapsed) {
+                    // Indication visuelle si la plateforme orange est sur le point de réapparaître
+                    if (plat.respawnTimer && plat.respawnTimer < 0.5) {
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+                        ctx.restore();
+                    }
+                    return;
+                }
                 ctx.save();
                 let drawX = plat.x;
                 let drawY = plat.y;
