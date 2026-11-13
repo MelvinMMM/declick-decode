@@ -1275,6 +1275,37 @@ assert.strictEqual(endingTriggered, false);
 
 console.log('✅ Test 24: Paliers Critiques de Fin de Jeu (<50k à <5) & Message Catastrophique Ultime (1 clic) -> VALIDÉ');
 
+// 25. Test du Cooldown de Clics Abaissé à 40 ms (Réactivité Maximale Melvin)
+assert.ok(gameJsContent.includes('this.CLICK_COOLDOWN = 40;'), 'GameEngine configure CLICK_COOLDOWN à 40 ms');
+assert.ok(gameJsContent.includes('now - this.state.lastClickTime < (this.CLICK_COOLDOWN || 40)'), 'doClick applique le seuil de 40 ms');
+
+function simulateThrottledClicks(cooldownMs, timestamps) {
+    let lastTime = -cooldownMs;
+    let accepted = 0;
+    for (const t of timestamps) {
+        if (t - lastTime >= cooldownMs) {
+            accepted++;
+            lastTime = t;
+        }
+    }
+    return accepted;
+}
+
+// Scénario A : Le joueur clique très rapidement à 20 clics par seconde (intervalle de 50 ms)
+const fastTimestamps50ms = Array.from({ length: 20 }, (_, i) => i * 50);
+const acceptedAt40ms = simulateThrottledClicks(40, fastTimestamps50ms);
+assert.strictEqual(acceptedAt40ms, 20, 'Tous les 20 clics à 20 CPS (50 ms d\'intervalle) sont 100% acceptés à 40 ms');
+
+// Scénario B : Comparaison avec l'ancien seuil de 130 ms (qui ne validait que 7 clics sur 20, soit 65% de pertes)
+const acceptedAtOld130ms = simulateThrottledClicks(130, fastTimestamps50ms);
+assert.strictEqual(acceptedAtOld130ms, 7, 'L\'ancien seuil de 130 ms ne validait que 7 clics sur 20');
+
+// Scénario C : Clic rejeté si < 40 ms (ex: rebond physique ou spam à 20 ms)
+assert.strictEqual(simulateThrottledClicks(40, [0, 20]), 1, 'Un clic à 20 ms est bien ignoré (sous les 40 ms)');
+assert.strictEqual(simulateThrottledClicks(40, [0, 45]), 2, 'Un clic à 45 ms est bien accepté (au-dessus des 40 ms)');
+
+console.log('✅ Test 25: Cooldown de Clics Abaissé à 40 ms (Cadence jusqu\'à 25 clics/seconde) -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 24 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 25 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');

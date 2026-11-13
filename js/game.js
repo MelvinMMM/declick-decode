@@ -597,6 +597,7 @@ class GameEngine {
         this.MAX_COUNTER = 999999;
         this.SAVE_INTERVAL = 5000;
         this.AUTO_SPEED = 1000;
+        this.CLICK_COOLDOWN = 40; // Melvin: Réactivité maximale à 40 ms (jusqu'à 25 clics/seconde)
 
         const urlParams = new URLSearchParams(window.location.search);
         const storedStep = parseInt(localStorage.getItem('decodex_click_step'), 10);
@@ -793,7 +794,7 @@ class GameEngine {
         if (this.state.keyboardModalOpen || this.state.counter <= 0) return;
 
         const now = Date.now();
-        if (now - this.state.lastClickTime < 130) return;
+        if (now - this.state.lastClickTime < (this.CLICK_COOLDOWN || 40)) return;
         if (this.state.slowdownActive && now - this.state.lastClickTime < 750) return;
 
         if (window.GlitchAudio && typeof window.GlitchAudio.playClick === 'function') {
