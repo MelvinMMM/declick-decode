@@ -274,27 +274,9 @@
                             <span class="incident-tag" id="incident-banner-tag" data-glitch="tag">ERREUR 0x8F94</span>
                         </div>
 
-                        <!-- Top Stats Row -->
+                        <!-- Top Stats Row (Décliqueur en haut / Card 1 pour visibilité immédiate du décompte) -->
                         <div class="stats-row">
-                            <!-- Card 1: Retards -->
-                            <div class="stat-card">
-                                <div class="stat-label">Retards <span class="info-circle">ⓘ</span></div>
-                                <div class="stat-value text-amber">1/5</div>
-                            </div>
-
-                            <!-- Card 2: Absences injustifiées -->
-                            <div class="stat-card">
-                                <div class="stat-label">Absences injustifiées</div>
-                                <div class="stat-value text-red">10/10</div>
-                            </div>
-
-                            <!-- Card 3: Malus -->
-                            <div class="stat-card">
-                                <div class="stat-label">Malus <span class="info-circle">ⓘ</span></div>
-                                <div class="stat-value text-dark" id="malus-display">-1,0</div>
-                            </div>
-
-                            <!-- Card 4: Parrainage (transforms into Clicker on click) -->
+                            <!-- Card 1: Parrainage / Décliqueur (transforms into Clicker on click) -->
                             <div class="stat-card parrainage-card" id="card-parrainage">
                                 <div class="parrainage-header">
                                     <div class="parrainage-title-row">
@@ -313,6 +295,24 @@
                                 <div class="parrainage-footer" id="parrainage-footer">
                                     dont 600,00 € déjà alloué
                                 </div>
+                            </div>
+
+                            <!-- Card 2: Retards -->
+                            <div class="stat-card">
+                                <div class="stat-label">Retards <span class="info-circle">ⓘ</span></div>
+                                <div class="stat-value text-amber">1/5</div>
+                            </div>
+
+                            <!-- Card 3: Absences injustifiées -->
+                            <div class="stat-card">
+                                <div class="stat-label">Absences injustifiées</div>
+                                <div class="stat-value text-red">10/10</div>
+                            </div>
+
+                            <!-- Card 4: Malus -->
+                            <div class="stat-card">
+                                <div class="stat-label">Malus <span class="info-circle">ⓘ</span></div>
+                                <div class="stat-value text-dark" id="malus-display">-1,0</div>
                             </div>
                         </div>
 

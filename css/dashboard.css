@@ -1691,8 +1691,13 @@ body.endgame-chaos .btn-settings-header {
         order: 1;
         margin-bottom: 0;
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 12px;
+    }
+
+    .stats-row > #card-parrainage,
+    .stats-row > .parrainage-card {
+        grid-column: 1 / -1;
     }
 
     .calendar-widget {
@@ -1824,8 +1829,29 @@ body.endgame-chaos .btn-settings-header {
     .stats-row {
         order: 1;
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 10px;
+    }
+
+    .stats-row > #card-parrainage,
+    .stats-row > .parrainage-card {
+        grid-column: 1 / -1;
+    }
+
+    .stats-row > .stat-card:not(#card-parrainage):not(.parrainage-card) {
+        padding: 10px 8px;
+    }
+
+    .stats-row > .stat-card:not(#card-parrainage):not(.parrainage-card) .stat-label {
+        font-size: 11px;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .stats-row > .stat-card:not(#card-parrainage):not(.parrainage-card) .stat-value {
+        font-size: 18px;
     }
 
     .calendar-widget {
