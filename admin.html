@@ -298,8 +298,11 @@
                     <div class="admin-card">
                         <div class="admin-card-header">
                             <div>
-                                <h2>👥 Utilisateurs du portail .decodex</h2>
-                                <p>Gérez les comptes, permutez les rôles ou connectez-vous sous le profil de n'importe quel étudiant.</p>
+                                <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;flex-wrap:wrap;">
+                                    <h2 style="margin:0;">👥 Utilisateurs du portail .decodex</h2>
+                                    <span style="font-size:11px;background:rgba(16,185,129,0.12);color:#10b981;border:1px solid rgba(16,185,129,0.3);padding:3px 10px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;">🗄️ Persistance PostgreSQL (Table users) · CRUD Actif</span>
+                                </div>
+                                <p style="margin:0;">Gérez les comptes en base, permutez les rôles ou connectez-vous sous le profil de n'importe quel étudiant.</p>
                             </div>
                             <button class="admin-btn" id="btn-open-add-user">
                                 <span>➕</span> Ajouter un utilisateur
@@ -1007,12 +1010,16 @@
             renderAchievementsDocs();
         }
 
-        function toggleUserRole(id) {
-            const updated = UserManager.toggleRole(id);
-            if (updated) {
-                showToast(`🛡️ Rôle de ${updated.name} mis à jour : ${updated.role}`);
-                renderUsersTable();
-                syncCurrentUserDisplay();
+        async function toggleUserRole(id) {
+            try {
+                const updated = await UserManager.toggleRoleServer(id);
+                if (updated) {
+                    showToast(`🛡️ Rôle de ${updated.name} mis à jour dans PostgreSQL : ${updated.role}`);
+                    renderUsersTable();
+                    syncCurrentUserDisplay();
+                }
+            } catch (err) {
+                showToast(`❌ Erreur mise à jour rôle : ${err.message}`);
             }
         }
 
@@ -1029,11 +1036,15 @@
             }
         }
 
-        function removeUser(id) {
-            if (confirm('Voulez-vous vraiment supprimer cet utilisateur ?')) {
-                UserManager.deleteUser(id);
-                showToast('🗑️ Utilisateur supprimé');
-                renderUsersTable();
+        async function removeUser(id) {
+            if (confirm('Voulez-vous vraiment supprimer cet utilisateur et ses données associées de PostgreSQL ?')) {
+                try {
+                    await UserManager.deleteUserServer(id);
+                    showToast('🗑️ Utilisateur supprimé avec succès de la base PostgreSQL');
+                    renderUsersTable();
+                } catch (err) {
+                    showToast(`❌ Erreur suppression : ${err.message}`);
+                }
             }
         }
 
@@ -1120,6 +1131,8 @@
             syncCurrentUserDisplay();
             loadActiveClickStep();
             renderUsersTable();
+            // Chargement dynamique des utilisateurs depuis PostgreSQL
+            UserManager.fetchUsersFromServer().then(() => renderUsersTable());
             renderAchievementsDocs();
 
             const currentProg = getStoredProgress();
@@ -1134,7 +1147,12 @@
                     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
                     btn.classList.add('active');
                     const target = document.getElementById(btn.dataset.tab);
-                    if (target) target.classList.add('active');
+                    if (target) {
+                        target.classList.add('active');
+                        if (btn.dataset.tab === 'tab-users') {
+                            UserManager.fetchUsersFromServer().then(() => renderUsersTable());
+                        }
+                    }
                 });
             });
 
@@ -1260,15 +1278,15 @@
                 modal?.classList.add('hidden');
             });
 
-            document.getElementById('form-add-user')?.addEventListener('submit', (e) => {
+            document.getElementById('form-add-user')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const name = document.getElementById('new-user-name').value;
                 const email = document.getElementById('new-user-email').value;
                 const role = document.getElementById('new-user-role').value;
 
                 try {
-                    UserManager.addUser({ name, email, role });
-                    showToast(`✅ Utilisateur ${name} créé avec succès !`);
+                    await UserManager.addUserServer({ name, email, role });
+                    showToast(`✅ Utilisateur ${name} (${email}) créé avec succès dans PostgreSQL !`);
                     modal?.classList.add('hidden');
                     document.getElementById('form-add-user').reset();
                     renderUsersTable();

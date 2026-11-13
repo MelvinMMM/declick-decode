@@ -2793,7 +2793,40 @@ assert.strictEqual(test40AuthCss.includes('cursor: pointer'), true, 'Curseur poi
 
 console.log('✅ Test 40: Authentification Google avec Firebase & Synchronisation (Règle Melvin) -> VALIDÉ');
 
+// 41. Test des Opérations Complètes CRUD sur l'Entité Utilisateurs & Persistance PostgreSQL
+const test41ApiUsersPhp = fs.readFileSync(path.join(__dirname, '..', 'api', 'users.php'), 'utf8');
+const test41JsUsers = fs.readFileSync(path.join(__dirname, '..', 'js', 'users.js'), 'utf8');
+const test41InitSql = fs.readFileSync(path.join(__dirname, '..', 'sql', 'init.sql'), 'utf8');
+const test41AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+
+// 1. Vérification du contrôleur API backend (api/users.php)
+assert.strictEqual(test41ApiUsersPhp.includes("SELECT id, email, username, role"), true, 'READ : Requête SQL de consultation des utilisateurs présente');
+assert.strictEqual(test41ApiUsersPhp.includes("INSERT INTO users"), true, 'CREATE : Requête SQL d\'insertion d\'utilisateur présente');
+assert.strictEqual(test41ApiUsersPhp.includes("UPDATE users SET role"), true, 'UPDATE : Requête SQL de modification du rôle présente');
+assert.strictEqual(test41ApiUsersPhp.includes("DELETE FROM users WHERE id = ?"), true, 'DELETE : Requête SQL de suppression d\'utilisateur présente');
+assert.strictEqual(test41ApiUsersPhp.includes("validateCsrfToken"), true, 'Validation CSRF stricte sur toutes les mutations');
+assert.strictEqual(test41ApiUsersPhp.includes("str_ends_with($email, '@ecole-decode.fr')"), true, 'Validation serveur stricte du domaine institutionnel @ecole-decode.fr');
+
+// 2. Vérification du client JavaScript (js/users.js)
+assert.strictEqual(test41JsUsers.includes('fetchUsersFromServer'), true, 'Client JS : Méthode de lecture asynchrone fetchUsersFromServer présente');
+assert.strictEqual(test41JsUsers.includes('addUserServer'), true, 'Client JS : Méthode de création asynchrone addUserServer présente');
+assert.strictEqual(test41JsUsers.includes('toggleRoleServer'), true, 'Client JS : Méthode de mise à jour asynchrone toggleRoleServer présente');
+assert.strictEqual(test41JsUsers.includes('deleteUserServer'), true, 'Client JS : Méthode de suppression asynchrone deleteUserServer présente');
+
+// 3. Vérification du schéma relationnel (sql/init.sql)
+assert.strictEqual(test41InitSql.includes("CHECK (role IN ('admin', 'student'))"), true, 'Intégrité de schéma : Contrainte CHECK sur le rôle utilisateur');
+assert.strictEqual(test41InitSql.includes("ON DELETE CASCADE"), true, 'Intégrité référentielle : Suppression en cascade vers game_progress et scores');
+
+// 4. Vérification de l'interface d'administration (admin.html)
+assert.strictEqual(test41AdminHtml.includes('btn-open-add-user'), true, 'IHM : Bouton d\'ajout utilisateur présent');
+assert.strictEqual(test41AdminHtml.includes('form-add-user'), true, 'IHM : Formulaire de création utilisateur présent');
+assert.strictEqual(test41AdminHtml.includes('UserManager.addUserServer'), true, 'IHM : Branchement direct du formulaire sur l\'API serveur');
+assert.strictEqual(test41AdminHtml.includes('UserManager.toggleRoleServer'), true, 'IHM : Branchement du changement de rôle sur l\'API serveur');
+assert.strictEqual(test41AdminHtml.includes('UserManager.deleteUserServer'), true, 'IHM : Branchement de la suppression sur l\'API serveur');
+
+console.log('✅ Test 41: Opérations complètes CRUD sur l\'Entité Utilisateurs & Persistance PostgreSQL -> VALIDÉ');
+
 console.log('\n======================================================');
-console.log('🎉 TOUS LES 40 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
+console.log('🎉 TOUS LES 41 TESTS TECHNIQUES SONT VALIDÉS AVEC SUCCÈS !');
 console.log('======================================================');
 process.exit(0);

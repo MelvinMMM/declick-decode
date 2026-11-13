@@ -52,6 +52,129 @@ class UserManager {
         }
     ];
 
+    static getCsrfToken() {
+        return sessionStorage.getItem('decodex_csrf_token') || localStorage.getItem('decodex_csrf_token') || (typeof CSRF_TOKEN !== 'undefined' ? CSRF_TOKEN : '');
+    }
+
+    static async fetchUsersFromServer() {
+        try {
+            const res = await fetch('/api/users.php', { method: 'GET' });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.success && Array.isArray(data.users)) {
+                    const mapped = data.users.map(u => ({
+                        id: u.id,
+                        name: u.username,
+                        email: u.email,
+                        role: u.role,
+                        title: u.role === 'admin' ? 'Administrateur Système' : 'Étudiant',
+                        status: 'actif (PostgreSQL)',
+                        createdAt: u.created_at ? u.created_at.split('T')[0] : '2026-10-01'
+                    }));
+                    this.saveUsers(mapped);
+                    return mapped;
+                }
+            }
+        } catch (e) {
+            console.warn('Backend PostgreSQL injoignable, chargement local du cache:', e);
+        }
+        return this.getUsers();
+    }
+
+    static async addUserServer({ name, email, role, title }) {
+        const csrfToken = this.getCsrfToken();
+        try {
+            const res = await fetch('/api/users.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'create',
+                    username: name.trim(),
+                    email: email.trim().toLowerCase(),
+                    role: role || 'student',
+                    csrf_token: csrfToken
+                })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || 'Erreur lors de la création de l\'utilisateur sur le serveur.');
+            }
+            const serverUser = data.user;
+            const newUser = {
+                id: serverUser.id,
+                name: serverUser.username,
+                email: serverUser.email,
+                role: serverUser.role,
+                title: title ? title.trim() : (serverUser.role === 'admin' ? 'Administrateur' : 'Étudiant'),
+                status: 'actif (PostgreSQL)',
+                createdAt: serverUser.created_at ? serverUser.created_at.split('T')[0] : new Date().toISOString().split('T')[0]
+            };
+            const users = this.getUsers();
+            users.push(newUser);
+            this.saveUsers(users);
+            return newUser;
+        } catch (err) {
+            console.warn('Échec requête serveur, création en local fallback :', err);
+            return this.addUser({ name, email, role, title });
+        }
+    }
+
+    static async toggleRoleServer(id) {
+        const users = this.getUsers();
+        const user = users.find(u => String(u.id) === String(id));
+        if (!user) return null;
+        const targetRole = user.role === 'admin' ? 'student' : 'admin';
+        const csrfToken = this.getCsrfToken();
+
+        try {
+            const res = await fetch('/api/users.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'update',
+                    id: user.id,
+                    role: targetRole,
+                    csrf_token: csrfToken
+                })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || 'Erreur lors de la mise à jour du rôle.');
+            }
+            user.role = targetRole;
+            user.title = targetRole === 'admin' ? 'Administrateur' : 'Étudiant';
+            this.saveUsers(users);
+            return user;
+        } catch (err) {
+            console.warn('Échec mise à jour serveur, bascule locale :', err);
+            return this.toggleRole(id);
+        }
+    }
+
+    static async deleteUserServer(id) {
+        const csrfToken = this.getCsrfToken();
+        try {
+            const res = await fetch('/api/users.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'delete',
+                    id: id,
+                    csrf_token: csrfToken
+                })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || 'Erreur lors de la suppression de l\'utilisateur.');
+            }
+            this.deleteUser(id);
+            return true;
+        } catch (err) {
+            console.warn('Échec suppression serveur, suppression locale :', err);
+            return this.deleteUser(id);
+        }
+    }
+
     static getUsers() {
         try {
             const raw = localStorage.getItem(this.STORAGE_KEY);

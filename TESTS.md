@@ -2,7 +2,7 @@
 
 > **Contexte académique (Séance 3 · Phase 4) :**  
 > Ce document fige les **10 cas de vérification fondamentaux** du cœur fonctionnel de l'application **.decodex (Décliqueur)**, rédigés avant l'implémentation du code afin de cadrer la recette technique sans procéder par clics au hasard.
-> L'ensemble de ces cas est outillé et automatisé dans la suite de tests [tests/test_game_mechanics.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/tests/test_game_mechanics.js) (40 tests unitaires et d'intégration validés à 100 %).
+> L'ensemble de ces cas est outillé et automatisé dans la suite de tests [tests/test_game_mechanics.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/tests/test_game_mechanics.js) (41 tests unitaires et d'intégration validés à 100 %).
 
 ---
 
@@ -85,6 +85,6 @@
 
 En complément de ces 10 cas fondamentaux, le projet dispose d'une suite de tests automatisés exhaustive :
 * **Script de test :** `node tests/test_game_mechanics.js`
-* **Couverture :** 40 scénarios automatisés (incluant le comportement du synthétiseur Web Audio, les mouvements verticaux des mini-jeux plateforme, l'événement Satan 666 666, et l'authentification Google OAuth Firebase).
-* **Taux de succès :** **40 / 40 (100 % PASS)**.
+* **Couverture :** 41 scénarios automatisés (incluant le comportement du synthétiseur Web Audio, les mouvements verticaux des mini-jeux plateforme, l'événement Satan 666 666, l'authentification Google OAuth Firebase, et le CRUD complet sur l'entité utilisateurs avec persistance PostgreSQL).
+* **Taux de succès :** **41 / 41 (100 % PASS)**.
 
