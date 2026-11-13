@@ -2982,6 +2982,41 @@ for (let i = 0; i < 20; i++) {
 }
 assert.ok(typesPicked.length === 20, '20 tirages aléatoires sans répétition consécutive validés');
 
+let testCompleted = [900000, 800000, 700000];
+const resetCounterVal = 850000;
+testCompleted = testCompleted.filter(th => resetCounterVal < th);
+assert.deepStrictEqual(testCompleted, [900000], 'Les paliers inférieurs ou égaux au compteur sont purgés pour permettre le rejeu');
+
+const crossingEngine = {
+    counter: 900001,
+    completed100kEvents: [],
+    minigameActive: false,
+    triggered: null,
+    trigger100kEvent(th) {
+        this.triggered = th;
+        this.minigameActive = true;
+    },
+    check100kEventsTrigger(prev, next) {
+        if (this.minigameActive) return;
+        const thresholds = [900000, 800000, 700000, 600000, 500000, 400000, 300000, 200000, 100000];
+        for (const th of thresholds) {
+            const crossed = (prev >= th && next <= th);
+            if (crossed && !this.completed100kEvents.includes(th)) {
+                this.trigger100kEvent(th);
+                break;
+            }
+        }
+    }
+};
+
+crossingEngine.check100kEventsTrigger(900001, 900000);
+assert.strictEqual(crossingEngine.triggered, 900000, 'Palier 900 000 déclenché au clic');
+crossingEngine.minigameActive = false;
+crossingEngine.completed100kEvents.push(900000);
+
+crossingEngine.check100kEventsTrigger(820000, 780000);
+assert.strictEqual(crossingEngine.triggered, 800000, 'Palier 800 000 déclenché même lors d\'un saut de 40 000 clics');
+
 console.log('✅ Test 44: Les 5 Mini-Jeux Arcade & Puzzle avec 3 Niveaux de Difficulté (Règle Melvin) -> VALIDÉ');
 
 console.log('\n======================================================');

@@ -57,6 +57,14 @@
 
 .modal-overlay.hidden { display: none !important; }
 
+#platformer-modal,
+#maze-modal,
+#captcha-modal,
+#simon-modal,
+#minesweeper-modal {
+    z-index: 1000100 !important;
+}
+
 @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }

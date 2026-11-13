@@ -1745,8 +1745,14 @@ class GameEngine {
 
     trigger100kEvent(threshold, forceType = null) {
         this.state.minigameActive = true;
-        if (typeof window !== 'undefined' && window.MinigameDirector && typeof window.MinigameDirector.triggerEvent === 'function') {
-            window.MinigameDirector.triggerEvent(threshold, forceType);
+        try {
+            if (typeof window !== 'undefined' && window.MinigameDirector && typeof window.MinigameDirector.triggerEvent === 'function') {
+                window.MinigameDirector.triggerEvent(threshold, forceType);
+            } else {
+                this.state.minigameActive = false;
+            }
+        } catch (err) {
+            this.state.minigameActive = false;
         }
     }
 
@@ -2266,6 +2272,11 @@ class GameEngine {
             this.state.totalClicks   = Number(data.totalClicks) || 0;
             this.state.totalMalus    = Number(data.totalMalus) || 0;
             this.state.completed100kEvents = Array.isArray(data.completed100kEvents) ? data.completed100kEvents : [];
+            if (this.state.counter >= this.MAX_COUNTER) {
+                this.state.completed100kEvents = [];
+            } else if (Array.isArray(this.state.completed100kEvents)) {
+                this.state.completed100kEvents = this.state.completed100kEvents.filter(th => this.state.counter < th);
+            }
             this.state.derogationPoints = (typeof data.derogationPoints === 'number')
                 ? data.derogationPoints
                 : Math.floor((this.state.totalClicks || 0) / 100);

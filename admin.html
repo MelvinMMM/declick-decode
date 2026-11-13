@@ -243,6 +243,19 @@
                                     <button type="button" class="action-btn-sm preset-counter-btn" data-val="1" id="btn-preset-1">Dernier clic (1)</button>
                                     <button type="button" class="action-btn-sm preset-counter-btn" data-val="999999" id="btn-preset-999k">Full (999 999)</button>
                                 </div>
+                                <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                                    <span style="font-size:11px; font-weight:700; color:var(--text-gray); width:100%;">Paliers 100k (prochain clic = mini-jeu) :</span>
+                                    <button type="button" class="action-btn-sm preset-counter-btn" data-val="900001" title="Fixer à 900 001 (le prochain clic déclenche le palier 900k)">⚡ 900k</button>
+                                    <button type="button" class="action-btn-sm preset-counter-btn" data-val="800001" title="Fixer à 800 001 (le prochain clic déclenche le palier 800k)">⚡ 800k</button>
+                                    <button type="button" class="action-btn-sm preset-counter-btn" data-val="700001" title="Fixer à 700 001 (le prochain clic déclenche le palier 700k)">⚡ 700k</button>
+                                    <button type="button" class="action-btn-sm preset-counter-btn" data-val="600001" title="Fixer à 600 001 (le prochain clic déclenche le palier 600k)">⚡ 600k</button>
+                                    <button type="button" class="action-btn-sm preset-counter-btn" data-val="500001" title="Fixer à 500 001 (le prochain clic déclenche le palier 500k)">⚡ 500k</button>
+                                    <button type="button" class="action-btn-sm preset-counter-btn" data-val="400001" title="Fixer à 400 001 (le prochain clic déclenche le palier 400k)">⚡ 400k</button>
+                                    <button type="button" class="action-btn-sm preset-counter-btn" data-val="300001" title="Fixer à 300 001 (le prochain clic déclenche le palier 300k)">⚡ 300k</button>
+                                    <button type="button" class="action-btn-sm preset-counter-btn" data-val="200001" title="Fixer à 200 001 (le prochain clic déclenche le palier 200k)">⚡ 200k</button>
+                                    <button type="button" class="action-btn-sm preset-counter-btn" data-val="100001" title="Fixer à 100 001 (le prochain clic déclenche le palier 100k)">⚡ 100k</button>
+                                    <button type="button" class="action-btn-sm" id="btn-reset-100k-events" style="color:#00ff87; border-color:rgba(0,255,135,0.4);" title="Réinitialiser l'historique des paliers 100k pour pouvoir rejouer à tous les mini-jeux">🔄 Reset Paliers</button>
+                                </div>
                                 <div id="counter-phase-indicator" class="counter-phase-banner phase-clean">
                                     🟢 <strong>Portail Intact (Phase 0)</strong> : Prêt pour le jeu
                                 </div>
@@ -857,6 +870,15 @@
             } else {
                 progress.satanEventTriggered = true; 
             }
+
+            if (num >= 999999) {
+                progress.completed100kEvents = [];
+            } else if (Array.isArray(progress.completed100kEvents)) {
+                progress.completed100kEvents = progress.completed100kEvents.filter(th => num < th);
+            } else {
+                progress.completed100kEvents = [];
+            }
+
             saveStoredProgress(progress);
             updateCounterDisplay(num);
             showToast(`🎯 Compteur fixé à ${num.toLocaleString('fr-FR')} clics restants`);
@@ -1222,6 +1244,13 @@
                 saveStoredProgress(progress);
                 updateMalusDisplay(0);
                 showToast('🧹 Malus remis à 0');
+            });
+
+            document.getElementById('btn-reset-100k-events')?.addEventListener('click', () => {
+                const progress = getStoredProgress();
+                progress.completed100kEvents = [];
+                saveStoredProgress(progress);
+                showToast('🔄 Historique des paliers 100k réinitialisé !');
             });
 
             document.getElementById('btn-trigger-malus')?.addEventListener('click', () => {

@@ -470,8 +470,8 @@
         }
 
         unbindControls() {
-            if (this._onKeyDown) window.removeEventListener('keydown', this._onKeyDown);
-            if (this._onKeyUp) window.removeEventListener('keyup', this._onKeyUp);
+            if (this._onKeyDown && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') window.removeEventListener('keydown', this._onKeyDown);
+            if (this._onKeyUp && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') window.removeEventListener('keyup', this._onKeyUp);
         }
 
         update(dt) {
@@ -1686,7 +1686,7 @@
 
         triggerEvent(threshold, forceType = null) {
             this.currentThreshold = threshold;
-            this.currentDifficulty = this.getDifficulty();
+            this.currentDifficulty = this.getDifficulty(threshold);
 
             const availableGames = ['platformer', 'maze', 'captcha', 'simon', 'minesweeper'];
             let candidates = availableGames.filter(g => g !== this.lastGameType);
@@ -1699,16 +1699,22 @@
                 window.GameState.state.minigameActive = true;
             }
 
-            if (chosenType === 'platformer') {
-                this.openPlatformerModal(threshold, this.currentDifficulty);
-            } else if (chosenType === 'maze') {
-                this.openMazeModal(threshold, this.currentDifficulty);
-            } else if (chosenType === 'captcha') {
-                this.openCaptchaModal(threshold, this.currentDifficulty);
-            } else if (chosenType === 'simon') {
-                this.openSimonModal(threshold, this.currentDifficulty);
-            } else if (chosenType === 'minesweeper') {
-                this.openMinesweeperModal(threshold, this.currentDifficulty);
+            try {
+                if (chosenType === 'platformer') {
+                    this.openPlatformerModal(threshold, this.currentDifficulty);
+                } else if (chosenType === 'maze') {
+                    this.openMazeModal(threshold, this.currentDifficulty);
+                } else if (chosenType === 'captcha') {
+                    this.openCaptchaModal(threshold, this.currentDifficulty);
+                } else if (chosenType === 'simon') {
+                    this.openSimonModal(threshold, this.currentDifficulty);
+                } else if (chosenType === 'minesweeper') {
+                    this.openMinesweeperModal(threshold, this.currentDifficulty);
+                }
+            } catch (err) {
+                if (typeof window !== 'undefined' && window.GameState && window.GameState.state) {
+                    window.GameState.state.minigameActive = false;
+                }
             }
         }
 
