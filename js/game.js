@@ -2571,6 +2571,12 @@ class GameEngine {
                 e.target.closest('.ranking-widget') ||
                 e.target.closest('#btn-leaderboard-nav') ||
                 e.target.closest('#logout-btn') ||
+                e.target.closest('#sidebar-logout-btn') ||
+                e.target.closest('#btn-sidebar-toggle') ||
+                e.target.closest('#btn-sidebar-close') ||
+                e.target.closest('#sidebar-backdrop') ||
+                e.target.closest('.cal-day-col') ||
+                e.target.closest('.cal-nav-btn') ||
                 e.target.closest('#catastrophic-error-modal') ||
                 e.target.closest('#satan-event-overlay') ||
                 e.target.closest('#btn-satan-dismiss') ||

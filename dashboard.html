@@ -11,11 +11,16 @@
 <body>
     <!-- Overlay Rouge Intégral Plein Écran (< 1000 clics - Règle Melvin) -->
     <div id="endgame-fullscreen-red-overlay" class="endgame-fullscreen-red-overlay" aria-hidden="true"></div>
+    <!-- Sidebar Backdrop for Mobile Drawer -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="dashboard-layout">
         <!-- Sidebar -->
         <aside class="sidebar">
-            <div class="sidebar-logo">
-                <img src="img/decode-logo.svg" alt=".decodex" class="sidebar-logo-img">
+            <div class="sidebar-header-row">
+                <div class="sidebar-logo">
+                    <img src="img/decode-logo.svg" alt=".decodex" class="sidebar-logo-img">
+                </div>
+                <button class="sidebar-close-btn" id="btn-sidebar-close" aria-label="Fermer le menu" type="button">&times;</button>
             </div>
 
             <!-- Year Dropdown Pill -->
@@ -181,6 +186,18 @@
             <div class="sidebar-watermark">
                 <img src="img/logo.svg" alt="" class="watermark-img">
             </div>
+
+            <!-- Sidebar Mobile User Profile Footer -->
+            <div class="sidebar-mobile-user">
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name" id="sidebar-user-name">Najat Ahriche</div>
+                    <div class="sidebar-user-role" id="sidebar-user-role">Étudiant</div>
+                </div>
+                <div class="sidebar-user-actions">
+                    <button class="sidebar-action-btn btn-music-toggle" id="btn-sidebar-music" title="Couper le son" type="button">🔊 Son</button>
+                    <button id="sidebar-logout-btn" class="sidebar-logout-btn" title="Se déconnecter" type="button">🚪 Déconnexion</button>
+                </div>
+            </div>
         </aside>
 
         <!-- Main Workspace -->
@@ -188,24 +205,47 @@
             <!-- Navbar -->
             <header class="navbar">
                 <div class="navbar-left">
-                    <span class="breadcrumb">🏠 &gt;</span>
+                    <button class="mobile-sidebar-toggle" id="btn-sidebar-toggle" aria-label="Ouvrir le menu" type="button">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2.5"></rect>
+                            <line x1="9" y1="3" x2="9" y2="21"></line>
+                        </svg>
+                    </button>
+                    <span class="breadcrumb desktop-only">🏠 &gt;</span>
                 </div>
                 <div class="navbar-right">
-                    <!-- Search bar -->
+                    <!-- Search bar (desktop) -->
                     <div class="search-bar">
                         <span class="search-icon">🔍</span>
                         <input type="text" placeholder="Rechercher..." readonly class="search-input">
                         <kbd class="search-kbd">Ctrl K</kbd>
                     </div>
 
-                    <!-- Year pill -->
+                    <!-- Search icon button (mobile) -->
+                    <button class="mobile-icon-btn mobile-search-btn" id="btn-mobile-search" title="Rechercher" aria-label="Rechercher" type="button">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+
+                    <!-- Year pill (shared desktop & mobile) -->
                     <div class="year-badge-nav">2026-2027</div>
 
                     <!-- Action icons -->
-                    <button class="nav-icon-btn btn-music-toggle" id="btn-music-toggle" title="Couper le son du jeu (Touche M)" aria-label="Couper le son du jeu (Touche M)" type="button">🔊</button>
-                    <a href="settings.html" class="nav-icon-btn" title="Paramètres du jeu (Son & Trophées)" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">⚙️</a>
-                    <a href="achievements.html" class="nav-icon-btn" title="Succès & Trophées" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">🏆</a>
-                    <span class="nav-icon-btn" title="Notifications (0 non lue)" style="cursor:default;opacity:0.8;display:inline-flex;align-items:center;justify-content:center;">🔔</span>
+                    <button class="nav-icon-btn btn-music-toggle desktop-only" id="btn-music-toggle" title="Couper le son du jeu (Touche M)" aria-label="Couper le son du jeu (Touche M)" type="button">🔊</button>
+                    <a href="settings.html" class="nav-icon-btn desktop-only" title="Paramètres du jeu (Son & Trophées)" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">⚙️</a>
+                    <a href="achievements.html" class="nav-icon-btn desktop-only" title="Succès & Trophées" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">🏆</a>
+                    
+                    <div class="notification-bell-wrap">
+                        <button class="mobile-bell-btn" title="Notifications" type="button" aria-label="Notifications">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                        </button>
+                        <span class="mobile-bell-badge">2</span>
+                    </div>
 
                     <!-- Discreet Admin and Leaderboard triggers -->
                     <a href="admin.html" class="btn-logout" id="admin-header-btn" title="Panneau d'administration" style="display:none;text-decoration:none;font-size:13px;font-weight:600;align-items:center;padding:5px 10px;border-radius:6px;background:rgba(108,99,255,0.1);color:#6C63FF;">⚙️ Admin</a>
@@ -384,36 +424,47 @@
                                 <div class="calendar-period-badge" style="font-size:11px;padding:3px 8px;background:rgba(108,99,255,0.08);border-radius:12px;color:var(--primary);font-weight:600;">Semaine 47</div>
                             </div>
 
-                            <!-- Weekday Row -->
+                            <!-- Weekday Row (du 9 au 14 novembre 2026, vendredi 13 actif) -->
                             <div class="calendar-week-row">
-                                <div class="cal-day-col">
+                                <div class="cal-day-col" data-day="9">
                                     <span class="cal-day-name">lun.</span>
-                                    <span class="cal-day-num">2</span>
+                                    <span class="cal-day-num">9</span>
                                 </div>
-                                <div class="cal-day-col">
+                                <div class="cal-day-col" data-day="10">
                                     <span class="cal-day-name">mar.</span>
-                                    <span class="cal-day-num">3</span>
+                                    <span class="cal-day-num">10</span>
                                 </div>
-                                <div class="cal-day-col active-today">
+                                <div class="cal-day-col" data-day="11">
                                     <span class="cal-day-name">mer.</span>
-                                    <span class="cal-day-num today-circle">4</span>
+                                    <span class="cal-day-num">11</span>
                                 </div>
-                                <div class="cal-day-col">
+                                <div class="cal-day-col" data-day="12">
                                     <span class="cal-day-name">jeu.</span>
-                                    <span class="cal-day-num">5</span>
+                                    <span class="cal-day-num">12</span>
                                 </div>
-                                <div class="cal-day-col">
+                                <div class="cal-day-col active-today" data-day="13">
                                     <span class="cal-day-name">ven.</span>
-                                    <span class="cal-day-num">6</span>
+                                    <span class="cal-day-num today-circle">13</span>
                                 </div>
-                                <div class="cal-day-col">
+                                <div class="cal-day-col" data-day="14">
                                     <span class="cal-day-name">sam.</span>
-                                    <span class="cal-day-num">7</span>
+                                    <span class="cal-day-num">14</span>
                                 </div>
                             </div>
 
-                            <!-- Schedule for Today -->
-                            <div class="schedule-section">
+                            <!-- Empty Day Container with dashed border (Exact match image mobile) -->
+                            <div class="calendar-empty-box" id="calendar-empty-box">
+                                <svg class="calendar-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="18" rx="2.5"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                    <line x1="4" y1="20" x2="20" y2="4"></line>
+                                </svg>
+                            </div>
+
+                            <!-- Schedule for Days with courses (shown when Wednesday 11 is clicked) -->
+                            <div class="schedule-section hidden" id="calendar-schedule-section">
                                 <!-- Course 1 -->
                                 <div class="schedule-block">
                                     <div class="schedule-time">9H00 - 12H45</div>
@@ -1000,6 +1051,7 @@
 
     <script src="js/api.js"></script>
     <script src="js/users.js"></script>
+    <script src="js/sidebar.js" defer></script>
     <script src="js/leaderboard.js" defer></script>
     <script src="js/glitch.js" defer></script>
     <script src="js/minigames.js" defer></script>
