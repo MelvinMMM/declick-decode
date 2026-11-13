@@ -87,3 +87,4 @@ En complément de ces 10 cas fondamentaux, le projet dispose d'une suite de test
 * **Script de test :** `node tests/test_game_mechanics.js`
 * **Couverture :** 40 scénarios automatisés (incluant le comportement du synthétiseur Web Audio, les mouvements verticaux des mini-jeux plateforme, l'événement Satan 666 666, et l'authentification Google OAuth Firebase).
 * **Taux de succès :** **40 / 40 (100 % PASS)**.
+
