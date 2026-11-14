@@ -2912,17 +2912,22 @@ assert.strictEqual(mgDirector.getDifficulty(5000), 'hard', '5 000 clics : Diffic
 
 // 3. Contrôle des calibrations Easy, Medium, Hard sur Labyrinthe (MazeGame)
 const easyMaze = new mgModule.MazeGame(null, { difficulty: 'easy' });
-assert.strictEqual(easyMaze.cols, 9, 'Labyrinthe Facile : 9 colonnes');
-assert.strictEqual(easyMaze.rows, 5, 'Labyrinthe Facile : 5 lignes');
-assert.strictEqual(easyMaze.timeRemaining, 30.0, 'Labyrinthe Facile : 30 secondes');
+assert.strictEqual(easyMaze.cols, 21, 'Labyrinthe Facile : 21 colonnes');
+assert.strictEqual(easyMaze.rows, 21, 'Labyrinthe Facile : 21 lignes');
+assert.strictEqual(easyMaze.timeRemaining, 40.0, 'Labyrinthe Facile : 40 secondes');
+assert.strictEqual(easyMaze.isSolvable(), true, 'Labyrinthe Facile : chemin garanti');
 
 const mediumMaze = new mgModule.MazeGame(null, { difficulty: 'medium' });
-assert.strictEqual(mediumMaze.cols, 13, 'Labyrinthe Moyen : 13 colonnes');
+assert.strictEqual(mediumMaze.cols, 25, 'Labyrinthe Moyen : 25 colonnes');
+assert.strictEqual(mediumMaze.rows, 25, 'Labyrinthe Moyen : 25 lignes');
 assert.strictEqual(mediumMaze.firewalls.length >= 1, true, 'Labyrinthe Moyen : Pare-feu présent');
+assert.strictEqual(mediumMaze.isSolvable(), true, 'Labyrinthe Moyen : chemin garanti');
 
 const hardMaze = new mgModule.MazeGame(null, { difficulty: 'hard' });
-assert.strictEqual(hardMaze.cols, 17, 'Labyrinthe Difficile : 17 colonnes');
+assert.strictEqual(hardMaze.cols, 29, 'Labyrinthe Difficile : 29 colonnes');
+assert.strictEqual(hardMaze.rows, 29, 'Labyrinthe Difficile : 29 lignes');
 assert.ok(hardMaze.tracker !== null, 'Labyrinthe Difficile : Traqueur rouge patrouilleur actif');
+assert.strictEqual(hardMaze.isSolvable(), true, 'Labyrinthe Difficile : chemin garanti');
 
 // 4. Contrôle du Faux Captcha (CaptchaGame)
 const easyCaptcha = new mgModule.CaptchaGame({ difficulty: 'easy' });

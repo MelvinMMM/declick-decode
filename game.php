@@ -1062,7 +1062,7 @@
                 <div id="maze-timer-fill" class="plat-timer-bar"></div>
             </div>
             <div class="platformer-viewport">
-                <canvas id="maze-canvas" width="560" height="280"></canvas>
+                <canvas id="maze-canvas" width="500" height="500"></canvas>
             </div>
             <div class="platformer-instructions desktop-only">
                 <span>Contrôles : <strong>Flèches</strong> ou <strong>ZQSD</strong> pour déplacer le paquet vert vers la sortie cyan</span>

@@ -784,60 +784,152 @@
             this.isRunning = false;
             this.animFrame = null;
             this.lastFrameTime = 0;
-            this.timeRemaining = 30.0;
+            this.keyHoldTimer = 0;
+            this.activeKey = null;
+            this.visitedPath = new Set();
 
             this.initGrid();
         }
 
         initGrid() {
             if (this.difficulty === 'easy') {
-                this.cols = 9; this.rows = 5;
-                this.timeRemaining = 30.0;
+                this.cols = 21;
+                this.rows = 21;
+                this.timeRemaining = 40.0;
+                this.initialTime = 40.0;
                 this.hasTracker = false;
-                this.firewalls = [];
             } else if (this.difficulty === 'hard') {
-                this.cols = 17; this.rows = 9;
-                this.timeRemaining = 20.0;
+                this.cols = 29;
+                this.rows = 29;
+                this.timeRemaining = 35.0;
+                this.initialTime = 35.0;
                 this.hasTracker = true;
-                this.firewalls = [
-                    { col: 8, row: 4, open: false, timer: 0, interval: 1.5 }
-                ];
             } else {
-                // Medium
-                this.cols = 13; this.rows = 7;
-                this.timeRemaining = 25.0;
+                this.cols = 25;
+                this.rows = 25;
+                this.timeRemaining = 35.0;
+                this.initialTime = 35.0;
                 this.hasTracker = false;
-                this.firewalls = [
-                    { col: 6, row: 3, open: false, timer: 0, interval: 1.8 }
-                ];
             }
 
-            this.cellW = this.canvas ? this.canvas.width / this.cols : 40;
-            this.cellH = this.canvas ? this.canvas.height / this.rows : 40;
+            this.cellW = this.canvas ? this.canvas.width / this.cols : 20;
+            this.cellH = this.canvas ? this.canvas.height / this.rows : 20;
 
-            this.grid = [];
-            for (let r = 0; r < this.rows; r++) {
-                this.grid[r] = [];
-                for (let c = 0; c < this.cols; c++) {
-                    if (r === 0 || r === this.rows - 1 || c === 0 || c === this.cols - 1) {
-                        this.grid[r][c] = 1;
-                    } else if (r % 2 === 0 && c % 2 === 0) {
-                        this.grid[r][c] = 1;
-                    } else {
-                        this.grid[r][c] = 0;
+            this.generateMaze();
+
+            this.firewalls = [];
+            if (this.difficulty === 'medium' || this.difficulty === 'hard') {
+                const midR = Math.floor(this.rows / 2);
+                const midC = Math.floor(this.cols / 2);
+                let found = null;
+                for (let radius = 1; radius < 8; radius++) {
+                    for (let dr = -radius; dr <= radius; dr++) {
+                        for (let dc = -radius; dc <= radius; dc++) {
+                            const r = midR + dr;
+                            const c = midC + dc;
+                            if (r > 2 && r < this.rows - 2 && c > 2 && c < this.cols - 2) {
+                                if (this.grid[r] && this.grid[r][c] === 0) {
+                                    found = { col: c, row: r };
+                                    break;
+                                }
+                            }
+                        }
+                        if (found) break;
                     }
+                    if (found) break;
+                }
+                if (found) {
+                    this.firewalls = [
+                        { col: found.col, row: found.row, open: false, timer: 0, interval: (this.difficulty === 'hard' ? 1.4 : 1.8) }
+                    ];
                 }
             }
 
-            this.player = { col: 1, row: 1 };
-            this.exit = { col: this.cols - 2, row: this.rows - 2 };
-            this.grid[this.exit.row][this.exit.col] = 0;
-
             if (this.hasTracker) {
-                this.tracker = { col: this.cols - 2, row: 1, dir: 1, moveTimer: 0 };
+                this.tracker = { col: this.exit.col, row: this.exit.row, dir: 1, moveTimer: 0, interval: 0.35 };
             } else {
                 this.tracker = null;
             }
+        }
+
+        generateMaze() {
+            this.grid = [];
+            for (let r = 0; r < this.rows; r++) {
+                this.grid[r] = new Array(this.cols).fill(1);
+            }
+
+            const stack = [[1, 1]];
+            this.grid[1][1] = 0;
+
+            const baseDirs = [
+                [0, -2],
+                [0, 2],
+                [-2, 0],
+                [2, 0]
+            ];
+
+            while (stack.length > 0) {
+                const [cx, cy] = stack[stack.length - 1];
+                const dirs = [...baseDirs];
+                for (let i = dirs.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+                }
+
+                let moved = false;
+                for (const [dc, dr] of dirs) {
+                    const nx = cx + dc;
+                    const ny = cy + dr;
+                    if (nx > 0 && nx < this.cols - 1 && ny > 0 && ny < this.rows - 1) {
+                        if (this.grid[ny][nx] === 1) {
+                            this.grid[cy + dr / 2][cx + dc / 2] = 0;
+                            this.grid[ny][nx] = 0;
+                            stack.push([nx, ny]);
+                            moved = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!moved) {
+                    stack.pop();
+                }
+            }
+
+            this.grid[0][1] = 0;
+            this.player = { col: 1, row: 1 };
+
+            const exitC = this.cols - 2;
+            const exitR = this.rows - 2;
+            this.grid[exitR][exitC] = 0;
+            this.grid[this.rows - 1][exitC] = 0;
+            this.exit = { col: exitC, row: exitR };
+
+            this.visitedPath = new Set(['1,1']);
+        }
+
+        isSolvable() {
+            if (!this.grid || !this.player || !this.exit) return false;
+            const queue = [[this.player.col, this.player.row]];
+            const visited = new Set([`${this.player.col},${this.player.row}`]);
+            const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+
+            while (queue.length > 0) {
+                const [cx, cy] = queue.shift();
+                if (cx === this.exit.col && cy === this.exit.row) return true;
+
+                for (const [dc, dr] of dirs) {
+                    const nx = cx + dc;
+                    const ny = cy + dr;
+                    if (nx >= 0 && nx < this.cols && ny >= 0 && ny < this.rows) {
+                        if (this.grid[ny][nx] === 0 && !visited.has(`${nx},${ny}`)) {
+                            visited.add(`${nx},${ny}`);
+                            queue.push([nx, ny]);
+                        }
+                    }
+                }
+            }
+            return false;
         }
 
         start() {
@@ -862,22 +954,51 @@
             this._onKeyDown = (e) => {
                 if (!this.isRunning) return;
                 const k = e.key ? e.key.toLowerCase() : '';
-                if (k === 'arrowup' || k === 'z' || k === 'w') { this.movePlayer(0, -1); e.preventDefault(); }
-                if (k === 'arrowdown' || k === 's') { this.movePlayer(0, 1); e.preventDefault(); }
-                if (k === 'arrowleft' || k === 'q' || k === 'a') { this.movePlayer(-1, 0); e.preventDefault(); }
-                if (k === 'arrowright' || k === 'd') { this.movePlayer(1, 0); e.preventDefault(); }
+                let dc = 0;
+                let dr = 0;
+                if (k === 'arrowup' || k === 'z' || k === 'w') { dr = -1; }
+                else if (k === 'arrowdown' || k === 's') { dr = 1; }
+                else if (k === 'arrowleft' || k === 'q' || k === 'a') { dc = -1; }
+                else if (k === 'arrowright' || k === 'd') { dc = 1; }
+
+                if (dc !== 0 || dr !== 0) {
+                    e.preventDefault();
+                    this.activeKey = { dc, dr };
+                    this.movePlayer(dc, dr);
+                }
             };
+
+            this._onKeyUp = (e) => {
+                const k = e.key ? e.key.toLowerCase() : '';
+                if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'z', 'q', 's', 'd', 'w', 'a'].includes(k)) {
+                    this.activeKey = null;
+                }
+            };
+
             if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
                 window.addEventListener('keydown', this._onKeyDown);
+                window.addEventListener('keyup', this._onKeyUp);
             }
 
             const bindBtn = (id, dc, dr) => {
                 if (typeof document === 'undefined') return;
                 const btn = document.getElementById(id);
-                if (btn) {
-                    btn.onclick = (e) => { e.preventDefault(); this.movePlayer(dc, dr); };
-                }
+                if (!btn) return;
+
+                btn.onpointerdown = (e) => {
+                    e.preventDefault();
+                    this.activeKey = { dc, dr };
+                    this.movePlayer(dc, dr);
+                };
+                btn.onpointerup = (e) => {
+                    e.preventDefault();
+                    this.activeKey = null;
+                };
+                btn.onpointercancel = () => {
+                    this.activeKey = null;
+                };
             };
+
             bindBtn('maze-btn-up', 0, -1);
             bindBtn('maze-btn-down', 0, 1);
             bindBtn('maze-btn-left', -1, 0);
@@ -885,8 +1006,21 @@
         }
 
         unbindControls() {
-            if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function' && this._onKeyDown) {
-                window.removeEventListener('keydown', this._onKeyDown);
+            if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+                if (this._onKeyDown) window.removeEventListener('keydown', this._onKeyDown);
+                if (this._onKeyUp) window.removeEventListener('keyup', this._onKeyUp);
+            }
+            this.activeKey = null;
+            if (typeof document !== 'undefined') {
+                ['maze-btn-up', 'maze-btn-down', 'maze-btn-left', 'maze-btn-right'].forEach(id => {
+                    const btn = document.getElementById(id);
+                    if (btn) {
+                        btn.onpointerdown = null;
+                        btn.onpointerup = null;
+                        btn.onpointercancel = null;
+                        btn.onclick = null;
+                    }
+                });
             }
         }
 
@@ -901,8 +1035,10 @@
 
                     this.player.col = nc;
                     this.player.row = nr;
+                    this.visitedPath.add(`${nc},${nr}`);
 
-                    if (this.player.col === this.exit.col && this.player.row === this.exit.row) {
+                    if ((this.player.col === this.exit.col && this.player.row === this.exit.row) ||
+                        (this.player.col === this.exit.col && this.player.row === this.rows - 1)) {
                         this.stop();
                         this.onWin();
                     }
@@ -920,6 +1056,16 @@
                 return;
             }
 
+            if (this.activeKey) {
+                this.keyHoldTimer += dt;
+                if (this.keyHoldTimer >= 0.08) {
+                    this.keyHoldTimer = 0;
+                    this.movePlayer(this.activeKey.dc, this.activeKey.dr);
+                }
+            } else {
+                this.keyHoldTimer = 0;
+            }
+
             for (const fw of this.firewalls) {
                 fw.timer += dt;
                 if (fw.timer >= fw.interval) {
@@ -930,13 +1076,27 @@
 
             if (this.tracker) {
                 this.tracker.moveTimer += dt;
-                if (this.tracker.moveTimer >= 0.4) {
+                if (this.tracker.moveTimer >= this.tracker.interval) {
                     this.tracker.moveTimer = 0;
-                    const nextC = this.tracker.col + this.tracker.dir;
-                    if (nextC > 0 && nextC < this.cols - 1 && this.grid[this.tracker.row][nextC] === 0) {
-                        this.tracker.col = nextC;
-                    } else {
-                        this.tracker.dir = -this.tracker.dir;
+                    const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+                    const validMoves = [];
+                    for (const [dc, dr] of dirs) {
+                        const tc = this.tracker.col + dc;
+                        const tr = this.tracker.row + dr;
+                        if (tc > 0 && tc < this.cols - 1 && tr > 0 && tr < this.rows - 1) {
+                            if (this.grid[tr][tc] === 0) {
+                                validMoves.push({ col: tc, row: tr });
+                            }
+                        }
+                    }
+                    if (validMoves.length > 0) {
+                        validMoves.sort((a, b) => {
+                            const distA = Math.hypot(a.col - this.player.col, a.row - this.player.row);
+                            const distB = Math.hypot(b.col - this.player.col, b.row - this.player.row);
+                            return (Math.random() < 0.65) ? (distA - distB) : (distB - distA);
+                        });
+                        this.tracker.col = validMoves[0].col;
+                        this.tracker.row = validMoves[0].row;
                     }
                 }
                 if (this.tracker.col === this.player.col && this.tracker.row === this.player.row) {
@@ -950,40 +1110,92 @@
             const ctx = this.ctx;
             if (!ctx || !this.canvas) return;
 
-            ctx.fillStyle = '#05080c';
-            ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
+            const w = this.canvas.width;
+            const h = this.canvas.height;
             const cw = this.cellW;
             const ch = this.cellH;
+
+            ctx.fillStyle = '#05080c';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.fillStyle = '#0a0f18';
+            for (let r = 0; r < this.rows; r++) {
+                for (let c = 0; c < this.cols; c++) {
+                    if (this.grid[r][c] === 0) {
+                        ctx.fillRect(c * cw, r * ch, cw, ch);
+                    }
+                }
+            }
+
+            ctx.fillStyle = 'rgba(0, 255, 135, 0.2)';
+            for (const key of this.visitedPath) {
+                const [vc, vr] = key.split(',').map(Number);
+                ctx.fillRect(vc * cw + cw * 0.25, vr * ch + ch * 0.25, cw * 0.5, ch * 0.5);
+            }
+
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.lineWidth = 1;
 
             for (let r = 0; r < this.rows; r++) {
                 for (let c = 0; c < this.cols; c++) {
                     if (this.grid[r][c] === 1) {
-                        ctx.fillStyle = '#1e293b';
                         ctx.fillRect(c * cw, r * ch, cw, ch);
-                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
                         ctx.strokeRect(c * cw, r * ch, cw, ch);
                     }
                 }
             }
 
             for (const fw of this.firewalls) {
-                ctx.fillStyle = fw.open ? 'rgba(0, 255, 135, 0.3)' : 'rgba(239, 68, 68, 0.8)';
+                ctx.fillStyle = fw.open ? 'rgba(0, 255, 135, 0.35)' : 'rgba(239, 68, 68, 0.85)';
                 ctx.fillRect(fw.col * cw, fw.row * ch, cw, ch);
+                if (!fw.open) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `bold ${Math.max(10, Math.floor(cw * 0.7))}px monospace`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('✕', fw.col * cw + cw / 2, fw.row * ch + ch / 2);
+                }
             }
 
+            const drawArrowDown = (cx, cy, size, color) => {
+                ctx.save();
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(cx - size * 0.5, cy - size * 0.4);
+                ctx.lineTo(cx + size * 0.5, cy - size * 0.4);
+                ctx.lineTo(cx, cy + size * 0.5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            };
+
+            drawArrowDown(1 * cw + cw / 2, 0 * ch + ch / 2, Math.min(cw, ch) * 0.9, '#00ff87');
+
             ctx.fillStyle = '#38bdf8';
-            ctx.fillRect(this.exit.col * cw + 4, this.exit.row * ch + 4, cw - 8, ch - 8);
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 8;
+            ctx.fillRect(this.exit.col * cw + 2, this.exit.row * ch + 2, cw - 4, ch - 4);
+            ctx.shadowBlur = 0;
+
+            drawArrowDown(this.exit.col * cw + cw / 2, (this.rows - 1) * ch + ch / 2, Math.min(cw, ch) * 0.9, '#38bdf8');
 
             if (this.tracker) {
                 ctx.fillStyle = '#ef4444';
+                ctx.shadowColor = '#ef4444';
+                ctx.shadowBlur = 6;
                 ctx.beginPath();
-                ctx.arc(this.tracker.col * cw + cw / 2, this.tracker.row * ch + ch / 2, Math.min(cw, ch) / 3, 0, Math.PI * 2);
+                ctx.arc(this.tracker.col * cw + cw / 2, this.tracker.row * ch + ch / 2, Math.min(cw, ch) * 0.4, 0, Math.PI * 2);
                 ctx.fill();
+                ctx.shadowBlur = 0;
             }
 
             ctx.fillStyle = '#00ff87';
-            ctx.fillRect(this.player.col * cw + 3, this.player.row * ch + 3, cw - 6, ch - 6);
+            ctx.shadowColor = '#00ff87';
+            ctx.shadowBlur = 8;
+            ctx.fillRect(this.player.col * cw + 2, this.player.row * ch + 2, cw - 4, ch - 4);
+            ctx.shadowBlur = 0;
+
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(this.player.col * cw + cw / 2 - 2, this.player.row * ch + ch / 2 - 2, 4, 4);
         }
@@ -1742,7 +1954,7 @@
                     const timerEl = document.getElementById('platformer-timer-text');
                     const fillEl = document.getElementById('platformer-timer-fill');
                     if (timerEl) timerEl.textContent = `${remaining.toFixed(1)}s`;
-                    const maxTime = difficulty === 'easy' ? 30.0 : (difficulty === 'hard' ? 20.0 : 25.0);
+                    const maxTime = (this.mazeInstance && this.mazeInstance.initialTime) ? this.mazeInstance.initialTime : (difficulty === 'easy' ? 40.0 : 35.0);
                     if (fillEl) fillEl.style.width = `${(remaining / maxTime) * 100}%`;
                 }
             });
@@ -1772,7 +1984,7 @@
                     const timerEl = document.getElementById('maze-timer-text');
                     const fillEl = document.getElementById('maze-timer-fill');
                     if (timerEl) timerEl.textContent = `${remaining.toFixed(1)}s`;
-                    const maxTime = difficulty === 'easy' ? 30.0 : (difficulty === 'hard' ? 20.0 : 25.0);
+                    const maxTime = (this.mazeInstance && this.mazeInstance.initialTime) ? this.mazeInstance.initialTime : (difficulty === 'easy' ? 40.0 : 35.0);
                     if (fillEl) fillEl.style.width = `${(remaining / maxTime) * 100}%`;
                 }
             });
