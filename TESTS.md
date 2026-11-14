@@ -2,7 +2,7 @@
 
 > **Contexte académique (Séance 3 · Phase 4) :**  
 > Ce document fige les **10 cas de vérification fondamentaux** du cœur fonctionnel de l'application **.decodex (Décliqueur)**, rédigés avant l'implémentation du code afin de cadrer la recette technique sans procéder par clics au hasard.
-> L'ensemble de ces cas est outillé et automatisé dans la suite de tests [tests/test_game_mechanics.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/tests/test_game_mechanics.js) (41 tests unitaires et d'intégration validés à 100 %).
+> L'ensemble de ces cas est outillé et automatisé dans la suite de tests [tests/test_game_mechanics.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/tests/test_game_mechanics.js) (44 tests unitaires et d'intégration validés à 100 %).
 
 ---
 

@@ -14,5 +14,5 @@ Le jeu dissimule un clicker inversé descendant de 999 999 à 0 clic, corrompant
 1. **Validation serveur obligatoire** : Toute écriture en base (clics, scores, auth) passe par `PDO` et requêtes préparées.
 2. **Sanctuarisation de lisibilité** : Le compteur de clics et les contrôles critiques restent cliquables et protégés des corruptions visuelles.
 3. **Conteneurisation** : L'environnement se lance en une commande standard documentée : `docker compose up --build` sur le port 8080.
-4. **Intégrité des tests** : Les 41 cas de validation (`tests/test_game_mechanics.js`) doivent passer à 100 % à chaque commit.
+4. **Intégrité des tests** : Les 44 cas de validation (`tests/test_game_mechanics.js`) doivent passer à 100 % à chaque commit.
 

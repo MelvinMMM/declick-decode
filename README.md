@@ -1,39 +1,105 @@
-# 🏫 Intranet .decodex - Clone
+# 🎓 .decodex (Décliqueur) — Application Web Subversive
 
-Interface web reproduisant le design de l'intranet .decodex, avec authentification Google restreinte au domaine `@ecole-decode.fr`.
+> **Projet Fil Rouge · 3A DW : Coder à l'ère de l'IA**  
+> **Auteurs :** Melvin & binôme  
+> **Livrable académique officiel :** Application complète, dossier de conception, journal de bord et revue critique.
 
-## ✨ Fonctionnalités
+---
 
-- **Authentification Google** restreinte au domaine `@ecole-decode.fr`
-- **Authentification par email/mot de passe** (domaine vérifié côté client)
-- **Page de connexion** fidèle au design .decodex
-- **Dashboard étudiant** avec :
-  - Statistiques (retards, absences, malus)
-  - Prochains rendus
-  - Notes publiées
-  - Calendrier de la semaine
-  - Dernières absences
+## 🌟 Présentation du Projet
 
-## 🚀 Démarrage rapide
+**.decodex (Décliqueur)** est une application web interactive conçue sous la couverture rigoureuse de l'intranet scolaire de l'école .Decode.  
+À la première ouverture, l'interface imite fidèlement un portail étudiant classique (statistiques d'absences, notes, calendrier, rendus de devoirs). Dès que l'utilisateur clique, l'intranet révèle sa véritable nature : un **clicker inversé narratif** descendant de **999 999** clics jusqu'à **0**, corrompant progressivement l'interface en 4 phases visuelles, sonores et structurelles.
 
-1. Copiez `.env.example` en `.env` et renseignez `FIREBASE_API_KEY` et `FIREBASE_PROJECT_ID` depuis `js/firebase-config.js`
-2. Depuis la racine du projet, démarrez le site et PostgreSQL :
-   ```bash
-   docker compose up --build
-   ```
-3. Ouvrez `http://localhost:8080/` (ou `http://localhost:8080/index.php`)
+### 🎮 Mécaniques Clés
+- **Clicker Inversé (999 999 ➔ 0) :** Décompte par clics souris, pavé tactile ou barre d'espace avec cooldown matériel anti-spam (40 ms).
+- **Corruption Progressive en 4 Phases :** Tremblements typographiques (P1), disparition de cartes (P2), effondrement de la grille CSS (P3), inversion totale et ambiance sombre & rouge (P4).
+- **5 Mini-Jeux Arcade & Puzzle Procéduraux :**
+  1. *Évasion du Kernel* (Platformer 2D rétro style MIO, lasers mouvants, plateformes fragiles)
+  2. *Labyrinthe du Pare-feu* (Générateur DFS Recursive Backtracker haute densité 21x21 à 29x29 avec traqueurs sentinelles et fil d'Ariane)
+  3. *Faux CAPTCHA Corrompu* (Détection d'humanité glitchée avec permutations dynamiques)
+  4. *Mémoire du Kernel* (Simon audio procédural Web Audio API pur sans fichier externe)
+  5. *Démineur Express* (Grille cybernétique avec chronomètre d'urgence)
+- **3 Niveaux de Difficulté Automatiques :** Facile (999k - 700k), Moyen (699k - 400k), Difficile (< 400k).
+- **Système de Points Clandestins & Pouvoirs :** Mini-boutique clandestine via *« Mes documents »* (dérogations de présence, failles sombres & rouges x5, purge de logs).
+- **Portail d'Administration des Joueurs :** Page de supervision anglophone dédiée (`users.html`) avec contrôle des comptes (CRUD complet, verrouillage/bannissement, modification de rôle et scores).
+- **Double Fin Scénarisée :** Fin Catastrophique Ultime (au clic 0) et Fin Zen Contemplative (< 10 clics avec contemplation).
 
-Les comptes et les scores sont enregistrés dans PostgreSQL. Le volume Docker conserve les données entre les redémarrages.
+---
 
-Pour arrêter les services, utilisez `Ctrl+C`, puis `docker compose down`. N'utilisez pas `down -v` sauf si vous souhaitez supprimer définitivement la base locale.
+## 📑 Dossier des Livrables Officiels (Section 6 du CDC)
 
-## 🛠️ Technologies
+Conformément au cahier des charges de l'évaluation, l'ensemble des pièces documentaires obligatoires est disponible à la racine du dépôt :
 
-- HTML5 / CSS3 / JavaScript (ES Modules)
-- Firebase Authentication (Google Sign-In)
-- PHP, Docker Compose et PostgreSQL pour les comptes et scores
+| Livrable | Fichier | Description & Contenu |
+| :--- | :--- | :--- |
+| **Dossier de Conception** | [SPEC.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/SPEC.md) | Spécification finale, Version Minimale Livrable (VML), périmètre exclu, comparaison avec la note manuscrite Séance 1 et MCD/MLD. |
+| **Journal de Prompts** | [Journal.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/Journal.md) | Traçabilité des 21 prompts significatifs, analyse critique des échecs, arbitrages humains et recueil des 5 prompts réutilisables paramétrés. |
+| **Revue Critique de Code** | [REVUE_CRITIQUE.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/REVUE_CRITIQUE.md) | Auto-évaluation honnête sur la checklist CDC, matrice de risques hiérarchisée et justification ligne par ligne. |
+| **Cahier de Recette & Tests** | [TESTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/TESTS.md) | Les 10 cas de vérification fondamentaux écrits avant le code et protocole d'automatisation. |
+| **Contexte Projet IA** | [AGENTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/AGENTS.md) | Directives d'architecture, règles strictes et conventions d'ingénierie prompt (15-20 lignes). |
+| **Guide d'Installation** | [SETUP.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/SETUP.md) | Procédure d'installation pas-à-pas et configuration Firebase. |
 
-## 📝 Projet académique
+---
 
-Coder à l'ère de l'IA : Ingénierie Prompt & IA pour les développeurs  
-Bachelor S1 - École .Decode
+## 🚀 Démarrage Rapide (En une seule commande)
+
+### Option A · Environnement Conteneurisé Complet (Docker Compose)
+
+L'application démarre sur n'importe quelle machine vierge équipée de Docker Desktop :
+
+```bash
+docker compose up --build
+```
+
+- **Accès à l'application :** `http://localhost:8080/` (ou `http://localhost:8080/index.php`)
+- **Portail de gestion des utilisateurs :** `http://localhost:8080/users.html`
+- **Panneau Super-Admin :** `http://localhost:8080/admin.html`
+- **Volume persistant :** Les données des comptes, sessions et classements sont conservées dans le volume Docker `postgres_data`.
+
+Pour arrêter le serveur : `docker compose down`.
+
+### Option B · Mode Autonome Résilient (Sans Docker ni Dépendance)
+
+L'application dispose d'un **mode de repli autonome 100 % local** :
+Si PostgreSQL ou Docker n'est pas démarré, l'application bascule automatiquement sur `localStorage` / `sessionStorage` sans jamais afficher d'écran blanc ni d'erreur bloquante. Il suffit d'ouvrir directement `index.php` ou `dashboard.html` dans un serveur local (Apache, Nginx, Live Server ou PHP Built-in Server `php -S localhost:8080`).
+
+---
+
+## 🧪 Suite de Tests Automatisés (44/44 Validés)
+
+Pour prouver la robustesse du système au-delà du clic au hasard (Section 6.1 du CDC), l'application intègre une suite de validation unitaire et d'intégration couvrant l'ensemble de la logique métier :
+
+```bash
+node tests/test_game_mechanics.js
+```
+
+**Résultat :** `44/44 tests validés avec succès (100 %)` :
+- Algorithmes de tri et de score composite du classement
+- Cooldown matériel anti-bot (40 ms) et tampon de batching
+- Isolement strict du pas de clic (Étudiants = 1 clic, Admin isolé)
+- Génération procédurale DFS du labyrinthe et solvabilité mathématique BFS
+- Synthèse sonore procédurale Web Audio API (GlitchAudio)
+- CRUD complet des utilisateurs et persistance PostgreSQL / localStorage
+- Sanctuarisation permanente de la lisibilité et protection z-index (1 000 100)
+
+---
+
+## 🛡️ Sécurité & Bonnes Pratiques
+
+- **Requêtes préparées PDO :** Zéro injection SQL possible sur les endpoints PHP (`api/`).
+- **Échappement XSS systématique :** Filtrage `htmlspecialchars()` côté backend et usage exclusif de `textContent` pour l'injection des données joueurs.
+- **Protection CSRF & Sessions Sécurisées :** Validation de jetons de session sur toutes les requêtes mutantes.
+- **Zéro Secret en Dur :** Gestion des configurations sensibles via variables d'environnement (`.env`).
+- **Code Propre :** Zéro commentaire de code résiduel, zéro TODO, zéro bouton mort.
+
+---
+
+## 🛠️ Stack Technique
+
+- **Frontend :** HTML5 Sémantique, CSS3 (Variables dynamiques, Animations GPU, Scanlines CRT), Vanilla JavaScript ES6+ (Architecture événementielle modulaire).
+- **Moteur Audio :** Synthétiseur procédural Web Audio API pur sans fichier audio externe.
+- **Backend :** PHP 8.2 Apache (Endpoints JSON normalisés).
+- **Base de Données :** PostgreSQL 16 (Tables `users`, `game_progress`, `scores`).
+- **Authentification :** Hybride Firebase Auth (Google Sign-In) et sessions locales sécurisées.
+- **Conteneurisation :** Docker & Docker Compose multi-services.
