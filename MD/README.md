@@ -39,6 +39,7 @@ Conformément au cahier des charges de l'évaluation, l'ensemble des pièces doc
 | **Cahier de Recette & Tests** | [MD/TESTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/TESTS.md) | Les 10 cas de vérification fondamentaux écrits avant le code et protocole d'automatisation. |
 | **Contexte Projet IA** | [MD/AGENTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/AGENTS.md) | Directives d'architecture, règles strictes et conventions d'ingénierie prompt (15-20 lignes). |
 | **Guide d'Installation** | [MD/SETUP.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/SETUP.md) | Procédure d'installation pas-à-pas et configuration Firebase. |
+| **Roadmap Release V1** | [MD/ROADMAP_V1.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/ROADMAP_V1.md) | Feuille de route des évolutions de production (nettoyage démo, mot de passe unique admin, calibrage calendrier). |
 
 ---
 

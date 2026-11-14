@@ -33,15 +33,6 @@ class UserManager {
             createdAt: '2026-10-02'
         },
         {
-            id: 'usr_chaddouk',
-            name: 'Chaddouk',
-            email: 'pchaddouk@phoenixperformance.pro',
-            role: 'admin',
-            title: 'Architecte Système & Enseignant',
-            status: 'actif',
-            createdAt: '2026-09-15'
-        },
-        {
             id: 'usr_mathis',
             name: 'Mathis',
             email: 'mathis@ecole-decode.fr',

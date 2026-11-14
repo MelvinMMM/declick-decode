@@ -1,0 +1,109 @@
+# ROADMAP V1 — Spécifications & Liste des Évolutions Futures
+
+> **Projet :** .decodex (Décliqueur) — Application Web Subversive  
+> **Auteurs :** Melvin & binôme  
+> **Statut actuel :** Version Beta validée (100 % des 44 tests mécaniques + 8 tests de sécurité RGPD validés)  
+> **Cible du document :** Feuille de route officielle pour la publication de la Release V1 (mise en production et clôture du mode jury/évaluation).
+
+---
+
+## 📋 Synthèse Exécutive
+
+La version **Beta** actuelle intègre l'ensemble du périmètre fonctionnel, ludique, visuel et sécuritaire (inversion 999 999 -> 0, 5 mini-jeux avec 3 niveaux de difficulté, audio procédural Web Audio API, portail d'administration complet, RBAC et conformité RGPD).
+
+Pour préparer la bascule vers la **Release V1 finale**, plusieurs ajustements d'interface, d'authentification et de présentation doivent être réalisés afin d'épurer l'application de ses béquilles de démonstration (indices pour le jury, liens directs de test) et de caler l'intranet sur la date exacte de rendu du projet.
+
+---
+
+## 🛠️ Checklist des Modifications V1
+
+| N° | Périmètre / Composant | Fichiers Cibles | Description de la Modification | Statut |
+|---|---|---|---|---|
+| **1** | **Nettoyage Intranet : Bloc d'aide** | `index.php` | Suppression du bloc explicatif `.auth-notice` (*"Accès Sécurisé Intranet .Decode"*). | ⏳ Planifié V1 |
+| **2** | **Sécurité : Masquage Lien Admin** | `index.php` | Retrait du lien direct `.admin-quick-access` (*"Accès console d'administration"*). | ⏳ Planifié V1 |
+| **3** | **Console Admin : Masquage Clés Jury** | `adminconnexion.html` | Suppression du bandeau d'indices `.hint-box` affichant les codes d'accréditation du jury. | ⏳ Planifié V1 |
+| **4** | **Authentification Admin : Mot de Passe Unique** | `api/admin_login.php`, `adminconnexion.html` | Remplacement des clés de test multiples par un mot de passe unique fort haché pour le Super-Admin. | ⏳ Planifié V1 |
+| **5** | **Référentiel Utilisateurs : Compte Chaddouk** | `adminconnexion.html`, `api/demo_login.php`, `js/users.js` | Suppression complète de la mention et du compte démo "Chaddouk (Architecte)". | ✅ **Fait (Beta)** |
+| **6** | **Immersion Réelle : Calendrier Dashboard** | `dashboard.html`, `game.php` | Calibrage des jours et dates du calendrier hebdomadaire sur le jour exact de soutenance/rendu. | ⏳ Planifié V1 |
+
+---
+
+## 🔍 Détail Technique des Évolutions V1
+
+### 1. Retrait du bloc d'aide Intranet (`index.php`)
+- **Élément ciblé :**
+  ```html
+  <div class="auth-notice">
+      <strong>🏛️ Accès Sécurisé Intranet .Decode</strong>
+      <p>Réservé exclusivement aux étudiants et enseignants accrédités de l'école .Decode (comptes <code>@ecole-decode.fr</code>).</p>
+  </div>
+  ```
+- **Raison :** Ce bandeau a été intégré en Beta pour expliciter au jury le fonctionnement du filtre de domaine Google Workspace. En V1, sa suppression offre une interface épurée et authentique d'intranet d'établissement sans mention d'aide redondante.
+
+---
+
+### 2. Retrait du lien direct vers la console d'administration (`index.php`)
+- **Élément ciblé :**
+  ```html
+  <div style="margin-top: 24px; text-align: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px;">
+      <a href="adminconnexion.html" style="...">
+          🛡️ Accès console d'administration
+      </a>
+  </div>
+  ```
+- **Raison :** Respect des principes de sécurité défensive. En production, un portail d'administration ne doit pas être affiché publiquement sur la page de connexion des étudiants. L'accès administrateur se fera exclusivement par saisie directe de l'URL sécurisée (`/adminconnexion.html`) ou par routage interne.
+
+---
+
+### 3. Retrait des clés d'accréditation du jury (`adminconnexion.html`)
+- **Élément ciblé :**
+  ```html
+  <div class="hint-box">
+      🔑 Clé d'accréditation du jury / évaluation (Codes valides : <code>ADMIN2026</code>, <code>DECODEX2026</code>)
+  </div>
+  ```
+- **Raison :** Cette boîte d'information guidait les examinateurs pendant l'évaluation académique. En V1 commerciale/finale, toute clé ou indice public doit disparaître de l'interface graphique.
+
+---
+
+### 4. Instauration d'un mot de passe unique pour le compte Administrateur
+- **Composants ciblés :** `adminconnexion.html`, `api/admin_login.php`, base PostgreSQL (`users`).
+- **Spécification :**
+  - Abandon des codes d'évaluation statiques (`ADMIN2026`, `DECODEX2026`).
+  - Définition d'un mot de passe unique et fort pour le compte Super-Admin (ex. via variable d'environnement `ADMIN_PASSWORD_HASH` ou entrée dédiée dans la table PostgreSQL `users`).
+  - Vérification cryptographique stricte côté serveur via `password_verify()` en PHP (Argon2id ou Bcrypt).
+  - Maintien du rate-limiting (5 tentatives max avant verrouillage temporaire de 15 minutes) déjà audité et validé en test de sécurité N°8.
+
+---
+
+### 5. Retrait immédiat du profil "Chaddouk Architecte" (Effectué en Beta)
+- **Composants traités :**
+  - `adminconnexion.html` : retrait de l'option démo `pchaddouk@phoenixperformance.pro`.
+  - `api/demo_login.php` : retrait de la clé de simulation associée.
+  - `js/users.js` : suppression de l'objet utilisateur `usr_chaddouk`.
+- **Résultat :** Zéro référence active restante dans l'ensemble du projet dès la phase Beta.
+
+---
+
+### 6. Synchronisation du Calendrier du Dashboard avec la date de rendu
+- **Composants ciblés :**
+  - `dashboard.html` (lignes 467-492)
+  - `game.php` (lignes 467-492)
+- **État actuel (Beta) :**
+  - Semaine fixe affichant du Lundi 9 au Samedi 14 Novembre 2026 avec le Mercredi 11 en jour actif.
+- **Évolution V1 :**
+  - Ajuster les numéros de jours (`09`, `10`, `11`, `12`, `13`, `14`) pour correspondre exactement à la semaine calendaire de la remise officielle du projet ou de la soutenance devant le jury.
+  - Positionner la classe CSS `.calendar-day-active` (pastille bleue/verte) sur le jour exact de la soutenance pour une immersion narrative totale.
+  - *Option d'automatisation dynamique :* Générer les 6 jours de la semaine courante en JavaScript (`new Date()`) avec détection automatique du jour d'aujourd'hui.
+
+---
+
+## 🚀 Procédure de Déploiement V1
+
+1. Appliquer les suppressions de code dans `index.php` et `adminconnexion.html`.
+2. Mettre à jour `api/admin_login.php` avec la constante ou variable d'environnement du mot de passe admin unique.
+3. Actualiser le bloc `.calendar-week-row` dans `dashboard.html` et `game.php` à la date retenue.
+4. Exécuter la suite complète de validation :
+   - `node tests/test_game_mechanics.js` (44/44 attendus)
+   - `node tests/test_security_audit.js` (8/8 attendus)
+5. Créer le tag Git officiel : `git tag -a v1.0.0 -m "Release V1: Version finale de production"` et pousser sur le dépôt distant.

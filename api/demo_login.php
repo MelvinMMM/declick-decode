@@ -25,7 +25,6 @@ $profiles = [
     'admin@ecole-decode.fr' => ['uid' => 'usr_admin', 'displayName' => 'Melvin'],
     'najat.ahriche@ecole-decode.fr' => ['uid' => 'usr_najat', 'displayName' => 'Najat Ahriche'],
     'flavie.salle@ecole-decode.fr' => ['uid' => 'usr_flavie', 'displayName' => 'Flavie Sallé--maixent'],
-    'pchaddouk@phoenixperformance.pro' => ['uid' => 'usr_chaddouk', 'displayName' => 'Chaddouk'],
     'mathis@ecole-decode.fr' => ['uid' => 'usr_mathis', 'displayName' => 'Mathis'],
 ];
 
