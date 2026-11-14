@@ -1489,7 +1489,7 @@ console.log('✅ Test 28: Suppression Définitive du Portail Secret & de la 2èm
 
 // 29. Test de Déclenchement Strictement Unique de l'Écran Palier 500 000 par Partie de Jeu (Règle Melvin)
 const test29GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test29DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'game.js'), 'utf8');
+const test29DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
 const test29UsersJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'users.js'), 'utf8');
 const test29AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
 
@@ -1632,7 +1632,7 @@ console.log('✅ Test 29: Déclenchement Strictement Unique de l\'Écran Palier 
 
 // 30. Test de Coupure Intégrale de Tous les Sons du Jeu via le Bouton Son / Touche M (Règle Melvin)
 const test30GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test30DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
+const test30DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
 const test30GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test30DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 
@@ -1787,9 +1787,9 @@ console.log('✅ Test 30: Coupure Intégrale de Tous les Sons du Jeu via le Bout
 // 31. Test d'Intégration et Glitches du Bloc Incident Système avec l'Interface (Règle Melvin)
 const test31DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 const test31GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test31DecliqueurCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'game.css'), 'utf8');
+const test31DecliqueurCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test31GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test31DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
+const test31DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
 
 // 1. Vérification statique HTML & DOM
 assert.strictEqual(test31DashboardHtml.includes('id="system-incident-banner"'), true, 'Bannière incidente présente dans dashboard.html');
@@ -1868,9 +1868,9 @@ console.log('✅ Test 31: Intégration et Glitches du Bloc Incident Système ave
 // 32. Test de l'Extension de l'Effet Rouge Intégral sur l'Ensemble de la Page au Palier < 1000 (Règle Melvin)
 const test32DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 const test32GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test32DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'game.css'), 'utf8');
+const test32DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test32GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test32DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
+const test32DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
 
 // 1. Présence de l'élément d'overlay plein écran dans le HTML
 assert.strictEqual(test32DashboardHtml.includes('id="endgame-fullscreen-red-overlay"'), true, 'Élément #endgame-fullscreen-red-overlay présent dans dashboard.html');
@@ -1940,11 +1940,11 @@ console.log('✅ Test 32: Extension de l\'Effet Rouge Intégral sur l\'Ensemble 
 // 33. Test de la Mini-Boutique de Compétences Clandestines via "Mes documents" & Sanctuarisation de la Lisibilité (Règle Melvin)
 const test33DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 const test33GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test33DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'game.css'), 'utf8');
+const test33DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test33GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test33DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
+const test33DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
 const test33GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test33DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'game.js'), 'utf8');
+const test33DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
 
 // 1. Présence et attributs du bouton "Mes documents" et de la modale dans le HTML
 assert.strictEqual(test33DashboardHtml.includes('id="nav-btn-documents"'), true, 'ID nav-btn-documents présent dans dashboard.html');
@@ -2085,9 +2085,9 @@ console.log('✅ Test 33: Mini-Boutique de Compétences Clandestines via "Mes do
 
 // 34. Test de l'Inversion des Couleurs comme Bug Récurrent & Couverture Rouge Intégrale Exhaustive (Règle Melvin)
 const test34GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test34DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'game.css'), 'utf8');
+const test34DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test34GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test34DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
+const test34DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
 
 // 1. Définition et règles CSS de l'inversion des couleurs et de la couverture intégrale
 [test34GameCss, test34DecliqueurGameCss].forEach((css, idx) => {
@@ -2157,7 +2157,7 @@ console.log('✅ Test 34: Inversion des Couleurs comme Bug Récurrent & Couvertu
 
 // 35. Test du Système de Points Clandestins (1 pt / 100 clics) & Boutique Dérogations Clandestines (Règle Melvin)
 const test35GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test35DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'game.js'), 'utf8');
+const test35DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
 const test35DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 const test35DecliqueurPhp = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 
@@ -2303,7 +2303,7 @@ console.log('✅ Test 35: Système de Points Clandestins (1 pt / 100 clics) & Bo
 // ==========================================================================
 // 1. Vérification statique des fichiers pour l'achievement 'system_destroyed' (active month)
 const test36GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test36DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'game.js'), 'utf8');
+const test36DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
 const test36SettingsHtml = fs.readFileSync(path.join(__dirname, '..', 'settings.html'), 'utf8');
 const test36AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
 const test36AchievementsHtml = fs.readFileSync(path.join(__dirname, '..', 'achievements.html'), 'utf8');
@@ -2359,11 +2359,11 @@ console.log('✅ Test 36: Achievement "Destruction du Système" & Enregistrement
 // ==========================================================================
 // 1. Vérifications statiques des fichiers (HTML, CSS, JS, Synthétiseur audio)
 const test37GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test37DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'game.js'), 'utf8');
+const test37DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
 const test37GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test37DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
+const test37DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
 const test37GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test37DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'game.css'), 'utf8');
+const test37DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test37DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 const test37GamePhp = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 const test37AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
@@ -2764,7 +2764,7 @@ const test40GamePhp = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'u
 const test40AuthJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'auth.js'), 'utf8');
 const test40SessionPhp = fs.readFileSync(path.join(__dirname, '..', 'config', 'session.php'), 'utf8');
 const test40SyncUserPhp = fs.readFileSync(path.join(__dirname, '..', 'api', 'sync_user.php'), 'utf8');
-const test40AuthCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'auth.css'), 'utf8');
+const test40AuthCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'auth.css'), 'utf8');
 
 // Vérification de index.php à la racine
 assert.strictEqual(test40IndexPhp.includes('id="google-signin-btn"'), true, 'Bouton Google présent dans index.php à la racine');
@@ -2853,7 +2853,7 @@ console.log('✅ Test 42: Portail de Connexion Administrateur (adminconnexion.ht
 
 // 43. Test de l'Accélération de la Récurrence des Modules de Glitchs sous 500 000 clics (Option C - Règle Melvin)
 const test43GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
-const test43DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'glitch.js'), 'utf8');
+const test43DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
 
 // 1. Contrôle de la présence de midway-glitch-active et des paliers sous 500k
 [test43GlitchJs, test43DecliqueurGlitchJs].forEach((src, idx) => {

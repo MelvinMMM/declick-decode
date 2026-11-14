@@ -33,12 +33,12 @@ Conformément au cahier des charges de l'évaluation, l'ensemble des pièces doc
 
 | Livrable | Fichier | Description & Contenu |
 | :--- | :--- | :--- |
-| **Dossier de Conception** | [SPEC.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/SPEC.md) | Spécification finale, Version Minimale Livrable (VML), périmètre exclu, comparaison avec la note manuscrite Séance 1 et MCD/MLD. |
-| **Journal de Prompts** | [Journal.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/Journal.md) | Traçabilité des 21 prompts significatifs, analyse critique des échecs, arbitrages humains et recueil des 5 prompts réutilisables paramétrés. |
-| **Revue Critique de Code** | [REVUE_CRITIQUE.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/REVUE_CRITIQUE.md) | Auto-évaluation honnête sur la checklist CDC, matrice de risques hiérarchisée et justification ligne par ligne. |
-| **Cahier de Recette & Tests** | [TESTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/TESTS.md) | Les 10 cas de vérification fondamentaux écrits avant le code et protocole d'automatisation. |
-| **Contexte Projet IA** | [AGENTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/AGENTS.md) | Directives d'architecture, règles strictes et conventions d'ingénierie prompt (15-20 lignes). |
-| **Guide d'Installation** | [SETUP.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/SETUP.md) | Procédure d'installation pas-à-pas et configuration Firebase. |
+| **Dossier de Conception** | [MD/SPEC.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/SPEC.md) | Spécification finale, Version Minimale Livrable (VML), périmètre exclu, comparaison avec la note manuscrite Séance 1 et MCD/MLD. |
+| **Journal de Prompts** | [MD/Journal.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/Journal.md) | Traçabilité des 21 prompts significatifs, analyse critique des échecs, arbitrages humains et recueil des 5 prompts réutilisables paramétrés. |
+| **Revue Critique de Code** | [MD/REVUE_CRITIQUE.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/REVUE_CRITIQUE.md) | Auto-évaluation honnête sur la checklist CDC, matrice de risques hiérarchisée et justification ligne par ligne. |
+| **Cahier de Recette & Tests** | [MD/TESTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/TESTS.md) | Les 10 cas de vérification fondamentaux écrits avant le code et protocole d'automatisation. |
+| **Contexte Projet IA** | [MD/AGENTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/AGENTS.md) | Directives d'architecture, règles strictes et conventions d'ingénierie prompt (15-20 lignes). |
+| **Guide d'Installation** | [MD/SETUP.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/SETUP.md) | Procédure d'installation pas-à-pas et configuration Firebase. |
 
 ---
 
