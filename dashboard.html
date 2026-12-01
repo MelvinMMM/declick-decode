@@ -96,7 +96,7 @@
                             <path d="M10 14.66V17c0 .55-.45 1-1 1H8c-.55 0-1 .45-1 1v1h10v-1c0-.55-.45-1-1-1h-1c-.55 0-1-.45-1-1v-2.34"></path>
                             <path d="M6 4h12v6a6 6 0 0 1-12 0V4z"></path>
                         </svg>
-                        Trophées & Succès
+                        Succès & Trophées
                     </a>
 
                     <a href="admin.html" class="nav-item" id="nav-admin-link" style="display:none;">
