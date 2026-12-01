@@ -23,14 +23,14 @@
 - **3 Niveaux de Difficulté Automatiques :** Facile (999k - 700k), Moyen (699k - 400k), Difficile (< 400k).
 - **Système de Points Clandestins & Pouvoirs :** Mini-boutique clandestine via *« Mes documents »* (dérogations de présence, failles sombres & rouges x5, purge de logs).
 - **Calendrier Intranet Interactif (Semaine 49) :** Emploi du temps réel du 30 novembre au 5 décembre 2026 (`js/sidebar.js`), interactif uniquement au clic sur les jours de la semaine.
-- **Portail d'Administration des Joueurs :** Page de supervision anglophone dédiée (`users.html`) et console admin (`admin.html`), accessibles uniquement après authentification par mot de passe via `adminconnexion.html` (verrouillage serveur `admin_gate.php` + `.htaccess`).
+- **Portail d'Administration des Joueurs :** Page de supervision anglophone dédiée (`users.html`) et console admin (`admin.html`), accessibles uniquement après saisie du mot de passe administrateur unique sur `adminconnexion.html` (verrouillage serveur `admin_gate.php` + `.htaccess`).
 - **Double Fin Scénarisée :** Fin Catastrophique Ultime (au clic 0) et Fin Zen Contemplative (< 10 clics avec contemplation).
 
 ---
 
 ## 📑 Dossier des Livrables Officiels (Section 6 du CDC)
 
-Conformément au cahier des charges de l'évaluation, l'ensemble des pièces documentaires obligatoires est disponible à la racine du dépôt :
+Conformément au cahier des charges de l'évaluation, l'ensemble des pièces documentaires obligatoires est centralisé dans le dossier [MD/](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/) :
 
 | Livrable | Fichier | Description & Contenu |
 | :--- | :--- | :--- |
@@ -106,5 +106,30 @@ node tests/test_security_audit.js
 - **Moteur Audio :** Synthétiseur procédural Web Audio API pur sans fichier audio externe.
 - **Backend :** PHP 8.2 Apache (Endpoints JSON normalisés).
 - **Base de Données :** PostgreSQL 16 (Tables `users`, `game_progress`, `scores`).
-- **Authentification :** Hybride Firebase Auth (Google Sign-In) et sessions locales sécurisées.
+- **Authentification :** Hybride Firebase Auth (Google Sign-In `@ecole-decode.fr`) et console admin protégée par mot de passe unique haché (bcrypt `password_verify()` + `admin_gate.php`).
 - **Conteneurisation :** Docker & Docker Compose multi-services.
+
+---
+
+## 🗂️ Architecture Principale
+
+```text
+Project_IA/
+├── index.php             # Authentification étudiante Google Sign-In (@ecole-decode.fr)
+├── adminconnexion.html   # Connexion administrateur par mot de passe unique
+├── admin_gate.php        # Garde-barrière PHP serveur protégeant admin.html et users.html
+├── .htaccess             # Réécriture Apache vers admin_gate.php et en-têtes de sécurité
+├── game.php              # Plateau de jeu / Dashboard authentifié (avec protection CSRF)
+├── dashboard.html        # Interface principale et calendrier Semaine 49 (30 nov. – 5 déc. 2026)
+├── admin.html            # Console Super-Admin (protégée par admin_gate.php)
+├── users.html            # Gestion utilisateurs anglophone (protégée par admin_gate.php)
+├── achievements.html     # Galerie des trophées
+├── settings.html         # Paramètres audio, accessibilité et thème
+├── api/                  # Endpoints JSON PHP (session, admin_login, users, progress, scores)
+├── config/               # Connexion PDO PostgreSQL et gestion de session / CSRF
+├── js/                   # Moteur de jeu, Glitch Engine, Web Audio API, 5 mini-jeux, calendrier
+├── css/                  # Thèmes clair/sombre et animations de corruption
+├── sql/                  # Schéma relationnel PostgreSQL (init.sql)
+├── MD/                   # Dossier des livrables Markdown (SPEC, Journal, REVUE_CRITIQUE, TESTS, ROADMAP_V1, SETUP)
+└── tests/                # Suites automatisées (44 tests mécaniques + 8 audits sécurité/RGPD)
+```

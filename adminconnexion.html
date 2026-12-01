@@ -74,24 +74,6 @@
             opacity: 1;
         }
 
-        .admin-select {
-            width: 100%;
-            background: #1a1a28;
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-            padding: 10px 12px;
-            font-size: 13px;
-            border-radius: 8px;
-            font-family: var(--font);
-            outline: none;
-            cursor: pointer;
-            transition: border-color 0.2s;
-        }
-
-        .admin-select:focus {
-            border-color: var(--accent);
-        }
-
         .auth-success {
             background: rgba(16, 185, 129, 0.12);
             border: 1px solid rgba(16, 185, 129, 0.35);
@@ -158,13 +140,6 @@
 
                     <form id="admin-login-form">
                         <div class="form-group">
-                            <label for="admin-account">Compte Administrateur</label>
-                            <select id="admin-account" class="admin-select">
-                                <option value="admin@ecole-decode.fr" data-name="Melvin">Melvin (Admin) · admin@ecole-decode.fr</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
                             <label for="admin-code">Mot de passe administrateur</label>
                             <div class="password-field-wrap">
                                 <input type="password" id="admin-code" placeholder="Saisir le mot de passe administrateur" required autofocus autocomplete="current-password">
@@ -193,7 +168,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             const form = document.getElementById('admin-login-form');
             const codeInput = document.getElementById('admin-code');
-            const accountSelect = document.getElementById('admin-account');
             const errorBox = document.getElementById('auth-error');
             const successBox = document.getElementById('auth-success');
             const submitBtn = document.getElementById('btn-admin-submit');
@@ -235,9 +209,8 @@
             form?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const code = codeInput.value.trim();
-                const selectedOpt = accountSelect.options[accountSelect.selectedIndex];
-                const email = accountSelect.value;
-                const username = selectedOpt.getAttribute('data-name') || 'Melvin';
+                const email = 'admin@ecole-decode.fr';
+                const username = 'Melvin';
 
                 if (!code) {
                     showError('Veuillez entrer le mot de passe administrateur.');

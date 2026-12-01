@@ -30,7 +30,7 @@
 
 ## 📑 Dossier des Livrables Officiels (Section 6 du CDC)
 
-Conformément au cahier des charges de l'évaluation, l'ensemble des pièces documentaires obligatoires est disponible à la racine du dépôt :
+Conformément au cahier des charges de l'évaluation, l'ensemble des pièces documentaires obligatoires est centralisé dans le dossier [MD/](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/) :
 
 | Livrable | Fichier | Description & Contenu |
 | :--- | :--- | :--- |
