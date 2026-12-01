@@ -13,6 +13,14 @@
     --accent-hover: #5A52E0;
     --error: #ef4444;
     --font: 'Inter', system-ui, sans-serif;
+  --au-pure-white: #ffffff;
+  --au-pure-black: #000000;
+  --au-charcoal-indigo: #23232f;
+  --au-brand-primary-a10: rgba(108, 99, 255, 0.1);
+  --au-google-blue: #4285f4;
+  --au-google-blue-hover: #3367d6;
+  --au-red-500-a12: rgba(239, 68, 68, 0.12);
+  --au-red-500-a35: rgba(239, 68, 68, 0.35);
 }
 
 [data-theme="dark"],
@@ -83,16 +91,16 @@ body.dark-theme .auth-logo-img {
 }
 
 .logo-de {
-    background: #fff;
-    color: #000;
+    background: var(--au-pure-white);
+    color: var(--au-pure-black);
     padding: 2px 5px;
     border-radius: 3px 0 0 3px;
     font-weight: 800;
 }
 
 .logo-codex {
-    background: #23232f;
-    color: #fff;
+    background: var(--au-charcoal-indigo);
+    color: var(--au-pure-white);
     padding: 2px 6px;
     border-radius: 0 3px 3px 0;
     font-weight: 600;
@@ -168,7 +176,7 @@ body.dark-theme .auth-logo-img {
 .icon-btn:hover {
     opacity: 1;
     color: var(--accent);
-    background: rgba(108, 99, 255, 0.1);
+    background: var(--au-brand-primary-a10);
 }
 
 .header-icon-svg {
@@ -227,8 +235,8 @@ body.dark-theme .auth-logo-img {
     justify-content: center;
     gap: 10px;
     padding: 11px 16px;
-    background: #4285F4;
-    color: #fff;
+    background: var(--au-google-blue);
+    color: var(--au-pure-white);
     border: none;
     border-radius: 8px;
     font-size: 14px;
@@ -240,7 +248,7 @@ body.dark-theme .auth-logo-img {
 }
 
 .btn-google:hover:not(:disabled) {
-    background: #3367d6;
+    background: var(--au-google-blue-hover);
 }
 
 .btn-google:disabled {
@@ -301,7 +309,7 @@ body.dark-theme .auth-logo-img {
     width: 100%;
     padding: 11px 16px;
     background: var(--accent);
-    color: #fff;
+    color: var(--au-pure-white);
     border: none;
     border-radius: 8px;
     font-size: 14px;
@@ -341,8 +349,8 @@ body.dark-theme .auth-logo-img {
 }
 
 .auth-error {
-    background: rgba(239, 68, 68, 0.12);
-    border: 1px solid rgba(239, 68, 68, 0.35);
+    background: var(--au-red-500-a12);
+    border: 1px solid var(--au-red-500-a35);
     border-radius: 6px;
     padding: 10px 14px;
     font-size: 13px;
