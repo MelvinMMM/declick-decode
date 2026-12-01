@@ -82,15 +82,28 @@ window.LeaderboardModule = (() => {
         return sortScores(Array.from(map.values()));
     }
 
+    function isAdminUser() {
+        try {
+            if (window.UserManager && typeof window.UserManager.isAdmin === 'function' && window.UserManager.isAdmin()) {
+                return true;
+            }
+            const raw = sessionStorage.getItem('decodex_user') || localStorage.getItem('decodex_user');
+            if (raw) {
+                const u = JSON.parse(raw);
+                if (u && u.role === 'admin') return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
     async function fetchScores() {
         try {
             if (window.DecodexApi && typeof window.DecodexApi.request === 'function') {
                 const data = await window.DecodexApi.request('get_leaderboard.php');
-                if (data && Array.isArray(data.leaderboard) && data.leaderboard.length > 0) {
-                    const localScores = getLocalScores();
-                    const merged = mergeScores(data.leaderboard, localScores);
-                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
-                    return merged;
+                if (data && Array.isArray(data.leaderboard)) {
+                    const sorted = sortScores(data.leaderboard);
+                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(sorted)); } catch (e) {}
+                    return sorted;
                 }
             }
         } catch (e) {
@@ -100,7 +113,10 @@ window.LeaderboardModule = (() => {
     }
 
     async function saveScore(scoreObj) {
-        
+        if (isAdminUser() || scoreObj?.role === 'admin') {
+            return await fetchScores();
+        }
+
         const updatedScores = saveLocalScore(scoreObj);
         updateWidget(updatedScores);
 

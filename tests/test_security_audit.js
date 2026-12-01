@@ -68,7 +68,10 @@ console.log('🔒 Test Sécurité 6: Protection Cross-Site Request Forgery (CSRF
 
 assert.strictEqual(usersPhp.includes('htmlspecialchars'), true, 'api/users.php : neutralisation XSS à l affichage');
 const leaderboardJs = fs.readFileSync(path.join(projectRoot, 'js', 'leaderboard.js'), 'utf8');
+const getLeaderboardPhp = fs.readFileSync(path.join(projectRoot, 'api', 'get_leaderboard.php'), 'utf8');
 assert.strictEqual(leaderboardJs.includes('textContent'), true, 'leaderboard.js : injection sécurisée via textContent');
+assert.strictEqual(getLeaderboardPhp.includes("u.role <> 'admin'"), true, 'get_leaderboard.php : exclusion stricte des admins du classement');
+assert.strictEqual(saveScorePhp.includes('Score administrateur exclu du classement général'), true, 'save_score.php : exclusion stricte des admins du classement');
 console.log('🔒 Test Sécurité 7: Protection Cross-Site Scripting (XSS) côté frontend & backend -> VALIDÉ');
 
 assert.strictEqual(tableDef.includes('login_attempts INTEGER NOT NULL DEFAULT 0'), true, 'Compteur de tentatives d intrusion en base');

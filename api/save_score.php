@@ -21,7 +21,16 @@ if (empty($_SESSION['user_id'])) {
 $input = json_decode(file_get_contents('php://input'), true);
 
 $isAdmin = (($_SESSION['role'] ?? '') === 'admin');
-if (!$isAdmin && !validateCsrfToken($input['csrf_token'] ?? '')) {
+if ($isAdmin) {
+    echo json_encode([
+        'success' => true,
+        'excluded' => true,
+        'message' => 'Score administrateur exclu du classement général',
+    ]);
+    exit;
+}
+
+if (!validateCsrfToken($input['csrf_token'] ?? '')) {
     http_response_code(403);
     echo json_encode(['success' => false]);
     exit;

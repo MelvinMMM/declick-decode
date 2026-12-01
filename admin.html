@@ -898,6 +898,12 @@
 
         const DEFAULT_LEADERBOARD_SCORES = [];
 
+        function escapeLbHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
         function getStoredLeaderboard() {
             try {
                 const raw = localStorage.getItem('decodex_leaderboard_scores');
@@ -909,7 +915,55 @@
             return [];
         }
 
-        function resetLeaderboardScores() {
+        async function fetchServerLeaderboard() {
+            try {
+                const res = await fetch('/api/get_leaderboard.php', { credentials: 'include', cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data.leaderboard)) {
+                        localStorage.setItem('decodex_leaderboard_scores', JSON.stringify(data.leaderboard));
+                        return data.leaderboard;
+                    }
+                }
+            } catch (e) {}
+            return getStoredLeaderboard();
+        }
+
+        async function resetLeaderboardScores() {
+            let csrfToken = sessionStorage.getItem('decodex_csrf_token') || localStorage.getItem('decodex_csrf_token') || '';
+            if (!csrfToken) {
+                try {
+                    const sRes = await fetch('/api/session.php', { credentials: 'include', cache: 'no-store' });
+                    if (sRes.ok) {
+                        const sData = await sRes.json();
+                        if (sData?.csrf_token) {
+                            csrfToken = sData.csrf_token;
+                            sessionStorage.setItem('decodex_csrf_token', csrfToken);
+                            localStorage.setItem('decodex_csrf_token', csrfToken);
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            let serverResetOk = false;
+            try {
+                const res = await fetch('/api/reset_leaderboard.php', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ csrf_token: csrfToken })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    showToast(data.message || '❌ Impossible de vider le classement en base de données.');
+                    return;
+                }
+                serverResetOk = true;
+            } catch (e) {
+                showToast('❌ Serveur injoignable : échec de la réinitialisation BDD.');
+                return;
+            }
+
             try {
                 localStorage.setItem('decodex_leaderboard_scores', JSON.stringify([]));
                 if (typeof BroadcastChannel !== 'undefined') {
@@ -918,19 +972,18 @@
                     bc.close();
                 }
             } catch (e) {}
-            try {
-                fetch('/api/reset_leaderboard.php', { method: 'POST' }).catch(() => {});
-            } catch (e) {}
 
-            updateLeaderboardBadge();
-            renderModalLeaderboard();
-            showToast('🏆 Classement général entièrement vidé (0 score) !');
+            await updateLeaderboardBadge();
+            await renderModalLeaderboard();
+            if (serverResetOk) {
+                showToast('🏆 Classement général entièrement vidé en BDD (0 score) !');
+            }
         }
 
-        function updateLeaderboardBadge() {
+        async function updateLeaderboardBadge() {
             const badge = document.getElementById('leaderboard-count-badge');
             if (!badge) return;
-            const scores = getStoredLeaderboard();
+            const scores = await fetchServerLeaderboard();
             if (scores.length === 0) {
                 badge.innerHTML = `0 entrée <span style="color:#10b981;font-size:11px;">(Vide)</span>`;
             } else {
@@ -938,11 +991,11 @@
             }
         }
 
-        function renderModalLeaderboard() {
+        async function renderModalLeaderboard() {
             const container = document.getElementById('modal-leaderboard-content');
             const countBadge = document.getElementById('modal-lb-count');
             if (!container) return;
-            const scores = getStoredLeaderboard();
+            const scores = await fetchServerLeaderboard();
             if (countBadge) countBadge.textContent = `${scores.length} entrées`;
 
             if (scores.length === 0) {
@@ -965,7 +1018,7 @@
                         ${scores.map((s, i) => `
                             <tr>
                                 <td><strong>#${i + 1}</strong></td>
-                                <td><strong>${s.username || 'Anonyme'}</strong></td>
+                                <td><strong>${escapeLbHtml(s.username || 'Anonyme')}</strong></td>
                                 <td>${(s.composite_score || 0).toLocaleString('fr-FR')}</td>
                                 <td>${Math.floor((s.time_seconds || 0)/60)}m ${(s.time_seconds || 0)%60}s</td>
                                 <td>${(s.total_clicks || 0).toLocaleString('fr-FR')}</td>

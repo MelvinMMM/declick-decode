@@ -1998,6 +1998,7 @@ class GameEngine {
             achieved_at:     new Date().toISOString().split('T')[0]
         };
 
+        const isAdminUser = this.isCurrentUserAdmin();
         let updatedLeaderboardScores = [];
         try {
             const storageKey = 'decodex_leaderboard_scores';
@@ -2010,20 +2011,22 @@ class GameEngine {
                 }
             } catch (e) {}
 
-            const existingIdx = localScores.findIndex(s => s.username && s.username.toLowerCase() === scoreEntry.username.toLowerCase());
-            if (existingIdx !== -1) {
-                localScores[existingIdx] = { ...localScores[existingIdx], ...scoreEntry };
-            } else {
-                localScores.push(scoreEntry);
+            if (!isAdminUser) {
+                const existingIdx = localScores.findIndex(s => s.username && s.username.toLowerCase() === scoreEntry.username.toLowerCase());
+                if (existingIdx !== -1) {
+                    localScores[existingIdx] = { ...localScores[existingIdx], ...scoreEntry };
+                } else {
+                    localScores.push(scoreEntry);
+                }
+
+                localScores.sort((a, b) => {
+                    const sA = (typeof a.composite_score === 'number' && !isNaN(a.composite_score)) ? a.composite_score : ((a.time_seconds || 0) + (a.total_clicks || 0));
+                    const sB = (typeof b.composite_score === 'number' && !isNaN(b.composite_score)) ? b.composite_score : ((b.time_seconds || 0) + (b.total_clicks || 0));
+                    return sA - sB;
+                });
+
+                localStorage.setItem(storageKey, JSON.stringify(localScores));
             }
-
-            localScores.sort((a, b) => {
-                const sA = (typeof a.composite_score === 'number' && !isNaN(a.composite_score)) ? a.composite_score : ((a.time_seconds || 0) + (a.total_clicks || 0));
-                const sB = (typeof b.composite_score === 'number' && !isNaN(b.composite_score)) ? b.composite_score : ((b.time_seconds || 0) + (b.total_clicks || 0));
-                return sA - sB;
-            });
-
-            localStorage.setItem(storageKey, JSON.stringify(localScores));
             updatedLeaderboardScores = localScores;
         } catch (e) {
             console.warn('Erreur sauvegarde locale inconditionnelle du score:', e);
@@ -2044,7 +2047,7 @@ class GameEngine {
             } catch (e) {}
         }
 
-        if (window.LeaderboardModule && typeof window.LeaderboardModule.saveScore === 'function') {
+        if (!isAdminUser && window.LeaderboardModule && typeof window.LeaderboardModule.saveScore === 'function') {
             window.LeaderboardModule.saveScore(scoreEntry).then((scores) => {
                 if (scores && typeof window.LeaderboardModule.updateWidget === 'function') {
                     window.LeaderboardModule.updateWidget(scores);
@@ -2052,6 +2055,12 @@ class GameEngine {
             }).catch((error) => {
                 console.warn('Leaderboard save notification:', error);
             });
+        } else if (isAdminUser && window.LeaderboardModule && typeof window.LeaderboardModule.fetchScores === 'function') {
+            window.LeaderboardModule.fetchScores().then((scores) => {
+                if (scores && typeof window.LeaderboardModule.updateWidget === 'function') {
+                    window.LeaderboardModule.updateWidget(scores);
+                }
+            }).catch(() => {});
         }
 
         const strategy = EndingStrategyFactory.getStrategy(type);
@@ -2066,6 +2075,23 @@ class GameEngine {
 
         const userRankIdx = updatedLeaderboardScores.findIndex(s => s.username && s.username.toLowerCase() === scoreEntry.username.toLowerCase());
         const rankDisplay = userRankIdx !== -1 ? `#${userRankIdx + 1}` : '#1';
+        const leaderboardBannerHtml = isAdminUser
+            ? `<div class="ending-leaderboard-banner" style="margin: 16px 0; padding: 12px 16px; background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.35); border-radius: 8px; text-align: center;">
+                <div style="font-size: 14px; font-weight: 700; color: #a5b4fc; margin-bottom: 4px;">
+                    🛡️ SESSION ADMINISTRATEUR : SCORE EXCLU DU CLASSEMENT GÉNÉRAL
+                </div>
+                <div style="font-size: 13px; color: #cbd5e1;">
+                    Score simulé : <strong>${composite.toLocaleString('fr-FR')} pts</strong> (${this.formatNumber(this.state.totalClicks)} clics &bull; ${mins}m ${secs}s &bull; ${this.state.totalMalus} malus)
+                </div>
+            </div>`
+            : `<div class="ending-leaderboard-banner" style="margin: 16px 0; padding: 12px 16px; background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.35); border-radius: 8px; text-align: center;">
+                <div style="font-size: 14px; font-weight: 700; color: #a5b4fc; margin-bottom: 4px;">
+                    🏆 PERFORMANCE ENREGISTRÉE DIRECTEMENT AU CLASSEMENT GÉNÉRAL
+                </div>
+                <div style="font-size: 13px; color: #cbd5e1;">
+                    Votre rang : <strong style="color: #f59e0b; font-size: 15px;">${rankDisplay}</strong> &bull; Score : <strong>${composite.toLocaleString('fr-FR')} pts</strong> (${this.formatNumber(this.state.totalClicks)} clics &bull; ${mins}m ${secs}s &bull; ${this.state.totalMalus} malus)
+                </div>
+            </div>`;
 
         content.innerHTML = `
             <div class="ending-badge-top">🏆 PARTIE TERMINÉE &bull; VICTOIRE</div>
@@ -2078,14 +2104,7 @@ class GameEngine {
                 <div class="ending-stat"><div class="stat-n">${this.state.totalMalus}</div><div class="stat-l">Malus</div></div>
                 <div class="ending-stat"><div class="stat-n">${composite.toLocaleString('fr-FR')}</div><div class="stat-l">Score</div></div>
             </div>
-            <div class="ending-leaderboard-banner" style="margin: 16px 0; padding: 12px 16px; background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.35); border-radius: 8px; text-align: center;">
-                <div style="font-size: 14px; font-weight: 700; color: #a5b4fc; margin-bottom: 4px;">
-                    🏆 PERFORMANCE ENREGISTRÉE DIRECTEMENT AU CLASSEMENT GÉNÉRAL
-                </div>
-                <div style="font-size: 13px; color: #cbd5e1;">
-                    Votre rang : <strong style="color: #f59e0b; font-size: 15px;">${rankDisplay}</strong> &bull; Score : <strong>${composite.toLocaleString('fr-FR')} pts</strong> (${this.formatNumber(this.state.totalClicks)} clics &bull; ${mins}m ${secs}s &bull; ${this.state.totalMalus} malus)
-                </div>
-            </div>
+            ${leaderboardBannerHtml}
             <div class="ending-actions-row">
                 <button class="modal-btn btn-view-leaderboard" onclick="const es=document.getElementById('ending-screen'); if(es) es.classList.add('hidden'); if (window.LeaderboardModule && typeof window.LeaderboardModule.show === 'function') window.LeaderboardModule.show(() => { const es=document.getElementById('ending-screen'); if(es) es.classList.remove('hidden'); });" title="Ouvrir le tableau complet du classement général" style="background: rgba(99, 102, 241, 0.25); border-color: #6366f1; color: #c7d2fe;">
                     📊 Voir le Classement Général

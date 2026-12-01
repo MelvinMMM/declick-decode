@@ -17,6 +17,7 @@ try {
         'SELECT u.username, s.time_seconds, s.total_clicks, s.total_malus, s.composite_score, s.ending_type, s.achieved_at
          FROM scores s
          JOIN users u ON u.id = s.user_id
+         WHERE u.role <> 'admin'
          ORDER BY s.composite_score ASC
          LIMIT 50'
     );
