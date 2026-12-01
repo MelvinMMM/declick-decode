@@ -87,27 +87,15 @@ export async function signInWithGoogle() {
             if (auth) await signOut(auth);
             throw new Error("Accès refusé : Seuls les comptes @ecole-decode.fr sont autorisés.");
         }
-        const isAdmin = emailLower.includes('admin') || emailLower.includes('melvin');
-        const role = isAdmin ? 'admin' : 'student';
-        const displayName = user.displayName || user.email.split('@')[0].replace(/[._]/g, ' ');
-
         let serverUser = null;
         try {
             serverUser = await syncFirebaseUser(user);
         } catch (syncErr) {
-            console.warn('Backend PHP non joignable, session Firebase locale active :', syncErr);
+            if (auth) await firebaseSignOut(auth).catch(() => {});
+            throw new Error(syncErr?.message || "Impossible d'ouvrir une session sécurisée sur le serveur.");
         }
 
-        const sessionUser = serverUser || {
-            displayName: displayName,
-            name: displayName,
-            email: user.email,
-            role: role,
-            title: role === 'admin' ? 'Administrateur' : 'Étudiant',
-            photoURL: user.photoURL || null,
-            uid: user.uid
-        };
-
+        const sessionUser = serverUser;
         sessionStorage.removeItem('decodex_logged_out');
         sessionStorage.setItem('decodex_user', JSON.stringify(sessionUser));
         localStorage.setItem('decodex_user', JSON.stringify(sessionUser));
@@ -115,7 +103,7 @@ export async function signInWithGoogle() {
             window.UserManager.setCurrentUser(sessionUser);
         }
 
-        window.location.href = 'dashboard.html';
+        window.location.href = 'game.php';
     } catch (error) {
         if (googleBtn) googleBtn.disabled = false;
         if (error.code === 'auth/popup-closed-by-user') {
@@ -220,15 +208,16 @@ export function getLocalUser() {
 
 export function checkAuth() {
     return (async () => {
-        const isLoginPage = window.location.pathname.endsWith('index.php') || window.location.pathname.endsWith('login.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
-        const isDashboardPage = window.location.pathname.endsWith('dashboard.html') || window.location.pathname.endsWith('game.php');
+        const pathname = window.location.pathname || '';
+        const isLoginPage = /\/(index\.php|login\.html)?$/i.test(pathname);
+        const isDashboardPage = /\/(dashboard\.html|game\.php|settings\.html|achievements\.html)$/i.test(pathname);
 
         if (sessionStorage.getItem('decodex_logged_out') === 'true') {
             if (isLoginPage) {
                 return null;
             }
             if (isDashboardPage) {
-                window.location.href = 'index.php';
+                window.location.replace('index.php');
                 return null;
             }
         }
@@ -239,37 +228,44 @@ export function checkAuth() {
             let user = await loadServerSession();
             if (!user && isFirebaseConfigured) {
                 const firebaseUser = auth.currentUser || await new Promise((resolve) => {
-                    let unsubscribe;
+                    let settled = false;
+                    let unsubscribe = () => {};
+                    const timer = setTimeout(() => {
+                        if (!settled) {
+                            settled = true;
+                            try { unsubscribe(); } catch (e) {}
+                            resolve(null);
+                        }
+                    }, 3000);
                     unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-                        unsubscribe();
-                        resolve(currentUser);
-                    }, () => resolve(null));
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timer);
+                            unsubscribe();
+                            resolve(currentUser);
+                        }
+                    }, () => {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timer);
+                            resolve(null);
+                        }
+                    });
                 });
                 if (firebaseUser) {
                     try {
                         user = await syncFirebaseUser(firebaseUser);
                     } catch (e) {
-                        const emailLower = (firebaseUser.email || '').toLowerCase();
-                        const isAdmin = emailLower.includes('admin') || emailLower.includes('melvin');
-                        user = {
-                            displayName: firebaseUser.displayName || firebaseUser.email,
-                            name: firebaseUser.displayName || firebaseUser.email,
-                            email: firebaseUser.email,
-                            role: isAdmin ? 'admin' : 'student',
-                            uid: firebaseUser.uid
-                        };
+                        user = null;
                     }
                 }
             }
 
-            if (!user && localUser) {
-                user = localUser;
-            }
-
             if (user && isLoginPage) {
-                window.location.href = 'game.php';
+                window.location.replace('game.php');
             } else if (!user && isDashboardPage) {
-                window.location.href = 'index.php';
+                window.DecodexApi?.clearSession?.();
+                window.location.replace('index.php');
             } else if (user && isDashboardPage) {
                 const localEmail = (localUser && typeof localUser.email === 'string') ? localUser.email.toLowerCase() : '';
                 const serverEmail = (typeof user.email === 'string') ? user.email.toLowerCase() : '';
@@ -288,12 +284,11 @@ export function checkAuth() {
             }
             return user;
         } catch (error) {
-            console.warn('Vérification session distante impossible, bascule en local:', error);
-            if (localUser) {
-                if (isLoginPage) window.location.href = 'dashboard.html';
-                return localUser;
+            console.warn('Vérification session distante impossible:', error);
+            if (isDashboardPage) {
+                window.DecodexApi?.clearSession?.();
+                window.location.replace('index.php');
             }
-            if (isDashboardPage) window.location.href = 'index.php';
             return null;
         }
     })();
@@ -304,8 +299,9 @@ export function getCurrentUser() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const isLoginPage = window.location.pathname.endsWith('index.php') || window.location.pathname.endsWith('login.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
-    const isDashboardPage = window.location.pathname.endsWith('dashboard.html') || window.location.pathname.endsWith('game.php');
+    const pathname = window.location.pathname || '';
+    const isLoginPage = /\/(index\.php|login\.html)?$/i.test(pathname);
+    const isDashboardPage = /\/(dashboard\.html|game\.php|settings\.html|achievements\.html)$/i.test(pathname);
 
     if (isLoginPage) {
         checkAuth();

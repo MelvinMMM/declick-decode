@@ -1,3 +1,18 @@
+<?php
+require_once __DIR__ . '/config/session.php';
+requireAuth();
+
+$sessionEmail = (string) ($_SESSION['email'] ?? '');
+$sessionDisplayName = (string) ($_SESSION['username'] ?? '');
+if ($sessionDisplayName === '' && $sessionEmail !== '') {
+    $sessionDisplayName = ucwords(str_replace(['.', '_', '-'], ' ', explode('@', $sessionEmail)[0]));
+}
+$sessionRole = (string) ($_SESSION['role'] ?? 'student');
+$isSessionAdmin = $sessionRole === 'admin';
+$sessionRoleLabel = $isSessionAdmin ? 'Administrateur 🛡️' : 'Étudiant';
+$safeDisplayName = htmlspecialchars($sessionDisplayName, ENT_QUOTES, 'UTF-8');
+$safeRoleLabel = htmlspecialchars($sessionRoleLabel, ENT_QUOTES, 'UTF-8');
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -187,8 +202,8 @@
 
             <div class="sidebar-mobile-user">
                 <div class="sidebar-user-info">
-                    <div class="sidebar-user-name" id="sidebar-user-name">Étudiant .Decode</div>
-                    <div class="sidebar-user-role" id="sidebar-user-role">Étudiant</div>
+                    <div class="sidebar-user-name" id="sidebar-user-name"><?= $safeDisplayName ?></div>
+                    <div class="sidebar-user-role" id="sidebar-user-role"><?= $safeRoleLabel ?></div>
                 </div>
                 <div class="sidebar-user-actions">
                     <button class="sidebar-action-btn btn-theme-toggle" id="btn-sidebar-theme" title="Basculer thème sombre/clair" type="button">🌙 Thème</button>
@@ -247,8 +262,8 @@
 
                     <div class="user-profile-header">
                         <div class="user-info" id="user-info">
-                            <div class="user-name" id="user-name">Étudiant .Decode</div>
-                            <div class="user-role" id="user-role">Étudiant</div>
+                            <div class="user-name" id="user-name"><?= $safeDisplayName ?></div>
+                            <div class="user-role" id="user-role"><?= $safeRoleLabel ?></div>
                         </div>
                         <button id="logout-btn" class="btn-logout-session" title="Se déconnecter de sa session (progression sauvegardée)"><svg class="header-icon-svg" style="width:15px;height:15px;vertical-align:-2px;margin-right:6px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg> Déconnexion</button>
                     </div>

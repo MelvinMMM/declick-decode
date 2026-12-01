@@ -12,7 +12,9 @@ function initSession(): void {
 
 function requireAuth(): void {
     initSession();
-    if (empty($_SESSION['user_id'])) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    if (empty($_SESSION['user_id']) || empty($_SESSION['email'])) {
         header('Location: /index.php');
         exit;
     }

@@ -2674,8 +2674,8 @@ class GameEngine {
             } else {
                 const nameEl = document.getElementById('user-name');
                 const roleEl = document.getElementById('user-role');
-                if (nameEl) nameEl.textContent = 'Étudiant .Decode';
-                if (roleEl) roleEl.textContent = 'Étudiant';
+                if (nameEl) nameEl.textContent = '';
+                if (roleEl) roleEl.textContent = '';
                 if (leaderboardBtn) leaderboardBtn.style.display = 'none';
                 this.setupLogoutButton(logoutBtn);
             }

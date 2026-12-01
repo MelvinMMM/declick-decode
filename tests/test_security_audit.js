@@ -11,6 +11,8 @@ const saveProgressPhp = fs.readFileSync(path.join(projectRoot, 'api', 'save_prog
 const resetLeaderboardPhp = fs.readFileSync(path.join(projectRoot, 'api', 'reset_leaderboard.php'), 'utf8');
 const adminLoginPhp = fs.readFileSync(path.join(projectRoot, 'api', 'admin_login.php'), 'utf8');
 const adminGatePhp = fs.readFileSync(path.join(projectRoot, 'admin_gate.php'), 'utf8');
+const authGatePhp = fs.readFileSync(path.join(projectRoot, 'auth_gate.php'), 'utf8');
+const gamePhp = fs.readFileSync(path.join(projectRoot, 'game.php'), 'utf8');
 const htaccessCfg = fs.readFileSync(path.join(projectRoot, '.htaccess'), 'utf8');
 const sessionPhp = fs.readFileSync(path.join(projectRoot, 'config', 'session.php'), 'utf8');
 const initSql = fs.readFileSync(path.join(projectRoot, 'sql', 'init.sql'), 'utf8');
@@ -51,6 +53,11 @@ assert.strictEqual(adminGatePhp.includes("$_SESSION['admin_authenticated']"), tr
 assert.strictEqual(adminGatePhp.includes("Location: /adminconnexion.html"), true, 'admin_gate.php : redirection forcée vers adminconnexion.html sans authentification');
 assert.strictEqual(htaccessCfg.includes("admin_gate.php?page=admin"), true, '.htaccess : protection serveur de admin.html via admin_gate.php');
 assert.strictEqual(htaccessCfg.includes("admin_gate.php?page=users"), true, '.htaccess : protection serveur de users.html via admin_gate.php');
+assert.strictEqual(gamePhp.includes("requireAuth()"), true, 'game.php : blocage serveur obligatoire sans session active');
+assert.strictEqual(authGatePhp.includes("requireAuth()"), true, 'auth_gate.php : blocage serveur des pages protégées sans session');
+assert.strictEqual(htaccessCfg.includes("auth_gate.php?page=dashboard"), true, '.htaccess : protection serveur de dashboard.html via auth_gate.php');
+assert.strictEqual(htaccessCfg.includes("auth_gate.php?page=settings"), true, '.htaccess : protection serveur de settings.html via auth_gate.php');
+assert.strictEqual(htaccessCfg.includes("auth_gate.php?page=achievements"), true, '.htaccess : protection serveur de achievements.html via auth_gate.php');
 console.log('🔒 Test Sécurité 5: Cloisonnement strict des rôles (RBAC Administrateur vs Étudiant) -> VALIDÉ');
 
 assert.strictEqual(usersPhp.includes('validateCsrfToken'), true, 'api/users.php : validation du token CSRF');

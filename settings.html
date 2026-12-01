@@ -840,20 +840,31 @@
         document.addEventListener('DOMContentLoaded', async () => {
             try {
                 const res = await fetch('/api/session.php', { credentials: 'include', cache: 'no-store' });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.authenticated && data.user) {
-                        const serialized = JSON.stringify(data.user);
-                        sessionStorage.removeItem('decodex_logged_out');
-                        sessionStorage.setItem('decodex_user', serialized);
-                        localStorage.setItem('decodex_user', serialized);
-                        if (data.csrf_token) {
-                            sessionStorage.setItem('decodex_csrf_token', data.csrf_token);
-                            localStorage.setItem('decodex_csrf_token', data.csrf_token);
-                        }
-                    }
+                if (!res.ok) {
+                    sessionStorage.removeItem('decodex_user');
+                    localStorage.removeItem('decodex_user');
+                    window.location.replace('index.php');
+                    return;
                 }
-            } catch (e) {}
+                const data = await res.json();
+                if (!data || !data.authenticated || !data.user) {
+                    sessionStorage.removeItem('decodex_user');
+                    localStorage.removeItem('decodex_user');
+                    window.location.replace('index.php');
+                    return;
+                }
+                const serialized = JSON.stringify(data.user);
+                sessionStorage.removeItem('decodex_logged_out');
+                sessionStorage.setItem('decodex_user', serialized);
+                localStorage.setItem('decodex_user', serialized);
+                if (data.csrf_token) {
+                    sessionStorage.setItem('decodex_csrf_token', data.csrf_token);
+                    localStorage.setItem('decodex_csrf_token', data.csrf_token);
+                }
+            } catch (e) {
+                window.location.replace('index.php');
+                return;
+            }
             syncUserDisplay();
             initAudioControls();
             loadTrophiesProgress('unlocked');
