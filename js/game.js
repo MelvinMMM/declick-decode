@@ -1367,8 +1367,11 @@ class GameEngine {
                 this.state.derogationPoints -= cost;
                 if (this.state.skillCooldowns) this.state.skillCooldowns.clicks = (this.state.SKILL_COOLDOWNS_MAX && this.state.SKILL_COOLDOWNS_MAX.clicks) || 400;
                 const bonus = 2000;
-                this.state.counter = Math.max(0, this.state.counter - bonus);
-                this.state.totalClicks += bonus;
+                const targetCounter = this.state.counter - bonus;
+                const clampedToCatastrophic = (targetCounter <= 0 && !this.state.catastrophicConfirmed);
+                const actualReduction = clampedToCatastrophic ? Math.max(0, this.state.counter - 1) : bonus;
+                this.state.counter = clampedToCatastrophic ? 1 : Math.max(0, targetCounter);
+                this.state.totalClicks += actualReduction;
                 this.updateUiDisplays();
                 this.updateDerogationPointsUi();
                 this.eventBus.emit(GameEvents.COUNTER_UPDATE, this.state);
@@ -1382,6 +1385,12 @@ class GameEngine {
                     gameStartedAt:              this.state.gameStartedAt,
                     achievements:               this.achievementManager.serialize()
                 });
+
+                if (clampedToCatastrophic) {
+                    NotificationFactory.showToast(`✍️ Dérogation signée (-${cost} pts) : compteur bloqué à 1 clic de l'effondrement ! (Solde restant : ${this.state.derogationPoints} pts)`);
+                    this.showCatastrophicModal();
+                    return;
+                }
 
                 NotificationFactory.showToast(`✍️ Dérogation signée (-${cost} pts) : 2 000 clics absorbés d'un coup ! (Solde restant : ${this.state.derogationPoints} pts)`);
                 if (Math.random() < 0.25) {
