@@ -793,10 +793,34 @@ body.dark-theme .setting-card,
 [data-theme="dark"] .shortcuts-table-card,
 body.dark-theme .shortcuts-table-card,
 [data-theme="dark"] .trophy-card,
-body.dark-theme .trophy-card {
+body.dark-theme .trophy-card,
+[data-theme="dark"] .trophies-progress-banner,
+body.dark-theme .trophies-progress-banner {
     background: var(--card-bg, var(--set-dark-card-bg));
     border-color: var(--border-color, var(--set-dark-border));
     box-shadow: 0 4px 16px var(--set-dark-shadow);
+}
+
+[data-theme="dark"] .trophy-banner-title,
+body.dark-theme .trophy-banner-title,
+[data-theme="dark"] .trophy-stat-num,
+body.dark-theme .trophy-stat-num {
+    color: var(--text-dark, var(--set-dark-text));
+}
+
+[data-theme="dark"] .trophy-track,
+body.dark-theme .trophy-track {
+    background: var(--slate-100, var(--set-dark-slate-100));
+}
+
+[data-theme="dark"] .trophy-stats-row,
+body.dark-theme .trophy-stats-row {
+    border-top-color: var(--border-color, var(--set-dark-border));
+}
+
+[data-theme="dark"] .trophy-stat-label,
+body.dark-theme .trophy-stat-label {
+    color: var(--slate-400, var(--set-dark-slate-400));
 }
 
 [data-theme="dark"] .setting-card-title h2,

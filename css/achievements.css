@@ -26,6 +26,7 @@
   --ach-slate-300: #cbd5e1;
   --ach-brand-primary-a6: rgba(108, 99, 255, 0.06);
   --ach-brand-primary-a12: rgba(108, 99, 255, 0.12);
+  --set-dark-card-bg: #161f30;
 }
 
 .achievements-content {
@@ -399,4 +400,105 @@
     .banner-meta {
         grid-template-columns: 1fr 1fr;
     }
+}
+
+[data-theme="dark"] .progress-banner,
+body.dark-theme .progress-banner {
+    background: var(--card-bg, var(--set-dark-card-bg));
+    border-color: var(--border-color);
+    box-shadow: var(--card-shadow);
+}
+
+[data-theme="dark"] .progress-track,
+body.dark-theme .progress-track {
+    background: var(--slate-100);
+}
+
+[data-theme="dark"] .banner-meta,
+body.dark-theme .banner-meta {
+    border-top-color: var(--border-color);
+}
+
+[data-theme="dark"] .filter-btn,
+body.dark-theme .filter-btn {
+    background: var(--card-bg, var(--set-dark-card-bg));
+    border-color: var(--border-color);
+    color: var(--text-gray);
+}
+
+[data-theme="dark"] .filter-btn:hover,
+body.dark-theme .filter-btn:hover {
+    background: var(--slate-100);
+    color: var(--text-dark);
+}
+
+[data-theme="dark"] .filter-btn.active,
+body.dark-theme .filter-btn.active {
+    background: var(--primary);
+    color: var(--ach-pure-white);
+    border-color: var(--primary);
+}
+
+[data-theme="dark"] .filter-btn .filter-count,
+body.dark-theme .filter-btn .filter-count {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--slate-400);
+}
+
+[data-theme="dark"] .filter-btn.active .filter-count,
+body.dark-theme .filter-btn.active .filter-count {
+    background: var(--ach-pure-white-a25);
+    color: var(--ach-pure-white);
+}
+
+[data-theme="dark"] .achievement-card,
+body.dark-theme .achievement-card {
+    background: var(--card-bg, var(--set-dark-card-bg));
+    border-color: var(--border-color);
+    box-shadow: var(--card-shadow);
+}
+
+[data-theme="dark"] .achievement-card:hover,
+body.dark-theme .achievement-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="dark"] .achievement-card.locked,
+body.dark-theme .achievement-card.locked {
+    background: var(--card-bg, var(--set-dark-card-bg));
+    opacity: 0.78;
+}
+
+[data-theme="dark"] .ach-icon-wrap,
+body.dark-theme .ach-icon-wrap {
+    background: var(--slate-100);
+}
+
+[data-theme="dark"] .achievement-card.unlocked .ach-icon-wrap,
+body.dark-theme .achievement-card.unlocked .ach-icon-wrap {
+    background: rgba(129, 140, 248, 0.16);
+}
+
+[data-theme="dark"] .card-footer,
+body.dark-theme .card-footer {
+    border-top-color: var(--border-color);
+}
+
+[data-theme="dark"] .status-badge.badge-locked,
+body.dark-theme .status-badge.badge-locked {
+    background: var(--slate-100);
+    color: var(--slate-400);
+}
+
+[data-theme="dark"] .status-badge.badge-unlocked,
+body.dark-theme .status-badge.badge-unlocked {
+    background: rgba(22, 163, 74, 0.18);
+    color: #4ade80;
+}
+
+[data-theme="dark"] .locked-anonymized-desc,
+body.dark-theme .locked-anonymized-desc {
+    color: var(--slate-400) !important;
+    background: rgba(148, 163, 184, 0.08);
+    border-color: var(--slate-300);
 }
