@@ -964,7 +964,6 @@
                             <th>Score</th>
                             <th>Temps</th>
                             <th>Clics</th>
-                            <th>Malus</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -975,7 +974,6 @@
                                 <td>${(s.composite_score || 0).toLocaleString('fr-FR')}</td>
                                 <td>${Math.floor((s.time_seconds || 0)/60)}m ${(s.time_seconds || 0)%60}s</td>
                                 <td>${(s.total_clicks || 0).toLocaleString('fr-FR')}</td>
-                                <td>${s.total_malus || 0}</td>
                             </tr>
                         `).join('')}
                     </tbody>

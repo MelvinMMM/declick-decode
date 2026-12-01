@@ -36,11 +36,11 @@ console.log('✅ Test 2: Tri du classement général par performance -> VALIDÉ'
 function formatRankingStats(row) {
     const timeStr = formatTime(row.time_seconds || 0);
     const clicsCount = (row.composite_score || row.total_clicks || 0).toLocaleString('fr-FR');
-    return `CLICS : ${clicsCount} • ${timeStr.toUpperCase()} • ${row.total_malus || 0} MALUS`;
+    return `CLICS : ${clicsCount} • ${timeStr.toUpperCase()}`;
 }
 
 const statsLine1 = formatRankingStats(mockScores[0]);
-assert.strictEqual(statsLine1, 'CLICS : 464 • 6M 52S • 1 MALUS');
+assert.strictEqual(statsLine1, 'CLICS : 464 • 6M 52S');
 console.log(`✅ Test 3: Ligne affichage exact ("${statsLine1}") -> VALIDÉ`);
 
 // 4. Test du batching et décrémentation du compteur

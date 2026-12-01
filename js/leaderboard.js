@@ -173,7 +173,7 @@ window.LeaderboardModule = (() => {
                     </div>
                     <div class="ranking-info">
                         <div class="ranking-name">${escapeHtml(row.username)}</div>
-                        <div class="ranking-stats">CLICS : ${clicsCount} • ${timeStr} • ${row.total_malus || 0} MALUS</div>
+                        <div class="ranking-stats">CLICS : ${clicsCount} • ${timeStr}</div>
                     </div>
                 </div>
             `;
@@ -248,7 +248,6 @@ window.LeaderboardModule = (() => {
                 <td><strong>${escapeHtml(row.username)}</strong></td>
                 <td>${(row.composite_score || 0).toLocaleString('fr-FR')}</td>
                 <td>${timeStr}</td>
-                <td>${row.total_malus || 0}</td>
             </tr>`;
         }).join('');
 
@@ -260,7 +259,6 @@ window.LeaderboardModule = (() => {
                         <th>Joueur</th>
                         <th>Clics</th>
                         <th>Temps</th>
-                        <th>Malus</th>
                     </tr>
                 </thead>
                 <tbody>${rows}</tbody>
