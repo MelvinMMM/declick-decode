@@ -14,6 +14,11 @@ function sendJson(int $status, array $data): void {
 
 $method = $_SERVER['REQUEST_METHOD'];
 
+$isAdmin = (($_SESSION['role'] ?? '') === 'admin') && !empty($_SESSION['admin_authenticated']);
+if (!$isAdmin) {
+    sendJson(403, ['success' => false, 'message' => 'Accès refusé : privilèges administrateur requis pour accéder aux utilisateurs']);
+}
+
 if ($method === 'GET') {
     try {
         $db = Database::getInstance();
@@ -44,11 +49,6 @@ if ($method === 'GET') {
         error_log('Erreur lecture utilisateurs : ' . $e->getMessage());
         sendJson(500, ['success' => false, 'message' => 'Erreur de base de données lors de la récupération des utilisateurs']);
     }
-}
-
-$isAdmin = (($_SESSION['role'] ?? '') === 'admin');
-if (!$isAdmin) {
-    sendJson(403, ['success' => false, 'message' => 'Accès refusé : privilèges administrateur requis pour modifier les utilisateurs']);
 }
 
 $rawInput = file_get_contents('php://input');

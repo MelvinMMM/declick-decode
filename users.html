@@ -14,6 +14,23 @@
                 const isDark = s ? (s === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
                 if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
             } catch (e) {}
+            document.documentElement.style.visibility = 'hidden';
+            fetch('/api/session.php', { credentials: 'include', cache: 'no-store' })
+                .then(function(res) { return res.ok ? res.json() : null; })
+                .then(function(data) {
+                    if (!data || !data.authenticated || !data.admin_authenticated || !data.user || data.user.role !== 'admin') {
+                        window.location.replace('adminconnexion.html');
+                        return;
+                    }
+                    if (data.csrf_token) {
+                        sessionStorage.setItem('decodex_csrf_token', data.csrf_token);
+                        localStorage.setItem('decodex_csrf_token', data.csrf_token);
+                    }
+                    document.documentElement.style.visibility = '';
+                })
+                .catch(function() {
+                    window.location.replace('adminconnexion.html');
+                });
         })();
     </script>
     <style>
@@ -468,25 +485,30 @@
                 setTimeout(() => { toast.remove(); }, 3200);
             },
 
-            checkAdminAccess() {
+            async checkAdminAccess() {
                 try {
-                    if (sessionStorage.getItem('decodex_logged_out') === 'true') {
-                        window.location.href = 'adminconnexion.html';
+                    const res = await fetch('/api/session.php', { credentials: 'include', cache: 'no-store' });
+                    if (!res.ok) {
+                        window.location.replace('adminconnexion.html');
                         return;
                     }
-                    const raw = sessionStorage.getItem('decodex_user') || localStorage.getItem('decodex_user');
-                    if (raw) {
-                        const u = JSON.parse(raw);
-                        if (u && (u.role === 'admin' || (u.email && u.email.toLowerCase().includes('admin')))) {
-                            const nameEl = document.getElementById('user-name');
-                            const avatarEl = document.getElementById('user-avatar');
-                            const displayName = u.displayName || u.username || u.name || 'Melvin';
-                            if (nameEl) nameEl.textContent = displayName;
-                            if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
-                            return;
-                        }
+                    const data = await res.json();
+                    if (!data || !data.authenticated || !data.admin_authenticated || !data.user || data.user.role !== 'admin') {
+                        window.location.replace('adminconnexion.html');
+                        return;
                     }
-                } catch (e) {}
+                    if (data.csrf_token) {
+                        sessionStorage.setItem('decodex_csrf_token', data.csrf_token);
+                        localStorage.setItem('decodex_csrf_token', data.csrf_token);
+                    }
+                    const nameEl = document.getElementById('user-name');
+                    const avatarEl = document.getElementById('user-avatar');
+                    const displayName = data.user.displayName || data.user.name || 'Melvin';
+                    if (nameEl) nameEl.textContent = displayName;
+                    if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
+                } catch (e) {
+                    window.location.replace('adminconnexion.html');
+                }
             },
 
             getDefaultUsers() {
@@ -891,7 +913,9 @@
                     await fetch('/api/logout.php', { method: 'POST', credentials: 'include' }).catch(() => {});
                     sessionStorage.clear();
                     localStorage.removeItem('decodex_user');
-                    window.location.href = 'index.php';
+                    localStorage.removeItem('decodex_admin_auth');
+                    localStorage.removeItem('decodex_csrf_token');
+                    window.location.href = 'adminconnexion.html';
                 });
             }
         };

@@ -170,6 +170,7 @@ try {
     $_SESSION['role'] = $role;
     $_SESSION['firebase_uid'] = $claims['sub'];
     $_SESSION['first_login_at'] = $profile['first_login_at'];
+    unset($_SESSION['admin_authenticated']);
     $csrfToken = generateCsrfToken();
 
     respond(200, [

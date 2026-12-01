@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-if (empty($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
+if (empty($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin' || empty($_SESSION['admin_authenticated'])) {
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => 'Accès refusé : privilèges administrateur requis']);
     exit;

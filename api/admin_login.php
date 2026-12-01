@@ -6,7 +6,7 @@ initSession();
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
-const DEFAULT_ADMIN_PASSWORD_HASH = '$2y$10$3BN7yNtxPNbKL1Nqx1rl3.LquKVL78GV8eZnnnwaWExR8A2Tab4bC';
+const DEFAULT_ADMIN_PASSWORD_HASH = '$2y$10$sTG9cTaBpZVDeHnkhgkbjeKfimoxCu2FsSPL3zBF4ctRDG/1G/6pW';
 
 function sendJson(int $status, array $data): void {
     http_response_code($status);
@@ -115,6 +115,7 @@ $_SESSION['user_id'] = $userId;
 $_SESSION['email'] = $email;
 $_SESSION['username'] = $username;
 $_SESSION['role'] = 'admin';
+$_SESSION['admin_authenticated'] = true;
 $_SESSION['last_login_at'] = (new DateTime())->format('Y-m-d H:i:s');
 unset($_SESSION['firebase_uid'], $_SESSION['csrf_token']);
 session_regenerate_id(true);

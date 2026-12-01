@@ -77,7 +77,7 @@ try {
     $_SESSION['role'] = $role;
     $_SESSION['firebase_uid'] = 'demo:' . $profile['uid'];
     $_SESSION['first_login_at'] = $user['first_login_at'];
-    unset($_SESSION['csrf_token']);
+    unset($_SESSION['csrf_token'], $_SESSION['admin_authenticated']);
 
     respond(200, [
         'success' => true,

@@ -10,6 +10,8 @@ const saveScorePhp = fs.readFileSync(path.join(projectRoot, 'api', 'save_score.p
 const saveProgressPhp = fs.readFileSync(path.join(projectRoot, 'api', 'save_progress.php'), 'utf8');
 const resetLeaderboardPhp = fs.readFileSync(path.join(projectRoot, 'api', 'reset_leaderboard.php'), 'utf8');
 const adminLoginPhp = fs.readFileSync(path.join(projectRoot, 'api', 'admin_login.php'), 'utf8');
+const adminGatePhp = fs.readFileSync(path.join(projectRoot, 'admin_gate.php'), 'utf8');
+const htaccessCfg = fs.readFileSync(path.join(projectRoot, '.htaccess'), 'utf8');
 const sessionPhp = fs.readFileSync(path.join(projectRoot, 'config', 'session.php'), 'utf8');
 const initSql = fs.readFileSync(path.join(projectRoot, 'sql', 'init.sql'), 'utf8');
 
@@ -45,6 +47,10 @@ assert.strictEqual(usersPhp.includes("($_SESSION['role'] ?? '') === 'admin'"), t
 assert.strictEqual(usersPhp.includes("sendJson(403"), true, 'api/users.php : rejet 403 Forbidden immédiat pour les non-admins');
 assert.strictEqual(resetLeaderboardPhp.includes("($_SESSION['role'] ?? '') !== 'admin'"), true, 'api/reset_leaderboard.php : protégé par rôle admin');
 assert.strictEqual(resetLeaderboardPhp.includes("403"), true, 'api/reset_leaderboard.php : rejet 403 si rôle insuffisant');
+assert.strictEqual(adminGatePhp.includes("$_SESSION['admin_authenticated']"), true, 'admin_gate.php : vérification stricte de session admin authentifiée par mot de passe');
+assert.strictEqual(adminGatePhp.includes("Location: /adminconnexion.html"), true, 'admin_gate.php : redirection forcée vers adminconnexion.html sans authentification');
+assert.strictEqual(htaccessCfg.includes("admin_gate.php?page=admin"), true, '.htaccess : protection serveur de admin.html via admin_gate.php');
+assert.strictEqual(htaccessCfg.includes("admin_gate.php?page=users"), true, '.htaccess : protection serveur de users.html via admin_gate.php');
 console.log('🔒 Test Sécurité 5: Cloisonnement strict des rôles (RBAC Administrateur vs Étudiant) -> VALIDÉ');
 
 assert.strictEqual(usersPhp.includes('validateCsrfToken'), true, 'api/users.php : validation du token CSRF');

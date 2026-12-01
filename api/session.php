@@ -48,6 +48,7 @@ try {
 echo json_encode([
     'success' => true,
     'authenticated' => true,
+    'admin_authenticated' => !empty($_SESSION['admin_authenticated']),
     'user' => [
         'id' => (int) $_SESSION['user_id'],
         'uid' => $_SESSION['firebase_uid'] ?? null,

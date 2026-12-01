@@ -87,7 +87,7 @@ try {
     $_SESSION['username']       = $user['username'];
     $_SESSION['role']           = $role;
     $_SESSION['first_login_at'] = $firstLogin ?? $now;
-    unset($_SESSION['firebase_uid']);
+    unset($_SESSION['firebase_uid'], $_SESSION['admin_authenticated']);
     session_regenerate_id(true);
 
     echo json_encode([

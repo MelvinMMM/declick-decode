@@ -1,7 +1,9 @@
 Options -Indexes
 RewriteEngine On
 
-# Compatibilité anciennes URLs et redirections transparentes
+RewriteRule ^admin\.html$ admin_gate.php?page=admin [L,QSA]
+RewriteRule ^users\.html$ admin_gate.php?page=users [L,QSA]
+
 RewriteRule ^login\.html$ index.php [L,QSA]
 RewriteRule ^index\.html$ index.php [L,QSA]
 RewriteRule ^decliqueur/index\.php$ index.php [L,QSA]
