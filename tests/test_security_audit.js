@@ -60,6 +60,9 @@ console.log('🔒 Test Sécurité 7: Protection Cross-Site Scripting (XSS) côt�
 
 assert.strictEqual(tableDef.includes('login_attempts INTEGER NOT NULL DEFAULT 0'), true, 'Compteur de tentatives d intrusion en base');
 assert.strictEqual(tableDef.includes('locked_until TIMESTAMPTZ'), true, 'Verrouillage temporaire du compte (Rate-Limiting / Anti-Brute-Force)');
+assert.strictEqual(adminLoginPhp.includes('password_verify('), true, 'api/admin_login.php : vérification stricte par password_verify');
+assert.strictEqual(adminLoginPhp.includes('locked_until'), true, 'api/admin_login.php : verrouillage temporaire anti-brute-force');
+assert.strictEqual(adminLoginPhp.includes('ADMIN2026'), false, 'api/admin_login.php : aucun code de démo en clair conservé');
 console.log('🔒 Test Sécurité 8: Résilience Anti-Brute-Force & Verrouillage de compte -> VALIDÉ');
 
 console.log('\n================================================================');

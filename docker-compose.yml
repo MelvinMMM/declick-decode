@@ -11,6 +11,7 @@ services:
     environment:
       - APP_ENV=${APP_ENV:-development}
       - ADMIN_EMAILS=${ADMIN_EMAILS:-admin@ecole-decode.fr}
+      - ADMIN_PASSWORD_HASH=${ADMIN_PASSWORD_HASH:-}
       - DB_HOST=db
       - DB_PORT=5432
       - DB_NAME=decliqueur

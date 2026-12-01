@@ -105,25 +105,6 @@
             gap: 8px;
         }
 
-        .hint-box {
-            margin-top: 20px;
-            padding: 12px 14px;
-            background: rgba(108, 99, 255, 0.06);
-            border: 1px dashed rgba(108, 99, 255, 0.25);
-            border-radius: 8px;
-            font-size: 12px;
-            color: #94a3b8;
-            line-height: 1.5;
-        }
-
-        .hint-box code {
-            background: rgba(108, 99, 255, 0.2);
-            color: #c4b5fd;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-weight: 600;
-        }
-
         .shake {
             animation: shakeAnim 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
         }
@@ -169,7 +150,7 @@
                     <div style="text-align: center;">
                         <span class="admin-badge-header">🛡️ Console Super Admin</span>
                         <h1 style="font-size:22px; font-weight:700; margin-bottom:6px; color:#ffffff;">Accès Administration</h1>
-                        <p class="auth-subtitle" style="margin-bottom:20px;">Veuillez saisir votre code d'accès de sécurité</p>
+                        <p class="auth-subtitle" style="margin-bottom:20px;">Veuillez saisir le mot de passe administrateur</p>
                     </div>
 
                     <div id="auth-error" class="auth-error hidden"></div>
@@ -184,10 +165,10 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="admin-code">Code d'accès administrateur</label>
+                            <label for="admin-code">Mot de passe administrateur</label>
                             <div class="password-field-wrap">
-                                <input type="password" id="admin-code" placeholder="Ex: ADMIN2026" required autofocus autocomplete="current-password">
-                                <button type="button" class="toggle-pwd-btn" id="btn-toggle-pwd" aria-label="Afficher/masquer le code">👁️</button>
+                                <input type="password" id="admin-code" placeholder="Saisir le mot de passe administrateur" required autofocus autocomplete="current-password">
+                                <button type="button" class="toggle-pwd-btn" id="btn-toggle-pwd" aria-label="Afficher/masquer le mot de passe">👁️</button>
                             </div>
                         </div>
 
@@ -201,11 +182,6 @@
                             </a>
                         </div>
                     </form>
-
-                    <div class="hint-box">
-                        <div style="font-weight: 600; color: #c4b5fd; margin-bottom: 4px;">🔑 Clé d'accréditation du jury / évaluation :</div>
-                        <div>Code valide : <code>ADMIN2026</code> ou <code>DECODEX2026</code> (ou <code>admin123</code> / <code>admin</code>)</div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -264,7 +240,7 @@
                 const username = selectedOpt.getAttribute('data-name') || 'Melvin';
 
                 if (!code) {
-                    showError('Veuillez entrer le code d\'accès administrateur.');
+                    showError('Veuillez entrer le mot de passe administrateur.');
                     return;
                 }
 
@@ -273,7 +249,6 @@
                 submitBtn.innerHTML = '<span>Vérification des accréditations...</span>';
 
                 try {
-                    
                     let serverAuthSuccess = false;
                     let responseData = null;
 
@@ -293,16 +268,13 @@
                             serverAuthSuccess = true;
                         }
                     } catch (netErr) {
-                        console.warn('API serveur inaccessible, bascule sur validation locale :', netErr);
+                        console.warn('API serveur inaccessible :', netErr);
                     }
 
-                    const validLocalCodes = ['DECODEX2026', 'ADMIN2026', 'ADMIN123', 'ADMIN', 'DECODE', 'MELVIN', 'DECODEX_ADMIN'];
-                    const isCodeValidLocally = validLocalCodes.includes(code.toUpperCase());
-
-                    if (serverAuthSuccess || isCodeValidLocally) {
+                    if (serverAuthSuccess) {
                         showSuccess('Accréditation validée. Redirection vers le panneau d\'administration...');
 
-                        const adminUser = {
+                        const adminUser = (responseData && responseData.user) ? responseData.user : {
                             name: username,
                             displayName: username,
                             email: email,
@@ -321,12 +293,16 @@
                         localStorage.setItem('decodex_user', JSON.stringify(adminUser));
                         sessionStorage.setItem('decodex_admin_auth', 'true');
                         localStorage.setItem('decodex_admin_auth', 'true');
+                        if (responseData && responseData.csrf_token) {
+                            sessionStorage.setItem('decodex_csrf_token', responseData.csrf_token);
+                            localStorage.setItem('decodex_csrf_token', responseData.csrf_token);
+                        }
 
                         setTimeout(() => {
                             window.location.href = 'admin.html';
                         }, 600);
                     } else {
-                        const message = responseData && responseData.message ? responseData.message : 'Code administrateur incorrect. Accès refusé.';
+                        const message = responseData && responseData.message ? responseData.message : 'Mot de passe administrateur incorrect. Accès refusé.';
                         showError(message);
                         submitBtn.disabled = false;
                         submitBtn.innerHTML = originalBtnText;

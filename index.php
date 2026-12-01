@@ -57,19 +57,6 @@ $csrfToken = generateCsrfToken();
                             Se connecter via Google (@ecole-decode.fr)
                         </button>
                     </div>
-
-                    <div class="auth-notice" style="margin-top: 24px; padding: 14px 16px; background: rgba(66, 133, 244, 0.05); border: 1px solid rgba(66, 133, 244, 0.2); border-radius: 8px; font-size: 13px; color: #475569; text-align: left; line-height: 1.5;">
-                        <div style="font-weight: 600; color: #1e293b; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-                            <span>🏛️</span> Accès Sécurisé Intranet .Decode
-                        </div>
-                        <div>L'accès est strictement réservé aux membres munis d'une adresse officielle <strong>@ecole-decode.fr</strong>. Tout autre compte sera automatiquement rejeté par le serveur.</div>
-                    </div>
-
-                    <div style="margin-top: 18px; text-align: center;">
-                        <a href="adminconnexion.html" style="font-size: 12px; color: #64748b; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: color 0.2s;" onmouseover="this.style.color='#6C63FF'" onmouseout="this.style.color='#64748b'">
-                            <span>🛡️</span> Accès console d'administration
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>

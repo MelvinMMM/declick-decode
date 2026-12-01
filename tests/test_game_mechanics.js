@@ -2826,30 +2826,43 @@ assert.strictEqual(test41AdminHtml.includes('UserManager.deleteUserServer'), tru
 
 console.log('✅ Test 41: Opérations complètes CRUD sur l\'Entité Utilisateurs & Persistance PostgreSQL -> VALIDÉ');
 
-// 42. Test du Portail Dédié de Connexion Administrateur (adminconnexion.html) & Clé de Sécurité
+// 42. Test du Portail Dédié de Connexion Administrateur V1 (adminconnexion.html) & Sécurisation
 const test42AdminConnexionHtml = fs.readFileSync(path.join(__dirname, '..', 'adminconnexion.html'), 'utf8');
 const test42ApiAdminLoginPhp = fs.readFileSync(path.join(__dirname, '..', 'api', 'admin_login.php'), 'utf8');
 const test42IndexPhp = fs.readFileSync(path.join(__dirname, '..', 'index.php'), 'utf8');
 const test42AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
 
-// 1. Contrôles sur adminconnexion.html
+// 1. Contrôles sur adminconnexion.html (aucun indice ou code en clair côté client)
 assert.strictEqual(test42AdminConnexionHtml.includes('id="admin-login-form"'), true, 'adminconnexion.html : Formulaire de connexion admin présent');
-assert.strictEqual(test42AdminConnexionHtml.includes('id="admin-code"'), true, 'adminconnexion.html : Champ de saisie du code administrateur présent');
+assert.strictEqual(test42AdminConnexionHtml.includes('id="admin-code"'), true, 'adminconnexion.html : Champ de saisie du mot de passe administrateur présent');
 assert.strictEqual(test42AdminConnexionHtml.includes('id="btn-admin-submit"'), true, 'adminconnexion.html : Bouton de validation d\'authentification admin présent');
-assert.strictEqual(test42AdminConnexionHtml.includes("window.location.href = 'admin.html'"), true, 'adminconnexion.html : Redirection vers admin.html lorsque le code est bon');
+assert.strictEqual(test42AdminConnexionHtml.includes("window.location.href = 'admin.html'"), true, 'adminconnexion.html : Redirection vers admin.html lorsque le mot de passe est valide');
 assert.strictEqual(test42AdminConnexionHtml.includes('href="index.php"'), true, 'adminconnexion.html : Lien de retour vers le portail étudiant présent');
+assert.strictEqual(test42AdminConnexionHtml.includes('class="hint-box"'), false, 'adminconnexion.html : Bandeau d\'indices jury supprimé en V1');
+assert.strictEqual(test42AdminConnexionHtml.includes('validLocalCodes'), false, 'adminconnexion.html : Aucun mot de passe codé en dur côté navigateur');
 
-// 2. Contrôles sur api/admin_login.php
-assert.strictEqual(test42ApiAdminLoginPhp.includes("DECODEX2026"), true, 'api/admin_login.php : Clé DECODEX2026 prise en charge');
-assert.strictEqual(test42ApiAdminLoginPhp.includes("ADMIN2026"), true, 'api/admin_login.php : Clé ADMIN2026 prise en charge');
+// 2. Contrôles sur api/admin_login.php (vérification cryptographique & rate limiting)
+assert.strictEqual(test42ApiAdminLoginPhp.includes('DECODEX2026'), false, 'api/admin_login.php : Clé de test DECODEX2026 supprimée en V1');
+assert.strictEqual(test42ApiAdminLoginPhp.includes('ADMIN2026'), false, 'api/admin_login.php : Clé de test ADMIN2026 supprimée en V1');
+assert.strictEqual(test42ApiAdminLoginPhp.includes('password_verify('), true, 'api/admin_login.php : Vérification cryptographique par password_verify');
+assert.strictEqual(test42ApiAdminLoginPhp.includes('locked_until'), true, 'api/admin_login.php : Verrouillage anti-brute-force actif');
 assert.strictEqual(test42ApiAdminLoginPhp.includes("$_SESSION['role'] = 'admin'"), true, 'api/admin_login.php : Attribution serveur du rôle admin');
-assert.strictEqual(test42ApiAdminLoginPhp.includes("sendJson(401") || test42ApiAdminLoginPhp.includes("401"), true, 'api/admin_login.php : Rejet 401 si le code est invalide');
+assert.strictEqual(test42ApiAdminLoginPhp.includes('sendJson(401') || test42ApiAdminLoginPhp.includes('401'), true, 'api/admin_login.php : Rejet 401 si le mot de passe est invalide');
 
-// 3. Contrôles de protection sur admin.html et point d'entrée sur index.php
-assert.strictEqual(test42AdminHtml.includes("adminconnexion.html"), true, 'admin.html : Redirection des accès non autorisés vers adminconnexion.html');
-assert.strictEqual(test42IndexPhp.includes("adminconnexion.html"), true, 'index.php : Lien d\'accès vers adminconnexion.html');
+// 3. Contrôles de protection sur admin.html et épuration de index.php
+assert.strictEqual(test42AdminHtml.includes('adminconnexion.html'), true, 'admin.html : Redirection des accès non autorisés vers adminconnexion.html');
+assert.strictEqual(test42IndexPhp.includes('adminconnexion.html'), false, 'index.php : Lien public vers adminconnexion.html retiré en V1');
+assert.strictEqual(test42IndexPhp.includes('auth-notice'), false, 'index.php : Encart d\'aide intranet retiré en V1');
 
-console.log('✅ Test 42: Portail de Connexion Administrateur (adminconnexion.html), Validation du Code & Redirection -> VALIDÉ');
+// 4. Contrôle du calendrier fonctionnel au clic sur les jours (Semaine 49 : 30 nov. - 5 déc. 2026)
+const test42GamePhp = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
+const test42SidebarJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'sidebar.js'), 'utf8');
+assert.strictEqual(test42GamePhp.includes('Semaine 49'), true, 'game.php : Calendrier calé sur la Semaine 49');
+assert.strictEqual(test42GamePhp.includes('data-date="2026-12-01"'), true, 'game.php : Jour mardi 1 décembre 2026 présent');
+assert.strictEqual(test42SidebarJs.includes("'2026-11-30'") && test42SidebarJs.includes("'2026-12-05'"), true, 'js/sidebar.js : Emploi du temps complet du 30 nov. au 5 déc. 2026 configuré');
+assert.strictEqual(test42SidebarJs.includes('selectCalendarDay'), true, 'js/sidebar.js : Sélection interactive au clic sur les jours active');
+
+console.log('✅ Test 42: Portail de Connexion Administrateur V1, Nettoyage index.php & Calendrier Semaine 49 -> VALIDÉ');
 
 // 43. Test de l'Accélération de la Récurrence des Modules de Glitchs sous 500 000 clics (Option C - Règle Melvin)
 const test43GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');

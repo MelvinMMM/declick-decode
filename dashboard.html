@@ -460,38 +460,38 @@
                         
                         <section class="calendar-widget">
                             <div class="calendar-header">
-                                <h3 class="calendar-month-title">Novembre 2026</h3>
-                                <div class="calendar-period-badge" style="font-size:11px;padding:3px 8px;background:rgba(108,99,255,0.08);border-radius:12px;color:var(--primary);font-weight:600;">Semaine 47</div>
+                                <h3 class="calendar-month-title" id="calendar-month-title">Décembre 2026</h3>
+                                <div class="calendar-period-badge" style="font-size:11px;padding:3px 8px;background:rgba(108,99,255,0.08);border-radius:12px;color:var(--primary);font-weight:600;">Semaine 49</div>
                             </div>
 
                             <div class="calendar-week-row">
-                                <div class="cal-day-col" data-day="9">
+                                <div class="cal-day-col" data-date="2026-11-30" data-day="30" data-month="Novembre 2026">
                                     <span class="cal-day-name">lun.</span>
-                                    <span class="cal-day-num">9</span>
+                                    <span class="cal-day-num">30</span>
                                 </div>
-                                <div class="cal-day-col" data-day="10">
+                                <div class="cal-day-col active-today is-real-today" data-date="2026-12-01" data-day="1" data-month="Décembre 2026">
                                     <span class="cal-day-name">mar.</span>
-                                    <span class="cal-day-num">10</span>
+                                    <span class="cal-day-num today-circle">1</span>
                                 </div>
-                                <div class="cal-day-col" data-day="11">
+                                <div class="cal-day-col" data-date="2026-12-02" data-day="2" data-month="Décembre 2026">
                                     <span class="cal-day-name">mer.</span>
-                                    <span class="cal-day-num">11</span>
+                                    <span class="cal-day-num">2</span>
                                 </div>
-                                <div class="cal-day-col" data-day="12">
+                                <div class="cal-day-col" data-date="2026-12-03" data-day="3" data-month="Décembre 2026">
                                     <span class="cal-day-name">jeu.</span>
-                                    <span class="cal-day-num">12</span>
+                                    <span class="cal-day-num">3</span>
                                 </div>
-                                <div class="cal-day-col active-today" data-day="13">
+                                <div class="cal-day-col" data-date="2026-12-04" data-day="4" data-month="Décembre 2026">
                                     <span class="cal-day-name">ven.</span>
-                                    <span class="cal-day-num today-circle">13</span>
+                                    <span class="cal-day-num">4</span>
                                 </div>
-                                <div class="cal-day-col" data-day="14">
+                                <div class="cal-day-col cal-day-muted" data-date="2026-12-05" data-day="5" data-month="Décembre 2026">
                                     <span class="cal-day-name">sam.</span>
-                                    <span class="cal-day-num">14</span>
+                                    <span class="cal-day-num">5</span>
                                 </div>
                             </div>
 
-                            <div class="calendar-empty-box" id="calendar-empty-box">
+                            <div class="calendar-empty-box hidden" id="calendar-empty-box">
                                 <svg class="calendar-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="3" y="4" width="18" height="18" rx="2.5"></rect>
                                     <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -501,15 +501,14 @@
                                 </svg>
                             </div>
 
-                            <div class="schedule-section hidden" id="calendar-schedule-section">
-                                
+                            <div class="schedule-section" id="calendar-schedule-section">
                                 <div class="schedule-block">
                                     <div class="schedule-time">9H00 - 12H45</div>
                                     <div class="schedule-card">
                                         <div class="schedule-title">Modélisation relationnelle &amp; Optimisation SQL</div>
                                         <div class="schedule-meta-tag">3A - DW</div>
-                                        <div class="schedule-teacher">avec Thomas domingues</div>
-                                        <div class="schedule-room"><span class="pin-icon">📍</span> Salle 4</div>
+                                        <div class="schedule-teacher">avec DOMINGUES Thomas</div>
+                                        <div class="schedule-room"><span class="pin-icon">📍</span> Salle 5</div>
                                     </div>
                                 </div>
 
@@ -518,8 +517,8 @@
                                     <div class="schedule-card">
                                         <div class="schedule-title">Projet semestriel (RNCP)</div>
                                         <div class="schedule-meta-tag">3A - DW</div>
-                                        <div class="schedule-teacher">avec Karl marques bernardo</div>
-                                        <div class="schedule-room"><span class="pin-icon">📍</span> Salle 4</div>
+                                        <div class="schedule-teacher">avec MARQUES BERNARDO Karl</div>
+                                        <div class="schedule-room"><span class="pin-icon">📍</span> Salle 5</div>
                                     </div>
                                 </div>
                             </div>

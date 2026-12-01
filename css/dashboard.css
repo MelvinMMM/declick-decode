@@ -1699,6 +1699,15 @@ body.dark-theme .tag-purple {
     background: var(--slate-100);
 }
 
+.cal-day-col.cal-day-muted .cal-day-num {
+    color: var(--slate-400);
+}
+
+.cal-day-col.is-real-today .cal-day-num {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .today-circle,
 .cal-day-col.active-today .cal-day-num {
     background: var(--primary-muted) !important;

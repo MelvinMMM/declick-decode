@@ -6,6 +6,8 @@ initSession();
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
+const DEFAULT_ADMIN_PASSWORD_HASH = '$2y$10$3BN7yNtxPNbKL1Nqx1rl3.LquKVL78GV8eZnnnwaWExR8A2Tab4bC';
+
 function sendJson(int $status, array $data): void {
     http_response_code($status);
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
@@ -20,65 +22,93 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $raw = file_get_contents('php://input');
 $input = json_decode($raw, true) ?? [];
 
-$code = trim($input['code'] ?? '');
-$email = strtolower(trim($input['email'] ?? 'admin@ecole-decode.fr'));
-$username = trim($input['username'] ?? 'Melvin');
+$password = (string) ($input['code'] ?? $input['password'] ?? '');
+$email = strtolower(trim((string) ($input['email'] ?? 'admin@ecole-decode.fr')));
+$username = trim((string) ($input['username'] ?? 'Melvin'));
 
-if ($code === '') {
-    sendJson(400, ['success' => false, 'message' => 'Le code administrateur est requis']);
+if ($password === '') {
+    sendJson(400, ['success' => false, 'message' => 'Le mot de passe administrateur est requis']);
 }
 
-$envAdminCode = getenv('ADMIN_CODE') ?: '';
-$validCodes = array_filter([
-    'DECODEX2026',
-    'ADMIN2026',
-    'admin123',
-    'admin',
-    'decode',
-    'melvin',
-    'DECODEX_ADMIN',
-    $envAdminCode
-]);
+if (!isAllowedAccountEmail($email) || roleForEmail($email) !== 'admin') {
+    sendJson(403, ['success' => false, 'message' => 'Compte administrateur non autorisé']);
+}
 
-$normalizedInput = strtolower($code);
+$envAdminHash = trim((string) (getenv('ADMIN_PASSWORD_HASH') ?: ''));
+$userId = 1;
+$db = null;
+$dbUser = null;
+
+try {
+    $db = Database::getInstance();
+    $stmt = $db->prepare('SELECT id, username, role, password_hash, login_attempts, locked_until FROM users WHERE email = ?');
+    $stmt->execute([$email]);
+    $dbUser = $stmt->fetch();
+
+    if ($dbUser && !empty($dbUser['locked_until']) && new DateTime() < new DateTime($dbUser['locked_until'])) {
+        sendJson(423, [
+            'success' => false,
+            'message' => 'Compte administrateur temporairement verrouillé (trop de tentatives). Réessayez dans 15 minutes.'
+        ]);
+    }
+} catch (Exception $e) {
+    error_log('Admin login DB lookup fallback: ' . $e->getMessage());
+}
+
+$candidateHashes = array_values(array_unique(array_filter([
+    $envAdminHash,
+    ($dbUser && !empty($dbUser['password_hash'])) ? (string) $dbUser['password_hash'] : '',
+    ($envAdminHash === '' && (!$dbUser || empty($dbUser['password_hash']))) ? DEFAULT_ADMIN_PASSWORD_HASH : ''
+])));
+
 $isValid = false;
-foreach ($validCodes as $c) {
-    if (strtolower(trim($c)) === $normalizedInput) {
+foreach ($candidateHashes as $hash) {
+    if (password_verify($password, $hash)) {
         $isValid = true;
         break;
     }
 }
 
 if (!$isValid) {
+    if ($db && $dbUser) {
+        try {
+            $attempts = (int) $dbUser['login_attempts'] + 1;
+            $lockedUntil = null;
+            if ($attempts >= 5) {
+                $lockedUntil = (new DateTime())->modify('+15 minutes')->format('Y-m-d H:i:s');
+                $attempts = 0;
+            }
+            $upd = $db->prepare('UPDATE users SET login_attempts = ?, locked_until = ? WHERE id = ?');
+            $upd->execute([$attempts, $lockedUntil, (int) $dbUser['id']]);
+        } catch (Exception $e) {
+            error_log('Admin login attempt tracking error: ' . $e->getMessage());
+        }
+    }
+
     sendJson(401, [
         'success' => false,
-        'message' => 'Code administrateur invalide. Accès refusé.'
+        'message' => 'Mot de passe administrateur invalide. Accès refusé.'
     ]);
 }
 
-$userId = 1;
-try {
-    $db = Database::getInstance();
-    $stmt = $db->prepare('SELECT id, username, role FROM users WHERE email = ?');
-    $stmt->execute([$email]);
-    $user = $stmt->fetch();
-
-    if ($user) {
-        $userId = (int) $user['id'];
-        $username = $user['username'];
-        $stmt = $db->prepare("UPDATE users SET role = 'admin', last_login_at = CURRENT_TIMESTAMP WHERE id = ?");
-        $stmt->execute([$userId]);
-    } else {
-        $stmt = $db->prepare("INSERT INTO users (email, username, role, first_login_at, last_login_at) VALUES (?, ?, 'admin', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT (email) DO UPDATE SET role = 'admin', last_login_at = CURRENT_TIMESTAMP RETURNING id");
-        $stmt->execute([$email, $username]);
-        $row = $stmt->fetch();
-        if ($row && !empty($row['id'])) {
-            $userId = (int) $row['id'];
+if ($db) {
+    try {
+        if ($dbUser) {
+            $userId = (int) $dbUser['id'];
+            $username = $dbUser['username'];
+            $stmt = $db->prepare("UPDATE users SET role = 'admin', login_attempts = 0, locked_until = NULL, last_login_at = CURRENT_TIMESTAMP WHERE id = ?");
+            $stmt->execute([$userId]);
+        } else {
+            $stmt = $db->prepare("INSERT INTO users (email, username, role, login_attempts, locked_until, first_login_at, last_login_at) VALUES (?, ?, 'admin', 0, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT (email) DO UPDATE SET role = 'admin', login_attempts = 0, locked_until = NULL, last_login_at = CURRENT_TIMESTAMP RETURNING id");
+            $stmt->execute([$email, $username]);
+            $row = $stmt->fetch();
+            if ($row && !empty($row['id'])) {
+                $userId = (int) $row['id'];
+            }
         }
+    } catch (Exception $e) {
+        error_log('Admin login DB sync fallback: ' . $e->getMessage());
     }
-} catch (Exception $e) {
-    
-    error_log('Admin login DB sync fallback: ' . $e->getMessage());
 }
 
 $_SESSION['user_id'] = $userId;
@@ -86,13 +116,15 @@ $_SESSION['email'] = $email;
 $_SESSION['username'] = $username;
 $_SESSION['role'] = 'admin';
 $_SESSION['last_login_at'] = (new DateTime())->format('Y-m-d H:i:s');
-unset($_SESSION['firebase_uid']);
+unset($_SESSION['firebase_uid'], $_SESSION['csrf_token']);
 session_regenerate_id(true);
+$csrfToken = generateCsrfToken();
 
 sendJson(200, [
     'success' => true,
     'message' => 'Authentification administrateur réussie',
     'redirect' => 'admin.html',
+    'csrf_token' => $csrfToken,
     'user' => [
         'id' => $userId,
         'name' => $username,
@@ -102,4 +134,3 @@ sendJson(200, [
         'title' => 'Chef de projet & Administrateur Système'
     ]
 ]);
-

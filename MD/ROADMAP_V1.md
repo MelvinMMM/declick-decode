@@ -2,16 +2,14 @@
 
 > **Projet :** .decodex (Décliqueur) — Application Web Subversive  
 > **Auteurs :** Melvin & binôme  
-> **Statut actuel :** Version Beta validée (100 % des 44 tests mécaniques + 8 tests de sécurité RGPD validés)  
+> **Statut actuel :** Release V1 appliquée (100 % des 44 tests mécaniques + 8 tests de sécurité RGPD validés)  
 > **Cible du document :** Feuille de route officielle pour la publication de la Release V1 (mise en production et clôture du mode jury/évaluation).
 
 ---
 
 ## 📋 Synthèse Exécutive
 
-La version **Beta** actuelle intègre l'ensemble du périmètre fonctionnel, ludique, visuel et sécuritaire (inversion 999 999 -> 0, 5 mini-jeux avec 3 niveaux de difficulté, audio procédural Web Audio API, portail d'administration complet, RBAC et conformité RGPD).
-
-Pour préparer la bascule vers la **Release V1 finale**, plusieurs ajustements d'interface, d'authentification et de présentation doivent être réalisés afin d'épurer l'application de ses béquilles de démonstration (indices pour le jury, liens directs de test) et de caler l'intranet sur la date exacte de rendu du projet.
+La version **V1** intègre l'ensemble du périmètre fonctionnel, ludique, visuel et sécuritaire (inversion 999 999 -> 0, 5 mini-jeux avec 3 niveaux de difficulté, audio procédural Web Audio API, portail d'administration complet, RBAC et conformité RGPD) ainsi que tous les ajustements d'épuration, de sécurité admin et de calendrier réel.
 
 ---
 
@@ -19,12 +17,12 @@ Pour préparer la bascule vers la **Release V1 finale**, plusieurs ajustements d
 
 | N° | Périmètre / Composant | Fichiers Cibles | Description de la Modification | Statut |
 |---|---|---|---|---|
-| **1** | **Nettoyage Intranet : Bloc d'aide** | `index.php` | Suppression du bloc explicatif `.auth-notice` (*"Accès Sécurisé Intranet .Decode"*). | ⏳ Planifié V1 |
-| **2** | **Sécurité : Masquage Lien Admin** | `index.php` | Retrait du lien direct `.admin-quick-access` (*"Accès console d'administration"*). | ⏳ Planifié V1 |
-| **3** | **Console Admin : Masquage Clés Jury** | `adminconnexion.html` | Suppression du bandeau d'indices `.hint-box` affichant les codes d'accréditation du jury. | ⏳ Planifié V1 |
-| **4** | **Authentification Admin : Mot de Passe Unique** | `api/admin_login.php`, `adminconnexion.html` | Remplacement des clés de test multiples par un mot de passe unique fort haché pour le Super-Admin. | ⏳ Planifié V1 |
+| **1** | **Nettoyage Intranet : Bloc d'aide** | `index.php` | Suppression du bloc explicatif `.auth-notice` (*"Accès Sécurisé Intranet .Decode"*). | ✅ **Fait (V1)** |
+| **2** | **Sécurité : Masquage Lien Admin** | `index.php` | Retrait du lien direct vers `adminconnexion.html` (*"Accès console d'administration"*). | ✅ **Fait (V1)** |
+| **3** | **Console Admin : Masquage Clés Jury** | `adminconnexion.html` | Suppression du bandeau d'indices `.hint-box` et des codes de secours côté client. | ✅ **Fait (V1)** |
+| **4** | **Authentification Admin : Mot de Passe Unique** | `api/admin_login.php`, `adminconnexion.html`, `.env.example`, `docker-compose.yml` | Remplacement des clés multiples par un mot de passe unique haché vérifié via `password_verify()` + verrouillage anti-brute-force. | ✅ **Fait (V1)** |
 | **5** | **Référentiel Utilisateurs : Compte Chaddouk** | `adminconnexion.html`, `api/demo_login.php`, `js/users.js` | Suppression complète de la mention et du compte démo "Chaddouk (Architecte)". | ✅ **Fait (Beta)** |
-| **6** | **Immersion Réelle : Calendrier Dashboard** | `dashboard.html`, `game.php` | Calibrage des jours et dates du calendrier hebdomadaire sur le jour exact de soutenance/rendu. | ⏳ Planifié V1 |
+| **6** | **Immersion Réelle : Calendrier Dashboard** | `dashboard.html`, `game.php`, `js/sidebar.js`, `css/dashboard.css` | Calibrage sur la Semaine 49 (30 nov. – 5 déc. 2026) et affichage interactif des cours au clic sur les jours. | ✅ **Fait (V1)** |
 
 ---
 
@@ -107,3 +105,4 @@ Pour préparer la bascule vers la **Release V1 finale**, plusieurs ajustements d
    - `node tests/test_game_mechanics.js` (44/44 attendus)
    - `node tests/test_security_audit.js` (8/8 attendus)
 5. Créer le tag Git officiel : `git tag -a v1.0.0 -m "Release V1: Version finale de production"` et pousser sur le dépôt distant.
+

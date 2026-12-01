@@ -1,7 +1,5 @@
-
 (function () {
     function initMobileControls() {
-        
         const toggleBtn = document.getElementById('btn-sidebar-toggle');
         const closeBtn = document.getElementById('btn-sidebar-close');
         const backdrop = document.getElementById('sidebar-backdrop');
@@ -68,33 +66,226 @@
             }
         });
 
+        const CALENDAR_SCHEDULES = {
+            '2026-11-30': {
+                monthTitle: 'Novembre 2026',
+                courses: [
+                    {
+                        time: '9H00 - 12H45',
+                        title: 'Back-End : Programmation Orientée Objet (PHP Avancé)',
+                        tag: '3A - DW',
+                        teacher: 'avec TOUITOU Edenn',
+                        room: 'Salle 5'
+                    },
+                    {
+                        time: '13H45 - 17H30',
+                        title: 'Conception de Frameworks SASS (HTML & CSS)',
+                        tag: '3A - DW',
+                        teacher: 'avec SOMBIÉ Edouard',
+                        room: 'Salle 5'
+                    }
+                ]
+            },
+            '2026-12-01': {
+                monthTitle: 'Décembre 2026',
+                courses: [
+                    {
+                        time: '9H00 - 12H45',
+                        title: 'Modélisation relationnelle & Optimisation SQL',
+                        tag: '3A - DW',
+                        teacher: 'avec DOMINGUES Thomas',
+                        room: 'Salle 5'
+                    },
+                    {
+                        time: '13H45 - 17H30',
+                        title: 'Projet semestriel (RNCP)',
+                        tag: '3A - DW',
+                        teacher: 'avec MARQUES BERNARDO Karl',
+                        room: 'Salle 5'
+                    }
+                ]
+            },
+            '2026-12-02': {
+                monthTitle: 'Décembre 2026',
+                courses: [
+                    {
+                        time: '9H00 - 12H45',
+                        title: "Coder à l'ère de l'IA : Ingénierie Prompt & IA pour les développeurs",
+                        tag: '3A - DW',
+                        teacher: 'avec MARCELLIN Aloïs',
+                        room: 'Salle 5'
+                    },
+                    {
+                        time: '13H45 - 17H30',
+                        title: 'Conteneurisation (Docker)',
+                        tag: '3A - DW',
+                        teacher: 'avec MARCELLIN Aloïs',
+                        room: 'Salle 5'
+                    },
+                    {
+                        time: '17H45 - 19H30',
+                        title: 'Conteneurisation (Docker)',
+                        tag: '3A - DW',
+                        teacher: 'avec MARCELLIN Aloïs',
+                        room: 'Salle 5'
+                    }
+                ]
+            },
+            '2026-12-03': {
+                monthTitle: 'Décembre 2026',
+                courses: [
+                    {
+                        time: '9H00 - 12H45',
+                        title: 'Accessibilité RGAA',
+                        tag: '3A - DW',
+                        teacher: 'avec ROMAGNY Estelle',
+                        room: 'Salle 5'
+                    },
+                    {
+                        time: '13H45 - 17H30',
+                        title: "Audit de projet, Rédaction de cahier des charges et Appel d'offre",
+                        tag: '3A - DW',
+                        teacher: 'avec GENDRE Marc-André',
+                        room: 'Salle 5'
+                    }
+                ]
+            },
+            '2026-12-04': {
+                monthTitle: 'Décembre 2026',
+                courses: [
+                    {
+                        time: '9H00 - 12H45',
+                        title: 'Algorithmique & Structures de données en Java',
+                        tag: '3A - DW',
+                        teacher: 'avec COICHOT Thomas',
+                        room: 'Salle 5'
+                    },
+                    {
+                        time: '13H45 - 17H30',
+                        title: 'Modélisation relationnelle & Optimisation SQL',
+                        tag: '3A - DW',
+                        teacher: 'avec DOMINGUES Thomas',
+                        room: 'Salle 5'
+                    }
+                ]
+            },
+            '2026-12-05': {
+                monthTitle: 'Décembre 2026',
+                courses: []
+            }
+        };
+
         const dayCols = document.querySelectorAll('.cal-day-col');
         const emptyBox = document.getElementById('calendar-empty-box');
         const scheduleSection = document.getElementById('calendar-schedule-section');
+        const monthTitleEl = document.getElementById('calendar-month-title') || document.querySelector('.calendar-month-title');
+
+        function renderCalendarSchedule(dateKey, fallbackMonth) {
+            const entry = CALENDAR_SCHEDULES[dateKey];
+            const courses = entry ? entry.courses : [];
+            if (monthTitleEl) {
+                monthTitleEl.textContent = (entry && entry.monthTitle) || fallbackMonth || 'Décembre 2026';
+            }
+
+            if (!scheduleSection || !emptyBox) return;
+
+            if (courses.length === 0) {
+                scheduleSection.classList.add('hidden');
+                scheduleSection.innerHTML = '';
+                emptyBox.classList.remove('hidden');
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+            scheduleSection.innerHTML = '';
+
+            courses.forEach((course) => {
+                const block = document.createElement('div');
+                block.className = 'schedule-block';
+
+                const timeEl = document.createElement('div');
+                timeEl.className = 'schedule-time';
+                timeEl.textContent = course.time;
+
+                const cardEl = document.createElement('div');
+                cardEl.className = 'schedule-card';
+
+                const titleEl = document.createElement('div');
+                titleEl.className = 'schedule-title';
+                titleEl.textContent = course.title;
+
+                const tagEl = document.createElement('div');
+                tagEl.className = 'schedule-meta-tag';
+                tagEl.textContent = course.tag;
+
+                const teacherEl = document.createElement('div');
+                teacherEl.className = 'schedule-teacher';
+                teacherEl.textContent = course.teacher;
+
+                const roomEl = document.createElement('div');
+                roomEl.className = 'schedule-room';
+                const pinEl = document.createElement('span');
+                pinEl.className = 'pin-icon';
+                pinEl.textContent = '📍';
+                roomEl.appendChild(pinEl);
+                roomEl.appendChild(document.createTextNode(' ' + course.room));
+
+                cardEl.appendChild(titleEl);
+                cardEl.appendChild(tagEl);
+                cardEl.appendChild(teacherEl);
+                cardEl.appendChild(roomEl);
+
+                block.appendChild(timeEl);
+                block.appendChild(cardEl);
+                scheduleSection.appendChild(block);
+            });
+
+            scheduleSection.classList.remove('hidden');
+        }
+
+        function selectCalendarDay(col) {
+            dayCols.forEach((c) => {
+                c.classList.remove('active-today');
+                const n = c.querySelector('.cal-day-num');
+                if (n) n.classList.remove('today-circle');
+            });
+
+            col.classList.add('active-today');
+            const num = col.querySelector('.cal-day-num');
+            if (num) num.classList.add('today-circle');
+
+            const dateKey = col.getAttribute('data-date') || '';
+            const monthLabel = col.getAttribute('data-month') || 'Décembre 2026';
+            renderCalendarSchedule(dateKey, monthLabel);
+        }
 
         if (dayCols.length > 0) {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const localDateKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+            let defaultCol = null;
+            dayCols.forEach((c) => {
+                if (c.getAttribute('data-date') === localDateKey) {
+                    defaultCol = c;
+                }
+            });
+
+            if (defaultCol) {
+                dayCols.forEach((c) => c.classList.remove('is-real-today'));
+                defaultCol.classList.add('is-real-today');
+                selectCalendarDay(defaultCol);
+            } else {
+                const initialCol = document.querySelector('.cal-day-col.active-today') || dayCols[1] || dayCols[0];
+                if (initialCol) {
+                    selectCalendarDay(initialCol);
+                }
+            }
+
             dayCols.forEach((col) => {
                 col.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    dayCols.forEach((c) => {
-                        c.classList.remove('active-today');
-                        const num = c.querySelector('.cal-day-num');
-                        if (num) num.classList.remove('today-circle');
-                    });
-
-                    col.classList.add('active-today');
-                    const num = col.querySelector('.cal-day-num');
-                    if (num) num.classList.add('today-circle');
-
-                    const dayVal = col.getAttribute('data-day') || (num ? num.textContent.trim() : '');
-
-                    if (dayVal === '11') {
-                        if (emptyBox) emptyBox.classList.add('hidden');
-                        if (scheduleSection) scheduleSection.classList.remove('hidden');
-                    } else {
-                        if (emptyBox) emptyBox.classList.remove('hidden');
-                        if (scheduleSection) scheduleSection.classList.add('hidden');
-                    }
+                    selectCalendarDay(col);
                 });
             });
         }
