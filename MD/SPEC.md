@@ -1,6 +1,7 @@
 # SPEC.md — Dossier de Conception & Spécifications Finales
 
 > **Projet fil rouge · 3A DW : Coder à l'ère de l'IA**  
+> **Auteurs :** Flavie Sallé--Maixent et Melvin Mateta  
 > **Application :** .decodex (Décliqueur)  
 > **Livrable officiel (Section 6.2 du CDC) :** Spécification fonctionnelle finale, Version Minimale Livrable (VML), périmètre exclu, comparaison avec la note manuscrite de la séance 1, et modèle conceptuel / logique de données (MCD/MLD).
 

@@ -1,7 +1,7 @@
 # 🎓 .decodex (Décliqueur) — Application Web Subversive
 
 > **Projet Fil Rouge · 3A DW : Coder à l'ère de l'IA**  
-> **Auteurs :** Flavie Sallé--Maixent & Melvin Mateta
+> **Auteurs :** Flavie Sallé--Maixent et Melvin Mateta  
 > **Livrable académique officiel :** Application complète, dossier de conception, journal de bord et revue critique.
 
 ---

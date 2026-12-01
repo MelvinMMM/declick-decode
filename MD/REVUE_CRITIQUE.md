@@ -1,7 +1,7 @@
 # REVUE_CRITIQUE.md — Audit Technique & Revue Critique du Code
 
 > **Projet :** .decodex (Le Décliqueur Inversé)  
-> **Auteurs :** Melvin & Mathis (Binôme 3A DW)  
+> **Auteurs :** Flavie Sallé--Maixent et Melvin Mateta (Binôme 3A DW)  
 > **Cadre :** Module *« Coder à l'ère de l'IA »* — Épreuve Finale (Livrable Section 6.4)  
 > **Date de l'audit :** Novembre–Décembre 2026  
 > **Référence d'évaluation :** Section 6.4 du Cahier des Charges (Checklist des 8 questions d'intégrité logicielle)

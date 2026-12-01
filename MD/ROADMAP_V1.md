@@ -1,7 +1,7 @@
 # ROADMAP V1 — Spécifications & Liste des Évolutions Futures
 
 > **Projet :** .decodex (Décliqueur) — Application Web Subversive  
-> **Auteurs :** Melvin & binôme  
+> **Auteurs :** Flavie Sallé--Maixent et Melvin Mateta  
 > **Statut actuel :** Release V1 appliquée (100 % des 44 tests mécaniques + 8 tests de sécurité RGPD validés)  
 > **Cible du document :** Feuille de route officielle pour la publication de la Release V1 (mise en production et clôture du mode jury/évaluation).
 
