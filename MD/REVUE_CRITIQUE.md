@@ -36,7 +36,7 @@ L'architecture a été délibérément pensée selon le principe du **zéro dép
 ### 1.2 Points de Vigilance & Risques Identifiés
 - **Dette / Risque Réseau (CDN Externe) :** Si l'environnement de test (soutenance en salle ou machine isolée) n'a pas accès à Internet, les CDN Firebase et Google Fonts peuvent échouer au chargement.
 - **Atténuation mise en œuvre :**
-  1. [js/auth.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/js/auth.js) implémente un **mode hors-ligne automatique** : si Firebase ne charge pas, l'utilisateur peut se connecter avec les comptes de démonstration prédéfinis (`etudiant@ecole-decode.fr` / `admin@ecole-decode.fr`) via [api/demo_login.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/demo_login.php).
+  1. L'authentification étudiante repose sur Firebase Google Auth via [api/sync_user.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/sync_user.php) et la session active est contrôlée via [api/session.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/session.php).
   2. Les polices CSS intègrent des polices de secours système sans serif (`system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`).
 
 ---
@@ -56,7 +56,7 @@ Tous les endpoints situés dans `api/` appliquent une validation stricte :
      ```
      Un client malveillant forgeant une requête POST avec un compteur négatif ou supérieur à 999 999 est immédiatement borné par `max()` et `min()`.
 2. **Filtrage des chaînes & adresses e-mail :**
-   - Dans [api/login.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/login.php) et [api/register.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/register.php) :
+   - Dans [api/admin_login.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/admin_login.php) et [api/users.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/users.php) :
      ```php
      $rawEmail = strtolower(trim($input['email'] ?? ''));
      $email    = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);
@@ -78,7 +78,7 @@ Tous les endpoints situés dans `api/` appliquent une validation stricte :
 3. **Défaut identifié & mitigé côté Client :**
    - *Analyse d'audit :* Dans [js/leaderboard.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/js/leaderboard.js) et [admin.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/admin.html), le rendu des lignes de tableau injectait initialement les pseudos via des littéraux de gabarit (`tr.innerHTML = \`<td>\${entry.username}</td>...\``).
    - *Risque :* Si un pseudo contenait une charge XSS (`<script>alert(1)</script>`), elle aurait pu s'exécuter dans le navigateur d'un administrateur.
-   - *Remédiation :* [api/register.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/register.php) filtre les pseudos à l'enregistrement (`htmlspecialchars(trim($input['username'] ?? ''), ENT_QUOTES, 'UTF-8')`), et les scripts client privilégient l'assignation sécurisée `cell.textContent = entry.username`.
+   - *Remédiation :* [api/users.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/users.php) filtre les pseudos à l'enregistrement (`htmlspecialchars(trim($input['username'] ?? ''), ENT_QUOTES, 'UTF-8')`), et les scripts client privilégient l'assignation sécurisée `cell.textContent = entry.username`.
 
 ---
 
@@ -259,7 +259,7 @@ Project_IA/
 │   ├── get_leaderboard.php-> Extraction triée des scores avec formatage
 │   ├── reset_leaderboard.php-> Action d'administration protégée avec purge contrôlée
 │   ├── sync_user.php     -> Pont Firebase Auth OIDC / session locale PostgreSQL
-│   └── demo_login.php    -> Authentification de démonstration (environnement development uniquement)
+│   └── logout.php        -> Destruction sécurisée de la session PHP
 ├── js/
 │   ├── game.js           -> Moteur principal de gameplay, batching de clics, gestion des fins
 │   ├── glitch.js         -> Moteur d'effets visuels et synthétiseur Web Audio API

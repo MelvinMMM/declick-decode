@@ -71,7 +71,7 @@ La version **V1** intègre l'ensemble du périmètre fonctionnel, ludique, visue
   - Définition d'un mot de passe unique et fort vérifié côté serveur via `password_verify()` (hachage bcrypt `DEFAULT_ADMIN_PASSWORD_HASH` surchargeable par `ADMIN_PASSWORD_HASH` dans `.env`).
   - Maintien du rate-limiting (5 tentatives max avant verrouillage temporaire de 15 minutes) en base PostgreSQL.
   - Verrouillage serveur via `.htaccess` + `admin_gate.php` : tout accès direct à `/admin.html` ou `/users.html` sans `$_SESSION['admin_authenticated'] === true` renvoie immédiatement une redirection HTTP 302 vers `/adminconnexion.html`, doublée d'une vérification `/api/session.php` dans le `<head>` des pages admin.
-  - Isolement strict : les connexions étudiant / Google OAuth (`sync_user.php`, `login.php`, `demo_login.php`) effacent `$_SESSION['admin_authenticated']`, et `api/users.php` (même en `GET`) exige la session admin authentifiée.
+  - Isolement strict : les connexions étudiant / Google OAuth (`sync_user.php`) effacent `$_SESSION['admin_authenticated']`, et `api/users.php` (même en `GET`) exige la session admin authentifiée. Les anciens endpoints de test (`demo_login.php`, `login.php`, `register.php`, `check_email.php`) ont été supprimés de la branche `release/v1`.
 
 ---
 

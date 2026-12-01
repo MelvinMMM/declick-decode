@@ -111,11 +111,13 @@ Projet/
 ├── users.html          # Portail gestion utilisateurs (protégé par admin_gate.php)
 ├── api/                # Endpoints API PHP (PostgreSQL / Firebase / Admin)
 ├── config/             # Configurations Base de données & Session
-├── sql/                # Schémas & Migrations SQL
+├── sql/                # Schéma relationnel PostgreSQL (init.sql)
 ├── css/                # Feuilles de styles
 ├── js/                 # Logique applicative, Glitch Engine & Mini-jeux
 ├── img/                # Images et logos SVG
 ├── music/              # Pistes audio de fin et bruit blanc
-├── MD/                 # Documentation du projet (SPEC, Journal, REVUE_CRITIQUE, TESTS, ROADMAP_V1, SETUP)
+├── MD/                 # Documentation du projet (SPEC, Journal, REVUE_CRITIQUE, TESTS, ROADMAP_V1, PROMPT_INITIAL, SETUP)
+├── README.md           # Documentation principale (à la racine)
+├── AGENTS.md           # Contexte & conventions IA (à la racine)
 └── tests/              # Suites de tests automatisés (44 mécaniques + 8 sécurité)
 ```

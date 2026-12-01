@@ -51,39 +51,6 @@ function saveServerSession(data) {
     return user;
 }
 
-async function loginWithDemo(email) {
-    hideError();
-    sessionStorage.removeItem('decodex_logged_out');
-    try {
-        const data = await window.DecodexApi.request('demo_login.php', {
-            method: 'POST',
-            body: { email }
-        });
-        saveServerSession(data);
-        if (window.UserManager && typeof window.UserManager.setCurrentUser === 'function') {
-            window.UserManager.setCurrentUser(data.user);
-        }
-        window.location.href = 'dashboard.html';
-    } catch (error) {
-        console.warn('Mode démo autonome sans backend :', error);
-        const role = email.toLowerCase().includes('admin') ? 'admin' : 'student';
-        const name = email.toLowerCase().includes('admin') ? 'Melvin' : (email.includes('najat') ? 'Najat Ahriche' : email.split('@')[0].replace(/[._]/g, ' '));
-        const localUser = {
-            displayName: name,
-            name: name,
-            email: email,
-            role: role,
-            title: role === 'admin' ? 'Administrateur' : 'Étudiant'
-        };
-        sessionStorage.setItem('decodex_user', JSON.stringify(localUser));
-        localStorage.setItem('decodex_user', JSON.stringify(localUser));
-        if (window.UserManager && typeof window.UserManager.setCurrentUser === 'function') {
-            window.UserManager.setCurrentUser(localUser);
-        }
-        window.location.href = 'dashboard.html';
-    }
-}
-
 async function syncFirebaseUser(user) {
     const idToken = await user.getIdToken();
     const data = await window.DecodexApi.request('sync_user.php', {
@@ -105,10 +72,6 @@ async function loadServerSession() {
 
 export async function signInWithGoogle() {
     hideError();
-    if (!isFirebaseConfigured) {
-        await loginWithDemo('admin@ecole-decode.fr');
-        return;
-    }
     const googleBtn = document.getElementById('google-signin-btn');
     if (googleBtn) googleBtn.disabled = true;
     try {
@@ -173,10 +136,6 @@ export async function signInWithEmail(email, password) {
         return;
     }
     
-    if (!isFirebaseConfigured) {
-        await loginWithDemo(email);
-        return;
-    }
     
     try {
         const credential = await signInWithEmailAndPassword(auth, email, password);
@@ -353,10 +312,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        const btnAdmin = document.getElementById('btn-login-admin');
-        const btnStudent = document.getElementById('btn-login-student');
-        if (btnAdmin) btnAdmin.addEventListener('click', () => loginWithDemo('admin@ecole-decode.fr'));
-        if (btnStudent) btnStudent.addEventListener('click', () => loginWithDemo('najat.ahriche@ecole-decode.fr'));
     } else if (isDashboardPage) {
         checkAuth().then(user => {
             if (user) {

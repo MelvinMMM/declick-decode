@@ -27,7 +27,7 @@
         <aside class="sidebar">
             <div class="sidebar-header-row">
                 <div class="sidebar-logo">
-                    <img src="img/decode-logo.svg" alt=".decodex" class="sidebar-logo-img">
+                    <img src="img/Decodelogo.svg" alt=".decodex" class="sidebar-logo-img">
                 </div>
                 <button class="sidebar-close-btn" id="btn-sidebar-close" aria-label="Fermer le menu" type="button">&times;</button>
             </div>
