@@ -3,7 +3,7 @@
 > **Projet :** .decodex (Le Décliqueur Inversé)  
 > **Auteurs :** Melvin & Mathis (Binôme 3A DW)  
 > **Cadre :** Module *« Coder à l'ère de l'IA »* — Épreuve Finale (Livrable Section 6.4)  
-> **Date de l'audit :** Novembre 2026  
+> **Date de l'audit :** Novembre–Décembre 2026  
 > **Référence d'évaluation :** Section 6.4 du Cahier des Charges (Checklist des 8 questions d'intégrité logicielle)
 
 ---
@@ -164,10 +164,17 @@ L'application applique une stricte séparation des privilèges basée sur les se
 - Chaque requête de mutation (`POST`) exige la soumission du token validé par `hash_equals()`.
 
 ### 5.4 Gestion Complète des Utilisateurs, Privilèges & Bannissement (`users.html` & `api/users.php`)
-- **Contrôle strict des mutations administratives :** L'endpoint `api/users.php` rejette immédiatement (code HTTP 403) toute tentative de création, modification de rôle, bannissement ou suppression par un utilisateur non pourvu du rôle `admin`.
+- **Contrôle strict des lectures et mutations administratives :** L'endpoint `api/users.php` rejette immédiatement (code HTTP 403) toute requête (`GET`, `POST`, `PUT`, `DELETE`) lorsque `$_SESSION['role'] !== 'admin'` ou `empty($_SESSION['admin_authenticated'])`.
 - **Politique de bannissement temporaire ou définitif :** Prise en charge native de la colonne `locked_until` de la table `users` pour verrouiller l'accès aux joueurs contrevenants.
 - **Garde-fou contre l'auto-suppression :** L'administrateur actif ne peut en aucun cas supprimer son propre compte en cours de session (`(int) $_SESSION['user_id'] === $userId`).
 - **Supervision dédiée en anglais (`users.html`) :** Interface dédiée permettant d'effectuer la gestion complète du cycle de vie des comptes utilisateurs (recherche instantanée, changement de rôle, bannissement, réinitialisation de score et suppression définitive).
+
+### 5.5 Garde-Barrière Serveur sur les Vues d'Administration (`admin_gate.php` & `.htaccess`)
+- **Défaut identifié & résolu :** Les vues [admin.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/admin.html) et [users.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/users.html) étant des fichiers `.html` statiques, un accès direct par URL permettait à Apache de servir le document sans contrôle PHP préalable, et les vérifications JavaScript côté client pouvaient être contournées ou ignorer un état non authentifié.
+- **Remédiation V1 :**
+  1. Réécriture Apache dans [.htaccess](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/.htaccess) routant `^admin\.html$` et `^users\.html$` vers [admin_gate.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/admin_gate.php).
+  2. Vérification serveur stricte de `$_SESSION['admin_authenticated'] === true` (attribué uniquement après `password_verify()` sur le mot de passe unique admin dans [api/admin_login.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/admin_login.php), et explicitement supprimé sur les connexions étudiant/Google).
+  3. Sans session admin valide, `admin_gate.php` renvoie une redirection **HTTP 302** immédiate vers `/adminconnexion.html` sans livrer le moindre octet HTML, complétée par un contrôle `/api/session.php` dans le `<head>` de `admin.html` et `users.html`.
 
 ---
 
@@ -230,31 +237,41 @@ Pour répondre à l'exigence de la soutenance (Section 6.5 : *« Une question po
 
 ```
 Project_IA/
-├── index.php             -> Point d'entrée, formulaire login/register, détection session active
+├── index.php             -> Point d'entrée étudiant (Google OAuth @ecole-decode.fr, épuré V1)
+├── adminconnexion.html   -> Portail dédié d'authentification administrateur (sans indices ni codes locaux)
+├── admin_gate.php        -> Garde-barrière PHP serveur protégeant admin.html et users.html
+├── .htaccess             -> Règles de réécriture sécurisées et en-têtes HTTP défensifs
 ├── game.php              -> Cœur du jeu, structure DOM intranet camouflée, injection CSRF
-├── dashboard.html        -> Vue statistiques joueur, historique et performances
-├── admin.html            -> Console administrateur, gestion globale du jeu et du classement
-├── users.html            -> Console anglophone dédiée à la gestion complète des utilisateurs (CRUD, ban, KPI)
+├── dashboard.html        -> Vue statistiques joueur, historique, calendrier Semaine 49 et performances
+├── admin.html            -> Console administrateur, gestion globale du jeu et du classement (protégée)
+├── users.html            -> Console anglophone dédiée à la gestion des utilisateurs (CRUD, ban, KPI, protégée)
 ├── settings.html         -> Réglages utilisateur (accessibilité, audio, thème)
 ├── achievements.html     -> Galerie des trophées débloqués et anonymisation des trophées secrets
 ├── config/
 │   ├── database.php      -> Singleton PDO, connexion PostgreSQL, gestion getenv()
 │   └── session.php       -> Directives de cookies HttpOnly/Strict, CSRF tokens, RBAC
 ├── api/
-│   ├── click.php         -> Validation incrémentale / décrémentale des clics côté serveur
+│   ├── admin_login.php   -> Authentification admin unique par password_verify() + rate-limiting
+│   ├── session.php       -> Vérification serveur de session active et flag admin_authenticated
+│   ├── users.php         -> CRUD utilisateurs protégé par RBAC admin + admin_authenticated + CSRF
 │   ├── save_progress.php -> Enregistrement de l'état du joueur et du compteur
 │   ├── save_score.php    -> Validation de fin de jeu et enregistrement au classement
 │   ├── get_leaderboard.php-> Extraction triée des scores avec formatage
 │   ├── reset_leaderboard.php-> Action d'administration protégée avec purge contrôlée
-│   ├── sync_user.php     -> Pont Firebase Auth / session locale PostgreSQL
-│   └── demo_login.php    -> Authentification immédiate sans dépendance externe
+│   ├── sync_user.php     -> Pont Firebase Auth OIDC / session locale PostgreSQL
+│   └── demo_login.php    -> Authentification de démonstration (environnement development uniquement)
 ├── js/
 │   ├── game.js           -> Moteur principal de gameplay, batching de clics, gestion des fins
 │   ├── glitch.js         -> Moteur d'effets visuels et synthétiseur Web Audio API
-│   ├── minigames.js      -> Moteur Canvas 2D pour les évasions du Kernel aux paliers 100k
+│   ├── minigames.js      -> Moteur Canvas 2D & puzzles (5 jeux à 3 difficultés aux paliers 100k)
+│   ├── sidebar.js        -> Contrôles mobiles, ThemeManager et calendrier interactif Semaine 49
+│   ├── users.js          -> Client CRUD utilisateurs administrateur
 │   ├── auth.js           -> Gestionnaire de session frontend, bascule Google / Local
 │   ├── api.js            -> Client HTTP asynchrone avec fallback localStorage
 │   └── leaderboard.js    -> Gestion dynamique du classement et tri des performances
+├── tests/
+│   ├── test_game_mechanics.js -> 44 tests unitaires et d'intégration mécaniques
+│   └── test_security_audit.js -> 8 contrôles automatisés sécurité, OIDC, RBAC & RGPD
 └── sql/
     └── init.sql          -> Schéma DDL relationnel, tables, index et clés étrangères
 ```
@@ -285,7 +302,8 @@ quadrantChart
 
 | Niveau de Sévérité | Défaut Identifié | Fichier Concerné | Statut / Décision d'Arbitrage |
 | :--- | :--- | :--- | :--- |
-| 🔴 **Critique (Résolu)** | `reset_leaderboard.php` exécutait un `DELETE FROM scores` sans contrôle de rôle administrateur ni token CSRF. | [api/reset_leaderboard.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/reset_leaderboard.php) | **Corrigé immédiatement.** Vérification stricte `$_SESSION['role'] === 'admin'` et validation CSRF ajoutées. |
+| 🔴 **Critique (Résolu)** | `reset_leaderboard.php` exécutait un `DELETE FROM scores` sans contrôle de rôle administrateur ni token CSRF. | [api/reset_leaderboard.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/reset_leaderboard.php) | **Corrigé immédiatement.** Vérification stricte `$_SESSION['role'] === 'admin'`, `$_SESSION['admin_authenticated']` et validation CSRF ajoutées. |
+| 🔴 **Critique (Résolu)** | Accès direct par URL à `admin.html` / `users.html` et lecture `GET /api/users.php` possibles sans authentification par mot de passe admin. | [admin_gate.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/admin_gate.php), [.htaccess](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/.htaccess), [api/users.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/api/users.php) | **Corrigé (Release V1).** Réécriture serveur vers `admin_gate.php` (redirection 302 vers `adminconnexion.html`), mot de passe unique haché bcrypt (`password_verify()`), suppression des codes de secours JS et garde `<head>` sur `/api/session.php`. |
 | 🟡 **Majeur (Mitigé)** | Risque de blocage d'authentification si la machine d'évaluation n'a pas accès à Internet (CDN Firebase inaccessible). | [js/auth.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/js/auth.js) | **Mitigé.** Présence de boutons "Compte Démo" et bascule automatique sur session PHP locale sans réseau. |
 | 🟡 **Majeur (Mitigé)** | Injection potentielle dans le DOM via `tr.innerHTML` dans les classements. | [js/leaderboard.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/js/leaderboard.js) | **Mitigé.** Filtrage systématique `htmlspecialchars()` côté backend sur les pseudos et usage de `textContent`. |
 | 🟢 **Mineur (Accepté)** | Duplication de la barre latérale (`sidebar`) sur 5 fichiers HTML/PHP distincts au lieu d'un composant inclus. | Fichiers racines | **Accepté.** Choix assumé d'autonomie des vues sans surcharger l'architecture avec un moteur de templates. |

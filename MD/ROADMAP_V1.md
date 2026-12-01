@@ -20,7 +20,7 @@ La version **V1** intègre l'ensemble du périmètre fonctionnel, ludique, visue
 | **1** | **Nettoyage Intranet : Bloc d'aide** | `index.php` | Suppression du bloc explicatif `.auth-notice` (*"Accès Sécurisé Intranet .Decode"*). | ✅ **Fait (V1)** |
 | **2** | **Sécurité : Masquage Lien Admin** | `index.php` | Retrait du lien direct vers `adminconnexion.html` (*"Accès console d'administration"*). | ✅ **Fait (V1)** |
 | **3** | **Console Admin : Masquage Clés Jury** | `adminconnexion.html` | Suppression du bandeau d'indices `.hint-box` et des codes de secours côté client. | ✅ **Fait (V1)** |
-| **4** | **Authentification Admin : Mot de Passe Unique** | `api/admin_login.php`, `adminconnexion.html`, `.env.example`, `docker-compose.yml` | Remplacement des clés multiples par un mot de passe unique haché vérifié via `password_verify()` + verrouillage anti-brute-force. | ✅ **Fait (V1)** |
+| **4** | **Authentification Admin : Mot de Passe Unique & Garde-Barrière** | `api/admin_login.php`, `admin_gate.php`, `.htaccess`, `admin.html`, `users.html`, `api/users.php` | Remplacement des clés multiples par un mot de passe unique haché (bcrypt `password_verify()`), verrouillage anti-brute-force et redirection forcée de `/admin.html` et `/users.html` vers `/adminconnexion.html` sans session admin active. | ✅ **Fait (V1)** |
 | **5** | **Référentiel Utilisateurs : Compte Chaddouk** | `adminconnexion.html`, `api/demo_login.php`, `js/users.js` | Suppression complète de la mention et du compte démo "Chaddouk (Architecte)". | ✅ **Fait (Beta)** |
 | **6** | **Immersion Réelle : Calendrier Dashboard** | `dashboard.html`, `game.php`, `js/sidebar.js`, `css/dashboard.css` | Calibrage sur la Semaine 49 (30 nov. – 5 déc. 2026) et affichage interactif des cours au clic sur les jours. | ✅ **Fait (V1)** |
 
@@ -64,13 +64,14 @@ La version **V1** intègre l'ensemble du périmètre fonctionnel, ludique, visue
 
 ---
 
-### 4. Instauration d'un mot de passe unique pour le compte Administrateur
-- **Composants ciblés :** `adminconnexion.html`, `api/admin_login.php`, base PostgreSQL (`users`).
-- **Spécification :**
-  - Abandon des codes d'évaluation statiques (`ADMIN2026`, `DECODEX2026`).
-  - Définition d'un mot de passe unique et fort pour le compte Super-Admin (ex. via variable d'environnement `ADMIN_PASSWORD_HASH` ou entrée dédiée dans la table PostgreSQL `users`).
-  - Vérification cryptographique stricte côté serveur via `password_verify()` en PHP (Argon2id ou Bcrypt).
-  - Maintien du rate-limiting (5 tentatives max avant verrouillage temporaire de 15 minutes) déjà audité et validé en test de sécurité N°8.
+### 4. Instauration d'un mot de passe unique et verrouillage des URL d'administration
+- **Composants ciblés :** `adminconnexion.html`, `admin_gate.php`, `.htaccess`, `api/admin_login.php`, `api/session.php`, `api/users.php`, `admin.html`, `users.html`, base PostgreSQL (`users`).
+- **Implémentation V1 appliquée :**
+  - Abandon total des codes d'évaluation statiques (`ADMIN2026`, `DECODEX2026`, `validLocalCodes`).
+  - Définition d'un mot de passe unique et fort vérifié côté serveur via `password_verify()` (hachage bcrypt `DEFAULT_ADMIN_PASSWORD_HASH` surchargeable par `ADMIN_PASSWORD_HASH` dans `.env`).
+  - Maintien du rate-limiting (5 tentatives max avant verrouillage temporaire de 15 minutes) en base PostgreSQL.
+  - Verrouillage serveur via `.htaccess` + `admin_gate.php` : tout accès direct à `/admin.html` ou `/users.html` sans `$_SESSION['admin_authenticated'] === true` renvoie immédiatement une redirection HTTP 302 vers `/adminconnexion.html`, doublée d'une vérification `/api/session.php` dans le `<head>` des pages admin.
+  - Isolement strict : les connexions étudiant / Google OAuth (`sync_user.php`, `login.php`, `demo_login.php`) effacent `$_SESSION['admin_authenticated']`, et `api/users.php` (même en `GET`) exige la session admin authentifiée.
 
 ---
 

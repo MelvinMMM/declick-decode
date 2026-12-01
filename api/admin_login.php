@@ -6,7 +6,7 @@ initSession();
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
-const DEFAULT_ADMIN_PASSWORD_HASH = '$2y$10$sTG9cTaBpZVDeHnkhgkbjeKfimoxCu2FsSPL3zBF4ctRDG/1G/6pW';
+const DEFAULT_ADMIN_PASSWORD_HASH = '$2y$10$XZ3n6zb7tWODD2/AOELXM.XyBaQzt33UuUYXz20YGLwbs7H5qdBWG';
 
 function sendJson(int $status, array $data): void {
     http_response_code($status);

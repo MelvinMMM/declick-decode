@@ -67,7 +67,7 @@ const firebaseConfig = {
 
 ## Étape 6 : Configurer l'environnement et lancer le site
 
-À la racine du projet, copiez `.env.example` en `.env`, puis renseignez `FIREBASE_API_KEY` et `FIREBASE_PROJECT_ID` avec les valeurs de `js/firebase-config.js`. Le fichier `.env` est ignoré par Git.
+À la racine du projet, copiez `.env.example` en `.env`, puis renseignez `FIREBASE_API_KEY` et `FIREBASE_PROJECT_ID` avec les valeurs de `js/firebase-config.js` (et optionnellement `ADMIN_PASSWORD_HASH` si vous souhaitez personnaliser le hash bcrypt du mot de passe administrateur). Le fichier `.env` est ignoré par Git.
 
 Depuis la racine du projet, démarrez le serveur PHP et la base PostgreSQL :
 
@@ -102,15 +102,20 @@ Ne passez pas `-v` à `down`, sauf si vous souhaitez effacer les données de la 
 
 ```
 Projet/
-├── index.php           # Page d'authentification principale
-├── game.php            # Plateau de jeu / Dashboard
+├── index.php           # Page d'authentification étudiante principale
+├── adminconnexion.html # Portail dédié de connexion administrateur
+├── admin_gate.php      # Garde-barrière PHP protégeant admin.html et users.html
+├── game.php            # Plateau de jeu / Dashboard authentifié
 ├── dashboard.html      # Tableau de bord
-├── api/                # Endpoints API PHP (PostgreSQL / Firebase)
+├── admin.html          # Console Super-Admin (protégée par admin_gate.php)
+├── users.html          # Portail gestion utilisateurs (protégé par admin_gate.php)
+├── api/                # Endpoints API PHP (PostgreSQL / Firebase / Admin)
 ├── config/             # Configurations Base de données & Session
 ├── sql/                # Schémas & Migrations SQL
 ├── css/                # Feuilles de styles
-├── js/                 # Logique applicative & Glitch Engine
-├── assets/             # Assets statiques du jeu
-├── SETUP.md            # Ce fichier
-└── README.md           # Description du projet
+├── js/                 # Logique applicative, Glitch Engine & Mini-jeux
+├── img/                # Images et logos SVG
+├── music/              # Pistes audio de fin et bruit blanc
+├── MD/                 # Documentation du projet (SPEC, Journal, REVUE_CRITIQUE, TESTS, ROADMAP_V1, SETUP)
+└── tests/              # Suites de tests automatisés (44 mécaniques + 8 sécurité)
 ```

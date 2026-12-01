@@ -83,8 +83,11 @@
 
 ## 🤖 Automatisation & Dépassement technique
 
-En complément de ces 10 cas fondamentaux, le projet dispose d'une suite de tests automatisés exhaustive :
-* **Script de test :** `node tests/test_game_mechanics.js`
-* **Couverture :** 42 scénarios automatisés (incluant le comportement du synthétiseur Web Audio, les mouvements verticaux des mini-jeux plateforme, l'événement Satan 666 666, l'authentification Google OAuth Firebase, le CRUD complet sur l'entité utilisateurs avec persistance PostgreSQL, et le portail dédié d'authentification administrateur `adminconnexion.html` avec validation de clé de sécurité et protection de `admin.html`).
-* **Taux de succès :** **42 / 42 (100 % PASS)**.
+En complément de ces 10 cas fondamentaux, le projet dispose de deux suites de tests automatisés exhaustives :
+* **Tests mécaniques & fonctionnels :** `node tests/test_game_mechanics.js`
+  * **Couverture :** **44 scénarios automatisés** (synthétiseur Web Audio, plateformer 2D, labyrinthe DFS/BFS, 5 mini-jeux arcade/puzzle à 3 difficultés, accélération Option C sous 500k, événement Satan 666 666, authentification Google Firebase, CRUD PostgreSQL utilisateurs, calendrier interactif Semaine 49 et sécurisation V1 de `adminconnexion.html`).
+  * **Taux de succès :** **44 / 44 (100 % PASS)**.
+* **Audit automatisé Sécurité & RGPD :** `node tests/test_security_audit.js`
+  * **Couverture :** **8 contrôles critiques** (protocole OIDC pur sans mot de passe Google stocké, minimisation RGPD, 100 % requêtes préparées PDO, filtrage domaine `@ecole-decode.fr`, RBAC strict + garde-barrière `admin_gate.php` / `.htaccess`, validation CSRF, neutralisation XSS, anti-brute-force + `password_verify()`).
+  * **Taux de succès :** **8 / 8 (100 % PASS)**.
 

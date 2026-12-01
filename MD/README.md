@@ -1,7 +1,7 @@
 # 🎓 .decodex (Décliqueur) — Application Web Subversive
 
 > **Projet Fil Rouge · 3A DW : Coder à l'ère de l'IA**  
-> **Auteurs :** Melvin & binôme  
+> **Auteurs :** Flavie Sallé--Maixent & Melvin Mateta
 > **Livrable académique officiel :** Application complète, dossier de conception, journal de bord et revue critique.
 
 ---
@@ -22,7 +22,8 @@
   5. *Démineur Express* (Grille cybernétique avec chronomètre d'urgence)
 - **3 Niveaux de Difficulté Automatiques :** Facile (999k - 700k), Moyen (699k - 400k), Difficile (< 400k).
 - **Système de Points Clandestins & Pouvoirs :** Mini-boutique clandestine via *« Mes documents »* (dérogations de présence, failles sombres & rouges x5, purge de logs).
-- **Portail d'Administration des Joueurs :** Page de supervision anglophone dédiée (`users.html`) avec contrôle des comptes (CRUD complet, verrouillage/bannissement, modification de rôle et scores).
+- **Calendrier Intranet Interactif (Semaine 49) :** Emploi du temps réel du 30 novembre au 5 décembre 2026 (`js/sidebar.js`), interactif uniquement au clic sur les jours de la semaine.
+- **Portail d'Administration des Joueurs :** Page de supervision anglophone dédiée (`users.html`) et console admin (`admin.html`), accessibles uniquement après authentification par mot de passe via `adminconnexion.html` (verrouillage serveur `admin_gate.php` + `.htaccess`).
 - **Double Fin Scénarisée :** Fin Catastrophique Ultime (au clic 0) et Fin Zen Contemplative (< 10 clics avec contemplation).
 
 ---
@@ -34,7 +35,7 @@ Conformément au cahier des charges de l'évaluation, l'ensemble des pièces doc
 | Livrable | Fichier | Description & Contenu |
 | :--- | :--- | :--- |
 | **Dossier de Conception** | [MD/SPEC.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/SPEC.md) | Spécification finale, Version Minimale Livrable (VML), périmètre exclu, comparaison avec la note manuscrite Séance 1 et MCD/MLD. |
-| **Journal de Prompts** | [MD/Journal.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/Journal.md) | Traçabilité des 21 prompts significatifs, analyse critique des échecs, arbitrages humains et recueil des 5 prompts réutilisables paramétrés. |
+| **Journal de Prompts** | [MD/Journal.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/Journal.md) | Traçabilité des 23 prompts significatifs, analyse critique des échecs, arbitrages humains et recueil des 5 prompts réutilisables paramétrés. |
 | **Revue Critique de Code** | [MD/REVUE_CRITIQUE.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/REVUE_CRITIQUE.md) | Auto-évaluation honnête sur la checklist CDC, matrice de risques hiérarchisée et justification ligne par ligne. |
 | **Cahier de Recette & Tests** | [MD/TESTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/TESTS.md) | Les 10 cas de vérification fondamentaux écrits avant le code et protocole d'automatisation. |
 | **Contexte Projet IA** | [MD/AGENTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/AGENTS.md) | Directives d'architecture, règles strictes et conventions d'ingénierie prompt (15-20 lignes). |
@@ -54,8 +55,9 @@ docker compose up --build
 ```
 
 - **Accès à l'application :** `http://localhost:8080/` (ou `http://localhost:8080/index.php`)
-- **Portail de gestion des utilisateurs :** `http://localhost:8080/users.html`
-- **Panneau Super-Admin :** `http://localhost:8080/admin.html`
+- **Connexion Administrateur :** `http://localhost:8080/adminconnexion.html`
+- **Portail de gestion des utilisateurs :** `http://localhost:8080/users.html` *(redirige vers `adminconnexion.html` sans session admin)*
+- **Panneau Super-Admin :** `http://localhost:8080/admin.html` *(redirige vers `adminconnexion.html` sans session admin)*
 - **Volume persistant :** Les données des comptes, sessions et classements sont conservées dans le volume Docker `postgres_data`.
 
 Pour arrêter le serveur : `docker compose down`.
@@ -67,21 +69,23 @@ Si PostgreSQL ou Docker n'est pas démarré, l'application bascule automatiqueme
 
 ---
 
-## 🧪 Suite de Tests Automatisés (44/44 Validés)
+## 🧪 Suite de Tests Automatisés (44 + 8 Validés)
 
-Pour prouver la robustesse du système au-delà du clic au hasard (Section 6.1 du CDC), l'application intègre une suite de validation unitaire et d'intégration couvrant l'ensemble de la logique métier :
+Pour prouver la robustesse du système au-delà du clic au hasard (Section 6.1 du CDC), l'application intègre deux suites de validation automatisées couvrant la logique métier et la sécurité :
 
 ```bash
 node tests/test_game_mechanics.js
+node tests/test_security_audit.js
 ```
 
-**Résultat :** `44/44 tests validés avec succès (100 %)` :
+**Résultats :** `44/44 tests mécaniques` et `8/8 tests sécurité & RGPD` validés avec succès (100 %) :
 - Algorithmes de tri et de score composite du classement
 - Cooldown matériel anti-bot (40 ms) et tampon de batching
 - Isolement strict du pas de clic (Étudiants = 1 clic, Admin isolé)
 - Génération procédurale DFS du labyrinthe et solvabilité mathématique BFS
 - Synthèse sonore procédurale Web Audio API (GlitchAudio)
 - CRUD complet des utilisateurs et persistance PostgreSQL / localStorage
+- Verrouillage serveur des URL admin (`admin_gate.php` + `.htaccess`), bcrypt `password_verify()`, CSRF, XSS et anti-brute-force
 - Sanctuarisation permanente de la lisibilité et protection z-index (1 000 100)
 
 ---
