@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS csrf_tokens (
 );
 
 INSERT INTO users (email, username, role) VALUES
-    ('admin@ecole-decode.fr', 'Melvin (Admin)', 'admin'),
+    ('admin@ecole-decode.fr', 'Admin', 'admin'),
     ('najat.ahriche@ecole-decode.fr', 'Najat Ahriche', 'student'),
     ('flavie.salle@ecole-decode.fr', 'Flavie Sallé', 'student'),
     ('mathis@ecole-decode.fr', 'Mathis', 'student')

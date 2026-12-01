@@ -7,7 +7,7 @@ class UserManager {
     static DEFAULT_USERS = [
         {
             id: 'usr_admin',
-            name: 'Melvin',
+            name: 'Admin',
             email: 'admin@ecole-decode.fr',
             role: 'admin',
             title: 'Chef de projet & Administrateur Système',

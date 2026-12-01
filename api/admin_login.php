@@ -24,7 +24,7 @@ $input = json_decode($raw, true) ?? [];
 
 $password = (string) ($input['code'] ?? $input['password'] ?? '');
 $email = strtolower(trim((string) ($input['email'] ?? 'admin@ecole-decode.fr')));
-$username = trim((string) ($input['username'] ?? 'Melvin'));
+$username = trim((string) ($input['username'] ?? 'Admin'));
 
 if ($password === '') {
     sendJson(400, ['success' => false, 'message' => 'Le mot de passe administrateur est requis']);
@@ -96,8 +96,11 @@ if ($db) {
         if ($dbUser) {
             $userId = (int) $dbUser['id'];
             $username = $dbUser['username'];
-            $stmt = $db->prepare("UPDATE users SET role = 'admin', login_attempts = 0, locked_until = NULL, last_login_at = CURRENT_TIMESTAMP WHERE id = ?");
-            $stmt->execute([$userId]);
+            if ($email === 'admin@ecole-decode.fr' && in_array($username, ['Melvin', 'Melvin (Admin)', ''], true)) {
+                $username = 'Admin';
+            }
+            $stmt = $db->prepare("UPDATE users SET username = ?, role = 'admin', login_attempts = 0, locked_until = NULL, last_login_at = CURRENT_TIMESTAMP WHERE id = ?");
+            $stmt->execute([$username, $userId]);
         } else {
             $stmt = $db->prepare("INSERT INTO users (email, username, role, login_attempts, locked_until, first_login_at, last_login_at) VALUES (?, ?, 'admin', 0, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT (email) DO UPDATE SET role = 'admin', login_attempts = 0, locked_until = NULL, last_login_at = CURRENT_TIMESTAMP RETURNING id");
             $stmt->execute([$email, $username]);
