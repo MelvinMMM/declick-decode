@@ -179,7 +179,7 @@ export async function signOut() {
         if (window.UserManager && typeof window.UserManager.logout === 'function') {
             window.UserManager.logout();
         }
-        await window.DecodexApi.request('logout.php', { method: 'POST', body: {} }).catch(() => {});
+        await fetch('/api/logout.php', { method: 'POST', credentials: 'include' }).catch(() => {});
         if (isFirebaseConfigured && auth) {
             await firebaseSignOut(auth).catch(() => {});
         }
@@ -189,8 +189,10 @@ export async function signOut() {
         sessionStorage.setItem('decodex_logged_out', 'true');
         sessionStorage.removeItem('decodex_user');
         sessionStorage.removeItem('decodex_csrf_token');
+        sessionStorage.removeItem('decodex_admin_auth');
         localStorage.removeItem('decodex_user');
         localStorage.removeItem('decodex_csrf_token');
+        localStorage.removeItem('decodex_admin_auth');
         window.location.href = 'index.php';
     }
 }
@@ -265,12 +267,24 @@ export function checkAuth() {
             }
 
             if (user && isLoginPage) {
-                window.location.href = 'dashboard.html';
+                window.location.href = 'game.php';
             } else if (!user && isDashboardPage) {
                 window.location.href = 'index.php';
-            } else if (user && isDashboardPage &&
-                (!localUser || localUser.email.toLowerCase() !== user.email.toLowerCase())) {
-                window.location.reload();
+            } else if (user && isDashboardPage) {
+                const localEmail = (localUser && typeof localUser.email === 'string') ? localUser.email.toLowerCase() : '';
+                const serverEmail = (typeof user.email === 'string') ? user.email.toLowerCase() : '';
+                const serialized = JSON.stringify(user);
+                sessionStorage.removeItem('decodex_logged_out');
+                sessionStorage.setItem('decodex_user', serialized);
+                localStorage.setItem('decodex_user', serialized);
+                if (window.GameState) {
+                    if (localEmail !== serverEmail && typeof window.GameState.loadProgress === 'function') {
+                        window.GameState.loadProgress();
+                    }
+                    if (typeof window.GameState.syncUserInfo === 'function') {
+                        window.GameState.syncUserInfo();
+                    }
+                }
             }
             return user;
         } catch (error) {

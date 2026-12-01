@@ -100,7 +100,8 @@ $role = roleForEmail($email);
 
 $displayName = trim(is_string($firebaseUser['displayName'] ?? null) ? $firebaseUser['displayName'] : '');
 if ($displayName === '') {
-    $displayName = strstr($email, '@', true) ?: $email;
+    $localPart = strstr($email, '@', true) ?: $email;
+    $displayName = ucwords(str_replace(['.', '_', '-'], ' ', $localPart));
 }
 $displayName = preg_replace('/[\x00-\x1F\x7F]/u', '', $displayName) ?? '';
 if ($displayName === '') {

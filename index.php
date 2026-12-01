@@ -17,12 +17,21 @@ $csrfToken = generateCsrfToken();
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        (function() {
+            try {
+                const s = localStorage.getItem('decodex_theme');
+                const isDark = s ? (s === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body class="auth-body">
     <div class="auth-layout">
         <div class="auth-sidebar">
             <div class="sidebar-logo">
-                <img src="img/Decodelogo.svg" alt=".decodex" style="height: 26px; max-width: 130px; display: block; filter: brightness(0) invert(1);">
+                <img src="img/Decodelogo.svg" alt=".decodex" class="auth-logo-img">
             </div>
             <div class="sidebar-welcome">
                 <h2>Bienvenue aux portes<br>de la .dimension .Decode</h2>
@@ -40,8 +49,7 @@ $csrfToken = generateCsrfToken();
                     <span class="bc-current" id="bc-mode">Login</span>
                 </nav>
                 <div class="topbar-right">
-                    <span class="icon-btn">&#9881;</span>
-                    <span class="icon-btn">&#128276;</span>
+                    <button class="icon-btn btn-theme-toggle" id="btn-theme-toggle" title="Basculer en mode sombre/clair" aria-label="Basculer en mode sombre/clair" type="button"><svg class="header-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
                     <span class="user-chip">Invité</span>
                 </div>
             </div>
@@ -64,6 +72,7 @@ $csrfToken = generateCsrfToken();
     <script>
         const CSRF_TOKEN = <?= json_encode($csrfToken) ?>;
     </script>
+    <script src="js/sidebar.js" defer></script>
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
@@ -125,6 +134,20 @@ $csrfToken = generateCsrfToken();
                     });
                     const data = await res.json();
                     if (data.success) {
+                        if (data.user) {
+                            const userPayload = JSON.stringify({
+                                ...data.user,
+                                name: data.user.displayName || data.user.name || email,
+                                displayName: data.user.displayName || data.user.name || email
+                            });
+                            sessionStorage.removeItem('decodex_logged_out');
+                            sessionStorage.setItem('decodex_user', userPayload);
+                            localStorage.setItem('decodex_user', userPayload);
+                        }
+                        if (data.csrf_token) {
+                            sessionStorage.setItem('decodex_csrf_token', data.csrf_token);
+                            localStorage.setItem('decodex_csrf_token', data.csrf_token);
+                        }
                         window.location.href = '/game.php';
                     } else {
                         showGoogleError(data.message || 'Erreur lors de la synchronisation du compte.');

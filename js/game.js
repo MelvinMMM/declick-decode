@@ -2481,6 +2481,8 @@ class GameEngine {
                 e.target.closest('#btn-leaderboard-nav') ||
                 e.target.closest('#logout-btn') ||
                 e.target.closest('#sidebar-logout-btn') ||
+                e.target.closest('.btn-theme-toggle') ||
+                e.target.closest('#btn-theme-toggle') ||
                 e.target.closest('#btn-sidebar-toggle') ||
                 e.target.closest('#btn-sidebar-close') ||
                 e.target.closest('#sidebar-backdrop') ||
@@ -2555,7 +2557,7 @@ class GameEngine {
         logoutBtn.innerHTML = '<span>🚪</span> Déconnexion';
         logoutBtn.setAttribute('title', 'Se déconnecter de sa session (progression sauvegardée)');
 
-        logoutBtn.onclick = (e) => {
+        logoutBtn.onclick = async (e) => {
             e.preventDefault();
             e.stopPropagation();
 
@@ -2584,13 +2586,16 @@ class GameEngine {
             }
 
             if (window.DecodexSignOut) {
-                window.DecodexSignOut();
+                await window.DecodexSignOut();
             } else {
+                await fetch('/api/logout.php', { method: 'POST', credentials: 'include' }).catch(() => {});
                 sessionStorage.removeItem('decodex_user');
                 sessionStorage.removeItem('decodex_csrf_token');
+                sessionStorage.removeItem('decodex_admin_auth');
                 sessionStorage.setItem('decodex_logged_out', 'true');
                 localStorage.removeItem('decodex_user');
                 localStorage.removeItem('decodex_csrf_token');
+                localStorage.removeItem('decodex_admin_auth');
                 setTimeout(() => {
                     window.location.href = 'index.php';
                 }, 200);
@@ -2636,9 +2641,14 @@ class GameEngine {
                 const adminLink = document.getElementById('nav-admin-link');
                 const adminBtn = document.getElementById('admin-header-btn');
 
-                const displayName = u.displayName || u.name || (u.email ? u.email.split('@')[0] : 'Najat Ahriche');
+                const rawEmailName = u.email ? u.email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '';
+                const displayName = u.displayName || u.name || u.username || rawEmailName || 'Étudiant .Decode';
                 if (nameEl) nameEl.textContent = displayName;
                 if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
+                const sidebarNameEl = document.getElementById('sidebar-user-name');
+                const sidebarAvatarEl = document.getElementById('sidebar-user-avatar');
+                if (sidebarNameEl) sidebarNameEl.textContent = displayName;
+                if (sidebarAvatarEl) sidebarAvatarEl.textContent = displayName.charAt(0).toUpperCase();
 
                 const isAdmin = u.role === 'admin' || (u.email && u.email.toLowerCase().includes('admin'));
                 if (isAdmin) {
@@ -2664,7 +2674,7 @@ class GameEngine {
             } else {
                 const nameEl = document.getElementById('user-name');
                 const roleEl = document.getElementById('user-role');
-                if (nameEl) nameEl.textContent = 'Najat Ahriche';
+                if (nameEl) nameEl.textContent = 'Étudiant .Decode';
                 if (roleEl) roleEl.textContent = 'Étudiant';
                 if (leaderboardBtn) leaderboardBtn.style.display = 'none';
                 this.setupLogoutButton(logoutBtn);

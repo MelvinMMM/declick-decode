@@ -41,13 +41,23 @@ window.DecodexApi = (() => {
     }
 
     function saveSession(user, csrfToken) {
-        sessionStorage.setItem('decodex_user', JSON.stringify(user));
-        if (csrfToken) sessionStorage.setItem(CSRF_KEY, csrfToken);
+        const serialized = JSON.stringify(user);
+        sessionStorage.removeItem('decodex_logged_out');
+        sessionStorage.setItem('decodex_user', serialized);
+        localStorage.setItem('decodex_user', serialized);
+        if (csrfToken) {
+            sessionStorage.setItem(CSRF_KEY, csrfToken);
+            localStorage.setItem(CSRF_KEY, csrfToken);
+        }
     }
 
     function clearSession() {
         sessionStorage.removeItem('decodex_user');
         sessionStorage.removeItem(CSRF_KEY);
+        sessionStorage.removeItem('decodex_admin_auth');
+        localStorage.removeItem('decodex_user');
+        localStorage.removeItem(CSRF_KEY);
+        localStorage.removeItem('decodex_admin_auth');
     }
 
     return { request, saveSession, clearSession };

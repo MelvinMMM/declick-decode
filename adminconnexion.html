@@ -8,11 +8,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (function() {
+            try {
+                const s = localStorage.getItem('decodex_theme');
+                const isDark = s ? (s === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        })();
+    </script>
     <style>
         .admin-auth-card {
-            background: #13131e;
+            background: var(--card-bg);
             border: 1px solid rgba(108, 99, 255, 0.35);
-            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6), 0 0 24px rgba(108, 99, 255, 0.15);
+            box-shadow: var(--card-shadow), 0 0 24px rgba(108, 99, 255, 0.12);
             border-radius: 16px;
             padding: 38px 34px;
             width: 100%;
@@ -103,7 +112,7 @@
     <div class="auth-layout">
         <div class="auth-sidebar">
             <div class="sidebar-logo">
-                <img src="img/Decodelogo.svg" alt=".decodex" style="height: 26px; max-width: 130px; display: block; filter: brightness(0) invert(1);">
+                <img src="img/Decodelogo.svg" alt=".decodex" class="auth-logo-img">
             </div>
             <div class="sidebar-welcome">
                 <h2>Portail d'Administration<br>.decodex Console</h2>
@@ -122,8 +131,8 @@
                     <span class="bc-current">Connexion Admin</span>
                 </nav>
                 <div class="topbar-right">
-                    <span class="icon-btn" title="Paramètres">&#9881;</span>
-                    <span class="user-chip" style="color:#a78bfa;border:1px solid rgba(108,99,255,0.3);">Accès Admin</span>
+                    <button class="icon-btn btn-theme-toggle" id="btn-theme-toggle" title="Basculer en mode sombre/clair" aria-label="Basculer en mode sombre/clair" type="button"></button>
+                    <span class="user-chip" style="color:var(--accent);border:1px solid rgba(108,99,255,0.35);">Accès Admin</span>
                 </div>
             </div>
 
@@ -131,7 +140,7 @@
                 <div class="admin-auth-card" id="admin-card">
                     <div style="text-align: center;">
                         <span class="admin-badge-header">🛡️ Console Super Admin</span>
-                        <h1 style="font-size:22px; font-weight:700; margin-bottom:6px; color:#ffffff;">Accès Administration</h1>
+                        <h1 style="font-size:22px; font-weight:700; margin-bottom:6px; color:var(--text-primary);">Accès Administration</h1>
                         <p class="auth-subtitle" style="margin-bottom:20px;">Veuillez saisir le mot de passe administrateur</p>
                     </div>
 
@@ -164,6 +173,8 @@
 
     <script src="js/api.js"></script>
     <script src="js/users.js"></script>
+    <script src="js/sidebar.js" defer></script>
+    <script src="js/sidebar.js" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const form = document.getElementById('admin-login-form');

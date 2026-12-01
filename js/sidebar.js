@@ -297,7 +297,7 @@
             const sidebarUserRole = document.getElementById('sidebar-user-role');
 
             if (userNameEl && sidebarUserName) {
-                sidebarUserName.textContent = userNameEl.textContent || 'Najat Ahriche';
+                sidebarUserName.textContent = userNameEl.textContent || 'Étudiant .Decode';
             }
             if (userRoleEl && sidebarUserRole) {
                 sidebarUserRole.textContent = userRoleEl.textContent || 'Étudiant';
@@ -322,17 +322,13 @@
             const currentTheme = saved || (prefersDark ? 'dark' : 'light');
             this.applyTheme(currentTheme, false);
 
-            document.querySelectorAll('.btn-theme-toggle, #btn-theme-toggle, #toggle-theme-switch').forEach((el) => {
-                el.addEventListener('click', (e) => {
-                    if (el.tagName === 'INPUT' && el.type === 'checkbox') {
-                        this.applyTheme(el.checked ? 'dark' : 'light', true);
-                    } else {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        this.toggle();
-                    }
+            this.bindControls();
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => {
+                    this.bindControls();
+                    this.updateUi(this.getTheme() === 'dark');
                 });
-            });
+            }
 
             if (window.matchMedia) {
                 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
@@ -343,6 +339,24 @@
                     } catch (_) { }
                 });
             }
+        },
+
+        bindControls() {
+            document.querySelectorAll('.btn-theme-toggle, #btn-theme-toggle, #toggle-theme-switch').forEach((el) => {
+                if (el.dataset.themeBound === '1') return;
+                el.dataset.themeBound = '1';
+                if (el.tagName === 'INPUT' && el.type === 'checkbox') {
+                    el.addEventListener('change', () => {
+                        this.applyTheme(el.checked ? 'dark' : 'light', true);
+                    });
+                } else {
+                    el.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        this.toggle();
+                    });
+                }
+            });
         },
 
         getTheme() {
@@ -384,6 +398,10 @@
             const themeSwitch = document.getElementById('toggle-theme-switch');
             if (themeSwitch) {
                 themeSwitch.checked = isDark;
+            }
+            const themeStatusText = document.getElementById('theme-toggle-status-text');
+            if (themeStatusText) {
+                themeStatusText.textContent = isDark ? 'Sombre' : 'Clair';
             }
         }
     };
