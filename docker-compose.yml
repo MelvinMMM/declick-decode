@@ -2,7 +2,7 @@ services:
   app:
     build: .
     ports:
-      - "8080:80"
+      - "9999:80"
     volumes:
       - .:/var/www/html
     depends_on:
@@ -30,7 +30,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U decliqueur -d decliqueur"]
+      test: [ "CMD-SHELL", "pg_isready -U decliqueur -d decliqueur" ]
       interval: 5s
       timeout: 5s
       retries: 10
