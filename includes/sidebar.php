@@ -74,6 +74,7 @@ function renderSidebar(string $activePage = 'game', array $options = []): string
                         Parrainage
                     </div>
 
+                    <?php if (!($user['isAdmin'] && $activePage !== 'game')): ?>
                     <div class="nav-item nav-item-documents" id="nav-btn-documents" role="button" tabindex="0" title="Consulter mes documents & dérogations clandestines" style="cursor:pointer;">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -84,6 +85,7 @@ function renderSidebar(string $activePage = 'game', array $options = []): string
                         <span>Mes documents</span>
                         <span class="nav-points-badge" id="nav-derogation-points">0 pt</span>
                     </div>
+                    <?php endif; ?>
 
                     <a href="settings.html" class="<?= $navClass('settings') ?>">
                         <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
