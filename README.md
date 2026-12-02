@@ -23,7 +23,7 @@
 - **3 Niveaux de Difficulté Automatiques :** Facile (999k - 700k), Moyen (699k - 400k), Difficile (< 400k).
 - **Système de Points Clandestins & Pouvoirs :** Mini-boutique clandestine via *« Mes documents »* (dérogations de présence, failles sombres & rouges x5, purge de logs).
 - **Calendrier Intranet Interactif (Semaine 49) :** Emploi du temps réel du 30 novembre au 5 décembre 2026 (`js/sidebar.js`), interactif uniquement au clic sur les jours de la semaine.
-- **Portail d'Administration des Joueurs :** Page de supervision anglophone dédiée (`users.html`) et console admin (`admin.html`), accessibles uniquement après saisie du mot de passe administrateur unique sur `adminconnexion.html` (verrouillage serveur `admin_gate.php` + `.htaccess`).
+- **Portail d'Administration des Joueurs :** Page de supervision anglophone dédiée (`users.html`) et console admin (`admin.html`), accessibles uniquement après saisie du mot de passe administrateur unique sur `adminconnexion.html` (verrouillage serveur `admin_gate.php` + `.htaccess`). Les scores administrateurs sont exclus du classement général, et le bouton de réinitialisation BDD purge la table `scores` avec validation CSRF.
 - **Double Fin Scénarisée :** Fin Catastrophique Ultime (au clic 0) et Fin Zen Contemplative (< 10 clics avec contemplation).
 
 ---
@@ -63,10 +63,16 @@ docker compose up --build
 
 Pour arrêter le serveur : `docker compose down`.
 
-### Option B · Mode Autonome Résilient (Sans Docker ni Dépendance)
+### Option B · Déploiement Cloud (Railway.app)
 
-L'application dispose d'un **mode de repli autonome 100 % local** :
-Si PostgreSQL ou Docker n'est pas démarré, l'application bascule automatiquement sur `localStorage` / `sessionStorage` sans jamais afficher d'écran blanc ni d'erreur bloquante. Il suffit d'ouvrir directement `index.php` ou `dashboard.html` dans un serveur local (Apache, Nginx, Live Server ou PHP Built-in Server `php -S localhost:8080`).
+Le dépôt inclut une configuration prête pour **Railway.app** (`Dockerfile`, `docker-entrypoint.sh`, `railway.toml`) :
+- Écoute dynamique sur la variable d'environnement `$PORT` fournie par Railway.
+- Connexion automatique à PostgreSQL via `DATABASE_URL` (avec auto-initialisation du schéma [sql/init.sql](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/sql/init.sql) au démarrage si la table `users` n'existe pas encore dans [config/database.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/config/database.php)).
+- Ajouter le domaine généré (`.up.railway.app`) dans **Firebase Console > Authentication > Paramètres > Domaines autorisés**.
+
+### Option C · Serveur PHP Local + PostgreSQL
+
+Pour exécuter localement sans Docker, servez la racine avec Apache/PHP 8.2 (`.htaccess` actif) ou configurez une base PostgreSQL locale via `.env` / `DATABASE_URL` et accédez à `index.php` (les pages protégées redirigent automatiquement vers `index.php` sans session PHP valide).
 
 ---
 
@@ -86,18 +92,20 @@ node tests/test_security_audit.js
 - Génération procédurale DFS du labyrinthe et solvabilité mathématique BFS
 - Synthèse sonore procédurale Web Audio API (GlitchAudio)
 - CRUD complet des utilisateurs et persistance PostgreSQL / localStorage
-- Verrouillage serveur des URL admin (`admin_gate.php` + `.htaccess`), bcrypt `password_verify()`, CSRF, XSS et anti-brute-force
+- Verrouillage serveur de toutes les vues protégées : `admin_gate.php` pour `admin.html`/`users.html`, `requireAuth()` sur `game.php` et `auth_gate.php` + `.htaccess` pour `dashboard.html`, `settings.html`, `achievements.html` ; bcrypt `password_verify()`, CSRF, XSS et anti-brute-force
 - Sanctuarisation permanente de la lisibilité et protection z-index (1 000 100)
 
 ---
 
 ## 🛡️ Sécurité & Bonnes Pratiques
 
+- **Zéro accès anonyme par URL :** Aucune page applicative (`game.php`, `dashboard.html`, `settings.html`, `achievements.html`, `admin.html`, `users.html`) n'est servie sans session PHP authentifiée (redirection HTTP 302 immédiate vers `index.php` ou `adminconnexion.html`) et suppression des repli `localStorage` côté `js/auth.js`.
 - **Requêtes préparées PDO :** Zéro injection SQL possible sur les endpoints PHP (`api/`).
 - **Échappement XSS systématique :** Filtrage `htmlspecialchars()` côté backend et usage exclusif de `textContent` pour l'injection des données joueurs.
-- **Protection CSRF & Sessions Sécurisées :** Validation de jetons de session sur toutes les requêtes mutantes.
-- **Zéro Secret en Dur :** Gestion des configurations sensibles via variables d'environnement (`.env`).
-- **Code Propre :** Zéro commentaire de code résiduel, zéro TODO, zéro bouton mort.
+- **Protection CSRF & Sessions Sécurisées :** Validation de jetons de session sur toutes les requêtes mutantes (y compris `reset_leaderboard.php` depuis `admin.html`).
+- **Exclusion des scores administrateurs :** Les comptes `admin` sont exclus de `save_score.php` et filtrés en SQL (`WHERE u.role <> 'admin'`) dans `get_leaderboard.php`.
+- **Zéro Secret en Dur :** Gestion des configurations sensibles via variables d'environnement (`.env` / Railway Variables).
+- **Code Propre :** Zéro commentaire de code résiduel, zéro TODO, zéro bouton mort, et extraction de 100 % des couleurs CSS en variables `:root` préfixées.
 
 ---
 
@@ -119,17 +127,21 @@ Project_IA/
 ├── index.php             # Authentification étudiante Google Sign-In (@ecole-decode.fr)
 ├── adminconnexion.html   # Connexion administrateur par mot de passe unique
 ├── admin_gate.php        # Garde-barrière PHP serveur protégeant admin.html et users.html
-├── .htaccess             # Réécriture Apache vers admin_gate.php et en-têtes de sécurité
-├── game.php              # Plateau de jeu / Dashboard authentifié (avec protection CSRF)
-├── dashboard.html        # Interface principale et calendrier Semaine 49 (30 nov. – 5 déc. 2026)
+├── auth_gate.php         # Garde-barrière PHP serveur protégeant dashboard.html, settings.html et achievements.html
+├── .htaccess             # Réécriture Apache vers admin_gate.php / auth_gate.php et en-têtes de sécurité
+├── game.php              # Plateau de jeu / Dashboard authentifié (protégé par requireAuth())
+├── dashboard.html        # Interface principale et calendrier Semaine 49 (protégée par auth_gate.php)
 ├── admin.html            # Console Super-Admin (protégée par admin_gate.php)
 ├── users.html            # Gestion utilisateurs anglophone (protégée par admin_gate.php)
-├── achievements.html     # Galerie des trophées
-├── settings.html         # Paramètres audio, accessibilité et thème
-├── api/                  # Endpoints JSON PHP (session, admin_login, users, progress, scores)
-├── config/               # Connexion PDO PostgreSQL et gestion de session / CSRF
+├── achievements.html     # Galerie des trophées (protégée par auth_gate.php)
+├── settings.html         # Paramètres audio, accessibilité et thème (protégée par auth_gate.php)
+├── Dockerfile            # Image PHP 8.2 Apache pour Docker / Railway.app
+├── docker-entrypoint.sh  # Configuration dynamique du port d'écoute Apache ($PORT)
+├── railway.toml          # Manifeste de déploiement Railway.app
+├── api/                  # Endpoints JSON PHP (session, admin_login, users, progress, scores, reset_leaderboard)
+├── config/               # Connexion PDO PostgreSQL (DATABASE_URL + auto-init) et session / CSRF
 ├── js/                   # Moteur de jeu, Glitch Engine, Web Audio API, 5 mini-jeux, calendrier
-├── css/                  # Thèmes clair/sombre et animations de corruption
+├── css/                  # Thèmes clair/sombre, animations et variables CSS :root préfixées
 ├── sql/                  # Schéma relationnel PostgreSQL (init.sql)
 ├── MD/                   # Dossier des livrables Markdown (SPEC, Journal, REVUE_CRITIQUE, TESTS, ROADMAP_V1, SETUP)
 └── tests/                # Suites automatisées (44 tests mécaniques + 8 audits sécurité/RGPD)

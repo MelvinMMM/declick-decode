@@ -102,22 +102,26 @@ Ne passez pas `-v` à `down`, sauf si vous souhaitez effacer les données de la 
 
 ```
 Projet/
-├── index.php           # Page d'authentification étudiante principale
-├── adminconnexion.html # Portail dédié de connexion administrateur
-├── admin_gate.php      # Garde-barrière PHP protégeant admin.html et users.html
-├── game.php            # Plateau de jeu / Dashboard authentifié
-├── dashboard.html      # Tableau de bord
-├── admin.html          # Console Super-Admin (protégée par admin_gate.php)
-├── users.html          # Portail gestion utilisateurs (protégé par admin_gate.php)
-├── api/                # Endpoints API PHP (PostgreSQL / Firebase / Admin)
-├── config/             # Configurations Base de données & Session
-├── sql/                # Schéma relationnel PostgreSQL (init.sql)
-├── css/                # Feuilles de styles
-├── js/                 # Logique applicative, Glitch Engine & Mini-jeux
-├── img/                # Images et logos SVG
-├── music/              # Pistes audio de fin et bruit blanc
-├── MD/                 # Documentation du projet (SPEC, Journal, REVUE_CRITIQUE, TESTS, ROADMAP_V1, PROMPT_INITIAL, SETUP)
-├── README.md           # Documentation principale (à la racine)
-├── AGENTS.md           # Contexte & conventions IA (à la racine)
-└── tests/              # Suites de tests automatisés (44 mécaniques + 8 sécurité)
+├── index.php             # Page d'authentification étudiante principale
+├── adminconnexion.html   # Portail dédié de connexion administrateur
+├── admin_gate.php        # Garde-barrière PHP protégeant admin.html et users.html
+├── auth_gate.php         # Garde-barrière PHP protégeant dashboard.html, settings.html et achievements.html
+├── game.php              # Plateau de jeu / Dashboard authentifié (protégé par requireAuth())
+├── dashboard.html        # Tableau de bord (protégé par auth_gate.php)
+├── admin.html            # Console Super-Admin (protégée par admin_gate.php)
+├── users.html            # Portail gestion utilisateurs (protégé par admin_gate.php)
+├── Dockerfile            # Build PHP 8.2 Apache (Docker / Railway.app)
+├── docker-entrypoint.sh  # Adaptation dynamique du port Apache ($PORT)
+├── railway.toml          # Configuration de déploiement Railway.app
+├── api/                  # Endpoints API PHP (PostgreSQL / Firebase / Admin)
+├── config/               # Base de données (DATABASE_URL + auto-init) & Session / CSRF
+├── sql/                  # Schéma relationnel PostgreSQL (init.sql)
+├── css/                  # Feuilles de styles (100 % variables CSS :root préfixées)
+├── js/                   # Logique applicative, Glitch Engine & Mini-jeux
+├── img/                  # Images et logos SVG
+├── music/                # Pistes audio de fin et bruit blanc
+├── MD/                   # Documentation du projet (SPEC, Journal, REVUE_CRITIQUE, TESTS, ROADMAP_V1, PROMPT_INITIAL, SETUP)
+├── README.md             # Documentation principale (à la racine)
+├── AGENTS.md             # Contexte & conventions IA (à la racine)
+└── tests/                # Suites de tests automatisés (44 mécaniques + 8 sécurité)
 ```

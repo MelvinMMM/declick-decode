@@ -76,9 +76,9 @@
 * **Critère d'acceptation :** Le jeu s'arrête, la fanfare de victoire retentit, le temps total est figé, et le score composite est inséré dans la table `scores` avec affichage au classement général.
 
 ### Cas 10 · Validation serveur & Sécurité des API
-* **Précondition :** Tentative de requêtes forgées sur `api/save_score.php` ou `api/save_progress.php`.
-* **Procédure :** Émettre des requêtes sans cookie de session valide ou avec un token CSRF falsifié.
-* **Critère d'acceptation :** Réponse HTTP `401 Unauthorized` ou `403 Forbidden`. Aucune modification en base sans authentification préalable valide.
+* **Précondition :** Tentative d'accès direct sans session à `game.php`, `dashboard.html`, `admin.html` ou de requêtes forgées sur `api/save_score.php`, `api/reset_leaderboard.php` ou `api/save_progress.php`.
+* **Procédure :** Accéder à `/game.php` ou `/admin.html` sans session, et émettre des requêtes sans cookie de session valide ou avec un token CSRF falsifié.
+* **Critère d'acceptation :** Redirection HTTP `302` vers `/index.php` (ou `/adminconnexion.html`), réponse HTTP `401`/`403` sur les API, et exclusion des scores administrateurs (`role = 'admin'`) dans le classement général.
 
 ---
 
@@ -89,6 +89,6 @@ En complément de ces 10 cas fondamentaux, le projet dispose de deux suites de t
   * **Couverture :** **44 scénarios automatisés** (synthétiseur Web Audio, plateformer 2D, labyrinthe DFS/BFS, 5 mini-jeux arcade/puzzle à 3 difficultés, accélération Option C sous 500k, événement Satan 666 666, authentification Google Firebase, CRUD PostgreSQL utilisateurs, calendrier interactif Semaine 49 et sécurisation V1 de `adminconnexion.html`).
   * **Taux de succès :** **44 / 44 (100 % PASS)**.
 * **Audit automatisé Sécurité & RGPD :** `node tests/test_security_audit.js`
-  * **Couverture :** **8 contrôles critiques** (protocole OIDC pur sans mot de passe Google stocké, minimisation RGPD, 100 % requêtes préparées PDO, filtrage domaine `@ecole-decode.fr`, RBAC strict + garde-barrière `admin_gate.php` / `.htaccess`, validation CSRF, neutralisation XSS, anti-brute-force + `password_verify()`).
+  * **Couverture :** **8 contrôles critiques** (protocole OIDC pur sans mot de passe Google stocké, minimisation RGPD, 100 % requêtes préparées PDO, filtrage domaine `@ecole-decode.fr`, RBAC strict + garde-barrières `admin_gate.php` / `auth_gate.php` / `requireAuth()` + `.htaccess`, exclusion admin du classement, validation CSRF, neutralisation XSS, anti-brute-force + `password_verify()`).
   * **Taux de succès :** **8 / 8 (100 % PASS)**.
 
