@@ -35,16 +35,68 @@ function hideError() {
     }
 }
 
+function syncServerResetIfNeeded(data) {
+    try {
+        const progress = data && data.progress;
+        const email = data && data.user && data.user.email ? String(data.user.email).toLowerCase() : '';
+        if (!progress || !progress.reset_at || !email) return false;
+
+        const serverResetTs = Date.parse(progress.reset_at);
+        if (isNaN(serverResetTs)) return false;
+
+        const enc = encodeURIComponent(email);
+        const userKey = `decodex_game_progress:${enc}`;
+        const rawLocal = localStorage.getItem(userKey) || localStorage.getItem('decodex_game_progress');
+        let localUpdatedAt = 0;
+        let localCounter = 999999;
+        if (rawLocal) {
+            try {
+                const parsed = JSON.parse(rawLocal);
+                if (parsed && typeof parsed.updatedAt === 'number') localUpdatedAt = parsed.updatedAt;
+                if (parsed && typeof parsed.counter === 'number') localCounter = parsed.counter;
+            } catch (e) {}
+        }
+
+        if (serverResetTs > localUpdatedAt && (Number(progress.counter) === 999999 || localCounter !== 999999)) {
+            const resetPayload = {
+                counter: 999999,
+                totalClicks: 0,
+                totalMalus: 0,
+                halfwayPhenomenonTriggered: false,
+                satanEventTriggered: false,
+                completed100kEvents: [],
+                achievements: {},
+                firstClickDone: false,
+                updatedAt: serverResetTs
+            };
+            localStorage.setItem(userKey, JSON.stringify(resetPayload));
+            localStorage.setItem(`decodex_remaining_clicks:${enc}`, '999999');
+            localStorage.setItem('decodex_game_progress', JSON.stringify(resetPayload));
+            localStorage.setItem('decodex_remaining_clicks', '999999');
+            localStorage.removeItem(`decodex_glitch_state:${enc}`);
+            localStorage.removeItem('decodex_glitch_state');
+            localStorage.removeItem(`decodex_midway_triggered:${enc}`);
+            localStorage.removeItem('decodex_midway_triggered');
+            sessionStorage.removeItem('decodex_ending_shown');
+            sessionStorage.removeItem('decodex_ending_active');
+            return true;
+        }
+    } catch (e) {}
+    return false;
+}
+
 function saveServerSession(data) {
     if (!data.user || !data.user.email) {
         throw new Error('Le serveur n’a pas renvoyé le profil connecté.');
     }
 
     sessionStorage.removeItem('decodex_logged_out');
+    const resetApplied = syncServerResetIfNeeded(data);
     const user = {
         ...data.user,
         displayName: data.user.displayName || data.user.name || data.user.email,
-        name: data.user.name || data.user.displayName || data.user.email
+        name: data.user.name || data.user.displayName || data.user.email,
+        _serverResetApplied: resetApplied
     };
     window.DecodexApi.saveSession(user, data.csrf_token);
     return user;
@@ -109,8 +161,10 @@ export async function signInWithGoogle() {
             showError("Connexion annulée par l'utilisateur.");
         } else if (error.code === 'auth/popup-blocked') {
             showError("La fenêtre Google a été bloquée par le navigateur. Autorisez les popups.");
+        } else if (error.message && (error.message.includes('banni') || error.message.includes('Accès refusé'))) {
+            showError(error.message);
         } else {
-            showError("Connexion Google indisponible (" + (error.code || error.message || 'erreur de connexion') + "). Vous pouvez choisir un compte ci-dessous.");
+            showError("Connexion Google indisponible (" + (error.code || error.message || 'erreur de connexion') + ").");
             console.error('Erreur Firebase Google Auth:', error);
         }
     }
@@ -242,7 +296,7 @@ export function checkAuth() {
                 sessionStorage.setItem('decodex_user', serialized);
                 localStorage.setItem('decodex_user', serialized);
                 if (window.GameState) {
-                    if (localEmail !== serverEmail && typeof window.GameState.loadProgress === 'function') {
+                    if ((localEmail !== serverEmail || user._serverResetApplied) && typeof window.GameState.loadProgress === 'function') {
                         window.GameState.loadProgress();
                     }
                     if (typeof window.GameState.syncUserInfo === 'function') {
@@ -253,9 +307,13 @@ export function checkAuth() {
             return user;
         } catch (error) {
             console.warn('Vérification session distante impossible:', error);
+            if (error && error.status === 403 && isFirebaseConfigured && auth) {
+                await firebaseSignOut(auth).catch(() => {});
+            }
             if (isDashboardPage) {
                 window.DecodexApi?.clearSession?.();
-                window.location.replace('index.php');
+                const targetUrl = (error && error.status === 403) ? 'index.php?banned=1' : 'index.php';
+                window.location.replace(targetUrl);
             }
             return null;
         }
@@ -272,6 +330,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const isDashboardPage = /\/(dashboard\.html|game\.php|settings\.html|achievements\.html)$/i.test(pathname);
 
     if (isLoginPage) {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('banned') === '1') {
+                showError('Accès refusé : votre compte a été banni par un administrateur.');
+            }
+        } catch (e) {}
         checkAuth();
         const googleBtn = document.getElementById('google-signin-btn');
         if (googleBtn) {

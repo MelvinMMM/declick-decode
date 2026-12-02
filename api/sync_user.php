@@ -118,12 +118,12 @@ try {
     $db = Database::getInstance();
     $db->beginTransaction();
 
-    $stmt = $db->prepare('SELECT id, firebase_uid FROM users WHERE firebase_uid = ? FOR UPDATE');
+    $stmt = $db->prepare('SELECT id, firebase_uid, role, locked_until FROM users WHERE firebase_uid = ? FOR UPDATE');
     $stmt->execute([$claims['sub']]);
     $user = $stmt->fetch();
 
     if (!$user) {
-        $stmt = $db->prepare('SELECT id, firebase_uid FROM users WHERE email = ? FOR UPDATE');
+        $stmt = $db->prepare('SELECT id, firebase_uid, role, locked_until FROM users WHERE email = ? FOR UPDATE');
         $stmt->execute([$email]);
         $user = $stmt->fetch();
     }
@@ -138,7 +138,13 @@ try {
         respond(409, ['success' => false, 'message' => 'Cette adresse est déjà liée à un autre compte Firebase']);
     }
 
+    if ($user && !empty($user['locked_until']) && new DateTime() < new DateTime($user['locked_until'])) {
+        $db->rollBack();
+        respond(403, ['success' => false, 'message' => 'Accès refusé : votre compte a été banni par un administrateur.']);
+    }
+
     if ($user) {
+        $effectiveRole = in_array($user['role'] ?? '', ['admin', 'student'], true) ? $user['role'] : $role;
         $stmt = $db->prepare(
             'UPDATE users
              SET firebase_uid = ?, email = ?, username = ?, role = ?,
@@ -147,7 +153,8 @@ try {
              WHERE id = ?
              RETURNING id, first_login_at'
         );
-        $stmt->execute([$claims['sub'], $email, $displayName, $role, $user['id']]);
+        $stmt->execute([$claims['sub'], $email, $displayName, $effectiveRole, $user['id']]);
+        $role = $effectiveRole;
     } else {
         $stmt = $db->prepare(
             'INSERT INTO users (firebase_uid, email, username, role, first_login_at, last_login_at)

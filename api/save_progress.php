@@ -35,15 +35,32 @@ $achievements = json_encode($input['achievements'] ?? []);
 
 try {
     $db = Database::getInstance();
+    $banCheck = $db->prepare('SELECT locked_until FROM users WHERE id = ?');
+    $banCheck->execute([$userId]);
+    $userRow = $banCheck->fetch();
+    if (!$userRow || (!empty($userRow['locked_until']) && new DateTime() < new DateTime($userRow['locked_until']))) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Compte suspendu ou introuvable']);
+        exit;
+    }
+
     if ($isAdmin) {
         $stmt = $db->prepare('UPDATE game_progress SET counter = ?');
         $stmt->execute([$counter]);
     } else {
-        $stmt = $db->prepare('UPDATE game_progress SET counter = ?, total_clicks = ?, total_malus = ?, achievements = CAST(? AS JSONB) WHERE user_id = ?');
-        $stmt->execute([$counter, $totalClicks, $totalMalus, $achievements, $userId]);
+        $stmt = $db->prepare(
+            'INSERT INTO game_progress (user_id, counter, total_clicks, total_malus, achievements)
+             VALUES (?, ?, ?, ?, CAST(? AS JSONB))
+             ON CONFLICT (user_id) DO UPDATE SET
+                 counter = EXCLUDED.counter,
+                 total_clicks = EXCLUDED.total_clicks,
+                 total_malus = EXCLUDED.total_malus,
+                 achievements = EXCLUDED.achievements'
+        );
+        $stmt->execute([$userId, $counter, $totalClicks, $totalMalus, $achievements]);
     }
     echo json_encode(['success' => true]);
-} catch (PDOException $e) {
+} catch (Exception $e) {
     http_response_code(500);
     echo json_encode(['success' => false]);
 }

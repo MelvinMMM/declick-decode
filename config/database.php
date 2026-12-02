@@ -47,6 +47,8 @@ class Database {
                             self::$instance->exec($sql);
                         }
                     }
+                } else {
+                    self::$instance->exec('ALTER TABLE game_progress ADD COLUMN IF NOT EXISTS reset_at TIMESTAMPTZ DEFAULT NULL');
                 }
             } catch (Throwable $e) {
                 error_log('Auto schema init error: ' . $e->getMessage());

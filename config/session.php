@@ -18,6 +18,39 @@ function requireAuth(): void {
         header('Location: /index.php');
         exit;
     }
+
+    if (class_exists('Database', false) || is_file(__DIR__ . '/database.php')) {
+        require_once __DIR__ . '/database.php';
+        try {
+            $db = Database::getInstance();
+            $stmt = $db->prepare('SELECT username, role, locked_until FROM users WHERE id = ?');
+            $stmt->execute([(int) $_SESSION['user_id']]);
+            $profile = $stmt->fetch();
+            if (!$profile) {
+                $_SESSION = [];
+                session_destroy();
+                header('Location: /index.php');
+                exit;
+            }
+            if (!empty($profile['locked_until']) && new DateTime() < new DateTime($profile['locked_until'])) {
+                $_SESSION = [];
+                session_destroy();
+                header('Location: /index.php?banned=1');
+                exit;
+            }
+            if (in_array($profile['role'] ?? '', ['admin', 'student'], true)) {
+                $_SESSION['role'] = $profile['role'];
+                if ($profile['role'] !== 'admin') {
+                    unset($_SESSION['admin_authenticated']);
+                }
+            }
+            if (!empty($profile['username'])) {
+                $_SESSION['username'] = $profile['username'];
+            }
+        } catch (Throwable $e) {
+            error_log('requireAuth DB sync skipped: ' . $e->getMessage());
+        }
+    }
 }
 
 function generateCsrfToken(): string {

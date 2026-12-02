@@ -30,7 +30,7 @@ if ($password === '') {
     sendJson(400, ['success' => false, 'message' => 'Le mot de passe administrateur est requis']);
 }
 
-if (!isAllowedAccountEmail($email) || roleForEmail($email) !== 'admin') {
+if (!isAllowedAccountEmail($email)) {
     sendJson(403, ['success' => false, 'message' => 'Compte administrateur non autorisé']);
 }
 
@@ -53,6 +53,11 @@ try {
     }
 } catch (Exception $e) {
     error_log('Admin login DB lookup fallback: ' . $e->getMessage());
+}
+
+$isAllowedAdmin = ($dbUser && ($dbUser['role'] ?? '') === 'admin') || roleForEmail($email) === 'admin';
+if (!$isAllowedAdmin) {
+    sendJson(403, ['success' => false, 'message' => 'Compte administrateur non autorisé']);
 }
 
 $candidateHashes = array_values(array_unique(array_filter([

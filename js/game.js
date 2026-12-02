@@ -2588,7 +2588,10 @@ class GameEngine {
             const raw = sessionStorage.getItem('decodex_user') || localStorage.getItem('decodex_user');
             if (raw) {
                 const u = JSON.parse(raw);
-                if (u && (u.role === 'admin' || (u.email && u.email.toLowerCase().includes('admin')))) return true;
+                if (u) {
+                    if (u.role) return u.role === 'admin';
+                    if (u.email && u.email.toLowerCase().includes('admin')) return true;
+                }
             }
             if (window.UserManager && typeof window.UserManager.isAdmin === 'function') {
                 if (window.UserManager.isAdmin()) return true;
@@ -2626,7 +2629,9 @@ class GameEngine {
                 if (sidebarNameEl) sidebarNameEl.textContent = displayName;
                 if (sidebarAvatarEl) sidebarAvatarEl.textContent = displayName.charAt(0).toUpperCase();
 
-                const isAdmin = u.role === 'admin' || (u.email && u.email.toLowerCase().includes('admin'));
+                const isAdmin = u.role
+                    ? (u.role === 'admin')
+                    : Boolean(u.email && u.email.toLowerCase().includes('admin'));
                 if (isAdmin) {
                     if (roleEl) {
                         roleEl.textContent = 'Administrateur 🛡️';

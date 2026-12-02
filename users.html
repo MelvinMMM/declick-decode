@@ -272,21 +272,21 @@
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-info-col">
-                            <h3>Active Students</h3>
+                            <h3>Étudiants actifs</h3>
                             <div class="kpi-val" id="kpi-total-students" style="color:#16a34a;">3</div>
                         </div>
                         <div class="kpi-icon-wrap" style="color:#16a34a;">🎓</div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-info-col">
-                            <h3>Administrators</h3>
+                            <h3>Administrateurs</h3>
                             <div class="kpi-val" id="kpi-total-admins" style="color:#6C63FF;">1</div>
                         </div>
                         <div class="kpi-icon-wrap" style="color:#6C63FF;">🛡️</div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-info-col">
-                            <h3>Banned Accounts</h3>
+                            <h3>Comptes bannis</h3>
                             <div class="kpi-val" id="kpi-total-banned" style="color:#ef4444;">0</div>
                         </div>
                         <div class="kpi-icon-wrap" style="color:#ef4444;">⛔</div>
@@ -425,15 +425,91 @@
     <script>
         const UserPortal = {
             users: [],
+            currentUserId: null,
+            currentUserEmail: '',
             filterQuery: '',
             filterRole: 'all',
             filterStatus: 'all',
             targetDeleteId: null,
 
+            escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            },
+
+            isUserBanned(u) {
+                if (!u || u.locked_until === null || u.locked_until === undefined || u.locked_until === '') {
+                    return false;
+                }
+                const ts = Date.parse(u.locked_until);
+                return isNaN(ts) ? true : ts > Date.now();
+            },
+
+            getUserCounter(u) {
+                if (u && u.counter !== undefined && u.counter !== null && !isNaN(Number(u.counter))) {
+                    return Number(u.counter);
+                }
+                try {
+                    const enc = encodeURIComponent(String(u?.email || '').toLowerCase());
+                    const rawProg = localStorage.getItem(`decodex_game_progress:${enc}`);
+                    if (rawProg) {
+                        const parsed = JSON.parse(rawProg);
+                        if (parsed && typeof parsed.counter === 'number') return parsed.counter;
+                    }
+                } catch (e) {}
+                return 999999;
+            },
+
+            clearLocalProgressForUser(user) {
+                if (!user || !user.email) return;
+                const resetPayload = {
+                    counter: 999999,
+                    totalClicks: 0,
+                    totalMalus: 0,
+                    halfwayPhenomenonTriggered: false,
+                    satanEventTriggered: false,
+                    completed100kEvents: [],
+                    achievements: {},
+                    firstClickDone: false,
+                    updatedAt: Date.now()
+                };
+                try {
+                    const enc = encodeURIComponent(String(user.email).toLowerCase());
+                    localStorage.setItem(`decodex_game_progress:${enc}`, JSON.stringify(resetPayload));
+                    localStorage.setItem(`decodex_remaining_clicks:${enc}`, '999999');
+                    localStorage.removeItem(`decodex_glitch_state:${enc}`);
+                    localStorage.removeItem(`decodex_midway_triggered:${enc}`);
+
+                    const rawCurrent = sessionStorage.getItem('decodex_user') || localStorage.getItem('decodex_user');
+                    const current = rawCurrent ? JSON.parse(rawCurrent) : null;
+                    const isCurrentBrowserUser = (current && current.email && current.email.toLowerCase() === String(user.email).toLowerCase())
+                        || (this.currentUserId && String(user.id) === String(this.currentUserId));
+
+                    if (isCurrentBrowserUser) {
+                        localStorage.setItem('decodex_game_progress', JSON.stringify(resetPayload));
+                        localStorage.setItem('decodex_remaining_clicks', '999999');
+                        localStorage.removeItem('decodex_glitch_state');
+                        localStorage.removeItem('decodex_midway_triggered');
+                        sessionStorage.removeItem('decodex_ending_shown');
+                        sessionStorage.removeItem('decodex_ending_active');
+                    }
+
+                    if (typeof BroadcastChannel !== 'undefined') {
+                        const bc = new BroadcastChannel('decodex_sync_channel');
+                        bc.postMessage({ type: 'COUNTER_SYNC', progress: resetPayload, counter: 999999, email: user.email });
+                        bc.close();
+                    }
+                } catch (e) {}
+            },
+
             getCsrfToken() {
-                return sessionStorage.getItem('decodex_csrf_token') || 
-                       localStorage.getItem('decodex_csrf_token') || 
-                       'csrf_token_decodex_2026';
+                return sessionStorage.getItem('decodex_csrf_token') ||
+                       localStorage.getItem('decodex_csrf_token') ||
+                       '';
             },
 
             showToast(message, type = 'info') {
@@ -442,9 +518,41 @@
                 const toast = document.createElement('div');
                 toast.className = 'toast';
                 const icon = type === 'success' ? '✅' : (type === 'danger' ? '⚠️' : 'ℹ️');
-                toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+                const iconSpan = document.createElement('span');
+                iconSpan.textContent = icon;
+                const msgSpan = document.createElement('span');
+                msgSpan.textContent = message;
+                toast.appendChild(iconSpan);
+                toast.appendChild(msgSpan);
                 container.appendChild(toast);
-                setTimeout(() => { toast.remove(); }, 3200);
+                setTimeout(() => { toast.remove(); }, 3400);
+            },
+
+            async postUsersApi(payload) {
+                try {
+                    const res = await fetch('/api/users.php', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            ...payload,
+                            csrf_token: this.getCsrfToken()
+                        })
+                    });
+                    const data = await res.json().catch(() => null);
+                    if (!res.ok || !data || data.success === false) {
+                        const msg = (data && data.message) ? data.message : `Erreur serveur (${res.status}).`;
+                        this.showToast(msg, 'danger');
+                        if (res.status === 403 && msg.toLowerCase().includes('privilèges')) {
+                            setTimeout(() => window.location.replace('adminconnexion.html'), 1000);
+                        }
+                        return null;
+                    }
+                    return data;
+                } catch (err) {
+                    this.showToast('Impossible de joindre le serveur pour enregistrer la modification.', 'danger');
+                    return null;
+                }
             },
 
             async checkAdminAccess() {
@@ -463,9 +571,15 @@
                         sessionStorage.setItem('decodex_csrf_token', data.csrf_token);
                         localStorage.setItem('decodex_csrf_token', data.csrf_token);
                     }
+                    this.currentUserId = data.user.id || null;
+                    this.currentUserEmail = (data.user.email || '').toLowerCase();
                     const nameEl = document.getElementById('user-name');
                     const displayName = data.user.displayName || data.user.name || 'Admin';
                     if (nameEl) nameEl.textContent = displayName;
+                    const sbName = document.getElementById('sidebar-user-name');
+                    const sbAvatar = document.getElementById('sidebar-user-avatar');
+                    if (sbName) sbName.textContent = displayName;
+                    if (sbAvatar) sbAvatar.textContent = displayName.charAt(0).toUpperCase();
                 } catch (e) {
                     window.location.replace('adminconnexion.html');
                 }
@@ -473,16 +587,16 @@
 
             getDefaultUsers() {
                 return [
-                    { id: 1, email: 'admin@ecole-decode.fr', username: 'Admin', role: 'admin', created_at: '2026-11-01', locked_until: null },
-                    { id: 2, email: 'najat.ahriche@ecole-decode.fr', username: 'Najat Ahriche', role: 'student', created_at: '2026-11-02', locked_until: null },
-                    { id: 3, email: 'flavie.salle@ecole-decode.fr', username: 'Flavie Sallé', role: 'student', created_at: '2026-11-02', locked_until: null },
-                    { id: 4, email: 'mathis@ecole-decode.fr', username: 'Mathis', role: 'student', created_at: '2026-11-03', locked_until: null }
+                    { id: 1, email: 'admin@ecole-decode.fr', username: 'Admin', role: 'admin', created_at: '2026-11-01', locked_until: null, counter: 999999 },
+                    { id: 2, email: 'najat.ahriche@ecole-decode.fr', username: 'Najat Ahriche', role: 'student', created_at: '2026-11-02', locked_until: null, counter: 999999 },
+                    { id: 3, email: 'flavie.salle@ecole-decode.fr', username: 'Flavie Sallé', role: 'student', created_at: '2026-11-02', locked_until: null, counter: 999999 },
+                    { id: 4, email: 'mathis@ecole-decode.fr', username: 'Mathis', role: 'student', created_at: '2026-11-03', locked_until: null, counter: 999999 }
                 ];
             },
 
             async fetchUsers() {
                 try {
-                    const res = await fetch('/api/users.php', { method: 'GET', credentials: 'include' });
+                    const res = await fetch('/api/users.php', { method: 'GET', credentials: 'include', cache: 'no-store' });
                     if (res.ok) {
                         const data = await res.json();
                         if (data && data.success && Array.isArray(data.users)) {
@@ -491,6 +605,9 @@
                             this.render();
                             return;
                         }
+                    } else if (res.status === 403) {
+                        window.location.replace('adminconnexion.html');
+                        return;
                     }
                 } catch (err) {}
 
@@ -517,7 +634,7 @@
                 const total = this.users.length;
                 const students = this.users.filter(u => u.role !== 'admin').length;
                 const admins = this.users.filter(u => u.role === 'admin').length;
-                const banned = this.users.filter(u => u.locked_until !== null && u.locked_until !== '').length;
+                const banned = this.users.filter(u => this.isUserBanned(u)).length;
 
                 document.getElementById('kpi-total-users').textContent = total;
                 document.getElementById('kpi-total-students').textContent = students;
@@ -528,14 +645,14 @@
             getFilteredUsers() {
                 return this.users.filter(u => {
                     const query = this.filterQuery.toLowerCase();
-                    const matchText = !query || 
+                    const matchText = !query ||
                         (u.username && u.username.toLowerCase().includes(query)) ||
                         (u.email && u.email.toLowerCase().includes(query)) ||
                         (String(u.id).includes(query));
 
                     const matchRole = (this.filterRole === 'all') || (u.role === this.filterRole);
-                    const isBanned = (u.locked_until !== null && u.locked_until !== '');
-                    const matchStatus = (this.filterStatus === 'all') || 
+                    const isBanned = this.isUserBanned(u);
+                    const matchStatus = (this.filterStatus === 'all') ||
                         (this.filterStatus === 'banned' ? isBanned : !isBanned);
 
                     return matchText && matchRole && matchStatus;
@@ -560,7 +677,7 @@
                 }
 
                 tbody.innerHTML = filtered.map(u => {
-                    const isBanned = (u.locked_until !== null && u.locked_until !== '');
+                    const isBanned = this.isUserBanned(u);
                     const statusClass = isBanned ? 'status-banned' : 'status-active';
                     const statusText = isBanned ? '⛔ Banni' : '✅ Actif';
                     const banActionTitle = isBanned ? 'Débannir le compte' : 'Bannir le compte';
@@ -569,17 +686,14 @@
                     const roleBadgeClass = u.role === 'admin' ? 'role-admin' : 'role-student';
                     const roleText = u.role === 'admin' ? '🛡️ Admin' : '🎓 Étudiant';
 
-                    const avatarLetter = (u.username || u.email || 'U').charAt(0).toUpperCase();
-                    const createdDate = u.created_at ? u.created_at.split('T')[0] : '2026-11-01';
+                    const rawName = u.username || 'Joueur anonyme';
+                    const safeName = this.escapeHtml(rawName);
+                    const safeEmail = this.escapeHtml(u.email || '');
+                    const avatarLetter = this.escapeHtml((u.username || u.email || 'U').charAt(0).toUpperCase());
+                    const createdDate = this.escapeHtml(u.created_at ? String(u.created_at).split('T')[0].split(' ')[0] : '2026-11-01');
 
-                    let progressDisplay = '999 999 clics';
-                    try {
-                        const rawProg = localStorage.getItem('decodex_progress');
-                        if (rawProg && u.role === 'admin') {
-                            const parsed = JSON.parse(rawProg);
-                            if (parsed.counter !== undefined) progressDisplay = `${parsed.counter.toLocaleString('fr-FR')} clics`;
-                        }
-                    } catch (e) {}
+                    const counterVal = this.getUserCounter(u);
+                    const progressDisplay = `${counterVal.toLocaleString('fr-FR')} clics`;
 
                     return `
                         <tr data-user-id="${u.id}">
@@ -587,8 +701,8 @@
                                 <div class="user-cell">
                                     <div class="user-avatar-sm">${avatarLetter}</div>
                                     <div>
-                                        <div class="user-name-bold">${u.username || 'Joueur anonyme'}</div>
-                                        <div class="user-title-sub">${u.email}</div>
+                                        <div class="user-name-bold">${safeName}</div>
+                                        <div class="user-title-sub">${safeEmail}</div>
                                     </div>
                                 </div>
                             </td>
@@ -656,11 +770,10 @@
                 const user = this.users.find(u => String(u.id) === String(id));
                 if (!user) return;
                 document.getElementById('edit-user-id').value = user.id;
-                document.getElementById('edit-username').value = user.username;
-                document.getElementById('edit-email').value = user.email;
+                document.getElementById('edit-username').value = user.username || '';
+                document.getElementById('edit-email').value = user.email || '';
                 document.getElementById('edit-role').value = user.role || 'student';
-                const isBanned = (user.locked_until !== null && user.locked_until !== '');
-                document.getElementById('edit-status').value = isBanned ? 'banned' : 'active';
+                document.getElementById('edit-status').value = this.isUserBanned(user) ? 'banned' : 'active';
                 document.getElementById('modal-edit-user').classList.remove('hidden');
             },
 
@@ -668,7 +781,7 @@
                 const user = this.users.find(u => String(u.id) === String(id));
                 if (!user) return;
                 this.targetDeleteId = user.id;
-                document.getElementById('delete-confirm-text').textContent = 
+                document.getElementById('delete-confirm-text').textContent =
                     `Êtes-vous sûr de vouloir supprimer définitivement « ${user.username} » (${user.email}) ? Cette action est irréversible.`;
                 document.getElementById('modal-confirm-delete').classList.remove('hidden');
             },
@@ -684,46 +797,18 @@
                     return;
                 }
 
-                try {
-                    const res = await fetch('/api/users.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            action: 'create',
-                            email,
-                            username,
-                            role,
-                            csrf_token: this.getCsrfToken()
-                        })
-                    });
-                    const data = await res.json();
-                    if (data && data.success) {
-                        this.showToast(`Utilisateur ${username} créé avec succès !`, 'success');
-                        document.getElementById('modal-create-user').classList.add('hidden');
-                        document.getElementById('form-create-user').reset();
-                        this.fetchUsers();
-                        return;
-                    } else if (data && data.message) {
-                        this.showToast(data.message, 'danger');
-                        return;
-                    }
-                } catch (err) {}
-
-                const newId = this.users.length ? Math.max(...this.users.map(u => u.id || 0)) + 1 : 1;
-                const newUser = {
-                    id: newId,
+                const data = await this.postUsersApi({
+                    action: 'create',
                     email,
                     username,
-                    role,
-                    created_at: new Date().toISOString().split('T')[0],
-                    locked_until: null
-                };
-                this.users.push(newUser);
-                this.persistLocalCache();
-                this.showToast(`Utilisateur ${username} ajouté (cache local) !`, 'success');
+                    role
+                });
+                if (!data) return;
+
+                this.showToast(`Utilisateur ${username} créé avec succès !`, 'success');
                 document.getElementById('modal-create-user').classList.add('hidden');
                 document.getElementById('form-create-user').reset();
-                this.render();
+                await this.fetchUsers();
             },
 
             async updateUser(e) {
@@ -733,29 +818,39 @@
                 const role = document.getElementById('edit-role').value;
                 const status = document.getElementById('edit-status').value;
 
-                const locked_until = (status === 'banned') ? '2099-01-01T00:00:00Z' : null;
+                const data = await this.postUsersApi({
+                    action: 'update',
+                    id,
+                    username,
+                    role,
+                    status,
+                    banned: status === 'banned'
+                });
+                if (!data) return;
 
-                try {
-                    const res = await fetch('/api/users.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            action: 'update',
-                            id,
-                            username,
-                            role,
-                            csrf_token: this.getCsrfToken()
-                        })
-                    });
-                    const data = await res.json();
-                } catch (err) {}
-
-                const idx = this.users.findIndex(u => u.id === id);
+                const updated = data.user || {};
+                const idx = this.users.findIndex(u => String(u.id) === String(id));
                 if (idx !== -1) {
-                    this.users[idx].username = username;
-                    this.users[idx].role = role;
-                    this.users[idx].locked_until = locked_until;
+                    this.users[idx] = {
+                        ...this.users[idx],
+                        ...updated,
+                        username: updated.username ?? username,
+                        role: updated.role ?? role,
+                        locked_until: updated.locked_until !== undefined
+                            ? updated.locked_until
+                            : (status === 'banned' ? '2099-12-31 23:59:59+00' : null)
+                    };
                     this.persistLocalCache();
+                }
+
+                if (this.currentUserId && String(this.currentUserId) === String(id)) {
+                    const finalName = updated.username ?? username;
+                    const nameEl = document.getElementById('user-name');
+                    const sbName = document.getElementById('sidebar-user-name');
+                    const sbAvatar = document.getElementById('sidebar-user-avatar');
+                    if (nameEl) nameEl.textContent = finalName;
+                    if (sbName) sbName.textContent = finalName;
+                    if (sbAvatar) sbAvatar.textContent = finalName.charAt(0).toUpperCase();
                 }
 
                 this.showToast(`Compte ${username} mis à jour avec succès !`, 'success');
@@ -768,60 +863,79 @@
                 if (!user) return;
                 const newRole = user.role === 'admin' ? 'student' : 'admin';
 
-                try {
-                    await fetch('/api/users.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            action: 'update',
-                            id: user.id,
-                            role: newRole,
-                            csrf_token: this.getCsrfToken()
-                        })
-                    });
-                } catch (err) {}
+                const data = await this.postUsersApi({
+                    action: 'update',
+                    id: user.id,
+                    role: newRole
+                });
+                if (!data) return;
 
-                user.role = newRole;
+                user.role = (data.user && data.user.role) ? data.user.role : newRole;
                 this.persistLocalCache();
-                this.showToast(`Rôle de ${user.username} changé en ${newRole === 'admin' ? 'Administrateur' : 'Étudiant'} !`, 'success');
+                this.showToast(`Rôle de ${user.username} changé en ${user.role === 'admin' ? 'Administrateur' : 'Étudiant'} !`, 'success');
                 this.render();
             },
 
             async toggleBan(id) {
                 const user = this.users.find(u => String(u.id) === String(id));
                 if (!user) return;
-                const isBanned = (user.locked_until !== null && user.locked_until !== '');
-                user.locked_until = isBanned ? null : '2099-01-01T00:00:00Z';
+                const isBanned = this.isUserBanned(user);
+                const action = isBanned ? 'unban' : 'ban';
+
+                const data = await this.postUsersApi({
+                    action,
+                    id: user.id,
+                    banned: !isBanned
+                });
+                if (!data) return;
+
+                user.locked_until = (data.user && data.user.locked_until !== undefined)
+                    ? data.user.locked_until
+                    : (isBanned ? null : '2099-12-31 23:59:59+00');
                 this.persistLocalCache();
-                const msg = isBanned ? `L'utilisateur ${user.username} a été DÉBANNI !` : `L'utilisateur ${user.username} a été BANNI !`;
+                const msg = isBanned
+                    ? `L'utilisateur ${user.username} a été DÉBANNI !`
+                    : `L'utilisateur ${user.username} a été BANNI !`;
                 this.showToast(msg, isBanned ? 'success' : 'danger');
                 this.render();
             },
 
-            resetPlayerProg(id) {
+            async resetPlayerProg(id) {
                 const user = this.users.find(u => String(u.id) === String(id));
                 if (!user) return;
-                this.showToast(`Progression de ${user.username} réinitialisée à 999 999 clics !`, 'success');
+
+                const data = await this.postUsersApi({
+                    action: 'reset_progress',
+                    id: user.id
+                });
+                if (!data) return;
+
+                user.counter = 999999;
+                user.total_clicks = 0;
+                user.total_malus = 0;
+                user.ending_type = null;
+                this.clearLocalProgressForUser(user);
+                this.persistLocalCache();
+                this.showToast(data.message || `Progression de ${user.username} réinitialisée à 999 999 clics !`, 'success');
+                this.render();
             },
 
             async confirmDelete() {
                 if (!this.targetDeleteId) return;
                 const id = this.targetDeleteId;
-                const user = this.users.find(u => u.id === id);
+                const user = this.users.find(u => String(u.id) === String(id));
 
-                try {
-                    await fetch('/api/users.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            action: 'delete',
-                            id,
-                            csrf_token: this.getCsrfToken()
-                        })
-                    });
-                } catch (err) {}
+                const data = await this.postUsersApi({
+                    action: 'delete',
+                    id
+                });
+                if (!data) {
+                    document.getElementById('modal-confirm-delete').classList.add('hidden');
+                    this.targetDeleteId = null;
+                    return;
+                }
 
-                this.users = this.users.filter(u => u.id !== id);
+                this.users = this.users.filter(u => String(u.id) !== String(id));
                 this.persistLocalCache();
                 this.showToast(`Utilisateur ${user ? user.username : ''} supprimé avec succès !`, 'success');
                 document.getElementById('modal-confirm-delete').classList.add('hidden');

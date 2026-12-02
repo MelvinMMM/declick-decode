@@ -21,7 +21,7 @@ if (empty($_SESSION['user_id'])) {
 
 try {
     $db = Database::getInstance();
-    $stmt = $db->prepare('SELECT email, username, first_login_at FROM users WHERE id = ?');
+    $stmt = $db->prepare('SELECT email, username, role, first_login_at, locked_until FROM users WHERE id = ?');
     $stmt->execute([(int) $_SESSION['user_id']]);
     $profile = $stmt->fetch();
     if (!$profile) {
@@ -32,14 +32,39 @@ try {
         exit;
     }
 
-    $role = roleForEmail($profile['email']);
-    $stmt = $db->prepare('UPDATE users SET role = ? WHERE id = ?');
-    $stmt->execute([$role, (int) $_SESSION['user_id']]);
+    if (!empty($profile['locked_until']) && new DateTime() < new DateTime($profile['locked_until'])) {
+        $_SESSION = [];
+        session_destroy();
+        http_response_code(403);
+        echo json_encode([
+            'success' => false,
+            'authenticated' => false,
+            'banned' => true,
+            'message' => 'Votre compte a été banni par un administrateur.',
+        ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
+    }
+
+    $role = in_array($profile['role'] ?? '', ['admin', 'student'], true)
+        ? $profile['role']
+        : roleForEmail($profile['email']);
     $_SESSION['email'] = $profile['email'];
     $_SESSION['username'] = $profile['username'];
     $_SESSION['role'] = $role;
     $_SESSION['first_login_at'] = $profile['first_login_at'];
-} catch (PDOException $e) {
+    if ($role !== 'admin') {
+        unset($_SESSION['admin_authenticated']);
+    }
+
+    $progress = null;
+    try {
+        $progStmt = $db->prepare('SELECT counter, total_clicks, total_malus, game_started_at, game_ended_at, ending_type, reset_at FROM game_progress WHERE user_id = ?');
+        $progStmt->execute([(int) $_SESSION['user_id']]);
+        $progress = $progStmt->fetch() ?: null;
+    } catch (PDOException $progEx) {
+        $progress = null;
+    }
+} catch (Exception $e) {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Erreur serveur']);
     exit;
@@ -57,5 +82,6 @@ echo json_encode([
         'role' => $role,
         'first_login_at' => $profile['first_login_at'],
     ],
+    'progress' => $progress,
     'csrf_token' => generateCsrfToken(),
 ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
