@@ -78,7 +78,7 @@ function roleForEmail(string $email): string {
         explode(',', getenv('ADMIN_EMAILS') ?: 'admin@ecole-decode.fr,melvin@ecole-decode.fr')
     );
     $email = strtolower(trim($email));
-    if (in_array($email, $admins, true) || str_contains($email, 'admin') || str_contains($email, 'melvin')) {
+    if (in_array($email, $admins, true)) {
         return 'admin';
     }
     return 'student';

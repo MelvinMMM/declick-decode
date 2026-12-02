@@ -2784,7 +2784,7 @@ assert.strictEqual(test40AuthJs.includes("sessionStorage.setItem('decodex_user'"
 
 // Vérification de config/session.php
 assert.strictEqual(test40SessionPhp.includes('filter_var($email, FILTER_VALIDATE_EMAIL) !== false'), true, 'Validation universelle des emails Google');
-assert.strictEqual(test40SessionPhp.includes("str_contains($email, 'melvin')"), true, 'Attribution automatique du statut admin pour Melvin');
+assert.strictEqual(test40SessionPhp.includes('in_array($email, $admins, true)') && test40SessionPhp.includes('melvin@ecole-decode.fr'), true, 'Attribution du statut admin uniquement via la liste exacte des emails autorisés');
 
 // Vérification de api/sync_user.php
 assert.strictEqual(test40SyncUserPhp.includes('AIzaSyAT2ujUEL3zoZC2RzpkjzJT-6W-s4Lzvn4'), true, 'Clé API Firebase par défaut configurée pour sync_user.php');
