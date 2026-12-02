@@ -29,15 +29,11 @@ class EventBus {
 }
 
 const GameEvents = Object.freeze({
-    GAME_START:       'game:start',
     CLICK:            'game:click',
     COUNTER_UPDATE:   'game:counter_update',
     PHASE_CHANGE:     'game:phase_change',
     MALUS_APPLIED:    'game:malus_applied',
-    ACHIEVEMENT:      'game:achievement_unlocked',
-    CHALLENGE_PROMPT: 'game:challenge_prompt',
-    CHALLENGE_RESULT: 'game:challenge_result',
-    GAME_OVER:        'game:game_over'
+    ACHIEVEMENT:      'game:achievement_unlocked'
 });
 
 class NotificationFactory {
@@ -368,8 +364,6 @@ class InvertClicksMalus extends BaseMalusStrategy {
 
 class HideCounterMalus extends BaseMalusStrategy {
     execute(ctx) {
-        
-        ctx.state.counterVisible = true;
         NotificationFactory.showToast('🛡️ Intégrité préservée : le nombre de clics reste visible !');
         ctx.eventBus.emit(GameEvents.COUNTER_UPDATE, ctx.state);
     }
@@ -452,22 +446,11 @@ class PatientEndingStrategy extends BaseEndingStrategy {
     }
 }
 
-class LegendEndingStrategy extends BaseEndingStrategy {
-    getConfig() {
-        return {
-            title: 'LÉGENDE DECODEX',
-            emoji: '🏆',
-            msg: 'Tous les exploits validés. Tu rentres dans les annales des .Decodeurs.'
-        };
-    }
-}
-
 class EndingStrategyFactory {
     static getStrategy(type) {
         switch (type) {
             case 'bad':         return new BadEndingStrategy();
             case 'patient':     return new PatientEndingStrategy();
-            case 'achievement': return new LegendEndingStrategy();
             default:            return new ClassicEndingStrategy();
         }
     }
@@ -588,16 +571,12 @@ class GameEngine {
             firstClickDone:      false,
             spacebarDisabled:    false,
             clicksInverted:      false,
-            counterVisible:      true,
             slowdownActive:      false,
             lastClickTime:       0,
             recentClickTimes:    [],
             autoClickerOn:       false,
             autoClickInterval:   null,
-            saveTimer:           null,
             keyboardModalOpen:   false,
-            keyboardPromptTimer: null,
-            keyboardNextIn:      null,
             secretBtnShown:      false,
             patientTimer:        null,
             failleActive:              false,
@@ -686,8 +665,6 @@ class GameEngine {
         const parrainageIcon = document.getElementById('parrainage-icon');
 
         if (cardEl) {
-            
-            this.state.counterVisible = true;
             const countStr = this.formatNumber(this.state.counter);
             cardEl.textContent = countStr;
 
@@ -1011,8 +988,6 @@ class GameEngine {
     removeZenOverlay() {
         const overlay = document.getElementById('zen-mode-overlay');
         if (overlay) overlay.remove();
-        const btn = document.getElementById('secret-btn');
-        if (btn) btn.remove();
         this.state.secretBtnShown = false;
     }
 
@@ -1082,19 +1057,9 @@ class GameEngine {
         }
     }
 
-    removePortalButton() {
-        const btn = document.getElementById('portal-btn');
-        if (btn) btn.remove();
-    }
-
     scheduleChallengePrompt() {
-        
         this.state.clicksSinceLastChallenge = 0;
         this.state.nextChallengeThreshold = 50 + Math.floor(Math.random() * 40);
-        if (this.state.keyboardNextIn) {
-            clearTimeout(this.state.keyboardNextIn);
-            this.state.keyboardNextIn = null;
-        }
     }
 
     checkChallengePromptTrigger() {
@@ -1241,7 +1206,7 @@ class GameEngine {
         if (this.state.clicksSinceLastDerogation >= threshold) {
             this.state.clicksSinceLastDerogation = 0;
             this.state.nextDerogationThreshold = 5000 + Math.floor(Math.random() * 4000);
-            this.showDerogationModal(true);
+            this.showDerogationModal();
         }
     }
 
@@ -1312,7 +1277,7 @@ class GameEngine {
         });
     }
 
-    showDerogationModal(isSpontaneous = false) {
+    showDerogationModal() {
         this.state.derogationModalOpen = true;
         const modal = document.getElementById('derogation-modal');
         if (!modal) return;
@@ -1627,11 +1592,6 @@ class GameEngine {
                 dismissBtn.onclick = (e) => this.dismissSatan(e);
                 dismissBtn.onpointerdown = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
             }
-
-            if (this._satanAutoDismissTimer) {
-                clearTimeout(this._satanAutoDismissTimer);
-                this._satanAutoDismissTimer = null;
-            }
         } else {
             NotificationFactory.showToast('🔥 ⛧ Palier 666 666 : Les entrailles des enfers s\'ouvrent... Satan rit machiavéliquement ! ⛧', 4000);
         }
@@ -1680,7 +1640,7 @@ class GameEngine {
 
     triggerMidwayPhenomenon() {
         if (this.state.halfwayPhenomenonTriggered) return;
-        this.state.halfwayPhenomenonTriggered = true;
+        this.markMidwayTriggered();
 
         if (window.GlitchAudio && typeof window.GlitchAudio.playMidwaySound === 'function') {
             window.GlitchAudio.playMidwaySound();
@@ -1796,7 +1756,7 @@ class GameEngine {
         });
     }
 
-    handle100kEventFailure(threshold, reason = 'fail') {
+    handle100kEventFailure(threshold) {
         this.state.minigameActive = false;
         if (!this.state.completed100kEvents) this.state.completed100kEvents = [];
 
@@ -1958,15 +1918,14 @@ class GameEngine {
     triggerEnding(type) {
         this.state.gameEnded = true;
         this.state.activeEndingType = type;
-        if (this.state.keyboardNextIn) clearTimeout(this.state.keyboardNextIn);
         if (this.state.autoClickInterval) clearInterval(this.state.autoClickInterval);
-        if (this.state.saveTimer) clearInterval(this.state.saveTimer);
+        if (this.saveInterval) {
+            clearInterval(this.saveInterval);
+            this.saveInterval = null;
+        }
         if (this.state.patientTimer) clearTimeout(this.state.patientTimer);
 
-        this.removePortalButton();
         this.removeZenOverlay();
-        const secretBtn = document.getElementById('secret-btn');
-        if (secretBtn) secretBtn.remove();
 
         document.body.classList.remove('phase-0', 'phase-1', 'phase-2', 'phase-3');
         document.body.classList.add('phase-4', 'ending-active');
@@ -2187,10 +2146,6 @@ class GameEngine {
             this._satanActiveInDom = false;
             this._satanDismissInProgress = false;
             this._satanHitsRemaining = 5;
-            if (this._satanAutoDismissTimer) {
-                clearTimeout(this._satanAutoDismissTimer);
-                this._satanAutoDismissTimer = null;
-            }
             const floating = document.getElementById('floating-ending-controls');
             if (floating) floating.remove();
             this.removeZenOverlay();
@@ -2240,7 +2195,6 @@ class GameEngine {
             this.state.satanEventTriggered = false;
             this.state.completed100kEvents = [];
             this.state.minigameActive = false;
-            this._midwayShownInDom = false;
 
             StorageManager.save(resetData);
 
@@ -2502,7 +2456,6 @@ class GameEngine {
                 e.target.closest('#leaderboard-modal') ||
                 e.target.closest('#absence-overlay') ||
                 e.target.closest('#ending-screen') ||
-                e.target.closest('#secret-btn') ||
                 e.target.closest('#zen-mode-overlay') ||
                 e.target.closest('#floating-ending-controls') ||
                 e.target.closest('.ranking-widget') ||
@@ -2721,7 +2674,7 @@ class GameEngine {
         if (navDocs) {
             navDocs.addEventListener('click', (e) => {
                 e.preventDefault();
-                this.showDerogationModal(false);
+                this.showDerogationModal();
             });
         }
 
@@ -2764,11 +2717,11 @@ const GameState = {
     triggerEnding:(t) => engineInstance.triggerEnding(t),
     triggerSatanEvent: () => engineInstance.triggerSatanEvent(),
     dismissSatan: (e) => engineInstance.dismissSatan(e),
-    showDerogationModal: (spontaneous) => engineInstance.showDerogationModal(spontaneous),
+    showDerogationModal: () => engineInstance.showDerogationModal(),
     check100kEventsTrigger: (p, n) => engineInstance.check100kEventsTrigger(p, n),
     trigger100kEvent: (th, t) => engineInstance.trigger100kEvent(th, t),
     handle100kEventSuccess: (th, pts) => engineInstance.handle100kEventSuccess(th, pts),
-    handle100kEventFailure: (th, r) => engineInstance.handle100kEventFailure(th, r),
+    handle100kEventFailure: (th) => engineInstance.handle100kEventFailure(th),
     state:        engineInstance.state,
     eventBus:     engineInstance.eventBus,
     engine:       engineInstance
