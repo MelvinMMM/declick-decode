@@ -36,7 +36,7 @@ Conformément au cahier des charges de l'évaluation, l'ensemble des pièces doc
 | Livrable                      | Fichier                                      | Description & Contenu                                                                                                                        |
 | :---------------------------- | :------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Dossier de Conception**     | [MD/SPEC.md](MD/SPEC.md)                     | Spécification finale, Version Minimale Livrable (VML), périmètre exclu, comparaison avec la note manuscrite Séance 1 et MCD/MLD.             |
-| **Journal de Prompts**        | [MD/Journal.md](MD/Journal.md)               | Traçabilité des 26 prompts significatifs, analyse critique des échecs, arbitrages humains et recueil des 5 prompts réutilisables paramétrés. |
+| **Journal de Prompts**        | [MD/Journal.md](MD/Journal.md)               | Traçabilité des 27 prompts significatifs, analyse critique des échecs, arbitrages humains et recueil des 5 prompts réutilisables paramétrés. |
 | **Revue Critique de Code**    | [MD/REVUE_CRITIQUE.md](MD/REVUE_CRITIQUE.md) | Auto-évaluation honnête sur la checklist CDC, matrice de risques hiérarchisée et justification ligne par ligne.                              |
 | **Cahier de Recette & Tests** | [MD/TESTS.md](MD/TESTS.md)                   | Les 10 cas de vérification fondamentaux écrits avant le code et protocole d'automatisation.                                                  |
 | **Contexte Projet IA**        | [AGENTS.md](AGENTS.md)                       | Directives d'architecture, règles strictes et conventions d'ingénierie prompt (à la racine).                                                 |
@@ -54,10 +54,10 @@ L'application démarre sur n'importe quelle machine vierge équipée de Docker D
 docker compose up --build
 ```
 
-- **Accès à l'application :** `http://localhost:8080/` (ou `http://localhost:8080/index.php`)
-- **Connexion Administrateur :** `http://localhost:8080/adminconnexion.html`
-- **Portail de gestion des utilisateurs :** `http://localhost:8080/users.html` _(redirige vers `adminconnexion.html` sans session admin)_
-- **Panneau Super-Admin :** `http://localhost:8080/admin.html` _(redirige vers `adminconnexion.html` sans session admin)_
+- **Accès à l'application :** `http://localhost:9999/` (ou `http://localhost:9999/index.php`)
+- **Connexion Administrateur :** `http://localhost:9999/adminconnexion.html`
+- **Portail de gestion des utilisateurs :** `http://localhost:9999/users.html` _(redirige vers `adminconnexion.html` sans session admin)_
+- **Panneau Super-Admin :** `http://localhost:9999/admin.html` _(redirige vers `adminconnexion.html` sans session admin)_
 - **Volume persistant :** Les données des comptes, sessions et classements sont conservées dans le volume Docker `postgres_data`.
 
 Pour arrêter le serveur : `docker compose down`.
@@ -115,7 +115,7 @@ node tests/test_security_audit.js
 - **Frontend :** HTML5 Sémantique, CSS3 (Variables dynamiques, Animations GPU, Scanlines CRT), Vanilla JavaScript ES6+ (Architecture événementielle modulaire).
 - **Moteur Audio :** Synthétiseur procédural Web Audio API pur sans fichier audio externe.
 - **Backend :** PHP 8.2 Apache (Endpoints JSON normalisés).
-- **Base de Données :** PostgreSQL 16 (Tables `users`, `game_progress`, `scores`).
+- **Base de Données :** PostgreSQL 16 (Tables `users`, `game_progress`, `scores`, `csrf_tokens`).
 - **Authentification :** Hybride Firebase Auth (Google Sign-In `@ecole-decode.fr`) et console admin protégée par mot de passe unique haché (bcrypt `password_verify()` + `admin_gate.php`).
 - **Conteneurisation :** Docker & Docker Compose multi-services.
 

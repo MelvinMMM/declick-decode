@@ -21,10 +21,10 @@ Conformément à la consigne du cours (*« Décidez dès le départ de votre ver
 1. **Camouflage intranet crédible :** Interface reproduisant le dashboard scolaire avec cartes (absences, notes, calendrier, bouton parrainage masquant le jeu).
 2. **Cœur de décrémentation :** Compteur descendant de 999 999 à 0 avec détection du premier clic et pacing temporisé.
 3. **Quatre phases de dégradation visuelle :**
-   * *Phase 1 (100% ➔ 80%) :* Légères secousses typographiques et micro-glitchs.
-   * *Phase 2 (80% ➔ 50%) :* Disparition progressive des cartes secondaires.
-   * *Phase 3 (50% ➔ 20%) :* Déstructuration de la grille CSS et éléments qui chutent.
-   * *Phase 4 (20% ➔ 0%) :* Ambiance sombre et rouge intégrale, inversion des couleurs.
+   * *Phase 1 (998 998 ➔ 600 001) :* Légères secousses typographiques et micro-glitchs.
+   * *Phase 2 (600 000 ➔ 200 001) :* Disparition progressive des cartes secondaires.
+   * *Phase 3 (200 000 ➔ 1 001) :* Déstructuration de la grille CSS et éléments qui chutent.
+   * *Phase 4 (1 000 ➔ 0) :* Ambiance sombre et rouge intégrale, inversion des couleurs.
 4. **Persistance des données :** Sauvegarde synchrone du compteur pour survivre au rechargement de page (`F5`) et reconnexion.
 5. **Condition de victoire unitaire :** Déclenchement de l'écran final lorsque le compteur atteint 0 clic.
 
@@ -58,7 +58,7 @@ Conformément à la Phase 2 de l'atelier de la Séance 3, la spécification fina
 
 ### B. Ce que l'IA avait oublié ou mal modélisé :
 1. **La dramaturgie du premier clic :** L'IA proposait de démarrer les glitchs immédiatement et violemment. Nous avons imposé un pacing subtil : un premier bug mineur sur le bouton déconnexion, puis une accalmie complète jusqu'à 700 000 clics pour préserver l'illusion.
-2. **L'interactivité du Boss Satan (666 666) :** L'IA avait fait disparaître Satan automatiquement après un timer passif de 3 secondes. Nous avons exigé un combat au clic (6 clics de bannissement consécutifs) et une explosion animée.
+2. **L'interactivité du Boss Satan (666 666) :** L'IA avait fait disparaître Satan automatiquement après un timer passif de 3 secondes. Nous avons exigé un combat au clic (5 clics de bannissement consécutifs) et une explosion animée.
 3. **La jouabilité des mini-jeux de plateforme :** L'IA avait codé des lasers horizontaux impossibles à franchir et des plateformes friables ne réapparaissant jamais. Nous avons exigé une trajectoire verticale et un respawn automatique après 1,4 s.
 4. **La fin contemplative (Fin Zen) :** L'IA avait omis d'interrompre le timer si le joueur cliquait ; nous avons exigé 10 secondes d'inactivité totale et paisible à moins de 10 clics restants pour débloquer l'émoji géant.
 
@@ -98,6 +98,7 @@ erDiagram
         timestamp game_ended_at
         varchar ending_type "classic, patient, achievements, etc."
         jsonb achievements "Tableau des succes deverrouilles"
+        timestamp reset_at "Date de reinitialisation admin"
     }
 
     SCORES {

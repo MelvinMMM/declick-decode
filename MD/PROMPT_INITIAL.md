@@ -1,6 +1,6 @@
 # Prompt Initial – Projet .decodex (Décliqueur)
 
-> **Archive historique :** Ce document correspond au **prompt initial** rédigé au tout début du projet. Certaines indications techniques de départ (comme MySQL/MariaDB ou `register.php` / `login.php`) ont ensuite évolué lors du développement vers PostgreSQL 16, Google Sign-In et la Release V1 (voir [SPEC.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/SPEC.md) et [REVUE_CRITIQUE.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/REVUE_CRITIQUE.md)).
+> **Archive historique :** Ce document correspond au **prompt initial** rédigé au tout début du projet. Certaines indications techniques de départ (comme MySQL/MariaDB ou `register.php` / `login.php`) ont ensuite évolué lors du développement vers PostgreSQL 16, Google Sign-In et la Release V1 (voir [SPEC.md](SPEC.md) et [REVUE_CRITIQUE.md](REVUE_CRITIQUE.md)).
 
 ---
 

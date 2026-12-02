@@ -27,7 +27,7 @@ L'architecture a été délibérément pensée selon le principe du **zéro dép
 | Composant           | Technologie / Source                      | Version      | Rôle & Légitimité                                                                                                       | Statut Audit           |
 | :------------------ | :---------------------------------------- | :----------- | :---------------------------------------------------------------------------------------------------------------------- | :--------------------- |
 | **Moteur Runtime**  | PHP Apache (`php:8.2-apache`)             | `8.2.18`     | Serveur applicatif, sessions natives sécurisées, endpoints JSON.                                                        | ✅ Officiel & Stable   |
-| **Base de Données** | PostgreSQL (`postgres:16-alpine`)         | `16.2`       | Persistance transactionnelle ACID (tables `users`, `game_progress`, `scores`).                                          | ✅ Officiel & Isolé    |
+| **Base de Données** | PostgreSQL (`postgres:16-alpine`)         | `16.2`       | Persistance transactionnelle ACID (tables `users`, `game_progress`, `scores`, `csrf_tokens`).                           | ✅ Officiel & Isolé    |
 | **Frontend Core**   | HTML5 / CSS3 / Vanilla JS (ES6+)          | Standard W3C | Zéro bibliothèque externe, exécution native dans le navigateur.                                                         | ✅ 100 % Maîtrisé      |
 | **Moteur Audio**    | Web Audio API natif                       | Standard W3C | Synthétiseur procédural temps réel (`AudioContext`) dans [js/glitch.js](js/glitch.js). 0 fichier MP3 externe à charger. | ✅ Natif Navigateur    |
 | **Minijeux 2D**     | HTML5 Canvas 2D API                       | Standard W3C | Rendu géométrique procédural dans [js/minigames.js](js/minigames.js).                                                   | ✅ Natif Navigateur    |
@@ -105,7 +105,7 @@ Tous les endpoints situés dans `api/` appliquent une validation stricte :
     $user = getenv('DB_USER') ?: 'decliqueur';
     $pass = getenv('DB_PASSWORD') ?: 'secret';
     ```
-- **Clé API Firebase dans [js/auth.js](js/auth.js) :**
+- **Clé API Firebase dans [js/firebase-config.js](../js/firebase-config.js) :**
   - _Constat d'audit :_ Une clé `apiKey: "AIzaSy..."` apparaît dans le code JavaScript frontend.
   - _Analyse de légitimité :_ Selon la documentation d'architecture de Google Firebase, les clés d'API Firebase pour les applications web côté client sont des **identifiants publics d'application** et non des secrets d'authentification serveur. La sécurité des ressources repose sur les règles de sécurité Firebase Auth et les tokens d'identification signés (JWT) vérifiés par notre backend.
   - _Aucune clé privée de compte de service (`serviceAccountKey.json` ou token OAuth secret) n'est présente dans le dépôt._
@@ -204,9 +204,9 @@ L'application applique une stricte séparation des privilèges basée sur les se
 | :-------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------: |
 | **Compteur inversé 999 999 -> 0**                               | [js/game.js](js/game.js), affichage central, cadence cadencée.                                                                                                                                                                                                                                                                       |  ✅ 100 %  |
 | **Camouflage Intranet .Decode**                                 | [index.php](index.php), [game.php](game.php), sidebar et en-têtes réalistes.                                                                                                                                                                                                                                                         |  ✅ 100 %  |
-| **Corruption en 4 Phases**                                      | [js/glitch.js](js/glitch.js) : Phase 0 (calme), Phase 1 (secousses), Phase 2 (déstructuration), Phase 3 (rupture & palette rouge).                                                                                                                                                                                                   |  ✅ 100 %  |
+| **Corruption en 4 Phases**                                      | [js/game.js](../js/game.js) & [js/glitch.js](../js/glitch.js) : Phase 0 (calme), Phase 1 (998 998–600 001), Phase 2 (600 000–200 001), Phase 3 (200 000–1 001), Phase 4 (1 000–0 & palette rouge). |  ✅ 100 %  |
 | **Persistance PostgreSQL**                                      | [sql/init.sql](sql/init.sql), tables `users`, `game_progress`, `scores`, volume Docker.                                                                                                                                                                                                                                              |  ✅ 100 %  |
-| **Sanctuarisation de Lisibilité**                               | Règle absolue : `#clicker-btn`, compteur et réglages audio restent cliquables et protégés des destructions CSS.                                                                                                                                                                                                                      |  ✅ 100 %  |
+| **Sanctuarisation de Lisibilité**                               | Règle absolue : `#clicks-count`, `#logout-btn` et `#btn-music-toggle` restent visibles, cliquables et protégés des destructions CSS.                                                                                                                                                                                                  |  ✅ 100 %  |
 | **Deux Fins Distinctes & Mode Contemplation**                   | Fin Destructrice (clics frénétiques à 0) vs Fin Zen (patience 10s sous les 10 clics). Verrouillage absolu des clics en mode contemplation.                                                                                                                                                                                           |  ✅ 100 %  |
 | **Thème Sombre & Design System Modulaire**                      | Palette Obsidian `#0B0F19`, variables CSS `:root`, zéro clignotement (`anti-flicker`), bascule `ThemeManager` et logo SVG blanc.                                                                                                                                                                                                     |  ✅ 100 %  |
 | **Portail Utilisateurs Dédié (English)**                        | [users.html](users.html) avec KPI, recherche, statuts actif/banni, modales d'édition et suppression sécurisée.                                                                                                                                                                                                                       |  ✅ 100 %  |
@@ -240,7 +240,7 @@ Au cours du développement, une sous-arborescence `decliqueur/` contenait des r�
 
 - **Sidebar & Structure de Navigation :**
   - _Constat initial :_ Le code HTML de la barre latérale (`<aside class="sidebar">`) était dupliqué dans [game.php](game.php), [admin.html](admin.html), [settings.html](settings.html) et [achievements.html](achievements.html).
-  - _Résolution (V1.1) :_ Factorisation complète dans le module PHP unique [includes/sidebar.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ing%C3%A9nierie_Prompt_IA/Project_IA/includes/sidebar.php) (`renderSidebar()`), injecté côté serveur par `game.php`, `auth_gate.php` et `admin_gate.php` pour garantir une source de vérité unique sans aucune divergence possible entre les pages.
+  - _Résolution (V1.1) :_ Factorisation complète dans le module PHP unique [includes/sidebar.php](../includes/sidebar.php) (`renderSidebar()`), injecté côté serveur par `game.php`, `auth_gate.php` et `admin_gate.php` pour garantir une source de vérité unique sans aucune divergence possible entre les pages.
 
 ### 7.3 Code « Recopié » ou Assisté par IA
 
@@ -261,15 +261,19 @@ Pour répondre à l'exigence de la soutenance (Section 6.5 : _« Une question po
 Project_IA/
 ├── index.php             -> Point d'entrée étudiant (Google OAuth @ecole-decode.fr, épuré V1)
 ├── adminconnexion.html   -> Portail dédié d'authentification administrateur (sans indices ni codes locaux)
+├── auth_gate.php         -> Garde-barrière PHP serveur protégeant settings.html et achievements.html
 ├── admin_gate.php        -> Garde-barrière PHP serveur protégeant admin.html et users.html
 ├── .htaccess             -> Règles de réécriture sécurisées et en-têtes HTTP défensifs
+├── Dockerfile / docker-compose.yml / docker-entrypoint.sh / railway.toml -> Conteneurisation & déploiement Railway
 ├── game.php              -> Cœur du jeu, dashboard, calendrier Semaine 49 et injection CSRF/session
 ├── admin.html            -> Console administrateur, gestion globale du jeu et du classement (protégée)
 ├── users.html            -> Console anglophone dédiée à la gestion des utilisateurs (CRUD, ban, KPI, protégée)
 ├── settings.html         -> Réglages utilisateur (accessibilité, audio, thème)
 ├── achievements.html     -> Galerie des trophées débloqués et anonymisation des trophées secrets
+├── includes/
+│   └── sidebar.php       -> Composant unique de navigation latérale (renderSidebar)
 ├── config/
-│   ├── database.php      -> Singleton PDO, connexion PostgreSQL, gestion getenv()
+│   ├── database.php      -> Singleton PDO, connexion PostgreSQL, gestion DATABASE_URL / getenv()
 │   └── session.php       -> Directives de cookies HttpOnly/Strict, CSRF tokens, RBAC
 ├── api/
 │   ├── admin_login.php   -> Authentification admin unique par password_verify() + rate-limiting
@@ -281,7 +285,9 @@ Project_IA/
 │   ├── reset_leaderboard.php-> Action d'administration protégée avec purge contrôlée
 │   ├── sync_user.php     -> Pont Firebase Auth OIDC / session locale PostgreSQL
 │   └── logout.php        -> Destruction sécurisée de la session PHP
+├── css/                  -> Feuilles de style modulaires avec 100 % de variables :root
 ├── js/
+│   ├── firebase-config.js-> Configuration Firebase Auth publique
 │   ├── game.js           -> Moteur principal de gameplay, batching de clics, gestion des fins
 │   ├── glitch.js         -> Moteur d'effets visuels et synthétiseur Web Audio API
 │   ├── minigames.js      -> Moteur Canvas 2D & puzzles (5 jeux à 3 difficultés aux paliers 100k)
@@ -293,6 +299,7 @@ Project_IA/
 ├── tests/
 │   ├── test_game_mechanics.js -> 44 tests unitaires et d'intégration mécaniques
 │   └── test_security_audit.js -> 8 contrôles automatisés sécurité, OIDC, RBAC & RGPD
+├── MD/                   -> Documentation livrable (SPEC, TESTS, Journal, REVUE_CRITIQUE, PROMPT_INITIAL)
 └── sql/
     └── init.sql          -> Schéma DDL relationnel, tables, index et clés étrangères
 ```
@@ -315,7 +322,7 @@ quadrantChart
     "Admin reset_leaderboard sans auth": [0.92, 0.88]
     "XSS potentiel via innerHTML table": [0.65, 0.45]
     "Dépendance réseau CDN Firebase": [0.55, 0.70]
-    "Duplication sidebar HTML": [0.25, 0.20]
+    "Duplication sidebar HTML (Résolu)": [0.25, 0.20]
     "Absence AbortController fetch": [0.35, 0.35]
 ```
 
@@ -328,7 +335,7 @@ quadrantChart
 | 🔴 **Critique (Résolu)**                     | `admin.html` appelait `reset_leaderboard.php` sans `csrf_token` (échec `403` silencieux en BDD) et les comptes admin apparaissaient dans le classement général. | [admin.html](admin.html), [api/save_score.php](api/save_score.php), [api/get_leaderboard.php](api/get_leaderboard.php), [js/leaderboard.js](js/leaderboard.js) | **Corrigé (V1.1).** Envoi explicite du `csrf_token` vers `reset_leaderboard.php`, exclusion serveur (`WHERE u.role <> 'admin'`) et client des scores administrateurs, et synchronisation réelle avec PostgreSQL.                                                                              |
 | 🟡 **Majeur (Mitigé)**                       | Risque de blocage d'authentification si les domaines Railway / locaux ne sont pas autorisés dans Firebase Console ou si le réseau bloque `gstatic.com`.         | [js/auth.js](js/auth.js), [config/database.php](config/database.php)                                                                                           | **Mitigé.** Timeout borné sur `onAuthStateChanged`, redirection propre vers `index.php` sans faux profil anonyme, et documentation du paramétrage Firebase Authorized Domains + Railway `DATABASE_URL`.                                                                                       |
 | 🟡 **Majeur (Mitigé)**                       | Injection potentielle dans le DOM via `tr.innerHTML` dans les classements.                                                                                      | [js/leaderboard.js](js/leaderboard.js)                                                                                                                         | **Mitigé.** Filtrage systématique `htmlspecialchars()` côté backend sur les pseudos et usage de `textContent`.                                                                                                                                                                                |
-| 🟢 **Mineur (Accepté)**                      | Duplication de la barre latérale (`sidebar`) sur 5 fichiers HTML/PHP distincts au lieu d'un composant inclus.                                                   | Fichiers racines                                                                                                                                               | **Accepté.** Choix assumé d'autonomie des vues sans surcharger l'architecture avec un moteur de templates.                                                                                                                                                                                    |
+| 🟢 **Architecture (Résolu)**                 | Duplication historique de la barre latérale (`sidebar`) sur plusieurs vues HTML/PHP distinctes.                                                                                                                                                                | [includes/sidebar.php](../includes/sidebar.php)                                                                                                                | **Résolu (V1.1).** Factorisation complète dans `renderSidebar()` injectée côté serveur.                                                                                                                                                                                                     |
 | 🟢 **Mineur (Accepté)**                      | Absence de temporisateur explicite `AbortController` (5s) sur certaines requêtes HTTP `fetch()`.                                                                | [js/api.js](js/api.js)                                                                                                                                         | **Accepté.** Le timeout par défaut du navigateur s'applique ; géré proprement par le fallback `localStorage`.                                                                                                                                                                                 |
 | 🟢 **Optimisation (Validée)**                | Risque de linéarité / monotonie de la corruption visuelle après le mi-parcours (500k clics).                                                                    | [js/glitch.js](js/glitch.js)                                                                                                                                   | **Optimisé (Option C).** Accélération progressive de la récurrence des modules de glitch à chaque palier de 100k sous 500 000 (intervalles raccourcis jusqu'à 1 clic, probabilités portées jusqu'à 90%+, scanlines CRT en continu).                                                           |
 | 🟢 **Gameplay & Ergonomie (Validé)**         | Les modules d'édition de code JS/PHP étaient austères et bloquants pour les joueurs non-développeurs.                                                           | [js/minigames.js](js/minigames.js)                                                                                                                             | **Remplacé par 5 mini-jeux arcade & puzzle.** Intégration de 5 jeux procéduraux (Platformer, Labyrinthe, CAPTCHA corrompu, Mémoire Kernel, Démineur) calibrés sur 3 niveaux de difficulté selon le compteur de clics restants (Facile, Moyen, Difficile) avec tirage aléatoire non-répétitif. |

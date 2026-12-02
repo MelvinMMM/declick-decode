@@ -3,7 +3,7 @@
 > **Auteurs :** Flavie Sallé--Maixent et Melvin Mateta  
 > **Contexte académique (Séance 3 · Phase 4) :**  
 > Ce document fige les **10 cas de vérification fondamentaux** du cœur fonctionnel de l'application **.decodex (Décliqueur)**, rédigés avant l'implémentation du code afin de cadrer la recette technique sans procéder par clics au hasard.
-> L'ensemble de ces cas est outillé et automatisé dans la suite de tests [tests/test_game_mechanics.js](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/tests/test_game_mechanics.js) (44 tests unitaires et d'intégration validés à 100 %).
+> L'ensemble de ces cas est outillé et automatisé dans la suite de tests [tests/test_game_mechanics.js](../tests/test_game_mechanics.js) (44 tests unitaires et d'intégration validés à 100 %).
 
 ---
 
@@ -13,7 +13,7 @@
 |---|----------------------|-----------------|------------------|-----------------|:------:|
 | **01** | **Décrémentation unitaire du compteur** | 1 clic sur l'interface (compteur à 999 999) | Le compteur passe à 999 998, incrémente `totalClicks` de 1 | Compteur à 999 998, temps de jeu lancé | **PASS** |
 | **02** | **Déclenchement du premier incident (Pacing)** | Premier clic porté sur l'intranet | Le bouton profil/déconnexion subit une micro-explosion avec message d'anomalie | Micro-glitch déclenché, bouton déconnecté altéré | **PASS** |
-| **03** | **Basculement séquentiel des 4 phases de corruption** | Atteinte des seuils : 800k (P1), 500k (P2), 200k (P3), <1k (P4) | Dégradation visuelle progressive (tremblements, chutes DOM, chaos rouge intégral) | Glitches conformes aux paliers et plafonnés par phase | **PASS** |
+| **03** | **Basculement séquentiel des 4 phases de corruption** | Atteinte des seuils : 998 998 (P1), 600 000 (P2), 200 000 (P3), ≤1 000 (P4) | Dégradation visuelle progressive (tremblements, chutes DOM, chaos rouge intégral) | Glitches conformes aux paliers et plafonnés par phase | **PASS** |
 | **04** | **Sanctuarisation absolue de la lisibilité** | Corruption maximale active (Phase 4 / Chaos) | Le compteur `#clicks-count` et les contrôles critiques restent visibles et cliquables | Z-index préservé, zéro occlusion bloquante | **PASS** |
 | **05** | **Validation administrative au clavier** | Déclenchement de la modale de validation | Tous les clics sont bloqués jusqu'à la saisie exacte du mot demandé | Clics gelés, déblocage immédiat sur mot exact | **PASS** |
 | **06** | **Application des malus & résilience** | Échec ou abandon d'un défi (ex: mini-jeu / saisie) | Pénalité de +1 000 clics sans réinitialisation destructive de la partie | +1 000 clics appliqués, palier validé sans boucle infinie | **PASS** |
@@ -38,11 +38,11 @@
 
 ### Cas 03 · Corruption progressive en 4 phases
 * **Précondition :** Progression simulée aux bornes charnières.
-* **Procédure :** Vérifier l'état du DOM aux différents pourcentages :
-  * **Phase 1 (100 % à 80 %) :** Petits glitchs typographiques, tremblements légers (±4px max).
-  * **Phase 2 (80 % à 50 %) :** Disparition sélective de cartes informatives secondaires.
-  * **Phase 3 (50 % à 20 %) :** Déstructuration de la grille CSS, chutes d'éléments.
-  * **Phase 4 (20 % à 0 %) :** Inversion des couleurs, dominante rouge sombre, ambiance sonore dégradée.
+* **Procédure :** Vérifier l'état du DOM aux différents paliers :
+  * **Phase 1 (998 998 à 600 001) :** Petits glitchs typographiques, tremblements légers (±4px max).
+  * **Phase 2 (600 000 à 200 001) :** Disparition sélective de cartes informatives secondaires.
+  * **Phase 3 (200 000 à 1 001) :** Déstructuration de la grille CSS, chutes d'éléments.
+  * **Phase 4 (1 000 à 0) :** Inversion des couleurs, dominante rouge sombre, ambiance sonore dégradée.
 * **Critère d'acceptation :** Les classes de corruption sont appliquées sans jamais faire planter le navigateur.
 
 ### Cas 04 · Sanctuarisation des éléments vitaux
