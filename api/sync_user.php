@@ -118,12 +118,12 @@ try {
     $db = Database::getInstance();
     $db->beginTransaction();
 
-    $stmt = $db->prepare('SELECT id, firebase_uid, role, locked_until FROM users WHERE firebase_uid = ? FOR UPDATE');
+    $stmt = $db->prepare('SELECT id, firebase_uid, username, role, locked_until FROM users WHERE firebase_uid = ? FOR UPDATE');
     $stmt->execute([$claims['sub']]);
     $user = $stmt->fetch();
 
     if (!$user) {
-        $stmt = $db->prepare('SELECT id, firebase_uid, role, locked_until FROM users WHERE email = ? FOR UPDATE');
+        $stmt = $db->prepare('SELECT id, firebase_uid, username, role, locked_until FROM users WHERE email = ? FOR UPDATE');
         $stmt->execute([$email]);
         $user = $stmt->fetch();
     }
@@ -145,6 +145,8 @@ try {
 
     if ($user) {
         $effectiveRole = in_array($user['role'] ?? '', ['admin', 'student'], true) ? $user['role'] : $role;
+        $existingName = trim((string) ($user['username'] ?? ''));
+        $effectiveUsername = $existingName !== '' ? $existingName : $displayName;
         $stmt = $db->prepare(
             'UPDATE users
              SET firebase_uid = ?, email = ?, username = ?, role = ?,
@@ -153,8 +155,9 @@ try {
              WHERE id = ?
              RETURNING id, first_login_at'
         );
-        $stmt->execute([$claims['sub'], $email, $displayName, $effectiveRole, $user['id']]);
+        $stmt->execute([$claims['sub'], $email, $effectiveUsername, $effectiveRole, $user['id']]);
         $role = $effectiveRole;
+        $displayName = $effectiveUsername;
     } else {
         $stmt = $db->prepare(
             'INSERT INTO users (firebase_uid, email, username, role, first_login_at, last_login_at)
