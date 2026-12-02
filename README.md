@@ -12,16 +12,17 @@
 À la première ouverture, l'interface imite fidèlement un portail étudiant classique (statistiques d'absences, notes, calendrier, rendus de devoirs). Dès que l'utilisateur clique, l'intranet révèle sa véritable nature : un **clicker inversé narratif** descendant de **999 999** clics jusqu'à **0**, corrompant progressivement l'interface en 4 phases visuelles, sonores et structurelles.
 
 ### 🎮 Mécaniques Clés
+
 - **Clicker Inversé (999 999 ➔ 0) :** Décompte par clics souris, pavé tactile ou barre d'espace avec cooldown matériel anti-spam (40 ms).
 - **Corruption Progressive en 4 Phases :** Tremblements typographiques (P1), disparition de cartes (P2), effondrement de la grille CSS (P3), inversion totale et ambiance sombre & rouge (P4).
 - **5 Mini-Jeux Arcade & Puzzle Procéduraux :**
-  1. *Évasion du Kernel* (Platformer 2D rétro style MIO, lasers mouvants, plateformes fragiles)
-  2. *Labyrinthe du Pare-feu* (Générateur DFS Recursive Backtracker haute densité 21x21 à 29x29 avec traqueurs sentinelles et fil d'Ariane)
-  3. *Faux CAPTCHA Corrompu* (Détection d'humanité glitchée avec permutations dynamiques)
-  4. *Mémoire du Kernel* (Simon audio procédural Web Audio API pur sans fichier externe)
-  5. *Démineur Express* (Grille cybernétique avec chronomètre d'urgence)
+  1. _Évasion du Kernel_ (Platformer 2D rétro style MIO, lasers mouvants, plateformes fragiles)
+  2. _Labyrinthe du Pare-feu_ (Générateur DFS Recursive Backtracker haute densité 21x21 à 29x29 avec traqueurs sentinelles et fil d'Ariane)
+  3. _Faux CAPTCHA Corrompu_ (Détection d'humanité glitchée avec permutations dynamiques)
+  4. _Mémoire du Kernel_ (Simon audio procédural Web Audio API pur sans fichier externe)
+  5. _Démineur Express_ (Grille cybernétique avec chronomètre d'urgence)
 - **3 Niveaux de Difficulté Automatiques :** Facile (999k - 700k), Moyen (699k - 400k), Difficile (< 400k).
-- **Système de Points Clandestins & Pouvoirs :** Mini-boutique clandestine via *« Mes documents »* (dérogations de présence, failles sombres & rouges x5, purge de logs).
+- **Système de Points Clandestins & Pouvoirs :** Mini-boutique clandestine via _« Mes documents »_ (dérogations de présence, failles sombres & rouges x5, purge de logs).
 - **Calendrier Intranet Interactif (Semaine 49) :** Emploi du temps réel du 30 novembre au 5 décembre 2026 (`js/sidebar.js`), interactif uniquement au clic sur les jours de la semaine.
 - **Portail d'Administration des Joueurs :** Page de supervision anglophone dédiée (`users.html`) et console admin (`admin.html`), accessibles uniquement après saisie du mot de passe administrateur unique sur `adminconnexion.html` (verrouillage serveur `admin_gate.php` + `.htaccess`). Les scores administrateurs sont exclus du classement général, et le bouton de réinitialisation BDD purge la table `scores` avec validation CSRF.
 - **Double Fin Scénarisée :** Fin Catastrophique Ultime (au clic 0) et Fin Zen Contemplative (< 10 clics avec contemplation).
@@ -30,16 +31,16 @@
 
 ## 📑 Dossier des Livrables Officiels (Section 6 du CDC)
 
-Conformément au cahier des charges de l'évaluation, l'ensemble des pièces documentaires obligatoires est centralisé dans le dossier [MD/](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/) :
+Conformément au cahier des charges de l'évaluation, l'ensemble des pièces documentaires obligatoires est centralisé dans le dossier [MD/](MD/) :
 
-| Livrable | Fichier | Description & Contenu |
-| :--- | :--- | :--- |
-| **Dossier de Conception** | [MD/SPEC.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/SPEC.md) | Spécification finale, Version Minimale Livrable (VML), périmètre exclu, comparaison avec la note manuscrite Séance 1 et MCD/MLD. |
-| **Journal de Prompts** | [MD/Journal.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/Journal.md) | Traçabilité des 26 prompts significatifs, analyse critique des échecs, arbitrages humains et recueil des 5 prompts réutilisables paramétrés. |
-| **Revue Critique de Code** | [MD/REVUE_CRITIQUE.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/REVUE_CRITIQUE.md) | Auto-évaluation honnête sur la checklist CDC, matrice de risques hiérarchisée et justification ligne par ligne. |
-| **Cahier de Recette & Tests** | [MD/TESTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/TESTS.md) | Les 10 cas de vérification fondamentaux écrits avant le code et protocole d'automatisation. |
-| **Contexte Projet IA** | [AGENTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/AGENTS.md) | Directives d'architecture, règles strictes et conventions d'ingénierie prompt (à la racine). |
-| **Prompt Initial** | [MD/PROMPT_INITIAL.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/PROMPT_INITIAL.md) | Archive historique du prompt initial rédigé au lancement du projet. |
+| Livrable                      | Fichier                                      | Description & Contenu                                                                                                                        |
+| :---------------------------- | :------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dossier de Conception**     | [MD/SPEC.md](MD/SPEC.md)                     | Spécification finale, Version Minimale Livrable (VML), périmètre exclu, comparaison avec la note manuscrite Séance 1 et MCD/MLD.             |
+| **Journal de Prompts**        | [MD/Journal.md](MD/Journal.md)               | Traçabilité des 26 prompts significatifs, analyse critique des échecs, arbitrages humains et recueil des 5 prompts réutilisables paramétrés. |
+| **Revue Critique de Code**    | [MD/REVUE_CRITIQUE.md](MD/REVUE_CRITIQUE.md) | Auto-évaluation honnête sur la checklist CDC, matrice de risques hiérarchisée et justification ligne par ligne.                              |
+| **Cahier de Recette & Tests** | [MD/TESTS.md](MD/TESTS.md)                   | Les 10 cas de vérification fondamentaux écrits avant le code et protocole d'automatisation.                                                  |
+| **Contexte Projet IA**        | [AGENTS.md](AGENTS.md)                       | Directives d'architecture, règles strictes et conventions d'ingénierie prompt (à la racine).                                                 |
+| **Prompt Initial**            | [MD/PROMPT_INITIAL.md](MD/PROMPT_INITIAL.md) | Archive historique du prompt initial rédigé au lancement du projet.                                                                          |
 
 ---
 
@@ -55,8 +56,8 @@ docker compose up --build
 
 - **Accès à l'application :** `http://localhost:8080/` (ou `http://localhost:8080/index.php`)
 - **Connexion Administrateur :** `http://localhost:8080/adminconnexion.html`
-- **Portail de gestion des utilisateurs :** `http://localhost:8080/users.html` *(redirige vers `adminconnexion.html` sans session admin)*
-- **Panneau Super-Admin :** `http://localhost:8080/admin.html` *(redirige vers `adminconnexion.html` sans session admin)*
+- **Portail de gestion des utilisateurs :** `http://localhost:8080/users.html` _(redirige vers `adminconnexion.html` sans session admin)_
+- **Panneau Super-Admin :** `http://localhost:8080/admin.html` _(redirige vers `adminconnexion.html` sans session admin)_
 - **Volume persistant :** Les données des comptes, sessions et classements sont conservées dans le volume Docker `postgres_data`.
 
 Pour arrêter le serveur : `docker compose down`.
@@ -64,8 +65,9 @@ Pour arrêter le serveur : `docker compose down`.
 ### Option B · Déploiement Cloud (Railway.app)
 
 Le dépôt inclut une configuration prête pour **Railway.app** (`Dockerfile`, `docker-entrypoint.sh`, `railway.toml`) :
+
 - Écoute dynamique sur la variable d'environnement `$PORT` fournie par Railway.
-- Connexion automatique à PostgreSQL via `DATABASE_URL` (avec auto-initialisation du schéma [sql/init.sql](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/sql/init.sql) au démarrage si la table `users` n'existe pas encore dans [config/database.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/config/database.php)).
+- Connexion automatique à PostgreSQL via `DATABASE_URL` (avec auto-initialisation du schéma [sql/init.sql](sql/init.sql) au démarrage si la table `users` n'existe pas encore dans [config/database.php](config/database.php)).
 - Ajouter le domaine généré (`.up.railway.app`) dans **Firebase Console > Authentication > Paramètres > Domaines autorisés**.
 
 ### Option C · Serveur PHP Local + PostgreSQL
@@ -84,6 +86,7 @@ node tests/test_security_audit.js
 ```
 
 **Résultats :** `44/44 tests mécaniques` et `8/8 tests sécurité & RGPD` validés avec succès (100 %) :
+
 - Algorithmes de tri et de score composite du classement
 - Cooldown matériel anti-bot (40 ms) et tampon de batching
 - Isolement strict du pas de clic (Étudiants = 1 clic, Admin isolé)

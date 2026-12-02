@@ -742,7 +742,7 @@ class GameEngine {
             const malusCount = (typeof this.state.totalMalus === 'number' && !isNaN(this.state.totalMalus)) ? Math.max(0, this.state.totalMalus) : 0;
             const val = malusCount === 0 ? '0,0' : `-${(malusCount * 0.5).toFixed(1).replace('.', ',')}`;
             el.textContent = val;
-            el.style.color = malusCount > 0 ? '#ef4444' : '#1e293b';
+            el.style.color = malusCount > 0 ? '#ef4444' : '';
         }
     }
 
