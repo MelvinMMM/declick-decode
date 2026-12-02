@@ -3,7 +3,6 @@ import {
     getAuth, 
     GoogleAuthProvider, 
     signInWithPopup, 
-    signInWithEmailAndPassword, 
     signOut as firebaseSignOut, 
     onAuthStateChanged 
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
@@ -114,37 +113,6 @@ export async function signInWithGoogle() {
             showError("Connexion Google indisponible (" + (error.code || error.message || 'erreur de connexion') + "). Vous pouvez choisir un compte ci-dessous.");
             console.error('Erreur Firebase Google Auth:', error);
         }
-    }
-}
-
-export async function signInWithEmail(email, password) {
-    hideError();
-    if (!email.toLowerCase().endsWith('@ecole-decode.fr')) {
-        showError("Veuillez utiliser une adresse @ecole-decode.fr");
-        return;
-    }
-    
-    
-    try {
-        const credential = await signInWithEmailAndPassword(auth, email, password);
-        await syncFirebaseUser(credential.user);
-        window.location.href = 'game.php';
-    } catch (error) {
-        switch (error.code) {
-            case 'auth/user-not-found':
-                showError("Aucun compte trouvé avec cet email");
-                break;
-            case 'auth/wrong-password':
-                showError("Mot de passe incorrect");
-                break;
-            case 'auth/invalid-email':
-                showError("Adresse email invalide");
-                break;
-            default:
-                showError("Erreur de connexion. Veuillez réessayer.");
-                break;
-        }
-        console.error(error);
     }
 }
 
@@ -308,18 +276,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const googleBtn = document.getElementById('google-signin-btn');
         if (googleBtn) {
             googleBtn.addEventListener('click', signInWithGoogle);
-        }
-        
-        const loginForm = document.getElementById('login-form');
-        if (loginForm) {
-            loginForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const email = document.getElementById('email-input')?.value;
-                const password = document.getElementById('password-input')?.value;
-                if (email && password) {
-                    signInWithEmail(email, password);
-                }
-            });
         }
 
     } else if (isDashboardPage) {
