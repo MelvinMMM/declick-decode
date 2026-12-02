@@ -2272,7 +2272,7 @@ class GameEngine {
             console.error('Erreur lors du restart:', e);
         }
 
-        window.location.href = 'dashboard.html';
+        window.location.href = 'game.php';
     }
 
     startSaveLoop() {

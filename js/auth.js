@@ -128,7 +128,7 @@ export async function signInWithEmail(email, password) {
     try {
         const credential = await signInWithEmailAndPassword(auth, email, password);
         await syncFirebaseUser(credential.user);
-        window.location.href = 'dashboard.html';
+        window.location.href = 'game.php';
     } catch (error) {
         switch (error.code) {
             case 'auth/user-not-found':

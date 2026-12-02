@@ -11,7 +11,7 @@ Le jeu dissimule un clicker inversé descendant de 999 999 à 0 clic, corrompant
 - **Authentification** : Hybride Firebase Auth (Google Sign-In `@ecole-decode.fr`) et portail admin protégé (`adminconnexion.html`, `admin_gate.php`, `auth_gate.php`, `.htaccess`, `password_verify`, CSRF).
 
 ## 🔒 Règles & Conventions Critiques
-1. **Validation serveur obligatoire** : Toute écriture en base (clics, scores, auth) et tout accès aux vues protégées (`game.php` via `requireAuth()`, `dashboard.html`/`settings.html`/`achievements.html` via `auth_gate.php`, `admin.html`/`users.html` via `admin_gate.php`) passent par PHP + `PDO` / requêtes préparées, sans contournement `localStorage`.
+1. **Validation serveur obligatoire** : Toute écriture en base (clics, scores, auth) et tout accès aux vues protégées (`game.php` via `requireAuth()`, `settings.html`/`achievements.html` via `auth_gate.php`, `admin.html`/`users.html` via `admin_gate.php`) passent par PHP + `PDO` / requêtes préparées, sans contournement `localStorage`.
 2. **Exclusion & reset classement** : Les scores `admin` sont exclus côté serveur et client (`save_score.php`, `get_leaderboard.php`, `js/game.js`, `js/leaderboard.js`), et la purge DB depuis `admin.html` transmet le token CSRF à `reset_leaderboard.php`.
 3. **Sanctuarisation de lisibilité** : Le compteur de clics et les contrôles critiques restent cliquables et protégés des corruptions visuelles.
 4. **Conteneurisation & Cloud** : L'environnement local se lance avec `docker compose up --build` (port 8080) et se déploie sur Railway.app (`Dockerfile`, `docker-entrypoint.sh`, `railway.toml`).

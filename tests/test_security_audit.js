@@ -55,7 +55,7 @@ assert.strictEqual(htaccessCfg.includes("admin_gate.php?page=admin"), true, '.ht
 assert.strictEqual(htaccessCfg.includes("admin_gate.php?page=users"), true, '.htaccess : protection serveur de users.html via admin_gate.php');
 assert.strictEqual(gamePhp.includes("requireAuth()"), true, 'game.php : blocage serveur obligatoire sans session active');
 assert.strictEqual(authGatePhp.includes("requireAuth()"), true, 'auth_gate.php : blocage serveur des pages protégées sans session');
-assert.strictEqual(htaccessCfg.includes("auth_gate.php?page=dashboard"), true, '.htaccess : protection serveur de dashboard.html via auth_gate.php');
+assert.strictEqual(htaccessCfg.includes("RewriteRule ^dashboard\\.html$ /game.php"), true, '.htaccess : redirection de dashboard.html vers game.php');
 assert.strictEqual(htaccessCfg.includes("auth_gate.php?page=settings"), true, '.htaccess : protection serveur de settings.html via auth_gate.php');
 assert.strictEqual(htaccessCfg.includes("auth_gate.php?page=achievements"), true, '.htaccess : protection serveur de achievements.html via auth_gate.php');
 console.log('🔒 Test Sécurité 5: Cloisonnement strict des rôles (RBAC Administrateur vs Étudiant) -> VALIDÉ');

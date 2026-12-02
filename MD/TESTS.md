@@ -76,7 +76,7 @@
 * **Critère d'acceptation :** Le jeu s'arrête, la fanfare de victoire retentit, le temps total est figé, et le score composite est inséré dans la table `scores` avec affichage au classement général.
 
 ### Cas 10 · Validation serveur & Sécurité des API
-* **Précondition :** Tentative d'accès direct sans session à `game.php`, `dashboard.html`, `admin.html` ou de requêtes forgées sur `api/save_score.php`, `api/reset_leaderboard.php` ou `api/save_progress.php`.
+* **Précondition :** Tentative d'accès direct sans session à `game.php`, `settings.html`, `achievements.html`, `admin.html` ou de requêtes forgées sur `api/save_score.php`, `api/reset_leaderboard.php` ou `api/save_progress.php`.
 * **Procédure :** Accéder à `/game.php` ou `/admin.html` sans session, et émettre des requêtes sans cookie de session valide ou avec un token CSRF falsifié.
 * **Critère d'acceptation :** Redirection HTTP `302` vers `/index.php` (ou `/adminconnexion.html`), réponse HTTP `401`/`403` sur les API, et exclusion des scores administrateurs (`role = 'admin'`) dans le classement général.
 

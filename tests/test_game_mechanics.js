@@ -1634,7 +1634,7 @@ console.log('✅ Test 29: Déclenchement Strictement Unique de l\'Écran Palier 
 const test30GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
 const test30DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
 const test30GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test30DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+const test30DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 
 // Vérification statique du code source
 assert.strictEqual(test30GlitchJs.includes('toggleSound()'), true, 'toggleSound() présent dans js/glitch.js');
@@ -1785,7 +1785,7 @@ assert.strictEqual(reloadedAudio.playMalusSound(), true, 'Buzzer de malus à nou
 console.log('✅ Test 30: Coupure Intégrale de Tous les Sons du Jeu via le Bouton Son / Touche M (Règle Melvin) -> VALIDÉ');
 
 // 31. Test d'Intégration et Glitches du Bloc Incident Système avec l'Interface (Règle Melvin)
-const test31DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+const test31DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 const test31GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test31DecliqueurCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test31GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
@@ -1866,7 +1866,7 @@ assert.strictEqual(banner.style.transform, 'translate(3px, -2px) rotate(0.8deg)'
 console.log('✅ Test 31: Intégration et Glitches du Bloc Incident Système avec l\'Interface (Règle Melvin) -> VALIDÉ');
 
 // 32. Test de l'Extension de l'Effet Rouge Intégral sur l'Ensemble de la Page au Palier < 1000 (Règle Melvin)
-const test32DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+const test32DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 const test32GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test32DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test32GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
@@ -1938,7 +1938,7 @@ assert.strictEqual(global.document.getElementById('endgame-fullscreen-red-overla
 console.log('✅ Test 32: Extension de l\'Effet Rouge Intégral sur l\'Ensemble de la Page au Palier < 1000 (Règle Melvin) -> VALIDÉ');
 
 // 33. Test de la Mini-Boutique de Compétences Clandestines via "Mes documents" & Sanctuarisation de la Lisibilité (Règle Melvin)
-const test33DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+const test33DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 const test33GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test33DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test33GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
@@ -2158,7 +2158,7 @@ console.log('✅ Test 34: Inversion des Couleurs comme Bug Récurrent & Couvertu
 // 35. Test du Système de Points Clandestins (1 pt / 100 clics) & Boutique Dérogations Clandestines (Règle Melvin)
 const test35GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
 const test35DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test35DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+const test35DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 const test35DecliqueurPhp = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 
 // 1. Assertions statiques des coûts et de l'interface
@@ -2364,7 +2364,7 @@ const test37GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.
 const test37DecliqueurGlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
 const test37GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test37DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
-const test37DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+const test37DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 const test37GamePhp = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
 const test37AdminHtml = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
 const test37SettingsHtml = fs.readFileSync(path.join(__dirname, '..', 'settings.html'), 'utf8');

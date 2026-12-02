@@ -5,7 +5,7 @@ RewriteRule ^(?:\.|config/|sql/|tests/|MD/|docker-compose\.yml$|Dockerfile$|dock
 
 RewriteRule ^admin\.html$ admin_gate.php?page=admin [L,QSA]
 RewriteRule ^users\.html$ admin_gate.php?page=users [L,QSA]
-RewriteRule ^dashboard\.html$ auth_gate.php?page=dashboard [NC,L,QSA]
+RewriteRule ^dashboard\.html$ /game.php [NC,R=302,L,QSA]
 RewriteRule ^settings\.html$ auth_gate.php?page=settings [NC,L,QSA]
 RewriteRule ^achievements\.html$ auth_gate.php?page=achievements [NC,L,QSA]
 

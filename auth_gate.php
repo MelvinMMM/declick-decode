@@ -5,7 +5,6 @@ requireAuth();
 
 $page = (string) ($_GET['page'] ?? '');
 $allowedPages = [
-    'dashboard' => __DIR__ . '/dashboard.html',
     'settings' => __DIR__ . '/settings.html',
     'achievements' => __DIR__ . '/achievements.html',
 ];

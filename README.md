@@ -35,11 +35,10 @@ Conformément au cahier des charges de l'évaluation, l'ensemble des pièces doc
 | Livrable | Fichier | Description & Contenu |
 | :--- | :--- | :--- |
 | **Dossier de Conception** | [MD/SPEC.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/SPEC.md) | Spécification finale, Version Minimale Livrable (VML), périmètre exclu, comparaison avec la note manuscrite Séance 1 et MCD/MLD. |
-| **Journal de Prompts** | [MD/Journal.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/Journal.md) | Traçabilité des 23 prompts significatifs, analyse critique des échecs, arbitrages humains et recueil des 5 prompts réutilisables paramétrés. |
+| **Journal de Prompts** | [MD/Journal.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/Journal.md) | Traçabilité des 26 prompts significatifs, analyse critique des échecs, arbitrages humains et recueil des 5 prompts réutilisables paramétrés. |
 | **Revue Critique de Code** | [MD/REVUE_CRITIQUE.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/REVUE_CRITIQUE.md) | Auto-évaluation honnête sur la checklist CDC, matrice de risques hiérarchisée et justification ligne par ligne. |
 | **Cahier de Recette & Tests** | [MD/TESTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/TESTS.md) | Les 10 cas de vérification fondamentaux écrits avant le code et protocole d'automatisation. |
 | **Contexte Projet IA** | [AGENTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/AGENTS.md) | Directives d'architecture, règles strictes et conventions d'ingénierie prompt (à la racine). |
-| **Guide d'Installation** | [MD/SETUP.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/SETUP.md) | Procédure d'installation pas-à-pas et configuration Firebase. |
 | **Prompt Initial** | [MD/PROMPT_INITIAL.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/PROMPT_INITIAL.md) | Archive historique du prompt initial rédigé au lancement du projet. |
 
 ---
@@ -91,14 +90,14 @@ node tests/test_security_audit.js
 - Génération procédurale DFS du labyrinthe et solvabilité mathématique BFS
 - Synthèse sonore procédurale Web Audio API (GlitchAudio)
 - CRUD complet des utilisateurs et persistance PostgreSQL / localStorage
-- Verrouillage serveur de toutes les vues protégées : `admin_gate.php` pour `admin.html`/`users.html`, `requireAuth()` sur `game.php` et `auth_gate.php` + `.htaccess` pour `dashboard.html`, `settings.html`, `achievements.html` ; bcrypt `password_verify()`, CSRF, XSS et anti-brute-force
+- Verrouillage serveur de toutes les vues protégées : `admin_gate.php` pour `admin.html`/`users.html`, `requireAuth()` sur `game.php` et `auth_gate.php` + `.htaccess` pour `settings.html` et `achievements.html` ; bcrypt `password_verify()`, CSRF, XSS et anti-brute-force
 - Sanctuarisation permanente de la lisibilité et protection z-index (1 000 100)
 
 ---
 
 ## 🛡️ Sécurité & Bonnes Pratiques
 
-- **Zéro accès anonyme par URL :** Aucune page applicative (`game.php`, `dashboard.html`, `settings.html`, `achievements.html`, `admin.html`, `users.html`) n'est servie sans session PHP authentifiée (redirection HTTP 302 immédiate vers `index.php` ou `adminconnexion.html`) et suppression des repli `localStorage` côté `js/auth.js`.
+- **Zéro accès anonyme par URL :** Aucune page applicative (`game.php`, `settings.html`, `achievements.html`, `admin.html`, `users.html`) n'est servie sans session PHP authentifiée (redirection HTTP 302 immédiate vers `index.php` ou `adminconnexion.html`) et suppression des repli `localStorage` côté `js/auth.js`.
 - **Requêtes préparées PDO :** Zéro injection SQL possible sur les endpoints PHP (`api/`).
 - **Échappement XSS systématique :** Filtrage `htmlspecialchars()` côté backend et usage exclusif de `textContent` pour l'injection des données joueurs.
 - **Protection CSRF & Sessions Sécurisées :** Validation de jetons de session sur toutes les requêtes mutantes (y compris `reset_leaderboard.php` depuis `admin.html`).
@@ -126,10 +125,9 @@ Project_IA/
 ├── index.php             # Authentification étudiante Google Sign-In (@ecole-decode.fr)
 ├── adminconnexion.html   # Connexion administrateur par mot de passe unique
 ├── admin_gate.php        # Garde-barrière PHP serveur protégeant admin.html et users.html
-├── auth_gate.php         # Garde-barrière PHP serveur protégeant dashboard.html, settings.html et achievements.html
+├── auth_gate.php         # Garde-barrière PHP serveur protégeant settings.html et achievements.html
 ├── .htaccess             # Réécriture Apache vers admin_gate.php / auth_gate.php et en-têtes de sécurité
-├── game.php              # Plateau de jeu / Dashboard authentifié (protégé par requireAuth())
-├── dashboard.html        # Interface principale et calendrier Semaine 49 (protégée par auth_gate.php)
+├── game.php              # Plateau de jeu / Dashboard authentifié (protégé par requireAuth(), calendrier Semaine 49)
 ├── admin.html            # Console Super-Admin (protégée par admin_gate.php)
 ├── users.html            # Gestion utilisateurs anglophone (protégée par admin_gate.php)
 ├── achievements.html     # Galerie des trophées (protégée par auth_gate.php)
@@ -142,6 +140,6 @@ Project_IA/
 ├── js/                   # Moteur de jeu, Glitch Engine, Web Audio API, 5 mini-jeux, calendrier
 ├── css/                  # Thèmes clair/sombre, animations et variables CSS :root préfixées
 ├── sql/                  # Schéma relationnel PostgreSQL (init.sql)
-├── MD/                   # Dossier des livrables Markdown (SPEC, Journal, REVUE_CRITIQUE, TESTS, SETUP, PROMPT_INITIAL)
+├── MD/                   # Dossier des livrables Markdown (SPEC, Journal, REVUE_CRITIQUE, TESTS, PROMPT_INITIAL)
 └── tests/                # Suites automatisées (44 tests mécaniques + 8 audits sécurité/RGPD)
 ```
