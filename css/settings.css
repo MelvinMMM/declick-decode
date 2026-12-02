@@ -231,7 +231,7 @@
     user-select: none;
     font-size: 14px;
     font-weight: 600;
-    color: var(--set-slate-800);
+    color: var(--text-dark, var(--set-slate-800));
 }
 
 .switch {
@@ -824,7 +824,11 @@ body.dark-theme .trophy-stat-label {
 }
 
 [data-theme="dark"] .setting-card-title h2,
-body.dark-theme .setting-card-title h2 {
+body.dark-theme .setting-card-title h2,
+[data-theme="dark"] .switch-label,
+body.dark-theme .switch-label,
+[data-theme="dark"] .switch-label span,
+body.dark-theme .switch-label span {
     color: var(--text-dark, var(--set-dark-text));
 }
 
