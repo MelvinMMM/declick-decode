@@ -214,13 +214,11 @@
                     const name = u.displayName || u.name || u.username || rawEmailName || 'Étudiant .Decode';
                     const nameEl = document.getElementById('user-name');
                     const roleEl = document.getElementById('user-role');
-                    const avatarEl = document.getElementById('user-avatar');
                     const adminLink = document.getElementById('nav-admin-link');
                     const usersLink = document.getElementById('nav-users-link');
                     const adminBtn = document.getElementById('admin-header-btn');
 
                     if (nameEl) nameEl.textContent = name;
-                    if (avatarEl) avatarEl.textContent = name.charAt(0).toUpperCase();
 
                     if (u.role === 'admin') {
                         if (roleEl) roleEl.textContent = 'Administrateur 🛡️';

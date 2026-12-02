@@ -1138,10 +1138,8 @@
                 try { UserManager.setCurrentUser(u); } catch (e) {}
                 const displayName = u.displayName || u.name || 'Admin';
                 const nameEl = document.getElementById('user-name');
-                const avatarEl = document.getElementById('user-avatar');
                 const roleEl = document.getElementById('user-role');
                 if (nameEl) nameEl.textContent = displayName;
-                if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
                 if (roleEl) {
                     roleEl.textContent = 'Administrateur 🛡️';
                     roleEl.classList.add('badge-admin');

@@ -911,14 +911,12 @@ class GameEngine {
         const userProfile = document.querySelector('.user-profile');
         const userName = document.getElementById('user-name');
         const userRole = document.getElementById('user-role');
-        const userAvatar = document.getElementById('user-avatar');
         const logoutBtn = document.getElementById('logout-btn');
         const isAdmin = this.isCurrentUserAdmin();
 
         if (userProfile && !isAdmin) userProfile.classList.add('user-profile-corrupted');
         if (userName && !isAdmin) userName.textContent = '[USER_SESSION_BREACH]';
         if (userRole && !isAdmin) userRole.textContent = 'ERR_0x9B1';
-        if (userAvatar && !isAdmin) userAvatar.textContent = '💀';
 
         if (logoutBtn) {
             this.setupLogoutButton(logoutBtn);
@@ -2318,7 +2316,6 @@ class GameEngine {
             const userProfile = document.querySelector('.user-profile');
             const userName = document.getElementById('user-name');
             const userRole = document.getElementById('user-role');
-            const userAvatar = document.getElementById('user-avatar');
             const logoutBtn = document.getElementById('logout-btn');
             const isAdmin = this.isCurrentUserAdmin();
 
@@ -2326,7 +2323,6 @@ class GameEngine {
                 if (userProfile) userProfile.classList.add('user-profile-corrupted');
                 if (userName) userName.textContent = '[USER_SESSION_BREACH]';
                 if (userRole) userRole.textContent = 'ERR_0x9B1';
-                if (userAvatar) userAvatar.textContent = '💀';
             }
             if (logoutBtn) {
                 this.setupLogoutButton(logoutBtn);
@@ -2618,7 +2614,6 @@ class GameEngine {
             if (u) {
                 const nameEl = document.getElementById('user-name');
                 const roleEl = document.getElementById('user-role');
-                const avatarEl = document.getElementById('user-avatar');
                 const adminLink = document.getElementById('nav-admin-link');
                 const usersLink = document.getElementById('nav-users-link');
                 const adminBtn = document.getElementById('admin-header-btn');
@@ -2626,7 +2621,6 @@ class GameEngine {
                 const rawEmailName = u.email ? u.email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '';
                 const displayName = u.displayName || u.name || u.username || rawEmailName || 'Étudiant .Decode';
                 if (nameEl) nameEl.textContent = displayName;
-                if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
                 const sidebarNameEl = document.getElementById('sidebar-user-name');
                 const sidebarAvatarEl = document.getElementById('sidebar-user-avatar');
                 if (sidebarNameEl) sidebarNameEl.textContent = displayName;

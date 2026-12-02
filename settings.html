@@ -67,7 +67,6 @@
                         style="display:none;text-decoration:none;font-size:13px;font-weight:600;align-items:center;padding:5px 10px;border-radius:6px;background:rgba(108,99,255,0.1);color:#6C63FF;">⚙️
                         Admin</a>
                     <div class="user-profile">
-                        <span class="user-avatar" id="user-avatar">👤</span>
                         <div class="user-info">
                             <span class="user-name" id="user-name">Étudiant .Decode</span>
                             <span class="user-role" id="user-role">Étudiant</span>
@@ -515,14 +514,12 @@
             const role = (u && u.role === 'admin') ? 'Administrateur 🛡️' : 'Étudiant 🎓';
 
             const nameEl = document.getElementById('user-name');
-            const avatarEl = document.getElementById('user-avatar');
             const roleEl = document.getElementById('user-role');
             const adminLink = document.getElementById('nav-admin-link');
             const usersLink = document.getElementById('nav-users-link');
             const adminBtn = document.getElementById('admin-header-btn');
 
             if (nameEl) nameEl.textContent = name;
-            if (avatarEl) avatarEl.textContent = name.charAt(0).toUpperCase();
             if (roleEl) {
                 roleEl.textContent = role;
                 if (u && u.role === 'admin') roleEl.classList.add('badge-admin');
