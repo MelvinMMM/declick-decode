@@ -303,6 +303,13 @@ export function checkAuth() {
                         window.GameState.syncUserInfo();
                     }
                 }
+                if (window.LeaderboardModule && typeof window.LeaderboardModule.fetchScores === 'function') {
+                    window.LeaderboardModule.fetchScores().then((scores) => {
+                        if (typeof window.LeaderboardModule.updateWidget === 'function') {
+                            window.LeaderboardModule.updateWidget(scores);
+                        }
+                    }).catch(() => {});
+                }
             }
             return user;
         } catch (error) {

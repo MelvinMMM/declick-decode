@@ -99,7 +99,7 @@ window.LeaderboardModule = (() => {
     async function fetchScores() {
         try {
             if (window.DecodexApi && typeof window.DecodexApi.request === 'function') {
-                const data = await window.DecodexApi.request('get_leaderboard.php');
+                const data = await window.DecodexApi.request('get_leaderboard.php', { cache: 'no-store' });
                 if (data && Array.isArray(data.leaderboard)) {
                     const sorted = sortScores(data.leaderboard);
                     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(sorted)); } catch (e) {}
@@ -107,7 +107,9 @@ window.LeaderboardModule = (() => {
                 }
             }
         } catch (e) {
-            
+            if (e && (e.status === 401 || e.status === 403)) {
+                return [];
+            }
         }
         return getLocalScores();
     }
@@ -290,8 +292,17 @@ window.LeaderboardModule = (() => {
             rankingWidget.addEventListener('click', () => show());
         }
 
-        fetchScores().then(updateWidget).catch(() => {
-            updateWidget(getLocalScores());
+        const refreshFromServer = () => {
+            fetchScores().then(updateWidget).catch(() => {
+                updateWidget(getLocalScores());
+            });
+        };
+        refreshFromServer();
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                fetchScores().then(updateWidget).catch(() => {});
+            }
         });
 
         if (typeof BroadcastChannel !== 'undefined') {
