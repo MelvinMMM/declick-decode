@@ -40,7 +40,6 @@ Conformément au cahier des charges de l'évaluation, l'ensemble des pièces doc
 | **Cahier de Recette & Tests** | [MD/TESTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/TESTS.md) | Les 10 cas de vérification fondamentaux écrits avant le code et protocole d'automatisation. |
 | **Contexte Projet IA** | [AGENTS.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/AGENTS.md) | Directives d'architecture, règles strictes et conventions d'ingénierie prompt (à la racine). |
 | **Guide d'Installation** | [MD/SETUP.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/SETUP.md) | Procédure d'installation pas-à-pas et configuration Firebase. |
-| **Roadmap Release V1** | [MD/ROADMAP_V1.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/ROADMAP_V1.md) | Feuille de route des évolutions de production (nettoyage démo, mot de passe unique admin, verrouillage URL, calendrier). |
 | **Prompt Initial** | [MD/PROMPT_INITIAL.md](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/MD/PROMPT_INITIAL.md) | Archive historique du prompt initial rédigé au lancement du projet. |
 
 ---
@@ -143,6 +142,6 @@ Project_IA/
 ├── js/                   # Moteur de jeu, Glitch Engine, Web Audio API, 5 mini-jeux, calendrier
 ├── css/                  # Thèmes clair/sombre, animations et variables CSS :root préfixées
 ├── sql/                  # Schéma relationnel PostgreSQL (init.sql)
-├── MD/                   # Dossier des livrables Markdown (SPEC, Journal, REVUE_CRITIQUE, TESTS, ROADMAP_V1, SETUP)
+├── MD/                   # Dossier des livrables Markdown (SPEC, Journal, REVUE_CRITIQUE, TESTS, SETUP, PROMPT_INITIAL)
 └── tests/                # Suites automatisées (44 tests mécaniques + 8 audits sécurité/RGPD)
 ```
