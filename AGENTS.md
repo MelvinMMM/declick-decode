@@ -4,7 +4,7 @@ Application web interactive sous couverture d'intranet scolaire (.Decode), conç
 Le jeu dissimule un clicker inversé descendant de 999 999 à 0 clic, corrompant progressivement l'interface en 4 phases.
 
 ## 🛠️ Stack & Architecture
-- **Serveur & API** : PHP 8.2 Apache (`index.php`, `game.php`, `auth_gate.php`, `admin_gate.php`, endpoints JSON stricts dans `api/`).
+- **Serveur & API** : PHP 8.2 Apache (`index.php`, `game.php`, `auth_gate.php`, `admin_gate.php`, `includes/sidebar.php`, endpoints JSON stricts dans `api/`).
 - **Base de données** : PostgreSQL 16 (`sql/init.sql`, `DATABASE_URL` / auto-init dans `config/database.php`, tables `users`, `game_progress`, `scores`, `csrf_tokens`, persistance via volume Docker ou Railway).
 - **Frontend** : HTML5 sémantique, CSS3 avec 100 % des couleurs en variables `:root` préfixées (`css/`), Vanilla JavaScript ES6+.
 - **Audio & Moteur** : Synthétiseur procédural Web Audio API sans dépendance externe (`js/glitch.js`).

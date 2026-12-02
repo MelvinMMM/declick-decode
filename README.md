@@ -137,6 +137,7 @@ Project_IA/
 ├── railway.toml          # Manifeste de déploiement Railway.app
 ├── api/                  # Endpoints JSON PHP (session, admin_login, users, progress, scores, reset_leaderboard)
 ├── config/               # Connexion PDO PostgreSQL (DATABASE_URL + auto-init) et session / CSRF
+├── includes/             # Composants PHP partagés (sidebar.php unique injecté sur toutes les vues)
 ├── js/                   # Moteur de jeu, Glitch Engine, Web Audio API, 5 mini-jeux, calendrier
 ├── css/                  # Thèmes clair/sombre, animations et variables CSS :root préfixées
 ├── sql/                  # Schéma relationnel PostgreSQL (init.sql)

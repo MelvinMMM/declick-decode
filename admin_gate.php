@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config/session.php';
+require_once __DIR__ . '/includes/sidebar.php';
 
 initSession();
 
@@ -25,5 +26,8 @@ header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 header('X-Content-Type-Options: nosniff');
-readfile($allowedPages[$page]);
+
+$html = (string) file_get_contents($allowedPages[$page]);
+$sidebarHtml = renderSidebar($page, ['isAdmin' => true]);
+echo str_replace('<!-- SIDEBAR -->', $sidebarHtml, $html);
 exit;

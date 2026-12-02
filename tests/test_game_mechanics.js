@@ -1938,7 +1938,8 @@ assert.strictEqual(global.document.getElementById('endgame-fullscreen-red-overla
 console.log('✅ Test 32: Extension de l\'Effet Rouge Intégral sur l\'Ensemble de la Page au Palier < 1000 (Règle Melvin) -> VALIDÉ');
 
 // 33. Test de la Mini-Boutique de Compétences Clandestines via "Mes documents" & Sanctuarisation de la Lisibilité (Règle Melvin)
-const test33DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
+const test33SidebarPhp = fs.readFileSync(path.join(__dirname, '..', 'includes', 'sidebar.php'), 'utf8');
+const test33DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8') + '\n' + test33SidebarPhp;
 const test33GameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test33DecliqueurGameCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'game.css'), 'utf8');
 const test33GlitchJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'glitch.js'), 'utf8');
@@ -2158,8 +2159,9 @@ console.log('✅ Test 34: Inversion des Couleurs comme Bug Récurrent & Couvertu
 // 35. Test du Système de Points Clandestins (1 pt / 100 clics) & Boutique Dérogations Clandestines (Règle Melvin)
 const test35GameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
 const test35DecliqueurGameJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8');
-const test35DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
-const test35DecliqueurPhp = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8');
+const test35SidebarPhp = fs.readFileSync(path.join(__dirname, '..', 'includes', 'sidebar.php'), 'utf8');
+const test35DashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'game.php'), 'utf8') + '\n' + test35SidebarPhp;
+const test35DecliqueurPhp = test35DashboardHtml;
 
 // 1. Assertions statiques des coûts et de l'interface
 [test35GameJs, test35DecliqueurGameJs].forEach((jsCode, idx) => {

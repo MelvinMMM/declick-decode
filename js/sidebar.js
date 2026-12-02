@@ -60,6 +60,13 @@
             });
         }
 
+        const docsBtn = document.getElementById('nav-btn-documents');
+        if (docsBtn && !document.getElementById('derogation-modal')) {
+            docsBtn.addEventListener('click', () => {
+                window.location.href = 'game.php?trigger=derogation';
+            });
+        }
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && document.body.classList.contains('sidebar-open')) {
                 closeSidebar();

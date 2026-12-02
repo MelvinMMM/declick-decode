@@ -1,7 +1,7 @@
 Options -Indexes
 RewriteEngine On
 
-RewriteRule ^(?:\.|config/|sql/|tests/|MD/|docker-compose\.yml$|Dockerfile$|docker-entrypoint\.sh$|railway\.toml$|.*\.docx$) - [F,L]
+RewriteRule ^(?:\.|config/|includes/|sql/|tests/|MD/|docker-compose\.yml$|Dockerfile$|docker-entrypoint\.sh$|railway\.toml$|.*\.docx$) - [F,L]
 
 RewriteRule ^admin\.html$ admin_gate.php?page=admin [L,QSA]
 RewriteRule ^users\.html$ admin_gate.php?page=users [L,QSA]

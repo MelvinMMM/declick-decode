@@ -58,6 +58,7 @@ assert.strictEqual(authGatePhp.includes("requireAuth()"), true, 'auth_gate.php :
 assert.strictEqual(htaccessCfg.includes("RewriteRule ^dashboard\\.html$ /game.php"), true, '.htaccess : redirection de dashboard.html vers game.php');
 assert.strictEqual(htaccessCfg.includes("auth_gate.php?page=settings"), true, '.htaccess : protection serveur de settings.html via auth_gate.php');
 assert.strictEqual(htaccessCfg.includes("auth_gate.php?page=achievements"), true, '.htaccess : protection serveur de achievements.html via auth_gate.php');
+assert.strictEqual(htaccessCfg.includes("includes/"), true, '.htaccess : blocage direct HTTP du dossier includes/');
 console.log('🔒 Test Sécurité 5: Cloisonnement strict des rôles (RBAC Administrateur vs Étudiant) -> VALIDÉ');
 
 assert.strictEqual(usersPhp.includes('validateCsrfToken'), true, 'api/users.php : validation du token CSRF');

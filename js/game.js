@@ -2620,6 +2620,7 @@ class GameEngine {
                 const roleEl = document.getElementById('user-role');
                 const avatarEl = document.getElementById('user-avatar');
                 const adminLink = document.getElementById('nav-admin-link');
+                const usersLink = document.getElementById('nav-users-link');
                 const adminBtn = document.getElementById('admin-header-btn');
 
                 const rawEmailName = u.email ? u.email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '';
@@ -2638,6 +2639,7 @@ class GameEngine {
                         roleEl.classList.add('badge-admin');
                     }
                     if (adminLink) adminLink.style.display = 'flex';
+                    if (usersLink) usersLink.style.display = 'flex';
                     if (adminBtn) adminBtn.style.display = 'inline-flex';
                     if (leaderboardBtn) leaderboardBtn.style.display = 'inline-flex';
 
@@ -2647,6 +2649,7 @@ class GameEngine {
                         roleEl.classList.remove('badge-admin');
                     }
                     if (adminLink) adminLink.style.display = 'none';
+                    if (usersLink) usersLink.style.display = 'none';
                     if (adminBtn) adminBtn.style.display = 'none';
                     if (leaderboardBtn) leaderboardBtn.style.display = 'none';
                 }

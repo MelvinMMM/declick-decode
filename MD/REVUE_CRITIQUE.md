@@ -216,10 +216,10 @@ Au cours du développement, une sous-arborescence `decliqueur/` contenait des r�
   - Audit complet de l'arborescence et suppression définitive de **22 fichiers doublons obsolètes** (`decliqueur/*`, `login.html`, `index.html`).
   - Migration intégrale à la racine du projet avec règles de réécriture rétrocompatibles dans [.htaccess](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/.htaccess).
 
-### 7.2 Duplication Résiduelle Identifiée & Justifiée
+### 7.2 Factorisation de la Navigation Latérale (`includes/sidebar.php`)
 - **Sidebar & Structure de Navigation :**
-  - *Constat d'audit :* Le code HTML de la barre latérale (`<aside class="sidebar">`) est dupliqué dans [game.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/game.php), [admin.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/admin.html), [settings.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/settings.html) et [achievements.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/achievements.html).
-  - *Analyse :* Dans un framework MVC ou avec un moteur de templates (Twig, Blade), ce bloc serait extrait dans un `partials/sidebar.php`. Cependant, comme certaines pages sont servies en HTML statique pour des tests indépendants, cette duplication a été maintenue pour garantir l'autonomie de chaque vue.
+  - *Constat initial :* Le code HTML de la barre latérale (`<aside class="sidebar">`) était dupliqué dans [game.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/game.php), [admin.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/admin.html), [settings.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/settings.html) et [achievements.html](file:///c:/Users/melvi/Documents/DECODE3eme/Ingénierie_Prompt_IA/Project_IA/achievements.html).
+  - *Résolution (V1.1) :* Factorisation complète dans le module PHP unique [includes/sidebar.php](file:///c:/Users/melvi/Documents/DECODE3eme/Ing%C3%A9nierie_Prompt_IA/Project_IA/includes/sidebar.php) (`renderSidebar()`), injecté côté serveur par `game.php`, `auth_gate.php` et `admin_gate.php` pour garantir une source de vérité unique sans aucune divergence possible entre les pages.
 
 ### 7.3 Code « Recopié » ou Assisté par IA
 - **Algorithmes de physique et de collision :**
