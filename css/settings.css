@@ -916,3 +916,47 @@ body.dark-theme .audio-reset-bar {
     border-color: var(--border-color, var(--set-dark-border));
 }
 
+[data-theme="dark"] .trophy-card-title,
+body.dark-theme .trophy-card-title {
+    color: var(--text-dark, var(--set-dark-text));
+}
+
+[data-theme="dark"] .trophy-card-cat,
+body.dark-theme .trophy-card-cat {
+    color: var(--slate-400, var(--set-dark-slate-400));
+}
+
+[data-theme="dark"] .trophy-card-desc,
+body.dark-theme .trophy-card-desc {
+    color: var(--set-slate-300);
+}
+
+[data-theme="dark"] .trophy-card-desc.locked-anonymized-desc,
+body.dark-theme .trophy-card-desc.locked-anonymized-desc {
+    color: var(--slate-400, var(--set-dark-slate-400)) !important;
+    border-color: var(--border-color, var(--set-dark-border));
+}
+
+[data-theme="dark"] .trophy-card-footer,
+body.dark-theme .trophy-card-footer {
+    color: var(--slate-400, var(--set-dark-slate-400));
+    border-top-color: var(--border-color, var(--set-dark-border));
+}
+
+[data-theme="dark"] .trophy-card.unlocked .trophy-card-footer,
+body.dark-theme .trophy-card.unlocked .trophy-card-footer {
+    color: var(--set-amber-300);
+}
+
+[data-theme="dark"] .trophy-badge-icon,
+body.dark-theme .trophy-badge-icon {
+    background: var(--slate-100, var(--set-dark-slate-100));
+}
+
+[data-theme="dark"] .trophy-status-pill.locked,
+body.dark-theme .trophy-status-pill.locked {
+    background: var(--slate-100, var(--set-dark-slate-100));
+    color: var(--slate-400, var(--set-dark-slate-400));
+    border-color: var(--border-color, var(--set-dark-border));
+}
+
