@@ -1,0 +1,30 @@
+Options -Indexes
+RewriteEngine On
+
+RewriteRule ^(?:\.|config/|includes/|sql/|tests/|MD/|docker-compose\.yml$|Dockerfile$|docker-entrypoint\.sh$|railway\.toml$|.*\.docx$) - [F,L]
+
+RewriteRule ^admin\.html$ admin_gate.php?page=admin [L,QSA]
+RewriteRule ^users\.html$ admin_gate.php?page=users [L,QSA]
+RewriteRule ^dashboard\.html$ /game.php [NC,R=302,L,QSA]
+RewriteRule ^settings\.html$ auth_gate.php?page=settings [NC,L,QSA]
+RewriteRule ^achievements\.html$ auth_gate.php?page=achievements [NC,L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^game\.php$ game.php [NC,L,QSA]
+
+RewriteRule ^login\.html$ index.php [L,QSA]
+RewriteRule ^index\.html$ index.php [L,QSA]
+RewriteRule ^decliqueur/index\.php$ index.php [L,QSA]
+RewriteRule ^decliqueur/game\.php$ game.php [L,QSA]
+RewriteRule ^decliqueur/api/(.*)$ api/$1 [L,QSA]
+RewriteRule ^decliqueur/assets/(.*)$ assets/$1 [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/(.*)$ api/$1 [L]
+
+<IfModule mod_headers.c>
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration · Authentification - .decodex</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (function() {
+            try {
+                const s = localStorage.getItem('decodex_theme');
+                const isDark = s ? (s === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        })();
+    </script>
+    <style>
+        .admin-auth-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(108, 99, 255, 0.35);
+            box-shadow: var(--card-shadow), 0 0 24px rgba(108, 99, 255, 0.12);
+            border-radius: 16px;
+            padding: 38px 34px;
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #6C63FF, #8b5cf6, #ec4899);
+        }
+
+        .admin-badge-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(108, 99, 255, 0.14);
+            border: 1px solid rgba(108, 99, 255, 0.3);
+            color: #a78bfa;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+        }
+
+        .password-field-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-field-wrap input {
+            padding-right: 40px !important;
+        }
+
+        .toggle-pwd-btn {
+            position: absolute;
+            right: 4px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 6px;
+            font-size: 15px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .toggle-pwd-btn:hover {
+            opacity: 1;
+        }
+
+        .auth-success {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #34d399;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shake {
+            animation: shakeAnim 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        @keyframes shakeAnim {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+            40%, 60% { transform: translate3d(3px, 0, 0); }
+        }
+    </style>
+</head>
+<body class="auth-body">
+    <div class="auth-layout">
+        <div class="auth-sidebar">
+            <div class="sidebar-logo">
+                <img src="img/Decodelogo.svg" alt=".decodex" class="auth-logo-img">
+            </div>
+            <div class="sidebar-welcome">
+                <h2>Portail d'Administration<br>.decodex Console</h2>
+                <p>Zone d'accès restreint réservée à l'équipe pédagogique et aux administrateurs du système .Decode.</p>
+                <p>Toute tentative de manipulation non autorisée est enregistrée dans le journal d'audit.</p>
+            </div>
+        </div>
+
+        <div class="auth-main">
+            <div class="auth-topbar">
+                <nav class="breadcrumb">
+                    <span class="bc-home"><a href="index.php" style="color:inherit;text-decoration:none;">&#8962;</a></span>
+                    <span class="bc-sep">&rsaquo;</span>
+                    <span>Système</span>
+                    <span class="bc-sep">&rsaquo;</span>
+                    <span class="bc-current">Connexion Admin</span>
+                </nav>
+                <div class="topbar-right">
+                    <button class="icon-btn btn-theme-toggle" id="btn-theme-toggle" title="Basculer en mode sombre/clair" aria-label="Basculer en mode sombre/clair" type="button"></button>
+                    <span class="user-chip" style="color:var(--accent);border:1px solid rgba(108,99,255,0.35);">Accès Admin</span>
+                </div>
+            </div>
+
+            <div class="auth-content">
+                <div class="admin-auth-card" id="admin-card">
+                    <div style="text-align: center;">
+                        <span class="admin-badge-header">🛡️ Console Super Admin</span>
+                        <h1 style="font-size:22px; font-weight:700; margin-bottom:6px; color:var(--text-primary);">Accès Administration</h1>
+                        <p class="auth-subtitle" style="margin-bottom:20px;">Veuillez saisir le mot de passe administrateur</p>
+                    </div>
+
+                    <div id="auth-error" class="auth-error hidden"></div>
+                    <div id="auth-success" class="auth-success hidden"></div>
+
+                    <form id="admin-login-form">
+                        <div class="form-group">
+                            <label for="admin-code">Mot de passe administrateur</label>
+                            <div class="password-field-wrap">
+                                <input type="password" id="admin-code" placeholder="Saisir le mot de passe administrateur" required autofocus autocomplete="current-password">
+                                <button type="button" class="toggle-pwd-btn" id="btn-toggle-pwd" aria-label="Afficher/masquer le mot de passe">👁️</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="btn-admin-submit" style="margin-top:10px;">
+                            <span>Déverrouiller l'Administration 🛡️</span>
+                        </button>
+
+                        <div style="text-align: center; margin-top: 16px;">
+                            <a href="index.php" style="color: var(--text-secondary); font-size: 13px; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='var(--text-secondary)'">
+                                &larr; Retour à la connexion étudiant
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/users.js"></script>
+    <script src="js/sidebar.js" defer></script>
+    <script src="js/sidebar.js" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('admin-login-form');
+            const codeInput = document.getElementById('admin-code');
+            const errorBox = document.getElementById('auth-error');
+            const successBox = document.getElementById('auth-success');
+            const submitBtn = document.getElementById('btn-admin-submit');
+            const togglePwdBtn = document.getElementById('btn-toggle-pwd');
+            const card = document.getElementById('admin-card');
+
+            togglePwdBtn?.addEventListener('click', () => {
+                if (codeInput.type === 'password') {
+                    codeInput.type = 'text';
+                    togglePwdBtn.textContent = '🔒';
+                } else {
+                    codeInput.type = 'password';
+                    togglePwdBtn.textContent = '👁️';
+                }
+            });
+
+            function showError(msg) {
+                if (successBox) successBox.classList.add('hidden');
+                if (errorBox) {
+                    errorBox.textContent = msg;
+                    errorBox.classList.remove('hidden');
+                }
+                if (card) {
+                    card.classList.remove('shake');
+                    void card.offsetWidth; 
+                    card.classList.add('shake');
+                }
+                codeInput.focus();
+            }
+
+            function showSuccess(msg) {
+                if (errorBox) errorBox.classList.add('hidden');
+                if (successBox) {
+                    successBox.innerHTML = `<span>✓</span> <span>${msg}</span>`;
+                    successBox.classList.remove('hidden');
+                }
+            }
+
+            form?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const code = codeInput.value.trim();
+                const email = 'admin@ecole-decode.fr';
+                const username = 'Admin';
+
+                if (!code) {
+                    showError('Veuillez entrer le mot de passe administrateur.');
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                const originalBtnText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<span>Vérification des accréditations...</span>';
+
+                try {
+                    let serverAuthSuccess = false;
+                    let responseData = null;
+
+                    try {
+                        const res = await fetch('/api/admin_login.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                code: code,
+                                email: email,
+                                username: username
+                            })
+                        });
+
+                        responseData = await res.json().catch(() => null);
+                        if (res.ok && responseData && responseData.success) {
+                            serverAuthSuccess = true;
+                        }
+                    } catch (netErr) {
+                        console.warn('API serveur inaccessible :', netErr);
+                    }
+
+                    if (serverAuthSuccess) {
+                        showSuccess('Accréditation validée. Redirection vers le panneau d\'administration...');
+
+                        const adminUser = (responseData && responseData.user) ? responseData.user : {
+                            name: username,
+                            displayName: username,
+                            email: email,
+                            role: 'admin',
+                            title: 'Chef de projet & Administrateur Système'
+                        };
+
+                        try {
+                            if (window.UserManager && typeof window.UserManager.setCurrentUser === 'function') {
+                                window.UserManager.setCurrentUser(adminUser);
+                            }
+                        } catch (err) {}
+
+                        sessionStorage.removeItem('decodex_logged_out');
+                        sessionStorage.setItem('decodex_user', JSON.stringify(adminUser));
+                        localStorage.setItem('decodex_user', JSON.stringify(adminUser));
+                        sessionStorage.setItem('decodex_admin_auth', 'true');
+                        localStorage.setItem('decodex_admin_auth', 'true');
+                        if (responseData && responseData.csrf_token) {
+                            sessionStorage.setItem('decodex_csrf_token', responseData.csrf_token);
+                            localStorage.setItem('decodex_csrf_token', responseData.csrf_token);
+                        }
+
+                        setTimeout(() => {
+                            window.location.href = 'admin.html';
+                        }, 600);
+                    } else {
+                        const message = responseData && responseData.message ? responseData.message : 'Mot de passe administrateur incorrect. Accès refusé.';
+                        showError(message);
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalBtnText;
+                    }
+                } catch (err) {
+                    showError('Une erreur inattendue est survenue lors de la tentative de connexion.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnText;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+

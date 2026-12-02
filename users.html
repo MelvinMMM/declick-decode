@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Joueurs & Utilisateurs - Administration .decodex</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <script>
+        (function() {
+            try {
+                const s = localStorage.getItem('decodex_theme');
+                const isDark = s ? (s === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+            document.documentElement.style.visibility = 'hidden';
+            fetch('/api/session.php', { credentials: 'include', cache: 'no-store' })
+                .then(function(res) { return res.ok ? res.json() : null; })
+                .then(function(data) {
+                    if (!data || !data.authenticated || !data.admin_authenticated || !data.user || data.user.role !== 'admin') {
+                        window.location.replace('adminconnexion.html');
+                        return;
+                    }
+                    if (data.csrf_token) {
+                        sessionStorage.setItem('decodex_csrf_token', data.csrf_token);
+                        localStorage.setItem('decodex_csrf_token', data.csrf_token);
+                    }
+                    document.documentElement.style.visibility = '';
+                })
+                .catch(function() {
+                    window.location.replace('adminconnexion.html');
+                });
+        })();
+    </script>
+    <style>
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .status-active {
+            background: rgba(34, 197, 94, 0.12);
+            color: #16a34a;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        .status-banned {
+            background: rgba(239, 68, 68, 0.12);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        [data-theme="dark"] .status-active,
+        body.dark-theme .status-active {
+            background: rgba(34, 197, 94, 0.18);
+            color: #4ade80;
+            border-color: rgba(34, 197, 94, 0.4);
+        }
+        [data-theme="dark"] .status-banned,
+        body.dark-theme .status-banned {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--card-shadow);
+            transition: all 0.2s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+        .kpi-info-col h3 {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-gray);
+            margin: 0 0 6px 0;
+        }
+        .kpi-val {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-dark);
+            line-height: 1;
+            margin: 0;
+        }
+        .kpi-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background: var(--bg-tertiary);
+        }
+        .filter-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .filter-group-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+        .filter-search-box {
+            position: relative;
+            min-width: 260px;
+            flex: 1;
+            max-width: 420px;
+        }
+        .filter-search-box input {
+            width: 100%;
+            padding: 10px 14px 10px 38px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13.5px;
+            background: var(--bg-secondary);
+            color: var(--text-dark);
+            outline: none;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+        .filter-search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.15);
+        }
+        .filter-search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: var(--text-gray);
+            pointer-events: none;
+        }
+        .filter-select {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            background: var(--bg-secondary);
+            color: var(--text-dark);
+            outline: none;
+            cursor: pointer;
+        }
+        .action-icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.18s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .action-icon-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--bg-tertiary);
+        }
+        .action-icon-btn.btn-ban-toggle:hover {
+            border-color: #f59e0b;
+            color: #d97706;
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .action-icon-btn.btn-delete-user:hover {
+            border-color: #ef4444;
+            color: #dc2626;
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .prog-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-family: monospace;
+            font-weight: 700;
+            color: var(--primary);
+            background: rgba(108, 99, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+
+        <div class="workspace">
+            <header class="navbar">
+                <div class="navbar-left">
+                    <button class="mobile-sidebar-toggle" id="btn-sidebar-toggle" aria-label="Ouvrir le menu" type="button">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2.5"></rect>
+                            <line x1="9" y1="3" x2="9" y2="21"></line>
+                        </svg>
+                    </button>
+                    <span class="breadcrumb"><a href="game.php" style="color:inherit;text-decoration:none;"><svg class="header-icon-svg" style="width:16px;height:16px;vertical-align:-2px;margin-right:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></a> &gt; Intranet &gt; <a href="admin.html" style="color:inherit;text-decoration:none;">Administration</a> &gt; <strong>Gestion des Joueurs</strong></span>
+                </div>
+                <div class="navbar-right">
+                    <button class="nav-icon-btn btn-theme-toggle" id="btn-theme-toggle" title="Basculer en mode sombre/clair" aria-label="Basculer en mode sombre/clair" type="button"><svg class="header-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+                    <a href="settings.html" class="nav-icon-btn" title="Paramètres du jeu" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;"><svg class="header-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></a>
+                    <div class="notification-bell-wrap"><button class="mobile-bell-btn" title="Notifications" type="button" aria-label="Notifications"><svg class="header-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></button><span class="mobile-bell-badge">2</span></div>
+                    <div class="user-profile">
+                        <div class="user-info">
+                            <span class="user-name" id="user-name">Admin</span>
+                            <span class="user-role badge-admin" id="user-role">Administrateur 🛡️</span>
+                        </div>
+                    </div>
+                    <button id="logout-btn" class="btn-logout-admin-visible" title="Se déconnecter de la session administrateur"><svg class="header-icon-svg" style="width:15px;height:15px;vertical-align:-2px;margin-right:6px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg> Déconnexion</button>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                <div class="admin-header">
+                    <div class="admin-title-block">
+                        <h1>👥 Gestion des Joueurs & Utilisateurs <span class="admin-badge-pill">SUPER ADMIN</span></h1>
+                        <p>Contrôle complet des comptes joueurs, privilèges, bannissements et progression en jeu.</p>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button class="admin-btn" id="btn-open-create-modal">
+                            <span>➕</span> Ajouter un utilisateur
+                        </button>
+                        <a href="admin.html" class="admin-btn btn-outline">
+                            <span>⚡</span> Clics & Moteur
+                        </a>
+                        <a href="game.php" class="admin-btn btn-outline">
+                            <span>🎮</span> Ouvrir le jeu
+                        </a>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-info-col">
+                            <h3>Total des comptes</h3>
+                            <div class="kpi-val" id="kpi-total-users">4</div>
+                        </div>
+                        <div class="kpi-icon-wrap" style="color:#6366f1;">👥</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info-col">
+                            <h3>Étudiants actifs</h3>
+                            <div class="kpi-val" id="kpi-total-students" style="color:#16a34a;">3</div>
+                        </div>
+                        <div class="kpi-icon-wrap" style="color:#16a34a;">🎓</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info-col">
+                            <h3>Administrateurs</h3>
+                            <div class="kpi-val" id="kpi-total-admins" style="color:#6C63FF;">1</div>
+                        </div>
+                        <div class="kpi-icon-wrap" style="color:#6C63FF;">🛡️</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info-col">
+                            <h3>Comptes bannis</h3>
+                            <div class="kpi-val" id="kpi-total-banned" style="color:#ef4444;">0</div>
+                        </div>
+                        <div class="kpi-icon-wrap" style="color:#ef4444;">⛔</div>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="filter-toolbar">
+                        <div class="filter-group-left">
+                            <div class="filter-search-box">
+                                <span class="filter-search-icon">🔍</span>
+                                <input type="text" id="users-search-input" placeholder="Rechercher par nom, email ou ID...">
+                            </div>
+                            <select id="filter-role-select" class="filter-select">
+                                <option value="all">Tous les rôles</option>
+                                <option value="student">Étudiants uniquement</option>
+                                <option value="admin">Administrateurs uniquement</option>
+                            </select>
+                            <select id="filter-status-select" class="filter-select">
+                                <option value="all">Tous les statuts</option>
+                                <option value="active">Comptes actifs</option>
+                                <option value="banned">Comptes bannis</option>
+                            </select>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <button class="action-icon-btn" id="btn-refresh-table" title="Actualiser la liste depuis le serveur">
+                                <span>🔄</span> Actualiser
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="users-table-wrap">
+                        <table class="users-table" id="users-data-table">
+                            <thead>
+                                <tr>
+                                    <th>Utilisateur & Email</th>
+                                    <th>Rôle</th>
+                                    <th>Statut du compte</th>
+                                    <th>Progression</th>
+                                    <th>Créé le</th>
+                                    <th style="text-align:right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <tr>
+                                    <td colspan="6" style="text-align:center;padding:30px;color:var(--text-gray);">
+                                        Chargement des utilisateurs depuis la base de données...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="admin-modal-overlay hidden" id="modal-create-user">
+        <div class="admin-modal-box">
+            <h3>➕ Créer un nouveau joueur / utilisateur</h3>
+            <form id="form-create-user">
+                <div class="modal-form-group">
+                    <label for="create-username">Nom complet / Pseudo</label>
+                    <input type="text" id="create-username" required placeholder="Ex : Alex Dupont">
+                </div>
+                <div class="modal-form-group">
+                    <label for="create-email">Email institutionnel</label>
+                    <input type="email" id="create-email" required placeholder="alex.dupont@ecole-decode.fr">
+                </div>
+                <div class="modal-form-group">
+                    <label for="create-role">Rôle attribué</label>
+                    <select id="create-role">
+                        <option value="student" selected>Étudiant (Par défaut)</option>
+                        <option value="admin">Administrateur</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="admin-btn btn-outline" id="btn-cancel-create">Annuler</button>
+                    <button type="submit" class="admin-btn">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="admin-modal-overlay hidden" id="modal-edit-user">
+        <div class="admin-modal-box">
+            <h3>✏️ Modifier l'utilisateur</h3>
+            <form id="form-edit-user">
+                <input type="hidden" id="edit-user-id">
+                <div class="modal-form-group">
+                    <label for="edit-username">Nom affiché</label>
+                    <input type="text" id="edit-username" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="edit-email">Email (Lecture seule)</label>
+                    <input type="email" id="edit-email" disabled style="opacity:0.6;cursor:not-allowed;">
+                </div>
+                <div class="modal-form-group">
+                    <label for="edit-role">Rôle</label>
+                    <select id="edit-role">
+                        <option value="student">Étudiant</option>
+                        <option value="admin">Administrateur</option>
+                    </select>
+                </div>
+                <div class="modal-form-group">
+                    <label for="edit-status">Statut</label>
+                    <select id="edit-status">
+                        <option value="active">Actif (Accès autorisé)</option>
+                        <option value="banned">Banni (Accès bloqué)</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="admin-btn btn-outline" id="btn-cancel-edit">Annuler</button>
+                    <button type="submit" class="admin-btn">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="admin-modal-overlay hidden" id="modal-confirm-delete">
+        <div class="admin-modal-box">
+            <h3 style="color:#ef4444;">🗑️ Confirmer la suppression</h3>
+            <p id="delete-confirm-text" style="font-size:14px;color:var(--text-gray);line-height:1.5;">
+                Êtes-vous sûr de vouloir supprimer définitivement cet utilisateur ? Sa progression et ses scores seront également supprimés.
+            </p>
+            <div class="modal-actions">
+                <button type="button" class="admin-btn btn-outline" id="btn-cancel-delete">Annuler</button>
+                <button type="button" class="admin-btn btn-danger" id="btn-confirm-delete-action">Supprimer définitivement</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="js/sidebar.js"></script>
+    <script>
+        const UserPortal = {
+            users: [],
+            currentUserId: null,
+            currentUserEmail: '',
+            filterQuery: '',
+            filterRole: 'all',
+            filterStatus: 'all',
+            targetDeleteId: null,
+
+            escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            },
+
+            isUserBanned(u) {
+                if (!u || u.locked_until === null || u.locked_until === undefined || u.locked_until === '') {
+                    return false;
+                }
+                const ts = Date.parse(u.locked_until);
+                return isNaN(ts) ? true : ts > Date.now();
+            },
+
+            getUserCounter(u) {
+                if (u && u.counter !== undefined && u.counter !== null && !isNaN(Number(u.counter))) {
+                    return Number(u.counter);
+                }
+                try {
+                    const enc = encodeURIComponent(String(u?.email || '').toLowerCase());
+                    const rawProg = localStorage.getItem(`decodex_game_progress:${enc}`);
+                    if (rawProg) {
+                        const parsed = JSON.parse(rawProg);
+                        if (parsed && typeof parsed.counter === 'number') return parsed.counter;
+                    }
+                } catch (e) {}
+                return 999999;
+            },
+
+            clearLocalProgressForUser(user) {
+                if (!user || !user.email) return;
+                const resetPayload = {
+                    counter: 999999,
+                    totalClicks: 0,
+                    totalMalus: 0,
+                    halfwayPhenomenonTriggered: false,
+                    satanEventTriggered: false,
+                    completed100kEvents: [],
+                    achievements: {},
+                    firstClickDone: false,
+                    updatedAt: Date.now()
+                };
+                try {
+                    const enc = encodeURIComponent(String(user.email).toLowerCase());
+                    localStorage.setItem(`decodex_game_progress:${enc}`, JSON.stringify(resetPayload));
+                    localStorage.setItem(`decodex_remaining_clicks:${enc}`, '999999');
+                    localStorage.removeItem(`decodex_glitch_state:${enc}`);
+                    localStorage.removeItem(`decodex_midway_triggered:${enc}`);
+
+                    const rawCurrent = sessionStorage.getItem('decodex_user') || localStorage.getItem('decodex_user');
+                    const current = rawCurrent ? JSON.parse(rawCurrent) : null;
+                    const isCurrentBrowserUser = (current && current.email && current.email.toLowerCase() === String(user.email).toLowerCase())
+                        || (this.currentUserId && String(user.id) === String(this.currentUserId));
+
+                    if (isCurrentBrowserUser) {
+                        localStorage.setItem('decodex_game_progress', JSON.stringify(resetPayload));
+                        localStorage.setItem('decodex_remaining_clicks', '999999');
+                        localStorage.removeItem('decodex_glitch_state');
+                        localStorage.removeItem('decodex_midway_triggered');
+                        sessionStorage.removeItem('decodex_ending_shown');
+                        sessionStorage.removeItem('decodex_ending_active');
+                    }
+
+                    if (typeof BroadcastChannel !== 'undefined') {
+                        const bc = new BroadcastChannel('decodex_sync_channel');
+                        bc.postMessage({ type: 'COUNTER_SYNC', progress: resetPayload, counter: 999999, email: user.email });
+                        bc.close();
+                    }
+                } catch (e) {}
+            },
+
+            getCsrfToken() {
+                return sessionStorage.getItem('decodex_csrf_token') ||
+                       localStorage.getItem('decodex_csrf_token') ||
+                       '';
+            },
+
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                const icon = type === 'success' ? '✅' : (type === 'danger' ? '⚠️' : 'ℹ️');
+                const iconSpan = document.createElement('span');
+                iconSpan.textContent = icon;
+                const msgSpan = document.createElement('span');
+                msgSpan.textContent = message;
+                toast.appendChild(iconSpan);
+                toast.appendChild(msgSpan);
+                container.appendChild(toast);
+                setTimeout(() => { toast.remove(); }, 3400);
+            },
+
+            async postUsersApi(payload) {
+                try {
+                    const res = await fetch('/api/users.php', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            ...payload,
+                            csrf_token: this.getCsrfToken()
+                        })
+                    });
+                    const data = await res.json().catch(() => null);
+                    if (!res.ok || !data || data.success === false) {
+                        const msg = (data && data.message) ? data.message : `Erreur serveur (${res.status}).`;
+                        this.showToast(msg, 'danger');
+                        if (res.status === 403 && msg.toLowerCase().includes('privilèges')) {
+                            setTimeout(() => window.location.replace('adminconnexion.html'), 1000);
+                        }
+                        return null;
+                    }
+                    return data;
+                } catch (err) {
+                    this.showToast('Impossible de joindre le serveur pour enregistrer la modification.', 'danger');
+                    return null;
+                }
+            },
+
+            async checkAdminAccess() {
+                try {
+                    const res = await fetch('/api/session.php', { credentials: 'include', cache: 'no-store' });
+                    if (!res.ok) {
+                        window.location.replace('adminconnexion.html');
+                        return;
+                    }
+                    const data = await res.json();
+                    if (!data || !data.authenticated || !data.admin_authenticated || !data.user || data.user.role !== 'admin') {
+                        window.location.replace('adminconnexion.html');
+                        return;
+                    }
+                    if (data.csrf_token) {
+                        sessionStorage.setItem('decodex_csrf_token', data.csrf_token);
+                        localStorage.setItem('decodex_csrf_token', data.csrf_token);
+                    }
+                    this.currentUserId = data.user.id || null;
+                    this.currentUserEmail = (data.user.email || '').toLowerCase();
+                    const nameEl = document.getElementById('user-name');
+                    const displayName = data.user.displayName || data.user.name || 'Admin';
+                    if (nameEl) nameEl.textContent = displayName;
+                    const sbName = document.getElementById('sidebar-user-name');
+                    const sbAvatar = document.getElementById('sidebar-user-avatar');
+                    if (sbName) sbName.textContent = displayName;
+                    if (sbAvatar) sbAvatar.textContent = displayName.charAt(0).toUpperCase();
+                } catch (e) {
+                    window.location.replace('adminconnexion.html');
+                }
+            },
+
+            getDefaultUsers() {
+                return [
+                    { id: 1, email: 'admin@ecole-decode.fr', username: 'Admin', role: 'admin', created_at: '2026-11-01', locked_until: null, counter: 999999 },
+                    { id: 2, email: 'najat.ahriche@ecole-decode.fr', username: 'Najat Ahriche', role: 'student', created_at: '2026-11-02', locked_until: null, counter: 999999 },
+                    { id: 3, email: 'flavie.salle@ecole-decode.fr', username: 'Flavie Sallé', role: 'student', created_at: '2026-11-02', locked_until: null, counter: 999999 },
+                    { id: 4, email: 'mathis@ecole-decode.fr', username: 'Mathis', role: 'student', created_at: '2026-11-03', locked_until: null, counter: 999999 }
+                ];
+            },
+
+            async fetchUsers() {
+                try {
+                    const res = await fetch('/api/users.php', { method: 'GET', credentials: 'include', cache: 'no-store' });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.success && Array.isArray(data.users)) {
+                            this.users = data.users;
+                            this.persistLocalCache();
+                            this.render();
+                            return;
+                        }
+                    } else if (res.status === 403) {
+                        window.location.replace('adminconnexion.html');
+                        return;
+                    }
+                } catch (err) {}
+
+                const cached = localStorage.getItem('decodex_registered_users');
+                if (cached) {
+                    try {
+                        this.users = JSON.parse(cached);
+                    } catch (e) {
+                        this.users = this.getDefaultUsers();
+                    }
+                } else {
+                    this.users = this.getDefaultUsers();
+                }
+                this.render();
+            },
+
+            persistLocalCache() {
+                try {
+                    localStorage.setItem('decodex_registered_users', JSON.stringify(this.users));
+                } catch (e) {}
+            },
+
+            updateKpis() {
+                const total = this.users.length;
+                const students = this.users.filter(u => u.role !== 'admin').length;
+                const admins = this.users.filter(u => u.role === 'admin').length;
+                const banned = this.users.filter(u => this.isUserBanned(u)).length;
+
+                document.getElementById('kpi-total-users').textContent = total;
+                document.getElementById('kpi-total-students').textContent = students;
+                document.getElementById('kpi-total-admins').textContent = admins;
+                document.getElementById('kpi-total-banned').textContent = banned;
+            },
+
+            getFilteredUsers() {
+                return this.users.filter(u => {
+                    const query = this.filterQuery.toLowerCase();
+                    const matchText = !query ||
+                        (u.username && u.username.toLowerCase().includes(query)) ||
+                        (u.email && u.email.toLowerCase().includes(query)) ||
+                        (String(u.id).includes(query));
+
+                    const matchRole = (this.filterRole === 'all') || (u.role === this.filterRole);
+                    const isBanned = this.isUserBanned(u);
+                    const matchStatus = (this.filterStatus === 'all') ||
+                        (this.filterStatus === 'banned' ? isBanned : !isBanned);
+
+                    return matchText && matchRole && matchStatus;
+                });
+            },
+
+            render() {
+                this.updateKpis();
+                const tbody = document.getElementById('users-table-body');
+                if (!tbody) return;
+
+                const filtered = this.getFilteredUsers();
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align:center;padding:36px;color:var(--text-gray);">
+                                Aucun utilisateur trouvé pour les critères sélectionnés.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(u => {
+                    const isBanned = this.isUserBanned(u);
+                    const statusClass = isBanned ? 'status-banned' : 'status-active';
+                    const statusText = isBanned ? '⛔ Banni' : '✅ Actif';
+                    const banActionTitle = isBanned ? 'Débannir le compte' : 'Bannir le compte';
+                    const banBtnLabel = isBanned ? '🔓 Débannir' : '⛔ Bannir';
+
+                    const roleBadgeClass = u.role === 'admin' ? 'role-admin' : 'role-student';
+                    const roleText = u.role === 'admin' ? '🛡️ Admin' : '🎓 Étudiant';
+
+                    const rawName = u.username || 'Joueur anonyme';
+                    const safeName = this.escapeHtml(rawName);
+                    const safeEmail = this.escapeHtml(u.email || '');
+                    const avatarLetter = this.escapeHtml((u.username || u.email || 'U').charAt(0).toUpperCase());
+                    const createdDate = this.escapeHtml(u.created_at ? String(u.created_at).split('T')[0].split(' ')[0] : '2026-11-01');
+
+                    const counterVal = this.getUserCounter(u);
+                    const progressDisplay = `${counterVal.toLocaleString('fr-FR')} clics`;
+
+                    return `
+                        <tr data-user-id="${u.id}">
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-avatar-sm">${avatarLetter}</div>
+                                    <div>
+                                        <div class="user-name-bold">${safeName}</div>
+                                        <div class="user-title-sub">${safeEmail}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="role-pill ${roleBadgeClass}">${roleText}</span>
+                            </td>
+                            <td>
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                            </td>
+                            <td>
+                                <span class="prog-pill">🎮 ${progressDisplay}</span>
+                            </td>
+                            <td style="color:var(--text-gray);font-size:12.5px;">
+                                ${createdDate}
+                            </td>
+                            <td style="text-align:right;">
+                                <div class="table-actions" style="justify-content:flex-end;">
+                                    <button class="action-icon-btn btn-edit-user" data-id="${u.id}" title="Modifier le nom et les droits">
+                                        ✏️ Modifier
+                                    </button>
+                                    <button class="action-icon-btn btn-toggle-role" data-id="${u.id}" title="Changer de rôle rapidement">
+                                        🔄 ${u.role === 'admin' ? 'Passer Étudiant' : 'Passer Admin'}
+                                    </button>
+                                    <button class="action-icon-btn btn-ban-toggle" data-id="${u.id}" title="${banActionTitle}">
+                                        ${banBtnLabel}
+                                    </button>
+                                    <button class="action-icon-btn btn-reset-prog" data-id="${u.id}" title="Réinitialiser les clics en jeu">
+                                        ⚡ Réinit.
+                                    </button>
+                                    <button class="action-icon-btn btn-delete-user" data-id="${u.id}" title="Supprimer le compte">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                this.bindRowEvents();
+            },
+
+            bindRowEvents() {
+                document.querySelectorAll('.btn-edit-user').forEach(btn => {
+                    btn.onclick = () => this.openEditModal(btn.dataset.id);
+                });
+
+                document.querySelectorAll('.btn-toggle-role').forEach(btn => {
+                    btn.onclick = () => this.toggleRole(btn.dataset.id);
+                });
+
+                document.querySelectorAll('.btn-ban-toggle').forEach(btn => {
+                    btn.onclick = () => this.toggleBan(btn.dataset.id);
+                });
+
+                document.querySelectorAll('.btn-reset-prog').forEach(btn => {
+                    btn.onclick = () => this.resetPlayerProg(btn.dataset.id);
+                });
+
+                document.querySelectorAll('.btn-delete-user').forEach(btn => {
+                    btn.onclick = () => this.openDeleteModal(btn.dataset.id);
+                });
+            },
+
+            openEditModal(id) {
+                const user = this.users.find(u => String(u.id) === String(id));
+                if (!user) return;
+                document.getElementById('edit-user-id').value = user.id;
+                document.getElementById('edit-username').value = user.username || '';
+                document.getElementById('edit-email').value = user.email || '';
+                document.getElementById('edit-role').value = user.role || 'student';
+                document.getElementById('edit-status').value = this.isUserBanned(user) ? 'banned' : 'active';
+                document.getElementById('modal-edit-user').classList.remove('hidden');
+            },
+
+            openDeleteModal(id) {
+                const user = this.users.find(u => String(u.id) === String(id));
+                if (!user) return;
+                this.targetDeleteId = user.id;
+                document.getElementById('delete-confirm-text').textContent =
+                    `Êtes-vous sûr de vouloir supprimer définitivement « ${user.username} » (${user.email}) ? Cette action est irréversible.`;
+                document.getElementById('modal-confirm-delete').classList.remove('hidden');
+            },
+
+            async createUser(e) {
+                e.preventDefault();
+                const username = document.getElementById('create-username').value.trim();
+                const email = document.getElementById('create-email').value.trim().toLowerCase();
+                const role = document.getElementById('create-role').value;
+
+                if (!email.endsWith('@ecole-decode.fr')) {
+                    this.showToast('L\'email doit appartenir au domaine institutionnel @ecole-decode.fr', 'danger');
+                    return;
+                }
+
+                const data = await this.postUsersApi({
+                    action: 'create',
+                    email,
+                    username,
+                    role
+                });
+                if (!data) return;
+
+                this.showToast(`Utilisateur ${username} créé avec succès !`, 'success');
+                document.getElementById('modal-create-user').classList.add('hidden');
+                document.getElementById('form-create-user').reset();
+                await this.fetchUsers();
+            },
+
+            async updateUser(e) {
+                e.preventDefault();
+                const id = parseInt(document.getElementById('edit-user-id').value, 10);
+                const username = document.getElementById('edit-username').value.trim();
+                const role = document.getElementById('edit-role').value;
+                const status = document.getElementById('edit-status').value;
+
+                const data = await this.postUsersApi({
+                    action: 'update',
+                    id,
+                    username,
+                    role,
+                    status,
+                    banned: status === 'banned'
+                });
+                if (!data) return;
+
+                const updated = data.user || {};
+                const idx = this.users.findIndex(u => String(u.id) === String(id));
+                if (idx !== -1) {
+                    this.users[idx] = {
+                        ...this.users[idx],
+                        ...updated,
+                        username: updated.username ?? username,
+                        role: updated.role ?? role,
+                        locked_until: updated.locked_until !== undefined
+                            ? updated.locked_until
+                            : (status === 'banned' ? '2099-12-31 23:59:59+00' : null)
+                    };
+                    this.persistLocalCache();
+                }
+
+                if (this.currentUserId && String(this.currentUserId) === String(id)) {
+                    const finalName = updated.username ?? username;
+                    const nameEl = document.getElementById('user-name');
+                    const sbName = document.getElementById('sidebar-user-name');
+                    const sbAvatar = document.getElementById('sidebar-user-avatar');
+                    if (nameEl) nameEl.textContent = finalName;
+                    if (sbName) sbName.textContent = finalName;
+                    if (sbAvatar) sbAvatar.textContent = finalName.charAt(0).toUpperCase();
+                }
+
+                this.showToast(`Compte ${username} mis à jour avec succès !`, 'success');
+                document.getElementById('modal-edit-user').classList.add('hidden');
+                this.render();
+            },
+
+            async toggleRole(id) {
+                const user = this.users.find(u => String(u.id) === String(id));
+                if (!user) return;
+                const newRole = user.role === 'admin' ? 'student' : 'admin';
+
+                const data = await this.postUsersApi({
+                    action: 'update',
+                    id: user.id,
+                    role: newRole
+                });
+                if (!data) return;
+
+                user.role = (data.user && data.user.role) ? data.user.role : newRole;
+                this.persistLocalCache();
+                this.showToast(`Rôle de ${user.username} changé en ${user.role === 'admin' ? 'Administrateur' : 'Étudiant'} !`, 'success');
+                this.render();
+            },
+
+            async toggleBan(id) {
+                const user = this.users.find(u => String(u.id) === String(id));
+                if (!user) return;
+                const isBanned = this.isUserBanned(user);
+                const action = isBanned ? 'unban' : 'ban';
+
+                const data = await this.postUsersApi({
+                    action,
+                    id: user.id,
+                    banned: !isBanned
+                });
+                if (!data) return;
+
+                user.locked_until = (data.user && data.user.locked_until !== undefined)
+                    ? data.user.locked_until
+                    : (isBanned ? null : '2099-12-31 23:59:59+00');
+                this.persistLocalCache();
+                const msg = isBanned
+                    ? `L'utilisateur ${user.username} a été DÉBANNI !`
+                    : `L'utilisateur ${user.username} a été BANNI !`;
+                this.showToast(msg, isBanned ? 'success' : 'danger');
+                this.render();
+            },
+
+            async resetPlayerProg(id) {
+                const user = this.users.find(u => String(u.id) === String(id));
+                if (!user) return;
+
+                const data = await this.postUsersApi({
+                    action: 'reset_progress',
+                    id: user.id
+                });
+                if (!data) return;
+
+                user.counter = 999999;
+                user.total_clicks = 0;
+                user.total_malus = 0;
+                user.ending_type = null;
+                this.clearLocalProgressForUser(user);
+                this.persistLocalCache();
+                this.showToast(data.message || `Progression de ${user.username} réinitialisée à 999 999 clics !`, 'success');
+                this.render();
+            },
+
+            async confirmDelete() {
+                if (!this.targetDeleteId) return;
+                const id = this.targetDeleteId;
+                const user = this.users.find(u => String(u.id) === String(id));
+
+                const data = await this.postUsersApi({
+                    action: 'delete',
+                    id
+                });
+                if (!data) {
+                    document.getElementById('modal-confirm-delete').classList.add('hidden');
+                    this.targetDeleteId = null;
+                    return;
+                }
+
+                this.users = this.users.filter(u => String(u.id) !== String(id));
+                this.persistLocalCache();
+                this.showToast(`Utilisateur ${user ? user.username : ''} supprimé avec succès !`, 'success');
+                document.getElementById('modal-confirm-delete').classList.add('hidden');
+                this.targetDeleteId = null;
+                this.render();
+            },
+
+            init() {
+                this.checkAdminAccess();
+                this.fetchUsers();
+
+                document.getElementById('btn-open-create-modal')?.addEventListener('click', () => {
+                    document.getElementById('modal-create-user').classList.remove('hidden');
+                });
+                document.getElementById('btn-cancel-create')?.addEventListener('click', () => {
+                    document.getElementById('modal-create-user').classList.add('hidden');
+                });
+                document.getElementById('form-create-user')?.addEventListener('submit', (e) => this.createUser(e));
+
+                document.getElementById('btn-cancel-edit')?.addEventListener('click', () => {
+                    document.getElementById('modal-edit-user').classList.add('hidden');
+                });
+                document.getElementById('form-edit-user')?.addEventListener('submit', (e) => this.updateUser(e));
+
+                document.getElementById('btn-cancel-delete')?.addEventListener('click', () => {
+                    document.getElementById('modal-confirm-delete').classList.add('hidden');
+                    this.targetDeleteId = null;
+                });
+                document.getElementById('btn-confirm-delete-action')?.addEventListener('click', () => this.confirmDelete());
+
+                document.getElementById('users-search-input')?.addEventListener('input', (e) => {
+                    this.filterQuery = e.target.value.trim();
+                    this.render();
+                });
+                document.getElementById('filter-role-select')?.addEventListener('change', (e) => {
+                    this.filterRole = e.target.value;
+                    this.render();
+                });
+                document.getElementById('filter-status-select')?.addEventListener('change', (e) => {
+                    this.filterStatus = e.target.value;
+                    this.render();
+                });
+                document.getElementById('btn-refresh-table')?.addEventListener('click', () => {
+                    this.showToast('Actualisation des données...', 'info');
+                    this.fetchUsers();
+                });
+
+                document.getElementById('logout-btn')?.addEventListener('click', async () => {
+                    await fetch('/api/logout.php', { method: 'POST', credentials: 'include' }).catch(() => {});
+                    sessionStorage.clear();
+                    localStorage.removeItem('decodex_user');
+                    localStorage.removeItem('decodex_admin_auth');
+                    localStorage.removeItem('decodex_csrf_token');
+                    window.location.href = 'adminconnexion.html';
+                });
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => UserPortal.init());
+    </script>
+</body>
+</html>
+

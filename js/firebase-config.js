@@ -1,5 +1,5 @@
-// Configuration Firebase - À remplacer avec vos propres clés
-// Suivez le guide SETUP.md pour obtenir ces valeurs
+
+
 const firebaseConfig = {
   apiKey: "AIzaSyAT2ujUEL3zoZC2RzpkjzJT-6W-s4Lzvn4",
   authDomain: "declickex.firebaseapp.com",

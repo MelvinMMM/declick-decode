@@ -1,0 +1,2165 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Administration - .decodex</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+    <script>
+      (function () {
+        try {
+          const s = localStorage.getItem("decodex_theme");
+          const isDark = s
+            ? s === "dark"
+            : window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (isDark)
+            document.documentElement.setAttribute("data-theme", "dark");
+        } catch (e) {}
+        document.documentElement.style.visibility = "hidden";
+        fetch("/api/session.php", { credentials: "include", cache: "no-store" })
+          .then(function (res) {
+            return res.ok ? res.json() : null;
+          })
+          .then(function (data) {
+            if (
+              !data ||
+              !data.authenticated ||
+              !data.admin_authenticated ||
+              !data.user ||
+              data.user.role !== "admin"
+            ) {
+              window.location.replace("adminconnexion.html");
+              return;
+            }
+            if (data.csrf_token) {
+              sessionStorage.setItem("decodex_csrf_token", data.csrf_token);
+              localStorage.setItem("decodex_csrf_token", data.csrf_token);
+            }
+            document.documentElement.style.visibility = "";
+          })
+          .catch(function () {
+            window.location.replace("adminconnexion.html");
+          });
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <div class="dashboard-layout">
+      <!-- SIDEBAR -->
+
+      <div class="workspace">
+        <header class="navbar">
+          <div class="navbar-left">
+            <button
+              class="mobile-sidebar-toggle"
+              id="btn-sidebar-toggle"
+              aria-label="Ouvrir le menu"
+              type="button"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2.5"></rect>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+              </svg>
+            </button>
+            <span class="breadcrumb"
+              ><a href="game.php" style="color: inherit; text-decoration: none"
+                ><svg
+                  class="header-icon-svg"
+                  style="
+                    width: 16px;
+                    height: 16px;
+                    vertical-align: -2px;
+                    margin-right: 2px;
+                  "
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                  ></path>
+                  <polyline points="9 22 9 12 15 12 15 22"></polyline></svg
+              ></a>
+              &gt; Intranet &gt; <strong>Administration</strong></span
+            >
+          </div>
+          <div class="navbar-right">
+            <button
+              class="nav-icon-btn btn-theme-toggle"
+              id="btn-theme-toggle"
+              title="Basculer en mode sombre/clair"
+              aria-label="Basculer en mode sombre/clair"
+              type="button"
+            >
+              <svg
+                class="header-icon-svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+                ></path>
+              </svg>
+            </button>
+            <a
+              href="settings.html"
+              class="nav-icon-btn"
+              title="Paramètres du jeu"
+              style="
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+              "
+              ><svg
+                class="header-icon-svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="3"></circle>
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                ></path></svg
+            ></a>
+            <div class="notification-bell-wrap">
+              <button
+                class="mobile-bell-btn"
+                title="Notifications"
+                type="button"
+                aria-label="Notifications"
+              >
+                <svg
+                  class="header-icon-svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg></button
+              ><span class="mobile-bell-badge">2</span>
+            </div>
+            <div class="user-profile">
+              <div class="user-info">
+                <span class="user-name" id="user-name">Admin</span>
+                <span class="user-role badge-admin" id="user-role"
+                  >Administrateur 🛡️</span
+                >
+              </div>
+            </div>
+            <button
+              id="logout-btn"
+              class="btn-logout-admin-visible"
+              title="Se déconnecter de la session administrateur"
+            >
+              <svg
+                class="header-icon-svg"
+                style="
+                  width: 15px;
+                  height: 15px;
+                  vertical-align: -2px;
+                  margin-right: 6px;
+                "
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              Déconnexion
+            </button>
+          </div>
+        </header>
+
+        <main class="admin-content">
+          <div class="admin-header">
+            <div class="admin-title-block">
+              <h1>
+                ⚙️ Panneau d'Administration
+                <span class="admin-badge-pill">SUPER ADMIN</span>
+              </h1>
+              <p>
+                Contrôle en direct du moteur de jeu, gestion des comptes
+                utilisateurs et guide secret des succès.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px">
+              <a href="game.php" class="admin-btn">
+                <span>🎮</span> Ouvrir le jeu
+              </a>
+              <a href="achievements.html" class="admin-btn btn-outline">
+                <span>🏆</span> Vue Joueur Succès
+              </a>
+            </div>
+          </div>
+
+          <div class="admin-nav-tabs">
+            <button class="admin-tab-btn active" data-tab="tab-click">
+              <span>⚡</span> Valeur du Clic & Moteur
+            </button>
+            <button class="admin-tab-btn" data-tab="tab-users">
+              <span>👥</span> Gestion des Utilisateurs
+            </button>
+            <button class="admin-tab-btn" data-tab="tab-achievements">
+              <span>📖</span> Guide Secret des Succès
+            </button>
+          </div>
+
+          <div class="tab-pane active" id="tab-click">
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <div>
+                  <h2>⚡ Configuration de la valeur du clic</h2>
+                  <p>
+                    Définissez combien de clics sont déduits du compteur à
+                    chaque frappe (souris ou barre d'espace).
+                  </p>
+                </div>
+              </div>
+
+              <div class="click-hero-box">
+                <div>
+                  <div class="hero-metric-label">Valeur active par clic</div>
+                  <div class="hero-metric-val" id="active-step-display">
+                    1 clic
+                  </div>
+                  <div class="hero-metric-sub">
+                    Prise en compte instantanée sur tout le portail
+                  </div>
+                </div>
+                <div>
+                  <button
+                    class="admin-btn btn-outline"
+                    id="btn-reset-default-step"
+                  >
+                    <span>🔄</span> Rétablir la valeur normale (1)
+                  </button>
+                </div>
+              </div>
+
+              <div
+                style="
+                  margin-bottom: 12px;
+                  font-size: 13px;
+                  font-weight: 700;
+                  color: var(--text-dark);
+                "
+              >
+                PRÉSÉLECTIONS RAPIDES EN 1 CLIC :
+              </div>
+              <div class="preset-buttons-grid">
+                <button class="preset-btn" data-value="1">
+                  <strong>1 clic</strong>
+                  <span class="sub">Standard</span>
+                </button>
+                <button class="preset-btn" data-value="10">
+                  <strong>10 clics</strong>
+                  <span class="sub">x10</span>
+                </button>
+                <button class="preset-btn" data-value="100">
+                  <strong>100 clics</strong>
+                  <span class="sub">x100</span>
+                </button>
+                <button class="preset-btn" data-value="1000">
+                  <strong>1 000 clics</strong>
+                  <span class="sub">Avancé</span>
+                </button>
+                <button class="preset-btn" data-value="10000">
+                  <strong>10 000 clics</strong>
+                  <span class="sub">Mode Test</span>
+                </button>
+                <button class="preset-btn" data-value="50000">
+                  <strong>50 000 clics</strong>
+                  <span class="sub">Ultra Rapide</span>
+                </button>
+              </div>
+
+              <div
+                style="
+                  margin-bottom: 8px;
+                  font-size: 13px;
+                  font-weight: 700;
+                  color: var(--text-dark);
+                "
+              >
+                OU DÉFINIR UNE VALEUR PERSONNALISÉE :
+              </div>
+              <div class="custom-step-form">
+                <input
+                  type="number"
+                  id="custom-step-input"
+                  class="admin-input"
+                  placeholder="Ex: 25000"
+                  min="1"
+                  max="999999"
+                />
+                <button class="admin-btn" id="btn-save-custom-step">
+                  <span>💾</span> Appliquer la valeur
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <div>
+                  <h2>🛠️ Contrôles du Compteur & Malus (Debug)</h2>
+                  <p>
+                    Modifiez manuellement l'état de la partie en cours pour
+                    tester les différentes phases et fins.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+                  gap: 16px;
+                "
+              >
+                <div class="admin-subbox">
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                      margin-bottom: 10px;
+                    "
+                  >
+                    <div style="font-weight: 700; font-size: 14px">
+                      Compteur restant
+                    </div>
+                    <div
+                      class="current-counter-badge"
+                      id="current-counter-indicator"
+                    >
+                      Actuel : <strong>999 999</strong> clics
+                    </div>
+                  </div>
+                  <div style="display: flex; gap: 8px">
+                    <input
+                      type="number"
+                      id="manual-counter-input"
+                      class="admin-input"
+                      placeholder="Ex: 10"
+                      min="0"
+                      max="999999"
+                    />
+                    <button
+                      type="button"
+                      class="admin-btn"
+                      id="btn-set-counter"
+                    >
+                      Fixer
+                    </button>
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      gap: 6px;
+                      margin-top: 10px;
+                      flex-wrap: wrap;
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="666667"
+                      id="btn-preset-666k"
+                      style="
+                        color: #ef4444;
+                        border-color: rgba(239, 68, 68, 0.35);
+                      "
+                      title="Fixer à 666 667 (le prochain clic déclenche Satan au palier 666 666)"
+                    >
+                      ⛧ Satan (666k)
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="500000"
+                      id="btn-preset-500k"
+                    >
+                      Mi-chemin (500k)
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="10"
+                      id="btn-preset-10"
+                    >
+                      Seuil Fin (10)
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="1"
+                      id="btn-preset-1"
+                    >
+                      Dernier clic (1)
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="999999"
+                      id="btn-preset-999k"
+                    >
+                      Full (999 999)
+                    </button>
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      gap: 6px;
+                      margin-top: 8px;
+                      flex-wrap: wrap;
+                    "
+                  >
+                    <span
+                      style="
+                        font-size: 11px;
+                        font-weight: 700;
+                        color: var(--text-gray);
+                        width: 100%;
+                      "
+                      >Paliers 100k (prochain clic = mini-jeu) :</span
+                    >
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="900001"
+                      title="Fixer à 900 001 (le prochain clic déclenche le palier 900k)"
+                    >
+                      ⚡ 900k
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="800001"
+                      title="Fixer à 800 001 (le prochain clic déclenche le palier 800k)"
+                    >
+                      ⚡ 800k
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="700001"
+                      title="Fixer à 700 001 (le prochain clic déclenche le palier 700k)"
+                    >
+                      ⚡ 700k
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="600001"
+                      title="Fixer à 600 001 (le prochain clic déclenche le palier 600k)"
+                    >
+                      ⚡ 600k
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="500001"
+                      title="Fixer à 500 001 (le prochain clic déclenche le palier 500k)"
+                    >
+                      ⚡ 500k
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="400001"
+                      title="Fixer à 400 001 (le prochain clic déclenche le palier 400k)"
+                    >
+                      ⚡ 400k
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="300001"
+                      title="Fixer à 300 001 (le prochain clic déclenche le palier 300k)"
+                    >
+                      ⚡ 300k
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="200001"
+                      title="Fixer à 200 001 (le prochain clic déclenche le palier 200k)"
+                    >
+                      ⚡ 200k
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm preset-counter-btn"
+                      data-val="100001"
+                      title="Fixer à 100 001 (le prochain clic déclenche le palier 100k)"
+                    >
+                      ⚡ 100k
+                    </button>
+                    <button
+                      type="button"
+                      class="action-btn-sm"
+                      id="btn-reset-100k-events"
+                      style="
+                        color: #00ff87;
+                        border-color: rgba(0, 255, 135, 0.4);
+                      "
+                      title="Réinitialiser l'historique des paliers 100k pour pouvoir rejouer à tous les mini-jeux"
+                    >
+                      🔄 Reset Paliers
+                    </button>
+                  </div>
+                  <div
+                    id="counter-phase-indicator"
+                    class="counter-phase-banner phase-clean"
+                  >
+                    🟢 <strong>Portail Intact (Phase 0)</strong> : Prêt pour le
+                    jeu
+                  </div>
+                  <div
+                    style="
+                      margin-top: 14px;
+                      padding-top: 12px;
+                      border-top: 1px dashed var(--border-color);
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                    "
+                  >
+                    <span style="font-size: 12px; color: var(--text-gray)"
+                      >Tester en jeu :</span
+                    >
+                    <a
+                      href="game.php"
+                      class="admin-btn"
+                      style="
+                        text-decoration: none;
+                        padding: 6px 14px;
+                        font-size: 12px;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                      "
+                    >
+                      <span>🎮</span> Ouvrir Dashboard
+                    </a>
+                  </div>
+                </div>
+
+                <div class="admin-subbox">
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                      margin-bottom: 10px;
+                    "
+                  >
+                    <div style="font-weight: 700; font-size: 14px">
+                      Gestion des Malus
+                    </div>
+                    <div
+                      class="current-counter-badge"
+                      id="current-malus-indicator"
+                    >
+                      Malus : <strong>0</strong>
+                    </div>
+                  </div>
+                  <div style="display: flex; gap: 8px; margin-bottom: 10px">
+                    <button class="admin-btn btn-outline" id="btn-reset-malus">
+                      <span>🧹</span> Remettre à 0
+                    </button>
+                    <button class="admin-btn btn-danger" id="btn-trigger-malus">
+                      <span>💀</span> Simuler un malus (+1)
+                    </button>
+                  </div>
+                  <div style="font-size: 12px; color: var(--text-gray)">
+                    Rappel : À 5 malus, le succès
+                    <em>Collectionneur de malus</em> est débloqué. À 20 malus,
+                    le <em>Bad Ending</em> se déclenche.
+                  </div>
+                </div>
+
+                <div class="admin-subbox">
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                      margin-bottom: 10px;
+                    "
+                  >
+                    <div style="font-weight: 700; font-size: 14px">
+                      ⚡ Événements & Animations Dynamiques (Debug)
+                    </div>
+                    <div class="current-counter-badge">Temps Réel</div>
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      gap: 8px;
+                      flex-wrap: wrap;
+                      margin-bottom: 10px;
+                    "
+                  >
+                    <a
+                      href="game.php?trigger=faille"
+                      target="_blank"
+                      class="action-btn-sm"
+                      style="
+                        text-decoration: none;
+                        background: rgba(239, 68, 68, 0.15);
+                        color: #ef4444;
+                        border: 1px solid rgba(239, 68, 68, 0.4);
+                        font-weight: 700;
+                      "
+                    >
+                      🔴 Tester Faille Temporaire (Sombre & Rouge)
+                    </a>
+                    <a
+                      href="game.php?trigger=derogation"
+                      target="_blank"
+                      class="action-btn-sm"
+                      style="
+                        text-decoration: none;
+                        background: rgba(139, 92, 246, 0.15);
+                        color: #8b5cf6;
+                        border: 1px solid rgba(139, 92, 246, 0.4);
+                        font-weight: 700;
+                      "
+                    >
+                      📜 Tester Dérogation Clandestine
+                    </a>
+                    <a
+                      href="game.php?trigger=midway"
+                      target="_blank"
+                      class="action-btn-sm"
+                      style="
+                        text-decoration: none;
+                        background: rgba(245, 158, 11, 0.15);
+                        color: #f59e0b;
+                        border: 1px solid rgba(245, 158, 11, 0.4);
+                        font-weight: 700;
+                      "
+                    >
+                      ⚡ Tester Phénomène Mi-parcours (500k)
+                    </a>
+                  </div>
+                  <div style="font-size: 12px; color: var(--text-gray)">
+                    Permet d'ouvrir le dashboard et de déclencher immédiatement
+                    la faille sombre et rouge, le document secret de dérogation
+                    ou le phénomène de bascule à 500 000 clics.
+                  </div>
+                </div>
+
+                <div class="admin-subbox">
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                      margin-bottom: 10px;
+                    "
+                  >
+                    <div style="font-weight: 700; font-size: 14px">
+                      🏆 Classement Général (Leaderboard)
+                    </div>
+                    <div
+                      class="current-counter-badge"
+                      id="leaderboard-count-badge"
+                    >
+                      0 entrée (Vide)
+                    </div>
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      gap: 8px;
+                      margin-bottom: 10px;
+                      flex-wrap: wrap;
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="admin-btn btn-danger"
+                      id="btn-reset-leaderboard"
+                    >
+                      <span>🏆</span> Vider le Classement
+                    </button>
+                    <button
+                      type="button"
+                      class="admin-btn btn-outline"
+                      id="btn-view-leaderboard"
+                    >
+                      <span>👁️</span> Voir les Scores
+                    </button>
+                  </div>
+                  <div style="font-size: 12px; color: var(--text-gray)">
+                    Vide intégralement le classement général et purge tous les
+                    scores enregistrés.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tab-users">
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <div>
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                      margin-bottom: 4px;
+                      flex-wrap: wrap;
+                    "
+                  >
+                    <h2 style="margin: 0">
+                      👥 Utilisateurs du portail .decodex
+                    </h2>
+                    <span
+                      style="
+                        font-size: 11px;
+                        background: rgba(16, 185, 129, 0.12);
+                        color: #10b981;
+                        border: 1px solid rgba(16, 185, 129, 0.3);
+                        padding: 3px 10px;
+                        border-radius: 12px;
+                        font-weight: 600;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 4px;
+                      "
+                      >🗄️ Persistance PostgreSQL (Table users) · CRUD
+                      Actif</span
+                    >
+                  </div>
+                  <p style="margin: 0">
+                    Gérez les comptes en base, permutez les rôles ou
+                    connectez-vous sous le profil de n'importe quel étudiant.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                  <a
+                    href="users.html"
+                    class="admin-btn btn-outline"
+                    style="text-decoration: none"
+                  >
+                    <span>🌐</span> English Portal (Ban & Edit)
+                  </a>
+                  <button class="admin-btn" id="btn-open-add-user">
+                    <span>➕</span> Ajouter un utilisateur
+                  </button>
+                </div>
+              </div>
+
+              <div class="users-table-wrap">
+                <table class="users-table">
+                  <thead>
+                    <tr>
+                      <th>Utilisateur</th>
+                      <th>Email</th>
+                      <th>Rôle</th>
+                      <th>Statut</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="tab-achievements">
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <div>
+                  <h2>📖 Guide Exhaustif & Façons d'Obtenir les Succès</h2>
+                  <p>
+                    Documentation complète des 8 succès et des 4 fins secrètes
+                    du portail .decodex.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 8px">
+                  <button
+                    class="admin-btn btn-success"
+                    id="btn-unlock-all-achievements"
+                  >
+                    <span>👑</span> Tout Débloquer
+                  </button>
+                  <button
+                    class="admin-btn btn-outline"
+                    id="btn-lock-all-achievements"
+                  >
+                    <span>🔒</span> Tout Réinitialiser
+                  </button>
+                </div>
+              </div>
+
+              <div id="achievements-doc-list"></div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <h2>🎬 Guide des 4 Fins du Jeu</h2>
+              </div>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                  gap: 16px;
+                "
+              >
+                <div class="admin-subbox" style="padding: 16px">
+                  <div style="font-size: 24px; margin-bottom: 6px">💥</div>
+                  <h4
+                    style="
+                      margin: 0 0 6px 0;
+                      font-size: 15px;
+                      color: var(--text-dark);
+                    "
+                  >
+                    Fin Classique (Système Détruit)
+                  </h4>
+                  <p
+                    style="
+                      font-size: 13px;
+                      color: var(--text-gray);
+                      margin: 0;
+                      line-height: 1.4;
+                    "
+                  >
+                    <strong>Condition :</strong> Atteindre exactement 0 clic sur
+                    le compteur principal.<br />
+                    <strong>Effet :</strong> Effondrement complet de l'intranet
+                    .decodex avec écran final de victoire et calcul du score.
+                  </p>
+                </div>
+
+                <div class="admin-subbox" style="padding: 16px">
+                  <div style="font-size: 24px; margin-bottom: 6px">☠️</div>
+                  <h4
+                    style="
+                      margin: 0 0 6px 0;
+                      font-size: 15px;
+                      color: var(--text-dark);
+                    "
+                  >
+                    Bad Ending (Conseil de Discipline)
+                  </h4>
+                  <p
+                    style="
+                      font-size: 13px;
+                      color: var(--text-gray);
+                      margin: 0;
+                      line-height: 1.4;
+                    "
+                  >
+                    <strong>Condition :</strong> Cumuler 20 malus administratifs
+                    au total.<br />
+                    <strong>Effet :</strong> L'administration scolaire identifie
+                    l'étudiant et verrouille le dossier d'assiduité.
+                  </p>
+                </div>
+
+                <div class="admin-subbox" style="padding: 16px">
+                  <div style="font-size: 24px; margin-bottom: 6px">🧘</div>
+                  <h4
+                    style="
+                      margin: 0 0 6px 0;
+                      font-size: 15px;
+                      color: var(--text-dark);
+                    "
+                  >
+                    Fin Zen (Prendre son temps)
+                  </h4>
+                  <p
+                    style="
+                      font-size: 13px;
+                      color: var(--text-gray);
+                      margin: 0;
+                      line-height: 1.4;
+                    "
+                  >
+                    <strong>Condition :</strong> Amener le compteur entre 1 et
+                    10 clics, puis arrêter tout clic pendant 10 secondes.<br />
+                    <strong>Effet :</strong> Un émoji géant 🧘 apparaît en fondu
+                    d'ouverture avec des étoiles et poussières scintillantes.
+                    Cliquer dessus débloque la Fin Zen !
+                  </p>
+                </div>
+
+                <div class="admin-subbox" style="padding: 16px">
+                  <div style="font-size: 24px; margin-bottom: 6px">👑</div>
+                  <h4
+                    style="
+                      margin: 0 0 6px 0;
+                      font-size: 15px;
+                      color: var(--text-dark);
+                    "
+                  >
+                    Légende Decodex
+                  </h4>
+                  <p
+                    style="
+                      font-size: 13px;
+                      color: var(--text-gray);
+                      margin: 0;
+                      line-height: 1.4;
+                    "
+                  >
+                    <strong>Condition :</strong> Débloquer tous les succès avant
+                    d'achever la partie.<br />
+                    <strong>Effet :</strong> Titre honorifique maximal dans les
+                    annales de l'école.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="admin-modal-overlay hidden" id="modal-add-user">
+      <div class="admin-modal-box">
+        <h3>Ajouter un nouvel utilisateur</h3>
+        <form id="form-add-user">
+          <div class="modal-form-group">
+            <label>Nom complet</label>
+            <input
+              type="text"
+              id="new-user-name"
+              placeholder="Ex: Alexandre Dumas"
+              required
+            />
+          </div>
+          <div class="modal-form-group">
+            <label>Adresse e-mail (@ecole-decode.fr)</label>
+            <input
+              type="email"
+              id="new-user-email"
+              placeholder="alexandre.dumas@ecole-decode.fr"
+              required
+            />
+          </div>
+          <div class="modal-form-group">
+            <label>Rôle</label>
+            <select id="new-user-role">
+              <option value="student">Étudiant 🎓</option>
+              <option value="admin">Administrateur 🛡️</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="admin-btn btn-outline"
+              id="btn-cancel-add-user"
+            >
+              Annuler
+            </button>
+            <button type="submit" class="admin-btn">Créer l'utilisateur</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="admin-modal-overlay hidden" id="modal-view-leaderboard">
+      <div class="admin-modal-box" style="max-width: 650px">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+          "
+        >
+          <h3 style="margin: 0">🏆 Classement Général en direct</h3>
+          <span class="current-counter-badge" id="modal-lb-count"
+            >4 entrées</span
+          >
+        </div>
+        <div
+          id="modal-leaderboard-content"
+          style="max-height: 400px; overflow-y: auto"
+        ></div>
+        <div class="modal-actions" style="margin-top: 16px">
+          <button
+            type="button"
+            class="admin-btn btn-danger"
+            id="btn-modal-reset-lb"
+          >
+            <span>🔄</span> Réinitialiser
+          </button>
+          <button
+            type="button"
+            class="admin-btn btn-outline"
+            id="btn-close-view-leaderboard"
+          >
+            Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/users.js"></script>
+    <script>
+      const ACHIEVEMENTS_DOCS = [
+        {
+          id: "first_click",
+          icon: "🖱️",
+          title: "Premier clic",
+          category: "Découverte",
+          summary: "Porter le tout premier clic sur le portail .decodex.",
+          howTo:
+            "Cliquer n'importe où sur l'écran (ou appuyer sur la barre d'espace) dès l'arrivée sur game.php. Dès ce clic, le système démarre et fait disparaître le bouton de déconnexion.",
+        },
+        {
+          id: "speed_demon",
+          icon: "⚡",
+          title: "Speed Demon",
+          category: "Vitesse & Réflexes",
+          summary: "Effectuer au moins 10 clics en moins de 5 secondes.",
+          howTo:
+            "Mitrailler la souris ou la touche Espace rapidement pour atteindre une fréquence de clics supérieure à 2 clics/seconde dans une fenêtre de 5 secondes.",
+        },
+        {
+          id: "halfway",
+          icon: "🔥",
+          title: "Mi-chemin",
+          category: "Progression",
+          summary: "Descendre sous la barre des 500 000 clics restants.",
+          howTo:
+            "Décrémenter le compteur jusqu'à atteindre ou dépasser 500 000 clics (soit 50% du compteur initial de 999 999). Astuce : utiliser une valeur de clic de 10 000 ou 50 000 dans ce panneau admin pour y accéder immédiatement !",
+        },
+        {
+          id: "konami",
+          icon: "🎮",
+          title: "Code Konami",
+          category: "Easter Egg Secret",
+          summary: "Exécuter la légendaire séquence Konami sur le clavier.",
+          howTo:
+            "Sur game.php, taper successivement au clavier : Haut, Haut, Bas, Bas, Gauche, Droite, Gauche, Droite, B, A (touches fléchées puis lettres B et A en minuscule). Déclenche un Turbo Auto-clicker pendant 10 secondes !",
+        },
+        {
+          id: "auto_clicker",
+          icon: "🤖",
+          title: "Robot & Automatisation",
+          category: "Automatisation",
+          summary: "Activer le mode auto-clicker automatique.",
+          howTo:
+            "Appuyer sur la touche F2 du clavier n'importe quand sur le dashboard. Un bot clique automatiquement 1 fois par seconde. Rappuyer sur F2 pour le désactiver.",
+        },
+        {
+          id: "malus_collector",
+          icon: "💀",
+          title: "Collectionneur de malus",
+          category: "Discipline",
+          summary: "Subir au moins 5 malus administratifs.",
+          howTo:
+            'Lorsque la modale "Validation administrative" surgit à l\'écran toutes les 20 à 50 secondes, ne rien taper et laisser le compte à rebours de 20s expirer, ou taper un texte erroné. Répéter 5 fois (ou utiliser le bouton "Simuler un malus" de ce panneau).',
+        },
+        {
+          id: "ten_k",
+          icon: "🏆",
+          title: "10 000 clics",
+          category: "Endurance",
+          summary: "Réaliser un total cumulé de 10 000 clics.",
+          howTo:
+            "Accumuler 10 000 clics réels ou maintenir la touche Shift (Maj) en cliquant pour appliquer 10 000 clics d'un seul coup !",
+        },
+        {
+          id: "patient",
+          icon: "🧘",
+          title: "Zen (Prendre son temps)",
+          category: "Fin Secrète",
+          summary: "Attendre dans le calme aux portes du dénouement.",
+          howTo:
+            'Amener le compteur entre 1 et 10 clics restants (utiliser le bouton admin "Seuil Fin (10)"). Ensuite, ne toucher STRICTEMENT à rien pendant 10 secondes complètes. Un émoji géant 🧘 apparaît en fondu d\'ouverture avec des étoiles et poussières scintillantes : cliquer dessus pour débloquer la Fin Zen !',
+        },
+        {
+          id: "system_destroyed",
+          icon: "💥",
+          title: "Destruction du Système",
+          category: "Fin du Jeu",
+          summary:
+            "Détruire entièrement l'intranet .decodex en atteignant 0 clic (Fin Classique).",
+          howTo:
+            "Amener le compteur à 0 et confirmer l'alerte catastrophique terminale pour détruire le système.",
+        },
+        {
+          id: "satan_666",
+          icon: "⛧",
+          title: "Le Nombre de la Bête (Satan)",
+          category: "Événement Spécial",
+          summary:
+            "Assister à l'apparition de Satan et à l'ouverture des entrailles des enfers au palier 666 666.",
+          howTo:
+            'Utiliser le bouton preset "⛧ Satan (666k)" ou cliquer jusqu\'à atteindre le compteur 666 666.',
+        },
+      ];
+
+      function showToast(msg, duration = 2800) {
+        let container = document.getElementById("toast-container");
+        if (!container) {
+          container = document.createElement("div");
+          container.id = "toast-container";
+          document.body.appendChild(container);
+        }
+        while (container.children.length > 2) {
+          container.removeChild(container.firstChild);
+        }
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.textContent = msg;
+        container.appendChild(toast);
+        setTimeout(() => {
+          if (toast.parentElement) toast.remove();
+        }, duration + 300);
+      }
+
+      function getStorageKeys() {
+        const keys = new Set();
+        keys.add("decodex_game_progress");
+        keys.add("decodex_remaining_clicks");
+
+        try {
+          if (
+            window.UserManager &&
+            typeof window.UserManager.getUsers === "function"
+          ) {
+            window.UserManager.getUsers().forEach((u) => {
+              if (u && u.email) {
+                const enc = encodeURIComponent(u.email.toLowerCase());
+                keys.add(`decodex_game_progress:${enc}`);
+                keys.add(`decodex_remaining_clicks:${enc}`);
+              }
+            });
+          }
+        } catch (e) {}
+
+        try {
+          const user = JSON.parse(
+            sessionStorage.getItem("decodex_user") || "null",
+          );
+          if (user && user.email) {
+            const enc = encodeURIComponent(user.email.toLowerCase());
+            keys.add(`decodex_game_progress:${enc}`);
+            keys.add(`decodex_remaining_clicks:${enc}`);
+          }
+        } catch (e) {}
+
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (
+              k &&
+              (k.startsWith("decodex_game_progress") ||
+                k.startsWith("decodex_remaining_clicks"))
+            ) {
+              keys.add(k);
+            }
+          }
+        } catch (e) {}
+
+        return Array.from(keys);
+      }
+
+      function getStoredProgress() {
+        try {
+          const user =
+            window.UserManager &&
+            typeof window.UserManager.getCurrentUser === "function"
+              ? window.UserManager.getCurrentUser()
+              : JSON.parse(
+                  sessionStorage.getItem("decodex_user") ||
+                    localStorage.getItem("decodex_user") ||
+                    "null",
+                );
+          if (user && user.email) {
+            const enc = encodeURIComponent(user.email.toLowerCase());
+            const rawUser = localStorage.getItem(
+              `decodex_game_progress:${enc}`,
+            );
+            if (rawUser) {
+              const parsed = JSON.parse(rawUser);
+              if (
+                parsed &&
+                typeof parsed === "object" &&
+                typeof parsed.counter === "number"
+              ) {
+                parsed.totalMalus =
+                  typeof parsed.totalMalus === "number" &&
+                  !isNaN(parsed.totalMalus)
+                    ? Math.max(0, parsed.totalMalus)
+                    : 0;
+                return parsed;
+              }
+            }
+            const rawUserRem = localStorage.getItem(
+              `decodex_remaining_clicks:${enc}`,
+            );
+            if (rawUserRem && !isNaN(parseInt(rawUserRem, 10))) {
+              return {
+                counter: parseInt(rawUserRem, 10),
+                totalClicks: 0,
+                totalMalus: 0,
+                achievements: {},
+              };
+            }
+          }
+        } catch (e) {}
+
+        try {
+          const rawGlobal = localStorage.getItem("decodex_game_progress");
+          if (rawGlobal) {
+            const parsed = JSON.parse(rawGlobal);
+            if (
+              parsed &&
+              typeof parsed === "object" &&
+              typeof parsed.counter === "number"
+            ) {
+              parsed.totalMalus =
+                typeof parsed.totalMalus === "number" &&
+                !isNaN(parsed.totalMalus)
+                  ? Math.max(0, parsed.totalMalus)
+                  : 0;
+              return parsed;
+            }
+          }
+        } catch (e) {}
+
+        const rawLegacy = localStorage.getItem("decodex_remaining_clicks");
+        if (rawLegacy && !isNaN(parseInt(rawLegacy, 10))) {
+          return {
+            counter: parseInt(rawLegacy, 10),
+            totalClicks: 0,
+            totalMalus: 0,
+            achievements: {},
+          };
+        }
+        return {
+          counter: 999999,
+          totalClicks: 0,
+          totalMalus: 0,
+          achievements: {},
+        };
+      }
+
+      function saveStoredProgress(progress) {
+        progress.updatedAt = Date.now();
+        progress._adminDebugSet = true;
+        progress.firstClickDone = progress.counter < 999999;
+        progress.totalClicks =
+          typeof progress.totalClicks === "number"
+            ? progress.totalClicks
+            : Math.max(0, 999999 - progress.counter);
+        progress.totalMalus =
+          typeof progress.totalMalus === "number" && !isNaN(progress.totalMalus)
+            ? Math.max(0, progress.totalMalus)
+            : 0;
+        progress.achievements = progress.achievements || {};
+
+        const serialized = JSON.stringify(progress);
+        const counterStr = progress.counter.toString();
+
+        const keys = getStorageKeys();
+        keys.forEach((k) => {
+          try {
+            if (k.startsWith("decodex_remaining_clicks")) {
+              localStorage.setItem(k, counterStr);
+            } else {
+              localStorage.setItem(k, serialized);
+            }
+          } catch (e) {}
+        });
+
+        try {
+          localStorage.setItem("decodex_game_progress", serialized);
+          localStorage.setItem("decodex_remaining_clicks", counterStr);
+        } catch (e) {}
+
+        try {
+          const u =
+            window.UserManager &&
+            typeof window.UserManager.getCurrentUser === "function"
+              ? window.UserManager.getCurrentUser()
+              : JSON.parse(
+                  sessionStorage.getItem("decodex_user") ||
+                    localStorage.getItem("decodex_user") ||
+                    "null",
+                );
+          if (u && u.email) {
+            const enc = encodeURIComponent(u.email.toLowerCase());
+            localStorage.setItem(`decodex_game_progress:${enc}`, serialized);
+            localStorage.setItem(`decodex_remaining_clicks:${enc}`, counterStr);
+          }
+        } catch (e) {}
+
+        try {
+          if (
+            window.UserManager &&
+            typeof window.UserManager.getUsers === "function"
+          ) {
+            window.UserManager.getUsers().forEach((user) => {
+              if (user && user.email) {
+                const enc = encodeURIComponent(user.email.toLowerCase());
+                localStorage.setItem(
+                  `decodex_game_progress:${enc}`,
+                  serialized,
+                );
+                localStorage.setItem(
+                  `decodex_remaining_clicks:${enc}`,
+                  counterStr,
+                );
+                if (progress.counter >= 999999) {
+                  localStorage.removeItem(`decodex_glitch_state:${enc}`);
+                }
+              }
+            });
+          }
+          if (progress.counter >= 999999) {
+            localStorage.removeItem("decodex_glitch_state");
+          }
+        } catch (e) {}
+
+        try {
+          window.dispatchEvent(
+            new StorageEvent("storage", {
+              key: "decodex_game_progress",
+              newValue: serialized,
+            }),
+          );
+          window.dispatchEvent(
+            new StorageEvent("storage", {
+              key: "decodex_remaining_clicks",
+              newValue: counterStr,
+            }),
+          );
+        } catch (e) {}
+
+        try {
+          if (typeof BroadcastChannel !== "undefined") {
+            const bc = new BroadcastChannel("decodex_sync_channel");
+            bc.postMessage({
+              type: "COUNTER_SYNC",
+              progress: progress,
+              counter: progress.counter,
+            });
+            bc.close();
+          }
+        } catch (e) {}
+
+        if (
+          window.DecodexApi &&
+          typeof window.DecodexApi.request === "function"
+        ) {
+          window.DecodexApi.request("save_progress.php", {
+            method: "POST",
+            body: progress,
+          }).catch(() => {});
+        }
+      }
+
+      function updateCounterDisplay(val) {
+        const num = parseInt(val, 10);
+        const safeNum = isNaN(num) ? 999999 : num;
+
+        const el = document.getElementById("current-counter-indicator");
+        if (el) {
+          el.innerHTML = `Actuel : <strong>${safeNum.toLocaleString("fr-FR")}</strong> clics`;
+          el.classList.add("badge-pop");
+          setTimeout(() => el.classList.remove("badge-pop"), 400);
+        }
+        const input = document.getElementById("manual-counter-input");
+        if (input) {
+          input.value = safeNum;
+        }
+
+        document.querySelectorAll(".preset-counter-btn").forEach((btn) => {
+          const btnVal = parseInt(btn.dataset.val, 10);
+          if (btnVal === safeNum) {
+            btn.classList.add("active");
+          } else {
+            btn.classList.remove("active");
+          }
+        });
+
+        const phaseEl = document.getElementById("counter-phase-indicator");
+        if (phaseEl) {
+          if (safeNum >= 999999) {
+            phaseEl.className = "counter-phase-banner phase-clean";
+            phaseEl.innerHTML =
+              "🟢 <strong>Portail Intact (Phase 0)</strong> : Aucun bug, affichage initial 1 000,00 €. Prêt pour le premier clic !";
+          } else if (safeNum > 700000) {
+            phaseEl.className = "counter-phase-banner phase-clean";
+            phaseEl.innerHTML = `🟢 <strong>Calme absolu (${safeNum.toLocaleString("fr-FR")} clics)</strong> : Règle admin active — aucun bug au-dessus de 700 000 clics.`;
+          } else if (safeNum > 450000) {
+            phaseEl.className = "counter-phase-banner phase-warning";
+            phaseEl.innerHTML = `🟡 <strong>Mi-chemin (Phase 1)</strong> : Début des anomalies visuelles et audio de glitch.`;
+          } else if (safeNum > 10) {
+            phaseEl.className = "counter-phase-banner phase-danger";
+            phaseEl.innerHTML = `🔴 <strong>Corruption avancée (Phase 2-3)</strong> : Effondrement du layout et disparitions.`;
+          } else if (safeNum > 1) {
+            phaseEl.className = "counter-phase-banner phase-secret";
+            phaseEl.innerHTML = `🌀 <strong>Seuil Fin Secrète (${safeNum} clics)</strong> : Fin Zen (10s) accessible !`;
+          } else {
+            phaseEl.className = "counter-phase-banner phase-critical";
+            phaseEl.innerHTML = `💀 <strong>Dernier Clic (${safeNum} clic restant)</strong> : Le tout prochain clic déclenche la séquence de fin !`;
+          }
+        }
+      }
+
+      function updateMalusDisplay(val) {
+        const el = document.getElementById("current-malus-indicator");
+        if (el) {
+          const count =
+            typeof val === "number" && !isNaN(val) ? Math.max(0, val) : 0;
+          el.innerHTML = `Malus : <strong>${count}</strong>`;
+          el.classList.add("badge-pop");
+          setTimeout(() => el.classList.remove("badge-pop"), 400);
+        }
+      }
+
+      function loadActiveClickStep() {
+        const raw = localStorage.getItem("decodex_click_step");
+        const step = raw && parseInt(raw, 10) > 0 ? parseInt(raw, 10) : 1;
+        const display = document.getElementById("active-step-display");
+        if (display)
+          display.textContent = `${step.toLocaleString("fr-FR")} clic${step > 1 ? "s" : ""}`;
+
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          const val = parseInt(btn.dataset.value, 10);
+          if (val === step) {
+            btn.classList.add("active");
+          } else {
+            btn.classList.remove("active");
+          }
+        });
+      }
+
+      function setClickStep(val) {
+        const num = parseInt(val, 10);
+        if (isNaN(num) || num <= 0) {
+          alert("Veuillez entrer un nombre positif.");
+          return;
+        }
+        localStorage.setItem("decodex_click_step", num.toString());
+        loadActiveClickStep();
+        showToast(
+          `⚡ Valeur du clic mise à jour : ${num.toLocaleString("fr-FR")} par clic`,
+        );
+      }
+
+      function setQuickCounter(val) {
+        const num = parseInt(val, 10);
+        if (isNaN(num) || num < 0) {
+          showToast("❌ Nombre de clics invalide");
+          return;
+        }
+
+        const manualInput = document.getElementById("manual-counter-input");
+        if (manualInput) {
+          manualInput.value = num;
+        }
+
+        const progress = getStoredProgress();
+        progress.counter = num;
+        progress.firstClickDone = num < 999999;
+        if (num >= 500000) {
+          progress.halfwayPhenomenonTriggered = false;
+          try {
+            localStorage.removeItem("decodex_midway_triggered");
+            const user = UserManager.getCurrentUser();
+            if (user && user.email) {
+              localStorage.removeItem(
+                `decodex_midway_triggered:${encodeURIComponent(user.email.toLowerCase())}`,
+              );
+            }
+          } catch (e) {}
+        } else {
+          progress.halfwayPhenomenonTriggered = true;
+          try {
+            localStorage.removeItem("decodex_midway_triggered");
+          } catch (e) {}
+        }
+
+        if (num >= 666666) {
+          progress.satanEventTriggered = false;
+        } else {
+          progress.satanEventTriggered = true;
+        }
+
+        if (num >= 999999) {
+          progress.completed100kEvents = [];
+        } else if (Array.isArray(progress.completed100kEvents)) {
+          progress.completed100kEvents = progress.completed100kEvents.filter(
+            (th) => num < th,
+          );
+        } else {
+          progress.completed100kEvents = [];
+        }
+
+        saveStoredProgress(progress);
+        updateCounterDisplay(num);
+        showToast(
+          `🎯 Compteur fixé à ${num.toLocaleString("fr-FR")} clics restants`,
+        );
+      }
+
+      const DEFAULT_LEADERBOARD_SCORES = [];
+
+      function escapeLbHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str || "";
+        return div.innerHTML;
+      }
+
+      function getStoredLeaderboard() {
+        try {
+          const raw = localStorage.getItem("decodex_leaderboard_scores");
+          if (raw !== null) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      async function fetchServerLeaderboard() {
+        try {
+          const res = await fetch("/api/get_leaderboard.php", {
+            credentials: "include",
+            cache: "no-store",
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.leaderboard)) {
+              localStorage.setItem(
+                "decodex_leaderboard_scores",
+                JSON.stringify(data.leaderboard),
+              );
+              return data.leaderboard;
+            }
+          }
+        } catch (e) {}
+        return getStoredLeaderboard();
+      }
+
+      async function resetLeaderboardScores() {
+        let csrfToken =
+          sessionStorage.getItem("decodex_csrf_token") ||
+          localStorage.getItem("decodex_csrf_token") ||
+          "";
+        if (!csrfToken) {
+          try {
+            const sRes = await fetch("/api/session.php", {
+              credentials: "include",
+              cache: "no-store",
+            });
+            if (sRes.ok) {
+              const sData = await sRes.json();
+              if (sData?.csrf_token) {
+                csrfToken = sData.csrf_token;
+                sessionStorage.setItem("decodex_csrf_token", csrfToken);
+                localStorage.setItem("decodex_csrf_token", csrfToken);
+              }
+            }
+          } catch (e) {}
+        }
+
+        let serverResetOk = false;
+        try {
+          const res = await fetch("/api/reset_leaderboard.php", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ csrf_token: csrfToken }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) {
+            showToast(
+              data.message ||
+                "❌ Impossible de vider le classement en base de données.",
+            );
+            return;
+          }
+          serverResetOk = true;
+        } catch (e) {
+          showToast(
+            "❌ Serveur injoignable : échec de la réinitialisation BDD.",
+          );
+          return;
+        }
+
+        try {
+          localStorage.setItem(
+            "decodex_leaderboard_scores",
+            JSON.stringify([]),
+          );
+          if (typeof BroadcastChannel !== "undefined") {
+            const bc = new BroadcastChannel("decodex_leaderboard_channel");
+            bc.postMessage({ type: "LEADERBOARD_UPDATE", scores: [] });
+            bc.close();
+          }
+        } catch (e) {}
+
+        await updateLeaderboardBadge();
+        await renderModalLeaderboard();
+        if (serverResetOk) {
+          showToast(
+            "🏆 Classement général entièrement vidé en BDD (0 score) !",
+          );
+        }
+      }
+
+      async function updateLeaderboardBadge() {
+        const badge = document.getElementById("leaderboard-count-badge");
+        if (!badge) return;
+        const scores = await fetchServerLeaderboard();
+        if (scores.length === 0) {
+          badge.innerHTML = `0 entrée <span style="color:#10b981;font-size:11px;">(Vide)</span>`;
+        } else {
+          badge.innerHTML = `${scores.length} entrée${scores.length > 1 ? "s" : ""} <span style="color:#6C63FF;font-size:11px;">(Actif)</span>`;
+        }
+      }
+
+      async function renderModalLeaderboard() {
+        const container = document.getElementById("modal-leaderboard-content");
+        const countBadge = document.getElementById("modal-lb-count");
+        if (!container) return;
+        const scores = await fetchServerLeaderboard();
+        if (countBadge) countBadge.textContent = `${scores.length} entrées`;
+
+        if (scores.length === 0) {
+          container.innerHTML =
+            '<p style="text-align:center;color:#6b7280;padding:20px;">Aucun score dans le classement.</p>';
+          return;
+        }
+
+        container.innerHTML = `
+                <table class="users-table" style="font-size:13px;width:100%;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Joueur</th>
+                            <th>Score</th>
+                            <th>Temps</th>
+                            <th>Clics</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${scores
+                          .map(
+                            (s, i) => `
+                            <tr>
+                                <td><strong>#${i + 1}</strong></td>
+                                <td><strong>${escapeLbHtml(s.username || "Anonyme")}</strong></td>
+                                <td>${(s.composite_score || 0).toLocaleString("fr-FR")}</td>
+                                <td>${Math.floor((s.time_seconds || 0) / 60)}m ${(s.time_seconds || 0) % 60}s</td>
+                                <td>${(s.total_clicks || 0).toLocaleString("fr-FR")}</td>
+                            </tr>
+                        `,
+                          )
+                          .join("")}
+                    </tbody>
+                </table>
+            `;
+      }
+
+      window.resetLeaderboardScores = resetLeaderboardScores;
+      window.getStoredLeaderboard = getStoredLeaderboard;
+
+      window.setQuickCounter = setQuickCounter;
+      window.updateCounterDisplay = updateCounterDisplay;
+
+      function renderUsersTable() {
+        const tbody = document.getElementById("users-table-body");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        const users = UserManager.getUsers();
+        const current = UserManager.getCurrentUser();
+
+        users.forEach((user) => {
+          const isCurrent =
+            current && current.email.toLowerCase() === user.email.toLowerCase();
+          const tr = document.createElement("tr");
+
+          tr.innerHTML = `
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar-sm">${user.name.charAt(0).toUpperCase()}</div>
+                            <div>
+                                <div class="user-name-bold">${user.name} ${isCurrent ? '<span style="color:#6C63FF;font-size:11px;">(Actif)</span>' : ""}</div>
+                                <div class="user-title-sub">${user.title || ""}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><code>${user.email}</code></td>
+                    <td>
+                        <span class="role-pill ${user.role === "admin" ? "role-admin" : "role-student"}">
+                            ${user.role === "admin" ? "ADMIN 🛡️" : "ÉTUDIANT 🎓"}
+                        </span>
+                    </td>
+                    <td><span style="color:#10b981;font-weight:600;">● ${user.status}</span></td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="action-btn-sm" onclick="switchUser('${user.email}')" title="Se connecter sous ce profil">
+                                <span>👤</span> Connecter
+                            </button>
+                            <button class="action-btn-sm" onclick="toggleUserRole('${user.id}')" title="Changer de rôle">
+                                <span>🛡️</span> Rôle
+                            </button>
+                            <button class="action-btn-sm" onclick="resetUserProg('${user.email}')" title="Réinitialiser progression">
+                                <span>🔄</span> Reset
+                            </button>
+                            ${
+                              !isCurrent
+                                ? `
+                            <button class="action-btn-sm delete-btn" onclick="removeUser('${user.id}')" title="Supprimer">
+                                <span>🗑️</span>
+                            </button>`
+                                : ""
+                            }
+                        </div>
+                    </td>
+                `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function switchUser(email) {
+        UserManager.loginAs(email);
+        showToast(`👤 Connecté en tant que ${email}`);
+        renderUsersTable();
+        syncCurrentUserDisplay();
+        const prog = getStoredProgress();
+        updateCounterDisplay(
+          prog.counter !== undefined ? prog.counter : 999999,
+        );
+        updateMalusDisplay(prog.totalMalus || 0);
+        renderAchievementsDocs();
+      }
+
+      async function toggleUserRole(id) {
+        try {
+          const updated = await UserManager.toggleRoleServer(id);
+          if (updated) {
+            showToast(
+              `🛡️ Rôle de ${updated.name} mis à jour dans PostgreSQL : ${updated.role}`,
+            );
+            renderUsersTable();
+            syncCurrentUserDisplay();
+          }
+        } catch (err) {
+          showToast(`❌ Erreur mise à jour rôle : ${err.message}`);
+        }
+      }
+
+      function resetUserProg(email) {
+        if (
+          confirm(`Réinitialiser la progression et le compteur pour ${email} ?`)
+        ) {
+          UserManager.resetUserProgress(email);
+          const current = UserManager.getCurrentUser();
+          if (current && current.email.toLowerCase() === email.toLowerCase()) {
+            updateCounterDisplay(999999);
+            updateMalusDisplay(0);
+          }
+          showToast(`🔄 Progression réinitialisée pour ${email}`);
+          renderAchievementsDocs();
+        }
+      }
+
+      async function removeUser(id) {
+        if (
+          confirm(
+            "Voulez-vous vraiment supprimer cet utilisateur et ses données associées de PostgreSQL ?",
+          )
+        ) {
+          try {
+            await UserManager.deleteUserServer(id);
+            showToast(
+              "🗑️ Utilisateur supprimé avec succès de la base PostgreSQL",
+            );
+            renderUsersTable();
+          } catch (err) {
+            showToast(`❌ Erreur suppression : ${err.message}`);
+          }
+        }
+      }
+
+      function renderAchievementsDocs() {
+        const container = document.getElementById("achievements-doc-list");
+        if (!container) return;
+        container.innerHTML = "";
+
+        const progress = getStoredProgress();
+        const achievementsStatus = progress.achievements || {};
+
+        ACHIEVEMENTS_DOCS.forEach((ach) => {
+          const isUnlocked = !!achievementsStatus[ach.id];
+          const card = document.createElement("div");
+          card.className = "doc-card";
+
+          card.innerHTML = `
+                    <div class="doc-card-top">
+                        <div class="doc-title-row">
+                            <div class="doc-icon-badge">${ach.icon}</div>
+                            <div>
+                                <h3>${ach.title}</h3>
+                                <span class="doc-tech-id">ID: ${ach.id}</span> • <span style="font-size:12px;color:var(--text-gray);">${ach.category}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="role-pill ${isUnlocked ? "role-student" : ""}" style="font-size:11px;">
+                                ${isUnlocked ? "✓ DÉBLOQUÉ" : "🔒 VERROUILLÉ"}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="doc-body">
+                        <p><strong>Description :</strong> ${ach.summary}</p>
+                        <div class="doc-step-box">
+                            <strong>🎯 Méthode d'obtention exacte :</strong><br>
+                            ${ach.howTo}
+                        </div>
+                    </div>
+                    <div class="doc-actions">
+                        <button class="action-btn-sm" onclick="toggleAchievement('${ach.id}', ${!isUnlocked})">
+                            ${isUnlocked ? "🔒 Verrouiller ce succès" : "⭐ Débloquer immédiatement"}
+                        </button>
+                    </div>
+                `;
+          container.appendChild(card);
+        });
+      }
+
+      function toggleAchievement(id, state) {
+        const progress = getStoredProgress();
+        if (!progress.achievements) progress.achievements = {};
+        progress.achievements[id] = state;
+        saveStoredProgress(progress);
+        showToast(
+          `${state ? "⭐ Succès débloqué" : "🔒 Succès verrouillé"} : ${id}`,
+        );
+        renderAchievementsDocs();
+      }
+
+      async function syncCurrentUserDisplay() {
+        try {
+          const res = await fetch("/api/session.php", {
+            credentials: "include",
+            cache: "no-store",
+          });
+          if (!res.ok) {
+            window.location.replace("adminconnexion.html");
+            return;
+          }
+          const data = await res.json();
+          if (
+            !data ||
+            !data.authenticated ||
+            !data.admin_authenticated ||
+            !data.user ||
+            data.user.role !== "admin"
+          ) {
+            window.location.replace("adminconnexion.html");
+            return;
+          }
+          const u = data.user;
+          if (data.csrf_token) {
+            sessionStorage.setItem("decodex_csrf_token", data.csrf_token);
+            localStorage.setItem("decodex_csrf_token", data.csrf_token);
+          }
+          try {
+            UserManager.setCurrentUser(u);
+          } catch (e) {}
+          const displayName = u.displayName || u.name || "Admin";
+          const nameEl = document.getElementById("user-name");
+          const roleEl = document.getElementById("user-role");
+          if (nameEl) nameEl.textContent = displayName;
+          if (roleEl) {
+            roleEl.textContent = "Administrateur 🛡️";
+            roleEl.classList.add("badge-admin");
+          }
+        } catch (e) {
+          window.location.replace("adminconnexion.html");
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        syncCurrentUserDisplay();
+        loadActiveClickStep();
+        renderUsersTable();
+
+        UserManager.fetchUsersFromServer().then(() => renderUsersTable());
+        renderAchievementsDocs();
+
+        const currentProg = getStoredProgress();
+        updateCounterDisplay(
+          currentProg.counter !== undefined ? currentProg.counter : 999999,
+        );
+        updateMalusDisplay(currentProg.totalMalus || 0);
+        updateLeaderboardBadge();
+
+        document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document
+              .querySelectorAll(".admin-tab-btn")
+              .forEach((b) => b.classList.remove("active"));
+            document
+              .querySelectorAll(".tab-pane")
+              .forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            const target = document.getElementById(btn.dataset.tab);
+            if (target) {
+              target.classList.add("active");
+              if (btn.dataset.tab === "tab-users") {
+                UserManager.fetchUsersFromServer().then(() =>
+                  renderUsersTable(),
+                );
+              }
+            }
+          });
+        });
+
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            setClickStep(btn.dataset.value);
+          });
+        });
+
+        document
+          .getElementById("btn-reset-default-step")
+          ?.addEventListener("click", () => {
+            setClickStep(1);
+          });
+
+        document
+          .getElementById("btn-save-custom-step")
+          ?.addEventListener("click", () => {
+            const input = document.getElementById("custom-step-input");
+            if (input && input.value) {
+              setClickStep(input.value);
+              input.value = "";
+            }
+          });
+
+        document.querySelectorAll(".preset-counter-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            const val = parseInt(btn.dataset.val, 10);
+            if (!isNaN(val)) setQuickCounter(val);
+          });
+        });
+
+        const manualInput = document.getElementById("manual-counter-input");
+        document
+          .getElementById("btn-set-counter")
+          ?.addEventListener("click", () => {
+            if (!manualInput || manualInput.value === "") {
+              showToast("⚠️ Veuillez entrer un nombre de clics dans le champ");
+              if (manualInput) manualInput.focus();
+              return;
+            }
+            setQuickCounter(parseInt(manualInput.value, 10));
+          });
+
+        if (manualInput) {
+          manualInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (manualInput.value !== "") {
+                setQuickCounter(parseInt(manualInput.value, 10));
+              }
+            }
+          });
+        }
+
+        document
+          .getElementById("btn-reset-malus")
+          ?.addEventListener("click", () => {
+            const progress = getStoredProgress();
+            progress.totalMalus = 0;
+            saveStoredProgress(progress);
+            updateMalusDisplay(0);
+            showToast("🧹 Malus remis à 0");
+          });
+
+        document
+          .getElementById("btn-reset-100k-events")
+          ?.addEventListener("click", () => {
+            const progress = getStoredProgress();
+            progress.completed100kEvents = [];
+            saveStoredProgress(progress);
+            showToast("🔄 Historique des paliers 100k réinitialisé !");
+          });
+
+        document
+          .getElementById("btn-trigger-malus")
+          ?.addEventListener("click", () => {
+            const progress = getStoredProgress();
+            progress.totalMalus = (progress.totalMalus || 0) + 1;
+            saveStoredProgress(progress);
+            updateMalusDisplay(progress.totalMalus);
+            showToast(`💀 Malus ajouté (Total: ${progress.totalMalus})`);
+          });
+
+        document
+          .getElementById("btn-reset-leaderboard")
+          ?.addEventListener("click", () => {
+            resetLeaderboardScores();
+          });
+
+        const lbModal = document.getElementById("modal-view-leaderboard");
+        document
+          .getElementById("btn-view-leaderboard")
+          ?.addEventListener("click", () => {
+            renderModalLeaderboard();
+            lbModal?.classList.remove("hidden");
+          });
+
+        document
+          .getElementById("btn-close-view-leaderboard")
+          ?.addEventListener("click", () => {
+            lbModal?.classList.add("hidden");
+          });
+
+        document
+          .getElementById("btn-modal-reset-lb")
+          ?.addEventListener("click", () => {
+            resetLeaderboardScores();
+          });
+
+        lbModal?.addEventListener("click", (e) => {
+          if (e.target === lbModal) lbModal.classList.add("hidden");
+        });
+
+        document
+          .getElementById("btn-unlock-all-achievements")
+          ?.addEventListener("click", () => {
+            const progress = getStoredProgress();
+            progress.achievements = {};
+            ACHIEVEMENTS_DOCS.forEach(
+              (a) => (progress.achievements[a.id] = true),
+            );
+            saveStoredProgress(progress);
+            renderAchievementsDocs();
+            showToast("👑 Tous les succès ont été débloqués !");
+          });
+
+        document
+          .getElementById("btn-lock-all-achievements")
+          ?.addEventListener("click", () => {
+            const progress = getStoredProgress();
+            progress.achievements = {};
+            saveStoredProgress(progress);
+            renderAchievementsDocs();
+            showToast("🔒 Tous les succès ont été réinitialisés.");
+          });
+
+        const modal = document.getElementById("modal-add-user");
+        document
+          .getElementById("btn-open-add-user")
+          ?.addEventListener("click", () => {
+            modal?.classList.remove("hidden");
+          });
+
+        document
+          .getElementById("btn-cancel-add-user")
+          ?.addEventListener("click", () => {
+            modal?.classList.add("hidden");
+          });
+
+        document
+          .getElementById("form-add-user")
+          ?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("new-user-name").value;
+            const email = document.getElementById("new-user-email").value;
+            const role = document.getElementById("new-user-role").value;
+
+            try {
+              await UserManager.addUserServer({ name, email, role });
+              showToast(
+                `✅ Utilisateur ${name} (${email}) créé avec succès dans PostgreSQL !`,
+              );
+              modal?.classList.add("hidden");
+              document.getElementById("form-add-user").reset();
+              renderUsersTable();
+            } catch (err) {
+              alert(err.message);
+            }
+          });
+
+        const handleAdminLogout = async (e) => {
+          if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          sessionStorage.setItem("decodex_logged_out", "true");
+          sessionStorage.removeItem("decodex_user");
+          sessionStorage.removeItem("decodex_csrf_token");
+          sessionStorage.removeItem("decodex_admin_auth");
+          localStorage.removeItem("decodex_user");
+          localStorage.removeItem("decodex_csrf_token");
+          localStorage.removeItem("decodex_admin_auth");
+          try {
+            await fetch("/api/logout.php", {
+              method: "POST",
+              credentials: "include",
+            }).catch(() => {});
+          } catch (err) {}
+          window.location.href = "adminconnexion.html";
+        };
+        document
+          .getElementById("logout-btn")
+          ?.addEventListener("click", handleAdminLogout);
+      });
+    </script>
+    <script src="js/sidebar.js" defer></script>
+  </body>
+</html>
