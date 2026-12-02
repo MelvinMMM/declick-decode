@@ -4,7 +4,7 @@
 > **Auteurs :** Flavie Sallé--Maixent et Melvin Mateta  
 > **Livrable officiel (Section 6.3 du CDC) :** Traçabilité critique de l'usage de l'intelligence artificielle, analyse des échecs et arbitrages de conception, et recueil de 5 prompts réutilisables paramétrés. (26 prompts significatifs consignés).
 > 
-> *Historique initial : Travail entamé le 02/10/2026. Outils mobilisés : Claude Code, Gemini 1.5/2.0 Pro, GPT-4o, Suno pour les maquettes audio. [Archive Drive des esquisses initiales](https://drive.google.com/drive/folders/1WAfuMSQSLGPTZRQ_6omjmYFI0jafCaW9?usp=drive_link).*
+> *Historique initial : Travail entamé le 02/10/2026. Outils mobilisés : Gemini 3.8/4, Claude Code et Suno pour la musique. [Archive Drive des esquisses initiales](https://drive.google.com/drive/folders/1WAfuMSQSLGPTZRQ_6omjmYFI0jafCaW9?usp=drive_link).*
 
 ---
 
